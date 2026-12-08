@@ -8,7 +8,7 @@ import 'package:bakery_pos/core/api/generated/models/tax_rate.dart';
 import 'package:bakery_pos/core/api/generated/models/tax_rate_create.dart';
 import 'package:bakery_pos/core/api/generated/models/tax_rate_update.dart';
 import 'package:bakery_pos/core/money/money.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/catalog/data/catalog_admin_service.dart';
@@ -65,7 +65,7 @@ Widget _loadError(BuildContext context, VoidCallback retry) {
       children: [
         Text(
           l10n.catalogErrorLoading,
-          style: const TextStyle(color: AppColors.alertRed),
+          style: const TextStyle(color: BoColors.danger),
         ),
         const SizedBox(height: AppDimensions.paddingMedium),
         ElevatedButton(onPressed: retry, child: Text(l10n.commonRetry)),
@@ -192,7 +192,7 @@ class _ProductsTab extends ConsumerWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               if (!p.isActive)
-                                Chip(label: Text(l10n.catalogInactive)),
+                                AdminStatusChip(label: l10n.catalogInactive),
                               Text(
                                 low == high
                                     ? formatCents(low)
@@ -293,8 +293,7 @@ class _CategoriesTab extends ConsumerWidget {
                       key: Key('category-row-${c.id}'),
                       leading: CircleAvatar(
                         backgroundColor:
-                            parseHexColor(c.color) ??
-                            AppColors.surfaceHighlight,
+                            parseHexColor(c.color) ?? BoColors.neutralBg,
                       ),
                       title: Text(c.name),
                       onTap: () => showDialog<void>(

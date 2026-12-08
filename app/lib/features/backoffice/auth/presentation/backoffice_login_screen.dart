@@ -1,4 +1,4 @@
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'package:bakery_pos/features/backoffice/auth/domain/backoffice_auth_exceptions.dart';
@@ -101,7 +101,7 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                         style: Theme.of(context).textTheme.headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryAmber,
+                              color: BoColors.accent,
                             ),
                       ),
                       const SizedBox(height: AppDimensions.paddingSmall),
@@ -109,7 +109,7 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                         l10n.backofficeLoginTitle,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(color: AppColors.textMuted),
+                            ?.copyWith(color: BoColors.muted),
                       ),
                       const SizedBox(height: AppDimensions.paddingLarge),
                       if (_errorMessage != null) ...[
@@ -118,16 +118,16 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                             AppDimensions.paddingMedium,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.alertRedBg,
+                            color: BoColors.dangerBg,
                             borderRadius: BorderRadius.circular(
                               AppDimensions.radiusSmall,
                             ),
-                            border: Border.all(color: AppColors.alertRed),
+                            border: Border.all(color: BoColors.danger),
                           ),
                           child: Text(
                             _errorMessage!,
                             key: const Key('backoffice-error-text'),
-                            style: const TextStyle(color: AppColors.alertRed),
+                            style: const TextStyle(color: BoColors.danger),
                             textAlign: TextAlign.center,
                           ),
                         ),

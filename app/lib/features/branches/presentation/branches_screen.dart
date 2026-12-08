@@ -1,9 +1,10 @@
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/branches/domain/mexico_timezones.dart';
 import 'package:bakery_pos/features/branches/presentation/branch_form_dialog.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,7 +56,7 @@ class BranchesScreen extends ConsumerWidget {
             children: [
               Text(
                 l10n.branchesErrorLoading,
-                style: const TextStyle(color: AppColors.alertRed),
+                style: const TextStyle(color: BoColors.danger),
               ),
               const SizedBox(height: AppDimensions.paddingMedium),
               ElevatedButton(
@@ -79,8 +80,7 @@ class BranchesScreen extends ConsumerWidget {
           return SingleChildScrollView(
             padding: const EdgeInsets.all(AppDimensions.paddingMedium),
             child: Card(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              child: AdminTableScroll(
                 child: DataTable(
                   key: const Key('branches-table'),
                   columnSpacing: 24.0,
@@ -111,15 +111,13 @@ class BranchesScreen extends ConsumerWidget {
                             Text(formatMexicoTimezone(branch.timezone, l10n)),
                           ),
                           DataCell(
-                            Chip(
-                              label: Text(
-                                branch.isActive
-                                    ? l10n.branchesActive
-                                    : l10n.branchesInactive,
-                              ),
-                              backgroundColor: branch.isActive
-                                  ? AppColors.successGreenBg
-                                  : AppColors.surfaceHighlight,
+                            AdminStatusChip(
+                              label: branch.isActive
+                                  ? l10n.branchesActive
+                                  : l10n.branchesInactive,
+                              tone: branch.isActive
+                                  ? BoTone.success
+                                  : BoTone.neutral,
                             ),
                           ),
                           DataCell(

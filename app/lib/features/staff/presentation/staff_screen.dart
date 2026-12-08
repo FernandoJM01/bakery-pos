@@ -1,7 +1,7 @@
 import 'package:bakery_pos/core/api/generated/models/role.dart';
 import 'package:bakery_pos/core/api/generated/models/staff.dart';
 import 'package:bakery_pos/core/api/generated/models/staff_update.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
@@ -147,7 +147,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                   children: [
                     Text(
                       l10n.staffErrorLoading,
-                      style: const TextStyle(color: AppColors.alertRed),
+                      style: const TextStyle(color: BoColors.danger),
                     ),
                     const SizedBox(height: AppDimensions.paddingMedium),
                     ElevatedButton(
@@ -178,8 +178,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                     horizontal: AppDimensions.paddingMedium,
                   ),
                   child: Card(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
+                    child: AdminTableScroll(
                       child: DataTable(
                         key: const Key('staff-table'),
                         columns: [
@@ -229,11 +228,11 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                 : locked
                 ? l10n.staffLocked
                 : l10n.staffActive,
-            color: !s.isActive
-                ? AppColors.surfaceHighlight
+            tone: !s.isActive
+                ? BoTone.neutral
                 : locked
-                ? AppColors.alertRedBg
-                : AppColors.successGreenBg,
+                ? BoTone.danger
+                : BoTone.success,
           ),
         ),
         DataCell(

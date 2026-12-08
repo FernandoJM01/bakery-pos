@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/api/generated/models/audit_action.dart';
 import 'package:bakery_pos/core/api/generated/models/audit_entry.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
@@ -351,7 +351,7 @@ class _AuditTile extends StatelessWidget {
     );
     final subtitle = Text(
       parts.join(' · '),
-      style: const TextStyle(color: AppColors.textMuted),
+      style: const TextStyle(color: BoColors.muted),
     );
     final time = Text(formatAdminDateTime(entry.occurredAt));
 

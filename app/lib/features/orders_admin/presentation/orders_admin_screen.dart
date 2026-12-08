@@ -13,7 +13,7 @@ import 'package:bakery_pos/core/api/generated/models/v1_orders_order_id_pause_re
 import 'package:bakery_pos/core/api/generated/models/v1_orders_order_id_skips_request_body.dart';
 import 'package:bakery_pos/core/api/generated/models/variant_cost.dart';
 import 'package:bakery_pos/core/money/money.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
@@ -162,9 +162,7 @@ class _OrdersAdminScreenState extends ConsumerState<OrdersAdminScreen> {
                         trailing: Text(
                           formatCents(c.balanceCents),
                           style: TextStyle(
-                            color: c.balanceCents < 0
-                                ? AppColors.alertRed
-                                : null,
+                            color: c.balanceCents < 0 ? BoColors.danger : null,
                           ),
                         ),
                         onTap: () async {
@@ -258,7 +256,7 @@ class _CustomerDialogState extends ConsumerState<_CustomerDialog> {
               Text(
                 _error!,
                 key: const Key('customer-error'),
-                style: const TextStyle(color: AppColors.alertRed),
+                style: const TextStyle(color: BoColors.danger),
               ),
           ],
         ),
@@ -666,7 +664,7 @@ class _OrderFormState extends ConsumerState<OrderFormDialog> {
               Text(
                 _error!,
                 key: const Key('order-error'),
-                style: const TextStyle(color: AppColors.alertRed),
+                style: const TextStyle(color: BoColors.danger),
               ),
           ],
         ),

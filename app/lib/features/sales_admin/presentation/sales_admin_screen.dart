@@ -285,8 +285,7 @@ class _SalesAdminScreenState extends ConsumerState<SalesAdminScreen> {
                     padding: const EdgeInsets.all(AppDimensions.paddingMedium),
                     children: [
                       Card(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
+                        child: AdminTableScroll(
                           child: DataTable(
                             showCheckboxColumn: false,
                             columns: [

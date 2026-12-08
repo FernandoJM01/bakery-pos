@@ -8,7 +8,7 @@ import 'package:bakery_pos/core/api/generated/models/sales_report.dart';
 import 'package:bakery_pos/core/api/generated/models/stock_report.dart';
 import 'package:bakery_pos/core/download/save_file.dart';
 import 'package:bakery_pos/core/money/money.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
@@ -221,7 +221,7 @@ class _Kpi extends StatelessWidget {
                 value,
                 key: k == null ? null : Key(k!),
                 style: theme.textTheme.headlineSmall?.copyWith(
-                  color: alert ? AppColors.alertRed : null,
+                  color: alert ? BoColors.danger : null,
                 ),
               ),
               if (note != null) Text(note!, style: theme.textTheme.bodySmall),
@@ -499,8 +499,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
           final tax = r.groupBy == SalesGroup.taxRate;
           final rows = [...r.items, r.totals];
           return Card(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            child: AdminTableScroll(
               child: DataTable(
                 key: const Key('sales-table'),
                 columns: [
@@ -594,8 +593,7 @@ class _StockTabState extends ConsumerState<_StockTab> {
           l10n,
           _data,
           (StockReport r) => Card(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            child: AdminTableScroll(
               child: DataTable(
                 key: const Key('stock-table'),
                 columns: [
@@ -694,7 +692,7 @@ class _BalancesTabState extends ConsumerState<_BalancesTab> {
                   trailing: Text(
                     formatCents(b.balanceCents),
                     style: TextStyle(
-                      color: b.balanceCents < 0 ? AppColors.alertRed : null,
+                      color: b.balanceCents < 0 ? BoColors.danger : null,
                     ),
                   ),
                 ),

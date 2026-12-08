@@ -1,240 +1,418 @@
 import 'package:bakery_pos/core/router/app_router.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
+import 'package:bakery_pos/features/staff/presentation/staff_labels.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// Below this width the sidebar becomes a drawer.
+const double backofficeSidebarBreakpoint = 900;
+
+/// The back office frame (Option A, "Claro"): a white sidebar with the
+/// sections grouped and the person at the bottom, and the section beside it.
 class BackofficeShell extends ConsumerWidget {
   const BackofficeShell({super.key, required this.child});
 
   final Widget child;
+
+  static List<_NavGroup> _groupsFor(
+    List<String> permissions,
+    AppLocalizations l10n,
+  ) {
+    bool has(String p) => permissions.contains(p);
+    final groups = <_NavGroup>[
+      _NavGroup(l10n.navGroupGeneral, [
+        if (has('reports.branch'))
+          _NavItem(
+            AppRoutes.backofficeReports,
+            l10n.navReports,
+            Icons.insights_outlined,
+          ),
+      ]),
+      _NavGroup(l10n.navGroupOperations, [
+        if (has('reports.branch')) ...[
+          _NavItem(
+            AppRoutes.backofficeSales,
+            l10n.navSales,
+            Icons.receipt_long_outlined,
+          ),
+          _NavItem(
+            AppRoutes.backofficeShifts,
+            l10n.navShifts,
+            Icons.point_of_sale_outlined,
+          ),
+        ],
+        if (has('orders.manage'))
+          _NavItem(
+            AppRoutes.backofficeOrders,
+            l10n.navOrders,
+            Icons.assignment_outlined,
+          ),
+        if (has('reports.branch'))
+          _NavItem(
+            AppRoutes.backofficeStock,
+            l10n.stockInventory,
+            Icons.inventory_2_outlined,
+          ),
+      ]),
+      _NavGroup(l10n.navGroupCatalog, [
+        if (has('catalog.manage')) ...[
+          _NavItem(
+            AppRoutes.backofficeCatalog,
+            l10n.navCatalog,
+            Icons.bakery_dining_outlined,
+          ),
+          _NavItem(
+            AppRoutes.backofficeDayOld,
+            l10n.navDayOld,
+            Icons.history_toggle_off,
+          ),
+          _NavItem(
+            AppRoutes.backofficeOven,
+            l10n.navOven,
+            Icons.outdoor_grill_outlined,
+          ),
+        ],
+      ]),
+      _NavGroup(l10n.navGroupAdmin, [
+        if (has('branches.manage'))
+          _NavItem(
+            AppRoutes.backofficeBranches,
+            l10n.navBranches,
+            Icons.storefront_outlined,
+          ),
+        if (has('staff.manage'))
+          _NavItem(
+            AppRoutes.backofficeStaff,
+            l10n.navStaff,
+            Icons.people_outline,
+          ),
+        if (has('devices.manage'))
+          _NavItem(
+            AppRoutes.backofficeDevices,
+            l10n.navDevices,
+            Icons.devices_outlined,
+          ),
+        if (has('audit.view'))
+          _NavItem(
+            AppRoutes.backofficeAudit,
+            l10n.navAudit,
+            Icons.history_outlined,
+          ),
+        if (has('settings.manage'))
+          _NavItem(
+            AppRoutes.backofficeSync,
+            l10n.navSync,
+            Icons.sync_problem_outlined,
+          ),
+      ]),
+    ];
+    return [
+      for (final g in groups)
+        if (g.items.isNotEmpty) g,
+    ];
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final authService = ref.watch(backofficeAuthServiceProvider);
     final session = authService.currentSession;
-    final permissions = session?.permissions ?? const [];
+    final groups = _groupsFor(session?.permissions ?? const [], l10n);
+    final current = GoRouterState.of(context).matchedLocation;
+    final wide =
+        MediaQuery.sizeOf(context).width >= backofficeSidebarBreakpoint;
 
-    final navItems = <_NavItem>[];
-    if (permissions.contains('branches.manage')) {
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeBranches,
-          label: l10n.navBranches,
-          icon: Icons.storefront_outlined,
-          selectedIcon: Icons.storefront,
-        ),
-      );
-    }
-    if (permissions.contains('catalog.manage')) {
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeCatalog,
-          label: l10n.navCatalog,
-          icon: Icons.bakery_dining_outlined,
-          selectedIcon: Icons.bakery_dining,
-        ),
-      );
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeDayOld,
-          label: l10n.navDayOld,
-          icon: Icons.history_toggle_off,
-          selectedIcon: Icons.history_toggle_off,
-        ),
-      );
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeOven,
-          label: l10n.navOven,
-          icon: Icons.outdoor_grill_outlined,
-          selectedIcon: Icons.outdoor_grill,
-        ),
-      );
-    }
-    if (permissions.contains('staff.manage')) {
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeStaff,
-          label: l10n.navStaff,
-          icon: Icons.people_outline,
-          selectedIcon: Icons.people,
-        ),
-      );
-    }
-    if (permissions.contains('devices.manage')) {
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeDevices,
-          label: l10n.navDevices,
-          icon: Icons.devices_outlined,
-          selectedIcon: Icons.devices,
-        ),
-      );
-    }
-    if (permissions.contains('audit.view')) {
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeAudit,
-          label: l10n.navAudit,
-          icon: Icons.history_outlined,
-          selectedIcon: Icons.history,
-        ),
-      );
-    }
-    if (permissions.contains('orders.manage')) {
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeOrders,
-          label: l10n.navOrders,
-          icon: Icons.assignment_outlined,
-          selectedIcon: Icons.assignment,
-        ),
-      );
-    }
-    if (permissions.contains('reports.branch')) {
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeReports,
-          label: l10n.navReports,
-          icon: Icons.insights_outlined,
-          selectedIcon: Icons.insights,
-        ),
-      );
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeSales,
-          label: l10n.navSales,
-          icon: Icons.receipt_long_outlined,
-          selectedIcon: Icons.receipt_long,
-        ),
-      );
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeShifts,
-          label: l10n.navShifts,
-          icon: Icons.point_of_sale_outlined,
-          selectedIcon: Icons.point_of_sale,
-        ),
-      );
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeStock,
-          label: l10n.stockInventory,
-          icon: Icons.inventory_2_outlined,
-          selectedIcon: Icons.inventory_2,
-        ),
-      );
-    }
-    if (permissions.contains('settings.manage')) {
-      navItems.add(
-        _NavItem(
-          route: AppRoutes.backofficeSync,
-          label: l10n.navSync,
-          icon: Icons.sync_problem_outlined,
-          selectedIcon: Icons.sync_problem,
-        ),
-      );
-    }
-
-    final currentRoute = GoRouterState.of(context).matchedLocation;
-    final selectedIndex = navItems.indexWhere(
-      (item) => item.route == currentRoute,
+    final sidebar = _Sidebar(
+      groups: groups,
+      current: current,
+      name: session?.staff.displayName,
+      role: session == null ? null : roleLabel(session.staff.role, l10n),
+      onLogout: () => ref.read(backofficeAuthServiceProvider).logout(),
+      inDrawer: !wide,
     );
+    final body = groups.isEmpty
+        ? Center(
+            child: Text(
+              l10n.backofficeNoPermissions,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          )
+        : child;
 
+    if (wide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            sidebar,
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.backofficeTitle),
-        actions: [
-          if (session != null) ...[
-            Center(
-              child: Text(
-                session.staff.displayName,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-            const SizedBox(width: AppDimensions.paddingSmall),
-            Center(
-              child: Chip(
-                label: Text(session.staff.role.json ?? session.staff.role.name),
-                backgroundColor: AppColors.amberGlow,
-              ),
-            ),
-            const SizedBox(width: AppDimensions.paddingMedium),
-            IconButton(
-              key: const Key('backoffice-logout-button'),
-              icon: const Icon(Icons.logout),
-              tooltip: l10n.commonLogout,
-              onPressed: () => ref.read(backofficeAuthServiceProvider).logout(),
-            ),
-            const SizedBox(width: AppDimensions.paddingSmall),
-          ],
-        ],
+        toolbarHeight: 56,
+        backgroundColor: BoColors.surface,
+        titleSpacing: 0,
+        title: Text(
+          l10n.backofficeTitle,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        shape: const Border(bottom: BorderSide(color: BoColors.border)),
       ),
-      body: Row(
-        children: [
-          if (navItems.isNotEmpty)
-            // The owner has many sections: on a short screen the rail scrolls
-            // instead of overflowing.
-            LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: IntrinsicHeight(
-                    child: NavigationRail(
-                      key: const Key('backoffice-nav-rail'),
-                      selectedIndex: selectedIndex == -1 ? null : selectedIndex,
-                      onDestinationSelected: (index) {
-                        final dest = navItems[index];
-                        context.go(dest.route);
-                      },
-                      labelType: NavigationRailLabelType.all,
-                      destinations: [
-                        for (final item in navItems)
-                          NavigationRailDestination(
-                            icon: Icon(item.icon),
-                            selectedIcon: Icon(item.selectedIcon),
-                            label: Text(item.label),
+      drawer: Drawer(
+        backgroundColor: BoColors.surface,
+        shape: const RoundedRectangleBorder(),
+        child: sidebar,
+      ),
+      body: body,
+    );
+  }
+}
+
+class _Sidebar extends StatelessWidget {
+  const _Sidebar({
+    required this.groups,
+    required this.current,
+    required this.name,
+    required this.role,
+    required this.onLogout,
+    required this.inDrawer,
+  });
+
+  final List<_NavGroup> groups;
+  final String current;
+  final String? name;
+  final String? role;
+  final VoidCallback onLogout;
+  final bool inDrawer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final initials = (name ?? '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    return Container(
+      key: const Key('backoffice-nav-rail'),
+      width: 248,
+      decoration: const BoxDecoration(
+        color: BoColors.surface,
+        border: Border(right: BorderSide(color: BoColors.border)),
+      ),
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: BoColors.accent,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: const Icon(
+                      Icons.bakery_dining,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.appTitle,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
                           ),
+                        ),
+                        Text(
+                          l10n.backofficeTitle,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: BoColors.muted,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
                   ),
-                ),
+                ],
               ),
             ),
-          const VerticalDivider(thickness: 1, width: 1),
-          Expanded(
-            child: navItems.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.backofficeNoPermissions,
-                      style: Theme.of(context).textTheme.titleMedium,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                children: [
+                  for (final g in groups) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 14, 10, 6),
+                      child: Text(
+                        g.label.toUpperCase(),
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
                     ),
-                  )
-                : child,
-          ),
-        ],
+                    for (final item in g.items)
+                      _NavTile(
+                        item: item,
+                        selected: current == item.route,
+                        onTap: () {
+                          if (inDrawer) Navigator.of(context).maybePop();
+                          context.go(item.route);
+                        },
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            if (name != null)
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: BoColors.border)),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: BoColors.neutralBg,
+                      foregroundColor: BoColors.ink,
+                      child: Text(
+                        initials,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name!,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (role != null)
+                            Text(
+                              role!,
+                              key: const Key('backoffice-role'),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: BoColors.muted,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('backoffice-logout-button'),
+                      icon: const Icon(Icons.logout, size: 20),
+                      color: BoColors.muted,
+                      tooltip: l10n.commonLogout,
+                      onPressed: onLogout,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _NavItem {
-  const _NavItem({
-    required this.route,
-    required this.label,
-    required this.icon,
-    required this.selectedIcon,
+class _NavTile extends StatelessWidget {
+  const _NavTile({
+    required this.item,
+    required this.selected,
+    required this.onTap,
   });
+
+  final _NavItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? BoColors.accent : BoColors.body;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Material(
+        color: selected ? BoColors.accentSoft : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          key: Key('nav-${item.route}'),
+          borderRadius: BorderRadius.circular(8),
+          hoverColor: BoColors.hover,
+          onTap: onTap,
+          child: Semantics(
+            selected: selected,
+            button: true,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 9,
+                ),
+                child: Row(
+                  children: [
+                    Icon(item.icon, size: 19, color: color),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        item.label,
+                        style: TextStyle(
+                          color: color,
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavGroup {
+  const _NavGroup(this.label, this.items);
+
+  final String label;
+  final List<_NavItem> items;
+}
+
+class _NavItem {
+  const _NavItem(this.route, this.label, this.icon);
 
   final String route;
   final String label;
   final IconData icon;
-  final IconData selectedIcon;
 }
 
 class BackofficeSectionPlaceholder extends StatelessWidget {
@@ -291,7 +469,7 @@ class BackofficeSectionPlaceholder extends StatelessWidget {
             const Icon(
               Icons.construction_outlined,
               size: 48,
-              color: AppColors.primaryAmber,
+              color: BoColors.accent,
             ),
             const SizedBox(height: AppDimensions.paddingMedium),
             Text(
@@ -302,7 +480,7 @@ class BackofficeSectionPlaceholder extends StatelessWidget {
             Text(
               l10n.placeholderSectionMessage,
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: AppColors.textMuted),
+                  ?.copyWith(color: BoColors.muted),
             ),
           ],
         ),

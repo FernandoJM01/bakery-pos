@@ -82,8 +82,12 @@ class _BakeryPosAppState extends ConsumerState<BakeryPosApp> {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
-      themeMode: themeMode,
-      theme: AppTheme.buildTheme(settings, Brightness.light),
+      themeMode: widget.mode == AppMode.backoffice
+          ? ThemeMode.light
+          : themeMode,
+      theme: widget.mode == AppMode.backoffice
+          ? AppTheme.backoffice()
+          : AppTheme.buildTheme(settings, Brightness.light),
       darkTheme: AppTheme.buildTheme(settings, Brightness.dark),
       routerConfig: _router,
       locale: const Locale('es', 'MX'),

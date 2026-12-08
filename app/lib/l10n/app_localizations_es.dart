@@ -2797,4 +2797,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String ovenFeeIvaOption(String name, String percent) {
     return '$name ($percent)';
   }
+
+  @override
+  String get navGroupGeneral => 'General';
+
+  @override
+  String get navGroupOperations => 'Operación';
+
+  @override
+  String get navGroupCatalog => 'Catálogo';
+
+  @override
+  String get navGroupAdmin => 'Administración';
 }

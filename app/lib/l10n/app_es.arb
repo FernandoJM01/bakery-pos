@@ -1880,5 +1880,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "navGroupGeneral": "General",
+  "navGroupOperations": "Operación",
+  "navGroupCatalog": "Catálogo",
+  "navGroupAdmin": "Administración"
 }

@@ -28,6 +28,13 @@ void main() {
       addTearDown(() => authService.dispose());
     });
 
+    void desktop(WidgetTester tester, [Size size = const Size(1280, 900)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    }
+
     Widget createTestApp() {
       return ProviderScope(
         overrides: [
@@ -55,6 +62,7 @@ void main() {
     }
 
     testWidgets('unauthenticated user is redirected to login', (tester) async {
+      desktop(tester);
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
@@ -68,12 +76,13 @@ void main() {
       );
       authService.cancelSilentRefreshTimer();
 
+      desktop(tester);
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
       expect(find.byType(BackofficeShell), findsOneWidget);
       expect(find.text('Fernando'), findsOneWidget);
-      expect(find.text('OWNER'), findsOneWidget);
+      expect(find.text('Dueño'), findsOneWidget);
 
       final navRail = find.byKey(const Key('backoffice-nav-rail'));
       expect(
@@ -106,12 +115,13 @@ void main() {
       );
       authService.cancelSilentRefreshTimer();
 
+      desktop(tester);
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
       expect(find.byType(BackofficeShell), findsOneWidget);
       expect(find.text('Carlos'), findsOneWidget);
-      expect(find.text('BRANCH_MANAGER'), findsOneWidget);
+      expect(find.text('Gerente de sucursal'), findsOneWidget);
 
       final navRail = find.byKey(const Key('backoffice-nav-rail'));
       expect(
@@ -144,6 +154,7 @@ void main() {
       );
       authService.cancelSilentRefreshTimer();
 
+      desktop(tester);
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
@@ -164,6 +175,7 @@ void main() {
         );
         authService.cancelSilentRefreshTimer();
 
+        desktop(tester);
         await tester.pumpWidget(createTestApp());
         await tester.pumpAndSettle();
 
@@ -185,5 +197,30 @@ void main() {
         expect(authService.isAuthenticated, isFalse);
       },
     );
+
+    testWidgets('on a phone the sections open from a menu button', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => authService.login('owner@panaderia.com', 'Admin123456!'),
+      );
+      authService.cancelSilentRefreshTimer();
+      desktop(tester, const Size(400, 800));
+      await tester.pumpWidget(createTestApp());
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('backoffice-nav-rail')), findsNothing);
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      final navRail = find.byKey(const Key('backoffice-nav-rail'));
+      expect(
+        find.descendant(of: navRail, matching: find.text('Personal')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: navRail, matching: find.text('Personal')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('backoffice-nav-rail')), findsNothing);
+    });
   });
 }

@@ -4991,6 +4991,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{name} ({percent})'**
   String ovenFeeIvaOption(String name, String percent);
+
+  /// No description provided for @navGroupGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'General'**
+  String get navGroupGeneral;
+
+  /// No description provided for @navGroupOperations.
+  ///
+  /// In es, this message translates to:
+  /// **'Operación'**
+  String get navGroupOperations;
+
+  /// No description provided for @navGroupCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo'**
+  String get navGroupCatalog;
+
+  /// No description provided for @navGroupAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Administración'**
+  String get navGroupAdmin;
 }
 
 class _AppLocalizationsDelegate
