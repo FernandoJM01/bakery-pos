@@ -15,7 +15,9 @@ import '../../printing/domain/documents.dart';
 import '../../sale/data/sale_repository.dart';
 import '../../sale/domain/ticket.dart';
 import '../../sale/presentation/receipt_dialog.dart';
+import '../../orders_admin/presentation/orders_admin_screen.dart';
 import '../../stock/data/stock_repository.dart';
+import '../../till_catalog/data/till_catalog_repository.dart';
 import '../data/orders_repository.dart';
 
 /// Pedidos on the till (M6 brief 5): today's tickets by pickup time, one tap
@@ -142,6 +144,35 @@ class OrdersScreen extends ConsumerWidget {
     );
   }
 
+  /// Customers and orders, as in the back office, for staff with
+  /// orders.manage. Products come from the till catalog, not the cost list.
+  void _takeOrder(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProviderScope(
+          overrides: [
+            orderVariantsProvider.overrideWith(
+              (ref) async => [
+                for (final p in (await ref.watch(
+                  tillCatalogProvider.future,
+                )).products)
+                  for (final v in p.variants)
+                    (
+                      variantId: v.id,
+                      name: p.variants.length > 1
+                          ? '${p.name} · ${v.name}'
+                          : p.name,
+                      priceCents: v.priceCents,
+                    ),
+              ],
+            ),
+          ],
+          child: const OrdersAdminScreen(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -161,6 +192,13 @@ class OrdersScreen extends ConsumerWidget {
                 style: theme.textTheme.headlineSmall,
               ),
             ),
+            if (session?.hasPermission('orders.manage') == true)
+              TextButton.icon(
+                key: const Key('orders-take'),
+                icon: const Icon(Icons.add_shopping_cart_outlined),
+                label: Text(l10n.ordersTakeOrder),
+                onPressed: () => _takeOrder(context),
+              ),
             if (mayPrepay)
               TextButton.icon(
                 key: const Key('prepay-other'),

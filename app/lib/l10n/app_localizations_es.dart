@@ -2325,6 +2325,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ordersPrepayOther => 'Abonar a un cliente';
 
   @override
+  String get ordersTakeOrder => 'Tomar pedido';
+
+  @override
   String get ordersLowBalance => 'Saldo bajo';
 
   @override

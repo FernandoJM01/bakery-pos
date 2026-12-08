@@ -1478,6 +1478,7 @@
   "ordersHandedOver": "Entregado",
   "ordersPrepay": "Abonar",
   "ordersPrepayOther": "Abonar a un cliente",
+  "ordersTakeOrder": "Tomar pedido",
   "ordersLowBalance": "Saldo bajo",
   "ordersBalance": "Saldo {amount}",
   "@ordersBalance": {

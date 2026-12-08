@@ -60,6 +60,8 @@ describe('Orders (e2e)', () => {
   let cashierToken: string;
   let cashierId: string;
   let bakerId: string;
+  let bakerEmail: string | null;
+  let bakerToken: string;
   let bolillo: string;
   let concha: string;
   let till: {
@@ -230,7 +232,9 @@ describe('Orders (e2e)', () => {
     const manager = await staff(Role.BRANCH_MANAGER);
     const cashier = await staff(Role.CASHIER);
     cashierId = cashier.id;
-    bakerId = (await staff(Role.BAKER)).id;
+    const baker = await staff(Role.BAKER);
+    bakerId = baker.id;
+    bakerEmail = baker.email;
     const categoryId = (
       await prisma.category.create({
         data: { id: uuidv7(), name: `Pedidos ${tag()}` },
@@ -303,6 +307,7 @@ describe('Orders (e2e)', () => {
       ).accessToken;
     managerToken = await login(manager.email);
     cashierToken = await login(cashier.email);
+    bakerToken = await login(bakerEmail);
   });
 
   afterAll(async () => {
@@ -335,11 +340,17 @@ describe('Orders (e2e)', () => {
         (c) => c.phone,
       ),
     ).toContain(phone);
+    // Cashiers take orders at the till (7 Dec 2026); bakers do not.
     const cashierCreates = await request(server)
       .post('/v1/customers')
       .set(as(cashierToken))
+      .send({ name: `Mostrador ${tag()}` });
+    expect(cashierCreates.status).toBe(201);
+    const bakerCreates = await request(server)
+      .post('/v1/customers')
+      .set(as(bakerToken))
       .send({ name: 'Nadie' });
-    expect(cashierCreates.status).toBe(403);
+    expect(bakerCreates.status).toBe(403);
   });
 
   it('G3, G4, G6: weekday tickets, a prepayment, and a pickup from the balance', async () => {

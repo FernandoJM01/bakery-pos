@@ -39,7 +39,11 @@ void main() {
     }
   }
 
-  Future<void> pump(WidgetTester t, {required int balance}) async {
+  Future<void> pump(
+    WidgetTester t, {
+    required int balance,
+    List<String> permissions = const ['sale.create', 'orders.pickup'],
+  }) async {
     t.view.physicalSize = const Size(1280, 900);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.resetPhysicalSize);
@@ -86,7 +90,7 @@ void main() {
             () => _Session(
               TillSession(
                 staff: cashier,
-                permissions: const ['sale.create', 'orders.pickup'],
+                permissions: permissions,
                 isOffline: true,
               ),
             ),
@@ -128,6 +132,23 @@ void main() {
     expect(find.byKey(const Key('handed-t1')), findsOneWidget);
     final rows = await t.runAsync(() => db.select(db.outboxEntries).get());
     expect(rows!.single.type, 'sale.completed');
+    await finish(t);
+  });
+
+  testWidgets('without orders.manage there is no Tomar pedido', (t) async {
+    await pump(t, balance: 10000);
+    expect(find.byKey(const Key('orders-take')), findsNothing);
+    await finish(t);
+  });
+
+  testWidgets('cashiers with orders.manage get Tomar pedido', (t) async {
+    await pump(
+      t,
+      balance: 10000,
+      permissions: const ['sale.create', 'orders.pickup', 'orders.manage'],
+    );
+    expect(find.byKey(const Key('orders-take')), findsOneWidget);
+    expect(find.text('Tomar pedido'), findsOneWidget);
     await finish(t);
   });
 

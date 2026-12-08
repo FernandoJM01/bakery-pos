@@ -11,7 +11,6 @@ import 'package:bakery_pos/core/api/generated/models/order_status.dart';
 import 'package:bakery_pos/core/api/generated/models/prepaid_kind.dart';
 import 'package:bakery_pos/core/api/generated/models/v1_orders_order_id_pause_request_body.dart';
 import 'package:bakery_pos/core/api/generated/models/v1_orders_order_id_skips_request_body.dart';
-import 'package:bakery_pos/core/api/generated/models/variant_cost.dart';
 import 'package:bakery_pos/core/money/money.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
@@ -57,6 +56,20 @@ String prepaidKindLabel(AppLocalizations l10n, PrepaidKind k) => switch (k) {
 
 /// Back office Pedidos (M6 brief 5): customers with their balance, their
 /// standing orders and pre-orders, and what can change on them.
+/// A product line the order form offers.
+typedef OrderVariant = ({String variantId, String name, int priceCents});
+
+/// Products for the order form. The back office reads the cost list; the
+/// till overrides this with its local catalog, because cashiers may not see
+/// product costs.
+final orderVariantsProvider = FutureProvider.autoDispose<List<OrderVariant>>(
+  (ref) async => [
+    for (final v
+        in (await ref.read(restClientProvider).catalog.listCosts()).items)
+      (variantId: v.variantId, name: v.productName, priceCents: v.priceCents),
+  ],
+);
+
 class OrdersAdminScreen extends ConsumerStatefulWidget {
   const OrdersAdminScreen({super.key});
 
@@ -491,11 +504,6 @@ class _OrderFormState extends ConsumerState<OrderFormDialog> {
   bool _charge = true;
   String? _branchId;
   final _quantities = <String, TextEditingController>{};
-  late final Future<List<VariantCost>> _variants = ref
-      .read(restClientProvider)
-      .catalog
-      .listCosts()
-      .then((r) => r.items);
   String? _error;
 
   @override
@@ -639,27 +647,22 @@ class _OrderFormState extends ConsumerState<OrderFormDialog> {
               l10n.ordersProducts,
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            FutureBuilder<List<VariantCost>>(
-              future: _variants,
-              builder: (context, snap) => Column(
-                children: [
-                  for (final v in snap.data ?? const <VariantCost>[])
-                    TextField(
-                      key: Key('order-qty-${v.variantId}'),
-                      controller: _quantities[v.variantId] ??=
-                          TextEditingController(),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: InputDecoration(
-                        labelText: l10n.ordersQuantityOf(
-                          v.productName,
-                          formatCents(v.priceCents),
-                        ),
-                      ),
-                    ),
-                ],
+            for (final v
+                in ref.watch(orderVariantsProvider).value ??
+                    const <OrderVariant>[])
+              TextField(
+                key: Key('order-qty-${v.variantId}'),
+                controller: _quantities[v.variantId] ??=
+                    TextEditingController(),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  labelText: l10n.ordersQuantityOf(
+                    v.name,
+                    formatCents(v.priceCents),
+                  ),
+                ),
               ),
-            ),
             if (_error != null)
               Text(
                 _error!,

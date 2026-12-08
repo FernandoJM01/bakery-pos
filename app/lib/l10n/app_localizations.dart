@@ -4176,6 +4176,12 @@ abstract class AppLocalizations {
   /// **'Abonar a un cliente'**
   String get ordersPrepayOther;
 
+  /// No description provided for @ordersTakeOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar pedido'**
+  String get ordersTakeOrder;
+
   /// No description provided for @ordersLowBalance.
   ///
   /// In es, this message translates to:

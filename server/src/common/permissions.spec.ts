@@ -52,18 +52,19 @@ describe('Permissions & Role-Permission Matrix (Section 6)', () => {
     );
   });
 
-  it('matches the section 6 permission matrix for CASHIER (7 permissions)', () => {
+  it('matches the section 6 permission matrix for CASHIER (8 permissions)', () => {
     const expectedCashierPermissions = [
       'sale.create',
       'sale.void_line_before_payment',
       'sale.discount_within_limit',
       'cash.open_shift',
       'cash.close_shift',
+      'orders.manage',
       'orders.pickup',
       'oven.intake_pickup',
     ];
 
-    expect(ROLE_PERMISSIONS.CASHIER.length).toBe(7);
+    expect(ROLE_PERMISSIONS.CASHIER.length).toBe(8);
     expect([...ROLE_PERMISSIONS.CASHIER].sort()).toEqual(
       [...expectedCashierPermissions].sort(),
     );
