@@ -1,3 +1,4 @@
+import 'package:bakery_pos/features/backoffice/common/date_range_popover.dart';
 import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/api/generated/models/cash_movement.dart';
 import 'package:bakery_pos/core/api/generated/models/shift_detail.dart';
@@ -123,17 +124,6 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen> {
     _load(reset: true);
   }
 
-  Future<void> _pickRange() async {
-    final now = DateTime.now();
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year - 2),
-      lastDate: now,
-      initialDateRange: _range,
-    );
-    if (picked != null) _setFilter(() => _range = picked);
-  }
-
   String _money(int? cents) => cents == null ? '—' : formatCents(cents);
 
   @override
@@ -164,17 +154,17 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen> {
               runSpacing: AppDimensions.paddingSmall,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                OutlinedButton.icon(
+                BoDateRangeButton(
                   key: const Key('shifts-date-filter'),
-                  icon: const Icon(Icons.date_range),
-                  label: Text(
-                    _range == null
-                        ? l10n.shiftsAllDates
-                        : '${formatAdminDateTime(_range!.start).split(' ').first}'
-                              ' – '
-                              '${formatAdminDateTime(_range!.end).split(' ').first}',
-                  ),
-                  onPressed: _pickRange,
+                  label: _range == null
+                      ? l10n.shiftsAllDates
+                      : '${formatAdminDateTime(_range!.start).split(' ').first}'
+                            ' – '
+                            '${formatAdminDateTime(_range!.end).split(' ').first}',
+                  range: _range,
+                  firstDate: DateTime(DateTime.now().year - 2),
+                  lastDate: DateTime.now(),
+                  onPicked: (r) => _setFilter(() => _range = r),
                 ),
                 SizedBox(
                   width: 240,

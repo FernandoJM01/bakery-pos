@@ -1,3 +1,5 @@
+import 'package:bakery_pos/features/backoffice/common/date_range_popover.dart';
+
 import 'dart:convert';
 
 import 'package:bakery_pos/core/api/api_client_provider.dart';
@@ -143,17 +145,6 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
     _load(reset: true);
   }
 
-  Future<void> _pickRange() async {
-    final now = DateTime.now();
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year - 2),
-      lastDate: now,
-      initialDateRange: _range,
-    );
-    if (picked != null) _setFilter(() => _range = picked);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -244,15 +235,15 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                     onChanged: (v) => _setFilter(() => _staffId = v),
                   ),
                 ),
-                OutlinedButton.icon(
+                BoDateRangeButton(
                   key: const Key('audit-date-filter'),
-                  icon: const Icon(Icons.date_range),
-                  label: Text(
-                    _range == null
-                        ? l10n.auditAnyDate
-                        : '${formatAdminDateTime(_range!.start).split(' ').first} – ${formatAdminDateTime(_range!.end).split(' ').first}',
-                  ),
-                  onPressed: _pickRange,
+                  label: _range == null
+                      ? l10n.auditAnyDate
+                      : '${formatAdminDateTime(_range!.start).split(' ').first} – ${formatAdminDateTime(_range!.end).split(' ').first}',
+                  range: _range,
+                  firstDate: DateTime(DateTime.now().year - 2),
+                  lastDate: DateTime.now(),
+                  onPicked: (r) => _setFilter(() => _range = r),
                 ),
                 if (_range != null)
                   IconButton(

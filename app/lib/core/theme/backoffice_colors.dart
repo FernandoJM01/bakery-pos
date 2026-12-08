@@ -16,6 +16,12 @@ class BoColors {
   static const Color accent = Color(0xFFC2410C);
   static const Color accentSoft = Color(0xFFFFF1E8);
 
+  /// Text on accentSoft (selected ranges, quick ranges).
+  static const Color accentInk = Color(0xFF9A3412);
+
+  /// Days outside the allowed range; not readable text.
+  static const Color disabled = Color(0xFFA8A29E);
+
   static const Color success = Color(0xFF067647);
   static const Color successBg = Color(0xFFECFDF3);
   static const Color successDot = Color(0xFF17B26A);

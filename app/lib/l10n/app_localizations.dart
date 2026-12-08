@@ -112,6 +112,66 @@ abstract class AppLocalizations {
   /// **'Cancelar'**
   String get commonCancel;
 
+  /// No description provided for @dateRangeQuick.
+  ///
+  /// In es, this message translates to:
+  /// **'Rápido'**
+  String get dateRangeQuick;
+
+  /// No description provided for @dateRangeToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get dateRangeToday;
+
+  /// No description provided for @dateRangeYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get dateRangeYesterday;
+
+  /// No description provided for @dateRangeLast7.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 7 días'**
+  String get dateRangeLast7;
+
+  /// No description provided for @dateRangeLast30.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 30 días'**
+  String get dateRangeLast30;
+
+  /// No description provided for @dateRangeThisMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get dateRangeThisMonth;
+
+  /// No description provided for @dateRangeLastMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes pasado'**
+  String get dateRangeLastMonth;
+
+  /// No description provided for @dateRangePick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el día de inicio y el de fin'**
+  String get dateRangePick;
+
+  /// No description provided for @dateRangeApply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get dateRangeApply;
+
+  /// No description provided for @dateRangeDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 día} other{{count} días}}'**
+  String dateRangeDays(int count);
+
   /// No description provided for @commonAccept.
   ///
   /// In es, this message translates to:

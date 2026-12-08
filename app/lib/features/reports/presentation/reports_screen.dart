@@ -1,3 +1,5 @@
+import 'package:bakery_pos/features/backoffice/common/date_range_popover.dart';
+
 import 'dart:typed_data';
 
 import 'package:bakery_pos/core/api/api_client_provider.dart';
@@ -103,22 +105,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 runSpacing: AppDimensions.paddingSmall,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  OutlinedButton.icon(
+                  BoDateRangeButton(
                     key: const Key('reports-range'),
-                    icon: const Icon(Icons.date_range),
-                    label: Text(
-                      l10n.reportsRange(_day(_range.start), _day(_range.end)),
+                    label: l10n.reportsRange(
+                      _day(_range.start),
+                      _day(_range.end),
                     ),
-                    onPressed: () async {
-                      final now = DateTime.now();
-                      final picked = await showDateRangePicker(
-                        context: context,
-                        firstDate: DateTime(now.year - 2),
-                        lastDate: now,
-                        initialDateRange: _range,
-                      );
-                      if (picked != null) setState(() => _range = picked);
-                    },
+                    range: _range,
+                    firstDate: DateTime(DateTime.now().year - 2),
+                    lastDate: DateTime.now(),
+                    onPicked: (r) => setState(() => _range = r),
                   ),
                   SizedBox(
                     width: 240,
