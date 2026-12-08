@@ -18,6 +18,18 @@ const String defaultApiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://localhost:3000',
 );
 
+/// Where the back office finds the server. A build that names API_BASE_URL
+/// uses it. On the web the back office is served by the same nginx that
+/// forwards /v1 to the server, so it uses the page's own origin.
+String backofficeApiBaseUrl({
+  required bool isWeb,
+  required Uri pageUri,
+  bool hasDefine = const bool.hasEnvironment('API_BASE_URL'),
+}) {
+  if (hasDefine || !isWeb) return defaultApiBaseUrl;
+  return pageUri.origin;
+}
+
 final serverBaseUrlProvider = NotifierProvider<ServerBaseUrlNotifier, String>(
   ServerBaseUrlNotifier.new,
 );
