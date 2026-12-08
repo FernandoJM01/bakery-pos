@@ -32,7 +32,7 @@ void main() {
     test('falls back to default values for empty or null JSON', () {
       final restored = AppearanceSettings.fromJson({});
       expect(restored.themeMode, AppThemeMode.espresso);
-      expect(restored.accentColor, AppAccentColor.amber);
+      expect(restored.accentColor, AppAccentColor.terracotta);
       expect(restored.textScale, AppTextScale.normal);
       expect(restored.buttonStyle, ProductButtonStyle.photoAndName);
     });
@@ -107,23 +107,8 @@ void main() {
       // Title
       expect(find.text('Ajustes · Apariencia'), findsOneWidget);
 
-      // 4 Theme options
-      final themeKeys = [
-        'theme-option-espresso',
-        'theme-option-crema',
-        'theme-option-high-contrast',
-        'theme-option-system',
-      ];
-      for (final key in themeKeys) {
-        final finder = find.byKey(Key(key));
-        expect(finder, findsOneWidget);
-        final size = tester.getSize(finder);
-        expect(
-          size.height,
-          greaterThanOrEqualTo(AppDimensions.preferredTouchTarget),
-          reason: '$key must have height >= 56 dp',
-        );
-      }
+      // Everything is Claro: no theme picker any more.
+      expect(find.byKey(const Key('theme-option-espresso')), findsNothing);
 
       // 5 Accent options
       final accentKeys = [
@@ -185,7 +170,7 @@ void main() {
     });
 
     testWidgets(
-      'switching theme, accent, scale, and style updates state immediately and invokes save',
+      'switching accent, scale, and style updates state immediately and invokes save',
       (tester) async {
         tester.view.physicalSize = const Size(1280, 800);
         tester.view.devicePixelRatio = 1.0;
@@ -201,12 +186,6 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-
-        // 1. Switch theme to Crema
-        await tester.tap(find.byKey(const Key('theme-option-crema')));
-        await tester.pumpAndSettle();
-
-        expect(lastSaved?.themeMode, AppThemeMode.crema);
 
         // 2. Switch accent to Mint
         await tester.tap(find.byKey(const Key('accent-option-mint')));
@@ -253,11 +232,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Verify Crema is selected
+        // The saved accent is the one selected
         expect(
           find.descendant(
-            of: find.byKey(const Key('theme-option-crema')),
-            matching: find.byIcon(Icons.check_circle_rounded),
+            of: find.byKey(const Key('accent-option-terracotta')),
+            matching: find.byIcon(Icons.check_rounded),
           ),
           findsOneWidget,
         );
