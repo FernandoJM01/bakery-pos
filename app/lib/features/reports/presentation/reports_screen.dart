@@ -87,6 +87,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           title: Text(l10n.navReports),
           bottom: TabBar(
             isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
               Tab(key: const Key('tab-dashboard'), text: l10n.reportsDashboard),
               Tab(key: const Key('tab-sales'), text: l10n.reportsSales),

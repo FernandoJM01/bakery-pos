@@ -244,7 +244,9 @@ class AppTheme {
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
-        tabAlignment: TabAlignment.start,
+        // No tabAlignment here: TabAlignment.start is only valid for
+        // scrollable tab bars and throws on the fixed ones (Producción,
+        // Horno, Inventario). Scrollable bars set it themselves.
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: BoColors.surface,
