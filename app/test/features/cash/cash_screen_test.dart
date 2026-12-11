@@ -115,6 +115,45 @@ void main() {
     await finish(t);
   });
 
+  testWidgets('the float can be counted with + and −, and typed', (t) async {
+    await pumpCash(t, sessionOf(cashier, cashierPerms));
+    // Two $200 bills with +, one too many, then − takes it back.
+    for (var i = 0; i < 3; i++) {
+      await t.ensureVisible(find.byKey(const Key('count-plus-20000')));
+      await t.tap(find.byKey(const Key('count-plus-20000')));
+      await t.pump();
+    }
+    await t.tap(find.byKey(const Key('count-minus-20000')));
+    await t.pump();
+    expect(
+      t.widget<Text>(find.byKey(const Key('count-subtotal-20000'))).data,
+      r'$400.00',
+    );
+    // Ten $10 coins typed.
+    await t.ensureVisible(find.byKey(const Key('count-1000')));
+    await t.enterText(find.byKey(const Key('count-1000')), '10');
+    await t.pump();
+    expect(find.text(r'Total: $500.00'), findsOneWidget);
+    // Limpiar empties it; − is off at zero.
+    await t.ensureVisible(find.byKey(const Key('count-clear')));
+    await t.tap(find.byKey(const Key('count-clear')));
+    await t.pump();
+    expect(find.text(r'Total: $0.00'), findsOneWidget);
+    expect(
+      t
+          .widget<IconButton>(find.byKey(const Key('count-minus-20000')))
+          .onPressed,
+      isNull,
+    );
+    await t.ensureVisible(find.byKey(const Key('count-plus-50000')));
+    await t.tap(find.byKey(const Key('count-plus-50000')));
+    await t.pump();
+    await tapKey(t, 'count-submit');
+    final shift = await t.runAsync(() => db.select(db.localShifts).getSingle());
+    expect(shift!.floatCents, 50000);
+    await finish(t);
+  });
+
   testWidgets('E4: a cashier\'s movement asks for a manager; refused without', (
     t,
   ) async {

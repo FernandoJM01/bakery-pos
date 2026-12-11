@@ -1896,5 +1896,8 @@
   "navGroupGeneral": "General",
   "navGroupOperations": "Operación",
   "navGroupCatalog": "Catálogo",
-  "navGroupAdmin": "Administración"
+  "navGroupAdmin": "Administración",
+  "cashCountBills": "Billetes",
+  "cashCountCoins": "Monedas",
+  "cashCountClear": "Limpiar"
 }
