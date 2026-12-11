@@ -447,7 +447,7 @@ class _FreshDayOldSwitch extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
-        width: 380,
+        constraints: const BoxConstraints(maxWidth: 380),
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: const Color(0xFFECE9E4),
@@ -466,10 +466,13 @@ class _FreshDayOldSwitch extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    l10n.gridDayOld,
-                    style: label.copyWith(
-                      color: dayOld ? _DayOld.ink : const Color(0xFF6B655E),
+                  Flexible(
+                    child: Text(
+                      l10n.gridDayOld,
+                      overflow: TextOverflow.ellipsis,
+                      style: label.copyWith(
+                        color: dayOld ? _DayOld.ink : const Color(0xFF6B655E),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
