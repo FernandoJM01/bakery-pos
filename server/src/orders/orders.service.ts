@@ -120,6 +120,10 @@ export function formatTicket(t: TicketRow, balanceCents: number) {
   };
 }
 
+/** Letters folded for customer search, one for one. */
+const ACCENTED = 'áàäâéèëêíìïîóòöôúùüûñ';
+const PLAIN = 'aaaaeeeeiiiioooouuuun';
+
 /** Customers, orders and their tickets (M6 brief 4). */
 @Injectable()
 export class OrdersService
@@ -216,15 +220,22 @@ export class OrdersService
 
   async listCustomers(q?: string) {
     const text = q?.trim();
+    // Accents and case don't matter: "perez" finds "Peréz", so a cashier
+    // finds the customer instead of creating them twice.
+    const ids = text
+      ? (
+          await this.prisma.$queryRaw<{ id: string }[]>`
+            SELECT id FROM customer
+            WHERE translate(lower(name), ${ACCENTED}, ${PLAIN})
+                    LIKE '%' || translate(lower(${text}), ${ACCENTED}, ${PLAIN}) || '%'
+               OR (${text.replace(/\s/g, '')} <> ''
+                   AND replace(coalesce(phone, ''), ' ', '')
+                     LIKE '%' || ${text.replace(/\s/g, '')} || '%')
+            LIMIT 100`
+        ).map((r) => r.id)
+      : null;
     const rows = await this.prisma.customer.findMany({
-      where: text
-        ? {
-            OR: [
-              { name: { contains: text, mode: 'insensitive' } },
-              { phone: { contains: text.replace(/\s/g, '') } },
-            ],
-          }
-        : {},
+      where: ids ? { id: { in: ids } } : {},
       orderBy: { name: 'asc' },
       take: 100,
     });

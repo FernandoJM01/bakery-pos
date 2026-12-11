@@ -170,6 +170,7 @@ void main() {
     });
 
     testWidgets('renders staff tiles and selects staff member', (tester) async {
+      tillScreen(tester);
       await tester.pumpWidget(
         createTillLoginTestWidget(
           database: db,
@@ -208,6 +209,7 @@ void main() {
     testWidgets('keypad updates dots and enforces explicit confirm button', (
       tester,
     ) async {
+      tillScreen(tester);
       await tester.pumpWidget(
         createTillLoginTestWidget(
           database: db,
@@ -266,6 +268,7 @@ void main() {
     testWidgets('shows Spanish error for invalid PIN and clears PIN', (
       tester,
     ) async {
+      tillScreen(tester);
       await tester.pumpWidget(
         createTillLoginTestWidget(
           database: db,
@@ -293,6 +296,7 @@ void main() {
     testWidgets('shows Spanish error with time when account is locked', (
       tester,
     ) async {
+      tillScreen(tester);
       // Record lockout in DB
       await db.recordFailedPinAttempt(
         '0192e2b0-0020-7000-8000-000000000020',
@@ -330,6 +334,7 @@ void main() {
     });
 
     testWidgets('successful login navigates to till home', (tester) async {
+      tillScreen(tester);
       await tester.pumpWidget(
         createTillLoginTestWidget(
           database: db,
@@ -357,6 +362,7 @@ void main() {
     testWidgets('shows loginOfflineSession banner when session is offline', (
       tester,
     ) async {
+      tillScreen(tester);
       final offlineDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
         ..interceptors.add(
           InterceptorsWrapper(
@@ -402,4 +408,12 @@ void main() {
       offlineAuth.dispose();
     });
   });
+}
+
+/// The till is a 10-inch landscape tablet: 1280 x 800.
+void tillScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1280, 800);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
 }

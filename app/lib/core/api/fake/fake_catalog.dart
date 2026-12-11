@@ -149,6 +149,24 @@ class FakeCatalog {
     ..remove('changeSeq')
     ..remove('deletedAt');
 
+  /// Order lines with their names; a variant this fake doesn't know (the
+  /// till's own catalog in tests) keeps a placeholder name.
+  List<Map<String, dynamic>> _orderLines(List lines) => [
+    for (final l in lines.cast<Map>())
+      <String, dynamic>{
+        ...Map<String, dynamic>.from(l),
+        'productName':
+            _find(
+              products,
+              (_find(variants, l['variantId'] as String)?['productId']
+                      as String?) ??
+                  '',
+            )?['name'] ??
+            'Producto',
+        'variantName': 'Pieza',
+      },
+  ];
+
   Map<String, dynamic>? _find(List<Map<String, dynamic>> list, String id) {
     for (final r in list) {
       if (r['id'] == id) return r;
@@ -581,23 +599,53 @@ class FakeCatalog {
           'totals': _salesTotals(salesReport[group] ?? const []),
         });
       case ('GET', ['customers']):
-        final q = (query['q']?.toString() ?? '').toLowerCase();
+        // Like the server: accents and case don't matter (M25).
+        String fold(String x) {
+          const from = 'áàäâéèëêíìïîóòöôúùüûñ';
+          const to = 'aaaaeeeeiiiioooouuuun';
+          final low = x.toLowerCase();
+          return String.fromCharCodes([
+            for (final r in low.runes)
+              from.contains(String.fromCharCode(r))
+                  ? to.codeUnitAt(from.indexOf(String.fromCharCode(r)))
+                  : r,
+          ]);
+        }
+        final q = fold(query['q']?.toString() ?? '');
         return _ok({
           'items': [
             for (final c in customers)
               if (q.isEmpty ||
-                  (c['name'] as String).toLowerCase().contains(q) ||
+                  fold(c['name'] as String).contains(q) ||
                   ((c['phone'] as String?) ?? '').contains(q))
                 c,
           ],
         });
+      case ('PATCH', ['customers', final id]):
+        final c = customers.where((x) => x['id'] == id).firstOrNull;
+        if (c == null) return _err(404, 'NOT_FOUND', 'Customer not found');
+        c.addAll(Map<String, dynamic>.from(body as Map));
+        for (final o in customerOrders) {
+          if (o['customerId'] == id) o['customerName'] = c['name'];
+        }
+        return _ok(c);
+      case ('GET', ['orders', final id]) when id != 'tickets':
+        final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
+        if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');
+        return _ok(o);
+      case ('PUT', ['orders', final id]):
+        final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
+        if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');
+        final b = Map<String, dynamic>.from(body as Map);
+        o.addAll({...b, 'lines': _orderLines(b['lines'] as List)});
+        return _ok(o);
       case ('POST', ['customers']):
         final c = {
           'id': _id('c0'),
           'name': (body as Map)['name'],
           'phone': body['phone'],
-          'rfc': null,
-          'notes': null,
+          'rfc': body['rfc'],
+          'notes': body['notes'],
           'isActive': true,
           'balanceCents': 0,
         };
@@ -627,18 +675,7 @@ class FakeCatalog {
           'note': null,
           'skips': <Object>[],
           ...b,
-          'lines': [
-            for (final l in (b['lines'] as List).cast<Map>())
-              <String, dynamic>{
-                ...Map<String, dynamic>.from(l),
-                'productName': _find(
-                  products,
-                  _find(variants, l['variantId'] as String)!['productId']
-                      as String,
-                )!['name'],
-                'variantName': 'Pieza',
-              },
-          ],
+          'lines': _orderLines(b['lines'] as List),
         };
         customerOrders.add(o);
         return _ok(o, 201);

@@ -118,3 +118,14 @@ final enrolledBranchNameProvider = FutureProvider<String?>((ref) async {
   final storage = ref.watch(secureStorageProvider);
   return storage.getEnrolledBranchName();
 });
+
+/// The enrolled branch's id, for orders taken at this till (M25).
+final enrolledBranchIdProvider = FutureProvider<String?>((ref) async {
+  final json = await ref.watch(secureStorageProvider).getEnrolledBranch();
+  if (json == null || json.isEmpty) return null;
+  try {
+    return (jsonDecode(json) as Map<String, dynamic>)['id'] as String?;
+  } on FormatException {
+    return null;
+  }
+});

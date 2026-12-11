@@ -120,6 +120,35 @@ class OrdersRepository {
     ];
   }
 
+  /// Every pulled ticket from yesterday on, by day and time, with this
+  /// till's unsynced hand-overs and payments applied (M25 Pedidos list).
+  Future<List<TillTicket>> upcoming(DateTime now) async {
+    final yesterday = localDayOf(now.subtract(const Duration(days: 1)));
+    final rows =
+        await (_db.select(_db.localOrderTickets)
+              ..where(
+                (t) =>
+                    t.dueDate.isBiggerOrEqualValue(yesterday) &
+                    t.status.isIn(const ['PENDING', 'PICKED_UP']),
+              )
+              ..orderBy([
+                (t) => OrderingTerm(expression: t.dueDate),
+                (t) => OrderingTerm(expression: t.pickupTime),
+                (t) => OrderingTerm(expression: t.customerName),
+              ]))
+            .get();
+    final u = await _unsynced();
+    return [
+      for (final r in rows)
+        TillTicket(
+          row: r,
+          lines: (jsonDecode(r.linesJson) as List).cast<Map<String, dynamic>>(),
+          pickedUpHere: u.picked.contains(r.id),
+          balanceCents: r.balanceCents + (u.moved[r.customerId] ?? 0),
+        ),
+    ];
+  }
+
   /// Totals per product for today's orders, for the baker (M7.4).
   Future<Map<String, ({String name, int quantity})>> todayTotals(
     DateTime now,
@@ -233,6 +262,13 @@ final ordersRepositoryProvider = Provider<OrdersRepository>(
 /// invalidates this.
 final todayTicketsProvider = FutureProvider<List<TillTicket>>(
   (ref) => ref.watch(ordersRepositoryProvider).today(DateTime.now()),
+);
+
+/// The Pedidos list: yesterday's leftovers, today and the days ahead.
+final upcomingTicketsProvider = FutureProvider<List<TillTicket>>(
+  (ref) => ref
+      .watch(ordersRepositoryProvider)
+      .upcoming(ref.watch(saleClockProvider)()),
 );
 
 /// Today's totals per product from the order tickets, for the baker.

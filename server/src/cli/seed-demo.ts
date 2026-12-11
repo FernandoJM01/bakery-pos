@@ -13,7 +13,8 @@
  * database already has sales or products, so it never mixes with real data.
  * Photos are optional: files named after each product's `photo` key
  * (concha-vainilla.jpg, bolillo.png, ...) in the folder given;
- * `--photos-only` adds them later to example products that have none.
+ * `--photos-only` adds them later to example products and flavors that have
+ * none.
  * `--refresh-catalog` updates an older example catalog in place (conchas as
  * one product with flavors, drinks hidden, newer products added).
  */
@@ -800,6 +801,23 @@ async function photosOnly(dir: string) {
         data: { photoId },
       });
       added++;
+    }
+    // A flavor or filling with its own photo key and no photo yet.
+    for (const p of PRODUCTS) {
+      for (const v of p.variants) {
+        if (!v.photo) continue;
+        const variant = await prisma.productVariant.findFirst({
+          where: { name: v.name, photoId: null, product: { name: p.name } },
+        });
+        if (!variant) continue;
+        const photoId = await uploadPhoto(photos, user, dir, v.photo);
+        if (!photoId) continue;
+        await prisma.productVariant.update({
+          where: { id: variant.id },
+          data: { photoId },
+        });
+        added++;
+      }
     }
     console.log(`Photos added: ${added}.`);
   } finally {

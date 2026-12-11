@@ -50,6 +50,32 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets('the new customer form checks the RFC and keeps notes', (
+    t,
+  ) async {
+    await pump(t);
+    await t.tap(find.byKey(const Key('customer-new')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('customer-name')), 'Cafetería Sol');
+    await t.enterText(find.byKey(const Key('customer-rfc')), 'nope');
+    await t.tap(find.byKey(const Key('customer-save')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('customer-error')), findsOneWidget);
+    expect(fake.catalog.customers, isEmpty);
+
+    await t.enterText(find.byKey(const Key('customer-rfc')), 'cso010101ab1');
+    await t.enterText(
+      find.byKey(const Key('customer-notes')),
+      'Recoge los sábados',
+    );
+    await t.tap(find.byKey(const Key('customer-save')));
+    await t.pumpAndSettle();
+    final c = fake.catalog.customers.single;
+    expect(c['rfc'], 'CSO010101AB1');
+    expect(c['notes'], 'Recoge los sábados');
+    expect(find.byKey(const Key('customer-dialog')), findsNothing);
+  });
+
   testWidgets('a manager adds a customer and 30 bolillos Monday to Friday', (
     t,
   ) async {
@@ -66,6 +92,17 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('order-new')));
     await t.pumpAndSettle();
+    expect(find.byKey(const Key('slot-07:30')), findsOneWidget);
+    await t.scrollUntilVisible(
+      find.byKey(const Key('order-qty-v1')),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await t.enterText(find.byKey(const Key('order-qty-v1')), '30');
     await t.tap(find.byKey(const Key('order-save')));
     await t.pumpAndSettle();
@@ -82,5 +119,32 @@ void main() {
     await t.pumpAndSettle();
     expect(order['status'], 'ENDED');
     expect(find.text('L M M J V a las 07:30 · Terminado'), findsOneWidget);
+  });
+
+  testWidgets('M25: a misspelled customer name is fixed from the admin', (
+    t,
+  ) async {
+    fake.catalog.customers.add({
+      'id': 'c1',
+      'name': 'Fonda Marry',
+      'phone': '5512345678',
+      'rfc': null,
+      'notes': null,
+      'isActive': true,
+      'balanceCents': 0,
+    });
+    await pump(t);
+    await t.tap(find.text('Fonda Marry'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('customer-edit')));
+    await t.pumpAndSettle();
+    expect(find.text('Editar cliente'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('customer-name')), 'Fonda Mary');
+    await t.pump();
+    expect(find.textContaining('Fonda Marry'), findsWidgets);
+    await t.tap(find.byKey(const Key('customer-save')));
+    await t.pumpAndSettle();
+    expect(fake.catalog.customers.single['name'], 'Fonda Mary');
+    expect(find.text('Fonda Mary'), findsWidgets);
   });
 }

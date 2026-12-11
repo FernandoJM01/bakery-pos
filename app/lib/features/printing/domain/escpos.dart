@@ -12,7 +12,7 @@ class PrintLine {
     this.bold = false,
     this.center = false,
     this.large = false,
-  });
+  }) : barcode = null;
 
   /// A full-width dashed rule.
   const PrintLine.rule()
@@ -20,16 +20,32 @@ class PrintLine {
       right = null,
       bold = false,
       center = false,
-      large = false;
+      large = false,
+      barcode = null;
+
+  /// A centred CODE128 barcode of [data] with the text under it.
+  const PrintLine.barcode(String data)
+    : left = '',
+      right = null,
+      bold = false,
+      center = true,
+      large = false,
+      barcode = data;
 
   final String left;
   final String? right;
   final bool bold;
   final bool center;
   final bool large;
+  final String? barcode;
 
   bool get isRule =>
-      left.isEmpty && right == null && !bold && !center && !large;
+      barcode == null &&
+      left.isEmpty &&
+      right == null &&
+      !bold &&
+      !center &&
+      !large;
 }
 
 /// ESC/POS commands for the 80 mm network printer (M4 brief 2).
@@ -50,6 +66,17 @@ class EscPos {
   static List<int> _align(bool center) => [0x1B, 0x61, center ? 1 : 0];
   static List<int> _bold(bool on) => [0x1B, 0x45, on ? 1 : 0];
   static List<int> _size(bool large) => [0x1D, 0x21, large ? 0x11 : 0];
+
+  /// GS k, CODE128 set B: height 64 dots, module 2, text below.
+  static List<int> barcode128(String data) {
+    final body = [0x7B, 0x42, ...encode(data)];
+    return [
+      0x1D, 0x68, 64, // height
+      0x1D, 0x77, 2, // module width
+      0x1D, 0x48, 2, // text below
+      0x1D, 0x6B, 73, body.length, ...body,
+    ];
+  }
 
   /// Latin-1 covers Spanish; anything else prints as `?`.
   static List<int> encode(String s) => latin1.encode(
@@ -91,6 +118,12 @@ class EscPos {
         ..add(_align(l.center))
         ..add(_bold(l.bold))
         ..add(_size(l.large));
+      if (l.barcode != null) {
+        b
+          ..add(barcode128(l.barcode!))
+          ..addByte(0x0A);
+        continue;
+      }
       final columns = l.large ? receiptColumns ~/ 2 : receiptColumns;
       final text = l.isRule
           ? ['-' * receiptColumns]

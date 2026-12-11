@@ -7151,6 +7151,786 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{day} · {amount}'**
   String tuDayDiff(String day, String amount);
+
+  /// No description provided for @ordersNewCustomerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para apartados, pedidos y saldo a favor.'**
+  String get ordersNewCustomerHint;
+
+  /// No description provided for @ordersCustomerNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre *'**
+  String get ordersCustomerNameLabel;
+
+  /// No description provided for @ordersCustomerNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre o negocio, por ejemplo Fonda Mary'**
+  String get ordersCustomerNameHint;
+
+  /// No description provided for @ordersCustomerPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get ordersCustomerPhoneLabel;
+
+  /// No description provided for @ordersCustomerPhoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'55 1234 5678'**
+  String get ordersCustomerPhoneHint;
+
+  /// No description provided for @ordersCustomerRfcLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'RFC (para factura)'**
+  String get ordersCustomerRfcLabel;
+
+  /// No description provided for @ordersCustomerRfcHint.
+  ///
+  /// In es, this message translates to:
+  /// **'XAXX010101000'**
+  String get ordersCustomerRfcHint;
+
+  /// No description provided for @ordersCustomerNotesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas'**
+  String get ordersCustomerNotesLabel;
+
+  /// No description provided for @ordersCustomerNotesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: recoge los sábados, sin azúcar'**
+  String get ordersCustomerNotesHint;
+
+  /// No description provided for @ordersPhoneInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El teléfono debe tener de 7 a 20 dígitos'**
+  String get ordersPhoneInvalid;
+
+  /// No description provided for @ordersRfcInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el RFC: 12 o 13 caracteres, por ejemplo XAXX010101000'**
+  String get ordersRfcInvalid;
+
+  /// No description provided for @ordersCreateCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cliente'**
+  String get ordersCreateCustomer;
+
+  /// No description provided for @loginWhoIsServing.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién atiende?'**
+  String get loginWhoIsServing;
+
+  /// No description provided for @loginTapNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca tu nombre y escribe tu PIN'**
+  String get loginTapNameHint;
+
+  /// No description provided for @loginPinFor.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN de'**
+  String get loginPinFor;
+
+  /// No description provided for @loginRefreshStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar personal'**
+  String get loginRefreshStaff;
+
+  /// No description provided for @loginFreshBaked.
+  ///
+  /// In es, this message translates to:
+  /// **'Recién horneado: {product}'**
+  String loginFreshBaked(String product);
+
+  /// No description provided for @gridFresh.
+  ///
+  /// In es, this message translates to:
+  /// **'Frescos'**
+  String get gridFresh;
+
+  /// No description provided for @gridDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'Día anterior'**
+  String get gridDayOld;
+
+  /// No description provided for @gridDayOldBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo productos con piezas del día anterior. El precio ya trae el descuento.'**
+  String get gridDayOldBanner;
+
+  /// No description provided for @gridDayOldLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {count}'**
+  String gridDayOldLeft(int count);
+
+  /// No description provided for @saleQtyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuántas piezas de {name}?'**
+  String saleQtyTitle(String name);
+
+  /// No description provided for @saleQtyTitleDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuántas piezas de {name} del día anterior?'**
+  String saleQtyTitleDayOld(String name);
+
+  /// No description provided for @saleQtyBackspace.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar último número'**
+  String get saleQtyBackspace;
+
+  /// No description provided for @receiptRfc.
+  ///
+  /// In es, this message translates to:
+  /// **'RFC: {rfc}'**
+  String receiptRfc(String rfc);
+
+  /// No description provided for @receiptPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tel. {phone}'**
+  String receiptPhone(String phone);
+
+  /// No description provided for @receiptLineQty.
+  ///
+  /// In es, this message translates to:
+  /// **'{quantity} x {name}'**
+  String receiptLineQty(int quantity, String name);
+
+  /// No description provided for @receiptUnitPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'   @ {price} c/u'**
+  String receiptUnitPrice(String price);
+
+  /// No description provided for @receiptUnitDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'   @ {price} c/u · Día anterior (antes {full})'**
+  String receiptUnitDayOld(String price, String full);
+
+  /// No description provided for @receiptItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículos: {count}'**
+  String receiptItems(int count);
+
+  /// No description provided for @receiptCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get receiptCash;
+
+  /// No description provided for @receiptThanks.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Gracias por su compra!'**
+  String get receiptThanks;
+
+  /// No description provided for @receiptPrinting.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimiendo ticket…'**
+  String get receiptPrinting;
+
+  /// No description provided for @receiptPrinted.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket impreso'**
+  String get receiptPrinted;
+
+  /// No description provided for @receiptNoPrinter.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin impresora configurada'**
+  String get receiptNoPrinter;
+
+  /// No description provided for @receiptTotalLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Total {total}'**
+  String receiptTotalLabel(String total);
+
+  /// No description provided for @receiptChangeToGive.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio a entregar'**
+  String get receiptChangeToGive;
+
+  /// No description provided for @receiptCashReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibido en efectivo: {amount}'**
+  String receiptCashReceived(String amount);
+
+  /// No description provided for @receiptNewSaleIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva venta ({seconds} s)'**
+  String receiptNewSaleIn(int seconds);
+
+  /// No description provided for @receiptStay.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedarme en esta pantalla'**
+  String get receiptStay;
+
+  /// No description provided for @cashCountBills.
+  ///
+  /// In es, this message translates to:
+  /// **'Billetes'**
+  String get cashCountBills;
+
+  /// No description provided for @cashCountCoins.
+  ///
+  /// In es, this message translates to:
+  /// **'Monedas'**
+  String get cashCountCoins;
+
+  /// No description provided for @cashCountClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get cashCountClear;
+
+  /// No description provided for @pdTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos'**
+  String get pdTitle;
+
+  /// No description provided for @pdToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy · {count}'**
+  String pdToday(String count);
+
+  /// No description provided for @pdTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana · {count}'**
+  String pdTomorrow(String count);
+
+  /// No description provided for @pdLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos · {count}'**
+  String pdLater(String count);
+
+  /// No description provided for @pdCustomers.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes'**
+  String get pdCustomers;
+
+  /// No description provided for @pdNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo pedido'**
+  String get pdNew;
+
+  /// No description provided for @pdSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente, teléfono o producto'**
+  String get pdSearch;
+
+  /// No description provided for @pdLate.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrasado'**
+  String get pdLate;
+
+  /// No description provided for @pdLateCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrasados · {count}'**
+  String pdLateCount(String count);
+
+  /// No description provided for @pdPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Por entregar'**
+  String get pdPending;
+
+  /// No description provided for @pdPendingCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Por entregar · {count}'**
+  String pdPendingCount(String count);
+
+  /// No description provided for @pdDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado'**
+  String get pdDone;
+
+  /// No description provided for @pdDoneCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregados · {count}'**
+  String pdDoneCount(String count);
+
+  /// No description provided for @pdNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay pedidos para este día'**
+  String get pdNothing;
+
+  /// No description provided for @pdNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún pedido coincide con la búsqueda'**
+  String get pdNoMatch;
+
+  /// No description provided for @pdPickOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un pedido para ver el detalle'**
+  String get pdPickOne;
+
+  /// No description provided for @pdDayTime.
+  ///
+  /// In es, this message translates to:
+  /// **'{day} · {time}'**
+  String pdDayTime(String day, String time);
+
+  /// No description provided for @pdDayToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get pdDayToday;
+
+  /// No description provided for @pdDayTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana'**
+  String get pdDayTomorrow;
+
+  /// No description provided for @pdDayYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get pdDayYesterday;
+
+  /// No description provided for @pdBalanceFavor.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo a favor'**
+  String get pdBalanceFavor;
+
+  /// No description provided for @pdToCollect.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cobrar'**
+  String get pdToCollect;
+
+  /// No description provided for @pdTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get pdTotal;
+
+  /// No description provided for @pdPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado'**
+  String get pdPaid;
+
+  /// No description provided for @pdOwes.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe {amount}'**
+  String pdOwes(String amount);
+
+  /// No description provided for @pdFavor.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo a favor {amount}'**
+  String pdFavor(String amount);
+
+  /// No description provided for @pdHandOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregar'**
+  String get pdHandOver;
+
+  /// No description provided for @pdCollectAndHandOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar {amount} y entregar'**
+  String pdCollectAndHandOver(String amount);
+
+  /// No description provided for @pdEditOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar pedido'**
+  String get pdEditOrder;
+
+  /// No description provided for @pdEditCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get pdEditCustomer;
+
+  /// No description provided for @pdNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota: {note}'**
+  String pdNote(String note);
+
+  /// No description provided for @pdOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Una vez'**
+  String get pdOnce;
+
+  /// No description provided for @pdWeekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada semana · {days}'**
+  String pdWeekly(String days);
+
+  /// No description provided for @pdWho.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Para quién es el pedido?'**
+  String get pdWho;
+
+  /// No description provided for @pdNewCustomerNamed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente nuevo “{name}”'**
+  String pdNewCustomerNamed(String name);
+
+  /// No description provided for @pdWhoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca por nombre o teléfono; no importan los acentos. Así no se crea el mismo cliente dos veces.'**
+  String get pdWhoHint;
+
+  /// No description provided for @pdTypeToSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos 2 letras'**
+  String get pdTypeToSearch;
+
+  /// No description provided for @pdCustomerActions.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué hacemos con {name}?'**
+  String pdCustomerActions(String name);
+
+  /// No description provided for @pdEditCustomerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar cliente'**
+  String get pdEditCustomerTitle;
+
+  /// No description provided for @pdSaveChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get pdSaveChanges;
+
+  /// No description provided for @pdWasNamed.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes: “{name}”. Se corrige en sus pedidos y comprobantes nuevos.'**
+  String pdWasNamed(String name);
+
+  /// No description provided for @pdEditAudit.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda en Auditoría quién lo cambió. El saldo y el historial no cambian.'**
+  String get pdEditAudit;
+
+  /// No description provided for @pdStep1.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso 1 de 2 · Productos'**
+  String get pdStep1;
+
+  /// No description provided for @pdStep2.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso 2 de 2 · Cuándo y anticipo'**
+  String get pdStep2;
+
+  /// No description provided for @pdEditing.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar pedido'**
+  String get pdEditing;
+
+  /// No description provided for @pdNoChargeNow.
+  ///
+  /// In es, this message translates to:
+  /// **'No se cobra ahora; solo el anticipo, si lo hay'**
+  String get pdNoChargeNow;
+
+  /// No description provided for @pdCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get pdCancel;
+
+  /// No description provided for @pdBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get pdBack;
+
+  /// No description provided for @pdCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get pdCustomer;
+
+  /// No description provided for @pdChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get pdChange;
+
+  /// No description provided for @pdPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido · {count} piezas'**
+  String pdPieces(String count);
+
+  /// No description provided for @pdEmptyOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca los productos para agregarlos al pedido'**
+  String get pdEmptyOrder;
+
+  /// No description provided for @pdAddNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota para el pedido (dedicatoria, sin azúcar…)'**
+  String get pdAddNote;
+
+  /// No description provided for @pdNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente: fecha y hora'**
+  String get pdNext;
+
+  /// No description provided for @pdRepeats.
+  ///
+  /// In es, this message translates to:
+  /// **'Se repite'**
+  String get pdRepeats;
+
+  /// No description provided for @pdDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día'**
+  String get pdDay;
+
+  /// No description provided for @pdWeekdays.
+  ///
+  /// In es, this message translates to:
+  /// **'Días'**
+  String get pdWeekdays;
+
+  /// No description provided for @pdStartsDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Empieza'**
+  String get pdStartsDay;
+
+  /// No description provided for @pdTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de recoger'**
+  String get pdTime;
+
+  /// No description provided for @pdOtherTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra hora…'**
+  String get pdOtherTime;
+
+  /// No description provided for @pdOtherDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra fecha'**
+  String get pdOtherDate;
+
+  /// No description provided for @pdAdvance.
+  ///
+  /// In es, this message translates to:
+  /// **'Anticipo'**
+  String get pdAdvance;
+
+  /// No description provided for @pdNoAdvance.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin anticipo'**
+  String get pdNoAdvance;
+
+  /// No description provided for @pdHalf.
+  ///
+  /// In es, this message translates to:
+  /// **'50% · {amount}'**
+  String pdHalf(String amount);
+
+  /// No description provided for @pdAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo · {amount}'**
+  String pdAll(String amount);
+
+  /// No description provided for @pdOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get pdOther;
+
+  /// No description provided for @pdAdvanceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'± \$10 por toque, o escribe la cantidad'**
+  String get pdAdvanceHint;
+
+  /// No description provided for @pdMissed.
+  ///
+  /// In es, this message translates to:
+  /// **'Si no viene'**
+  String get pdMissed;
+
+  /// No description provided for @pdMissedCharge.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cobra del saldo'**
+  String get pdMissedCharge;
+
+  /// No description provided for @pdMissedFree.
+  ///
+  /// In es, this message translates to:
+  /// **'No se cobra'**
+  String get pdMissedFree;
+
+  /// No description provided for @pdSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get pdSummary;
+
+  /// No description provided for @pdAdvanceToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Anticipo hoy'**
+  String get pdAdvanceToday;
+
+  /// No description provided for @pdPayOnPickup.
+  ///
+  /// In es, this message translates to:
+  /// **'Paga al recoger'**
+  String get pdPayOnPickup;
+
+  /// No description provided for @pdSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar pedido'**
+  String get pdSave;
+
+  /// No description provided for @pdSaveAndCharge.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar pedido y cobrar {amount}'**
+  String pdSaveAndCharge(String amount);
+
+  /// No description provided for @pdSaveChangesOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios del pedido'**
+  String get pdSaveChangesOrder;
+
+  /// No description provided for @pdSlipHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprime el comprobante y abre el cajón.'**
+  String get pdSlipHint;
+
+  /// No description provided for @pdNeedsServer.
+  ///
+  /// In es, this message translates to:
+  /// **'Se necesita conexión con el servidor para guardar el pedido'**
+  String get pdNeedsServer;
+
+  /// No description provided for @pdSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido guardado para {when}'**
+  String pdSaved(String when);
+
+  /// No description provided for @pdIncomplete.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos un producto, el día y la hora'**
+  String get pdIncomplete;
+
+  /// No description provided for @pdClockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de recoger'**
+  String get pdClockTitle;
+
+  /// No description provided for @pdHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora'**
+  String get pdHour;
+
+  /// No description provided for @pdMinute.
+  ///
+  /// In es, this message translates to:
+  /// **'Minutos'**
+  String get pdMinute;
+
+  /// No description provided for @pdAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar'**
+  String get pdAccept;
+
+  /// No description provided for @pdWhenOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'{day} · {time}'**
+  String pdWhenOnce(String day, String time);
+
+  /// No description provided for @pdWhenWeekly.
+  ///
+  /// In es, this message translates to:
+  /// **'{days} · {time}'**
+  String pdWhenWeekly(String days, String time);
+
+  /// Short weekday names, Monday first, comma separated (M25 day buttons).
+  ///
+  /// In es, this message translates to:
+  /// **'lun,mar,mié,jue,vie,sáb,dom'**
+  String get pdWeekdayShort;
 }
 
 class _AppLocalizationsDelegate
