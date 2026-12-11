@@ -82,7 +82,10 @@ describe('Back office cookie sessions (e2e)', () => {
     await prisma.$disconnect();
   });
 
-  const login = (remember?: boolean, headers: object = CLIENT) =>
+  const login = (
+    remember?: boolean,
+    headers: Record<string, string> = CLIENT,
+  ) =>
     request(server)
       .post('/v1/auth/web/login')
       .set(headers)
