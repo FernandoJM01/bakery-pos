@@ -491,6 +491,8 @@ class FakeCatalog {
           'sku',
           'barcode',
           'priceCents',
+          'costCents',
+          'unitsPerTray',
           'sortOrder',
           'isActive',
         ]) {

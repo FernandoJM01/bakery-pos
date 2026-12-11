@@ -12,7 +12,7 @@ import 'package:bakery_pos/core/api/generated/models/variant.dart';
 import 'package:bakery_pos/core/api/generated/models/variant_create.dart';
 import 'package:bakery_pos/core/money/money.dart';
 import 'package:bakery_pos/core/money/tax_split.dart';
-import 'package:bakery_pos/core/theme/app_dimensions.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/catalog/data/catalog_admin_service.dart';
@@ -125,6 +125,14 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
   final _removed = <Variant>[];
   String? _error;
   bool _saving = false;
+  bool _dirty = false;
+
+  /// Rows whose details (barcode, tray, branch prices) are open. New rows
+  /// start open, since they need filling in.
+  late final _open = <_VariantRow>{
+    for (final r in _rows)
+      if (r.original == null) r,
+  };
 
   @override
   void dispose() {
@@ -178,7 +186,12 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
 
   Future<void> _pickPhoto() async {
     final photo = await ref.read(photoPickerProvider)();
-    if (photo != null) setState(() => _picked = photo);
+    if (photo != null) {
+      setState(() {
+        _picked = photo;
+        _dirty = true;
+      });
+    }
   }
 
   Future<void> _save(List<Branch> branches) async {
@@ -269,6 +282,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
         for (final (i, v) in created.variants.indexed) {
           saved.add((_rows[i], v.id));
         }
+        await _saveCostAndTray(writes, saved);
       } else {
         // New variants first, so the product never drops to zero active ones.
         for (final (i, r) in _rows.indexed) {
@@ -294,6 +308,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
               ),
             );
             saved.add((r, v.id));
+            await _saveCostAndTray(writes, [(r, v.id)]);
           } else {
             await writes.patchVariant(original.id, {
               ...body,
@@ -336,6 +351,19 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     }
   }
 
+  /// Creating a variant takes no cost or tray size; they follow in a patch.
+  Future<void> _saveCostAndTray(
+    CatalogWrites writes,
+    List<(_VariantRow, String)> rows,
+  ) async {
+    for (final (r, id) in rows) {
+      final cost = parseCents(r.cost.text);
+      final tray = int.tryParse(r.tray.text.trim());
+      if (cost == null && tray == null) continue;
+      await writes.patchVariant(id, {'costCents': cost, 'unitsPerTray': tray});
+    }
+  }
+
   String? _priceValidator(
     String? v,
     AppLocalizations l10n, {
@@ -346,54 +374,406 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     return c == null || c <= 0 ? l10n.catalogPriceInvalid : null;
   }
 
-  Widget _photo(AppLocalizations l10n) {
+  // ---- Layout (approved mockup, 11 Dec 2026) -----------------------------
+
+  InputDecoration _dec({String? hint, String? suffix}) => InputDecoration(
+    hintText: hint,
+    suffixText: suffix,
+    isDense: true,
+    filled: true,
+    fillColor: BoColors.surface,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: BoColors.border),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFDDDAD5)),
+    ),
+  );
+
+  /// A label above its field, as in the mockup.
+  Widget _labeled(String label, Widget field) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: BoColors.muted,
+        ),
+      ),
+      const SizedBox(height: 6),
+      field,
+    ],
+  );
+
+  Widget _card({
+    required String title,
+    String? hint,
+    Widget? trailing,
+    required List<Widget> children,
+  }) => Container(
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: BoColors.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: BoColors.border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: BoColors.ink,
+                    ),
+                  ),
+                  if (hint != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      hint,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: BoColors.muted,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+        const SizedBox(height: 16),
+        ...children,
+      ],
+    ),
+  );
+
+  Widget _photoBox(double radius, {IconData empty = Icons.bakery_dining}) {
     final baseUrl = ref.watch(serverBaseUrlProvider);
-    final Widget preview;
+    final Widget image;
     if (_picked != null) {
-      preview = Image.memory(_picked!.bytes, fit: BoxFit.cover);
+      image = Image.memory(_picked!.bytes, fit: BoxFit.cover);
     } else if (_photoId != null) {
-      preview = Image.network(
+      image = Image.network(
         photoUrl(baseUrl, _photoId!),
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => const Icon(Icons.image_not_supported),
+        errorBuilder: (_, _, _) =>
+            const Icon(Icons.image_not_supported, color: BoColors.muted),
       );
     } else {
-      preview = Center(child: Text(l10n.catalogPhotoNone));
+      image = Icon(empty, color: const Color(0xFFB08968));
     }
-    return Row(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: ColoredBox(
+        color: const Color(0xFFF3EBE3),
+        child: SizedBox.expand(child: image),
+      ),
+    );
+  }
+
+  Widget _photoCard(AppLocalizations l10n) {
+    final has = _picked != null || _photoId != null;
+    return _card(
+      title: l10n.catalogPhoto,
       children: [
-        SizedBox(
-          width: 96,
-          height: 96,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-            child: ColoredBox(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              child: preview,
-            ),
-          ),
-        ),
-        const SizedBox(width: AppDimensions.paddingMedium),
-        Flexible(
-          child: Wrap(
-            spacing: AppDimensions.paddingSmall,
-            children: [
-              OutlinedButton.icon(
+        AspectRatio(aspectRatio: 4 / 3, child: _photoBox(10)),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
                 key: const Key('photo-choose-button'),
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(l10n.catalogPhotoChoose),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(44),
+                  foregroundColor: BoColors.ink,
+                  side: const BorderSide(color: Color(0xFFDDDAD5)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                label: Text(
+                  has ? l10n.catalogPhotoChange : l10n.catalogPhotoChoose,
+                ),
                 onPressed: _pickPhoto,
               ),
-              if (_picked != null || _photoId != null)
-                TextButton(
-                  key: const Key('photo-remove-button'),
-                  onPressed: () => setState(() {
-                    _picked = null;
-                    _photoId = null;
-                  }),
-                  child: Text(l10n.catalogPhotoRemove),
+            ),
+            if (has) ...[
+              const SizedBox(width: 8),
+              TextButton(
+                key: const Key('photo-remove-button'),
+                style: TextButton.styleFrom(
+                  foregroundColor: BoColors.danger,
+                  minimumSize: const Size(0, 44),
                 ),
+                onPressed: () => setState(() {
+                  _picked = null;
+                  _photoId = null;
+                  _dirty = true;
+                }),
+                child: Text(l10n.catalogPhotoRemoveShort),
+              ),
             ],
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          l10n.catalogPhotoHint,
+          style: const TextStyle(fontSize: 12.5, color: BoColors.muted),
+        ),
+      ],
+    );
+  }
+
+  /// IVA or IEPS as a row of buttons; the key sits on the whole row.
+  Widget _taxChoice<T>({
+    required Key key,
+    required String label,
+    required List<(T, String)> options,
+    required T value,
+    required ValueChanged<T> onPick,
+    String? error,
+  }) {
+    return _labeled(
+      label,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            key: key,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1EFEC),
+              borderRadius: BorderRadius.circular(8),
+              border: error == null ? null : Border.all(color: BoColors.danger),
+            ),
+            child: Wrap(
+              spacing: 3,
+              runSpacing: 3,
+              children: [
+                for (final (v, text) in options)
+                  _Segment(
+                    text: text,
+                    selected: v == value,
+                    width: options.length <= 3
+                        ? null
+                        : 120, // many rates wrap instead of squeezing
+                    count: options.length,
+                    onTap: () => onPick(v),
+                  ),
+              ],
+            ),
+          ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                error,
+                style: const TextStyle(fontSize: 12, color: BoColors.danger),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _taxCard(
+    AppLocalizations l10n,
+    Iterable<TaxRate> ivas,
+    Iterable<TaxRate> iepss,
+  ) {
+    return _card(
+      title: l10n.catalogTabTaxes,
+      hint: l10n.catalogTaxesHint,
+      children: [
+        _taxChoice<String?>(
+          key: const Key('product-iva-field'),
+          label: l10n.catalogIva,
+          options: [for (final t in ivas) (t.id, t.name)],
+          value: _ivaId,
+          error: _ivaMissing ? l10n.catalogRequired : null,
+          onPick: (v) => setState(() {
+            _ivaId = v;
+            _ivaMissing = false;
+            _dirty = true;
+          }),
+        ),
+        const SizedBox(height: 16),
+        _taxChoice<String?>(
+          key: const Key('product-ieps-field'),
+          label: l10n.catalogIeps,
+          options: [
+            (null, l10n.catalogNoIeps),
+            for (final t in iepss) (t.id, t.name),
+          ],
+          value: _iepsId,
+          onPick: (v) => setState(() {
+            _iepsId = v;
+            _dirty = true;
+          }),
+        ),
+      ],
+    );
+  }
+
+  String _unitLabel(AppLocalizations l10n) => switch (_unit) {
+    ProductUnit.kg => l10n.catalogUnitKg,
+    ProductUnit.package => l10n.catalogUnitPackage,
+    _ => l10n.catalogUnitPiece,
+  };
+
+  Widget _tillPreview(AppLocalizations l10n) {
+    final cents = _rows.isEmpty ? null : parseCents(_rows.first.price.text);
+    final name = _name.text.trim();
+    return _card(
+      title: l10n.catalogTillPreview,
+      children: [
+        Container(
+          key: const Key('product-till-preview'),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: BoColors.border),
+          ),
+          child: Row(
+            children: [
+              SizedBox(width: 56, height: 56, child: _photoBox(8)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name.isEmpty ? l10n.catalogUntitledProduct : name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: BoColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.catalogProductSubtitle(
+                        cents == null ? '—' : formatCents(cents),
+                        _unitLabel(l10n),
+                      ),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: BoColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _generalCard(
+    AppLocalizations l10n,
+    List<dynamic> categories,
+    bool Function(bool, String, String?) usable,
+  ) {
+    final category = _labeled(
+      l10n.catalogProductCategory,
+      DropdownButtonFormField<String>(
+        key: const Key('product-category-field'),
+        isExpanded: true,
+        initialValue: _categoryId,
+        decoration: _dec(),
+        items: [
+          for (final c in categories)
+            if (usable(c.isActive as bool, c.id as String, _categoryId))
+              DropdownMenuItem(
+                value: c.id as String,
+                child: Text(c.name as String),
+              ),
+        ],
+        validator: (v) => v == null ? l10n.catalogRequired : null,
+        onChanged: (v) => setState(() => _categoryId = v),
+      ),
+    );
+    final unit = _labeled(
+      l10n.catalogProductUnit,
+      DropdownButtonFormField<ProductUnit>(
+        key: const Key('product-unit-field'),
+        isExpanded: true,
+        initialValue: _unit,
+        decoration: _dec(),
+        items: [
+          DropdownMenuItem(
+            value: ProductUnit.piece,
+            child: Text(l10n.catalogUnitPiece),
+          ),
+          DropdownMenuItem(
+            value: ProductUnit.kg,
+            child: Text(l10n.catalogUnitKg),
+          ),
+          DropdownMenuItem(
+            value: ProductUnit.package,
+            child: Text(l10n.catalogUnitPackage),
+          ),
+        ],
+        onChanged: (v) => setState(() => _unit = v ?? ProductUnit.piece),
+      ),
+    );
+    return _card(
+      title: l10n.catalogGeneral,
+      children: [
+        _labeled(
+          l10n.catalogProductName,
+          TextFormField(
+            key: const Key('product-name-field'),
+            controller: _name,
+            decoration: _dec(),
+            onChanged: (_) => setState(() {}),
+            validator: (v) =>
+                (v ?? '').trim().isEmpty ? l10n.catalogRequired : null,
+          ),
+        ),
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, c) => c.maxWidth < 420
+              ? Column(children: [category, const SizedBox(height: 16), unit])
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: category),
+                    const SizedBox(width: 16),
+                    Expanded(child: unit),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 16),
+        _labeled(
+          l10n.catalogProductDescription,
+          TextFormField(
+            key: const Key('product-description-field'),
+            controller: _description,
+            minLines: 2,
+            maxLines: 3,
+            decoration: _dec(),
           ),
         ),
       ],
@@ -414,10 +794,14 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => const Icon(Icons.image_not_supported),
           )
-        : const Icon(Icons.add_a_photo_outlined, size: 20);
+        : const Icon(
+            Icons.add_a_photo_outlined,
+            size: 18,
+            color: BoColors.muted,
+          );
     return SizedBox(
-      width: 56,
-      height: 56,
+      width: 44,
+      height: 44,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -425,14 +809,22 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
             child: Tooltip(
               message: l10n.catalogVariantPhoto,
               child: Material(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                color: BoColors.header,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  side: const BorderSide(color: Color(0xFFDDDAD5)),
+                ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   key: Key('variant-photo-$index'),
                   onTap: () async {
                     final photo = await ref.read(photoPickerProvider)();
-                    if (photo != null) setState(() => r.picked = photo);
+                    if (photo != null) {
+                      setState(() {
+                        r.picked = photo;
+                        _dirty = true;
+                      });
+                    }
                   },
                   child: image,
                 ),
@@ -457,10 +849,84 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
                 onPressed: () => setState(() {
                   r.picked = null;
                   r.photoId = null;
+                  _dirty = true;
                 }),
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  static const _colPrice = 104.0;
+  static const _colMargin = 72.0;
+  static const _colActions = 40.0;
+
+  Widget _tableHeader(AppLocalizations l10n) {
+    const style = TextStyle(
+      fontSize: 11.5,
+      fontWeight: FontWeight.w600,
+      color: BoColors.muted,
+      letterSpacing: .4,
+    );
+    return Container(
+      color: BoColors.header,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          const SizedBox(width: 44 + 12),
+          Expanded(
+            flex: 5,
+            child: Text(
+              optionKindLabel(_optionKind, l10n).toUpperCase(),
+              style: style,
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: _colPrice,
+            child: Text(l10n.catalogVariantPrice.toUpperCase(), style: style),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: _colPrice,
+            child: Text(l10n.catalogCostShort.toUpperCase(), style: style),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: _colMargin,
+            child: Text(l10n.catalogMargin.toUpperCase(), style: style),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 6,
+            child: Text(l10n.catalogVariantSku.toUpperCase(), style: style),
+          ),
+          const SizedBox(width: _colActions + 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _marginChip(AppLocalizations l10n, int? baseCents, int? costCents) {
+    if (baseCents == null || costCents == null || baseCents <= 0) {
+      return const Text('—', style: TextStyle(color: BoColors.muted));
+    }
+    final pct = ((baseCents - costCents) * 100 / baseCents).round();
+    final good = pct >= 0;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: good ? BoColors.successBg : BoColors.dangerBg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        l10n.catalogMarginValue('$pct'),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: good ? BoColors.success : BoColors.danger,
+        ),
       ),
     );
   }
@@ -475,102 +941,558 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     final cents = parseCents(r.price.text);
     final split = cents == null ? null : splitTax(cents, ivaBp, iepsBp);
     final index = _rows.indexOf(r);
+    final open = _open.contains(r);
     Widget field(
       TextEditingController c,
-      String label,
       String key, {
       String? Function(String?)? validator,
       bool money = false,
       String? hint,
-    }) => SizedBox(
-      width: 150,
-      child: TextFormField(
-        key: Key('$key-$index'),
-        controller: c,
-        validator: validator,
-        keyboardType: money
-            ? const TextInputType.numberWithOptions(decimal: true)
-            : null,
-        decoration: InputDecoration(labelText: label, hintText: hint),
-        onChanged: money ? (_) => setState(() {}) : null,
+      TextStyle? style,
+    }) => TextFormField(
+      key: Key('$key-$index'),
+      controller: c,
+      validator: validator,
+      style: style,
+      keyboardType: money
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : null,
+      decoration: _dec(hint: hint),
+      onChanged: money ? (_) => setState(() {}) : null,
+    );
+
+    final main = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _variantPhoto(l10n, r, index),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 5,
+            child: field(
+              r.name,
+              'variant-name',
+              hint: optionKindLabel(_optionKind, l10n),
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty ? l10n.catalogRequired : null,
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: _colPrice,
+            child: field(
+              r.price,
+              'variant-price',
+              money: true,
+              hint: '0.00',
+              validator: (v) => _priceValidator(v, l10n),
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: _colPrice,
+            child: field(
+              r.cost,
+              'variant-cost',
+              money: true,
+              hint: '—',
+              validator: (v) => _priceValidator(v, l10n, optional: true),
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: _colMargin,
+            height: 44,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _marginChip(
+                l10n,
+                split?.baseCents,
+                parseCents(r.cost.text),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 6,
+            child: field(
+              r.sku,
+              'variant-sku',
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: _colActions,
+            height: 44,
+            child: IconButton(
+              key: Key('variant-details-$index'),
+              tooltip: l10n.catalogVariantDetails,
+              icon: Icon(open ? Icons.expand_less : Icons.more_horiz),
+              onPressed: () =>
+                  setState(() => open ? _open.remove(r) : _open.add(r)),
+            ),
+          ),
+        ],
       ),
     );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.paddingSmall),
+    final name = r.name.text.trim();
+    final details = Container(
+      padding: const EdgeInsets.fromLTRB(68, 14, 12, 16),
+      decoration: const BoxDecoration(
+        color: Color(0xFFFCFBFA),
+        border: Border(top: BorderSide(color: BoColors.divider)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name.isEmpty
+                      ? l10n.catalogVariantDetailsNew
+                      : l10n.catalogVariantDetailsOf(name),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: BoColors.muted,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                key: Key('variant-remove-$index'),
+                style: TextButton.styleFrom(foregroundColor: BoColors.danger),
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: Text(l10n.catalogRemoveVariant),
+                onPressed: () => setState(() {
+                  _rows.remove(r);
+                  _open.remove(r);
+                  if (r.original != null) _removed.add(r.original!);
+                  _dirty = true;
+                }),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final (label, w) in [
+                (
+                  l10n.catalogVariantBarcode,
+                  field(r.barcode, 'variant-barcode'),
+                ),
+                (l10n.catalogVariantTray, field(r.tray, 'variant-tray')),
+                for (final b in branches)
+                  (
+                    l10n.catalogBranchPrice(b.code),
+                    field(
+                      r.branchPrice(b.id),
+                      'variant-branch-${b.code}',
+                      money: true,
+                      hint: l10n.catalogBranchPriceHint,
+                      validator: (v) =>
+                          _priceValidator(v, l10n, optional: true),
+                    ),
+                  ),
+              ])
+                SizedBox(width: 190, child: _labeled(label, w)),
+            ],
+          ),
+          if (split != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                l10n.catalogTaxSplit(
+                  formatCents(split.baseCents),
+                  formatCents(split.iepsCents),
+                  formatCents(split.ivaCents),
+                ),
+                key: Key('variant-split-$index'),
+                style: const TextStyle(fontSize: 12, color: BoColors.muted),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: BoColors.divider)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [main, if (open) details],
+      ),
+    );
+  }
+
+  Widget _pricesCard(
+    AppLocalizations l10n,
+    List<Branch> branches,
+    int ivaBp,
+    int iepsBp,
+  ) {
+    return _card(
+      title: l10n.catalogPricesTitle,
+      hint: l10n.catalogPricesHint,
+      trailing: SizedBox(
+        width: 200,
+        child: _labeled(
+          l10n.catalogOptionKind,
+          DropdownButtonFormField<ProductOptionKind?>(
+            key: const Key('product-option-kind-field'),
+            isExpanded: true,
+            initialValue: _optionKind,
+            decoration: _dec(),
+            items: [
+              for (final k in <ProductOptionKind?>[
+                null,
+                ...ProductOptionKind.values.where(
+                  (k) => k != ProductOptionKind.$unknown,
+                ),
+              ])
+                DropdownMenuItem(
+                  value: k,
+                  child: Text(optionKindLabel(k, l10n)),
+                ),
+            ],
+            onChanged: (v) => setState(() => _optionKind = v),
+          ),
+        ),
+      ),
+      children: [
+        if (_optionKind == ProductOptionKind.flavor ||
+            _optionKind == ProductOptionKind.filling)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              l10n.catalogOptionKindHint,
+              style: const TextStyle(fontSize: 12.5, color: BoColors.info),
+            ),
+          ),
+        // The table needs room; on a narrow window it scrolls sideways.
+        LayoutBuilder(
+          builder: (context, c) {
+            final table = Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: BoColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _tableHeader(l10n),
+                  for (final r in _rows)
+                    _variantRow(l10n, r, branches, ivaBp, iepsBp),
+                ],
+              ),
+            );
+            const minWidth = 720.0;
+            if (c.maxWidth >= minWidth) return table;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: minWidth, child: table),
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('add-variant-button'),
+            style: TextButton.styleFrom(foregroundColor: BoColors.accentInk),
+            icon: const Icon(Icons.add),
+            label: Text(l10n.catalogAddVariant),
+            onPressed: () => setState(() {
+              final row = _VariantRow();
+              _rows.add(row);
+              _open.add(row);
+              _dirty = true;
+            }),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _dayOldCard(AppLocalizations l10n) {
+    final digits = [FilteringTextInputFormatter.digitsOnly];
+    Widget box(TextEditingController c, String key, {double width = 64}) =>
+        SizedBox(
+          width: width,
+          child: TextFormField(
+            key: Key(key),
+            controller: c,
+            textAlign: TextAlign.center,
+            inputFormatters: key == 'dayold-percent' ? null : digits,
+            decoration: _dec(
+              suffix: key == 'dayold-percent'
+                  ? l10n.catalogPercentSuffix
+                  : null,
+            ),
+            onChanged: (_) => setState(() {}),
+            validator: (v) =>
+                key == 'dayold-percent' &&
+                    (v ?? '').trim().isNotEmpty &&
+                    (parsePercentBp(v!) ?? 0) < 1
+                ? l10n.catalogTaxRateInvalid
+                : null,
+          ),
+        );
+    const words = TextStyle(fontSize: 14, color: BoColors.ink);
+    final days = _int(_discountDays);
+    final bp = _discountPercent.text.trim().isEmpty
+        ? null
+        : parsePercentBp(_discountPercent.text);
+    final waste = _int(_wasteDays);
+    final price = _rows.isEmpty ? null : parseCents(_rows.first.price.text);
+    final any = [
+      _discountDays,
+      _discountPercent,
+      _wasteDays,
+    ].any((c) => c.text.trim().isNotEmpty);
+
+    Widget step(String top, String bottom, Color bg, Color ink) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(8),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: AppDimensions.paddingSmall,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              children: [
-                _variantPhoto(l10n, r, index),
-                field(
-                  r.name,
-                  optionKindLabel(_optionKind, l10n),
-                  'variant-name',
-                  validator: (v) =>
-                      (v ?? '').trim().isEmpty ? l10n.catalogRequired : null,
-                ),
-                field(
-                  r.price,
-                  l10n.catalogVariantPrice,
-                  'variant-price',
-                  money: true,
-                  validator: (v) => _priceValidator(v, l10n),
-                ),
-                field(r.sku, l10n.catalogVariantSku, 'variant-sku'),
-                field(r.barcode, l10n.catalogVariantBarcode, 'variant-barcode'),
-                if (r.original != null) ...[
-                  field(
-                    r.cost,
-                    l10n.catalogVariantCost,
-                    'variant-cost',
-                    money: true,
-                    validator: (v) => _priceValidator(v, l10n, optional: true),
-                  ),
-                  field(r.tray, l10n.catalogVariantTray, 'variant-tray'),
-                ],
-                for (final b in branches)
-                  field(
-                    r.branchPrice(b.id),
-                    l10n.catalogBranchPrice(b.code),
-                    'variant-branch-${b.code}',
-                    money: true,
-                    hint: l10n.catalogBranchPriceHint,
-                    validator: (v) => _priceValidator(v, l10n, optional: true),
-                  ),
-                IconButton(
-                  key: Key('variant-remove-$index'),
-                  tooltip: l10n.catalogRemoveVariant,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => setState(() {
-                    _rows.remove(r);
-                    if (r.original != null) _removed.add(r.original!);
-                  }),
-                ),
-              ],
-            ),
-            if (split != null)
-              Padding(
-                padding: const EdgeInsets.only(top: AppDimensions.paddingSmall),
-                child: Text(
-                  l10n.catalogTaxSplit(
-                    formatCents(split.baseCents),
-                    formatCents(split.iepsCents),
-                    formatCents(split.ivaCents),
-                  ),
-                  key: Key('variant-split-$index'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+            Text(top, style: TextStyle(fontSize: 11.5, color: ink)),
+            const SizedBox(height: 2),
+            Text(
+              bottom,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: ink,
               ),
+            ),
           ],
         ),
       ),
     );
+
+    return _card(
+      title: l10n.catalogDayOld,
+      hint: l10n.catalogDayOldHint,
+      trailing: any
+          ? TextButton(
+              key: const Key('dayold-clear'),
+              onPressed: () => setState(() {
+                _discountDays.clear();
+                _discountPercent.clear();
+                _wasteDays.clear();
+                _dirty = true;
+              }),
+              child: Text(l10n.catalogDayOldClear),
+            )
+          : null,
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l10n.catalogDayOldAfter, style: words),
+            box(_discountDays, 'dayold-days'),
+            Text(l10n.catalogDayOldLower, style: words),
+            box(_discountPercent, 'dayold-percent', width: 84),
+            Text(l10n.catalogDayOldThen, style: words),
+            box(_wasteDays, 'dayold-waste'),
+            Text(l10n.catalogDayOldToWaste, style: words),
+          ],
+        ),
+        if (days != null && bp != null && price != null) ...[
+          const SizedBox(height: 14),
+          Row(
+            key: const Key('dayold-preview'),
+            children: [
+              step(
+                l10n.catalogDayOldToday,
+                formatCents(price),
+                const Color(0xFFF1EFEC),
+                BoColors.ink,
+              ),
+              const SizedBox(width: 8),
+              step(
+                l10n.catalogDayOldDiscountDay(days, formatBasisPoints(bp)),
+                formatCents((price * (10000 - bp) / 10000).round()),
+                BoColors.accentSoft,
+                BoColors.accentInk,
+              ),
+              if (waste != null) ...[
+                const SizedBox(width: 8),
+                step(
+                  l10n.catalogDayOldWasteDay(waste),
+                  l10n.catalogDayOldWasteLabel,
+                  BoColors.neutralBg,
+                  BoColors.ink,
+                ),
+              ],
+            ],
+          ),
+        ],
+      ],
+    );
   }
+
+  Widget _header(AppLocalizations l10n) {
+    final name = _name.text.trim();
+    return Container(
+      padding: const EdgeInsets.fromLTRB(28, 18, 20, 18),
+      decoration: const BoxDecoration(
+        color: BoColors.surface,
+        border: Border(bottom: BorderSide(color: BoColors.border)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(width: 52, height: 52, child: _photoBox(10)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _p == null ? l10n.catalogNewProduct : l10n.catalogEditProduct,
+                  style: const TextStyle(fontSize: 12, color: BoColors.muted),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  name.isEmpty ? l10n.catalogUntitledProduct : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: BoColors.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (_p != null) ...[
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.only(left: 14, right: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: BoColors.border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.catalogSoldAtTill,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: BoColors.ink,
+                    ),
+                  ),
+                  Switch(
+                    key: const Key('product-active-switch'),
+                    value: _active,
+                    onChanged: (v) => setState(() {
+                      _active = v;
+                      _dirty = true;
+                    }),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(width: 8),
+          IconButton(
+            key: const Key('product-close-button'),
+            tooltip: l10n.commonClose,
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _footer(AppLocalizations l10n, List<Branch> branches) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+      decoration: const BoxDecoration(
+        color: BoColors.surface,
+        border: Border(top: BorderSide(color: BoColors.border)),
+      ),
+      child: Row(
+        children: [
+          if (_dirty) ...[
+            Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: BoColors.warningDot,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              l10n.catalogUnsaved,
+              key: const Key('product-unsaved'),
+              style: const TextStyle(fontSize: 13, color: BoColors.muted),
+            ),
+          ],
+          const Spacer(),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              foregroundColor: BoColors.ink,
+              side: const BorderSide(color: Color(0xFFDDDAD5)),
+            ),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          const SizedBox(width: 12),
+          ElevatedButton(
+            key: const Key('product-save-button'),
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+            ),
+            onPressed: _saving ? null : () => _onSave(branches),
+            child: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(
+                    _p == null
+                        ? l10n.catalogCreateProduct
+                        : l10n.catalogSaveChanges,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _onSave(List<Branch> branches) async {
+    // IVA is a row of buttons, not a form field, so it is checked here.
+    if (_ivaId == null) setState(() => _ivaMissing = true);
+    final formOk = _form.currentState!.validate();
+    if (_ivaId == null || !formOk) return;
+    await _save(branches);
+  }
+
+  bool _ivaMissing = false;
 
   @override
   Widget build(BuildContext context) {
@@ -616,254 +1538,158 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     );
     int bpOf(String? id) =>
         rates.where((t) => t.id == id).firstOrNull?.rateBp ?? 0;
-    final digits = [FilteringTextInputFormatter.digitsOnly];
 
-    return AlertDialog(
-      title: Text(
-        _p == null ? l10n.catalogNewProduct : l10n.catalogEditProduct,
-      ),
-      content: SizedBox(
-        width: 880,
+    final size = MediaQuery.sizeOf(context);
+    final left = [
+      _photoCard(l10n),
+      const SizedBox(height: 20),
+      _taxCard(l10n, ivas, iepss),
+      const SizedBox(height: 20),
+      _tillPreview(l10n),
+    ];
+    final right = [
+      _generalCard(l10n, categories, usable),
+      const SizedBox(height: 20),
+      _pricesCard(l10n, branches, bpOf(_ivaId), bpOf(_iepsId)),
+      const SizedBox(height: 20),
+      _dayOldCard(l10n),
+    ];
+
+    return Dialog(
+      backgroundColor: const Color(0xFFF7F6F4),
+      insetPadding: const EdgeInsets.all(24),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 1200,
+          maxHeight: size.height - 48,
+        ),
         child: Form(
           key: _form,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (_error != null) AdminErrorBanner(message: _error!),
-                _photo(l10n),
-                const SizedBox(height: AppDimensions.paddingMedium),
-                Wrap(
-                  spacing: AppDimensions.paddingMedium,
-                  runSpacing: AppDimensions.paddingSmall,
-                  children: [
-                    SizedBox(
-                      width: 300,
-                      child: TextFormField(
-                        key: const Key('product-name-field'),
-                        controller: _name,
-                        decoration: InputDecoration(
-                          labelText: l10n.catalogProductName,
-                        ),
-                        validator: (v) => (v ?? '').trim().isEmpty
-                            ? l10n.catalogRequired
-                            : null,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 240,
-                      child: DropdownButtonFormField<String>(
-                        key: const Key('product-category-field'),
-                        isExpanded: true,
-                        initialValue: _categoryId,
-                        decoration: InputDecoration(
-                          labelText: l10n.catalogProductCategory,
-                        ),
-                        items: [
-                          for (final c in categories)
-                            if (usable(c.isActive, c.id, _categoryId))
-                              DropdownMenuItem(
-                                value: c.id,
-                                child: Text(c.name),
+          onChanged: () {
+            if (!_dirty) setState(() => _dirty = true);
+          },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(l10n),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final error = _error == null
+                          ? const <Widget>[]
+                          : [
+                              AdminErrorBanner(message: _error!),
+                              const SizedBox(height: 16),
+                            ];
+                      // Two columns need about 1040 px, so the price table
+                      // keeps its 720; narrower windows get one column.
+                      if (c.maxWidth < 1040) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ...error,
+                            ...right,
+                            const SizedBox(height: 20),
+                            ...left,
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...error,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 320,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: left,
+                                ),
                               ),
-                        ],
-                        validator: (v) =>
-                            v == null ? l10n.catalogRequired : null,
-                        onChanged: (v) => setState(() => _categoryId = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 160,
-                      child: DropdownButtonFormField<ProductUnit>(
-                        key: const Key('product-unit-field'),
-                        isExpanded: true,
-                        initialValue: _unit,
-                        decoration: InputDecoration(
-                          labelText: l10n.catalogProductUnit,
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: ProductUnit.piece,
-                            child: Text(l10n.catalogUnitPiece),
-                          ),
-                          DropdownMenuItem(
-                            value: ProductUnit.kg,
-                            child: Text(l10n.catalogUnitKg),
-                          ),
-                          DropdownMenuItem(
-                            value: ProductUnit.package,
-                            child: Text(l10n.catalogUnitPackage),
+                              const SizedBox(width: 20),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: right,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
-                        onChanged: (v) =>
-                            setState(() => _unit = v ?? ProductUnit.piece),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 200,
-                      child: DropdownButtonFormField<String>(
-                        key: const Key('product-iva-field'),
-                        isExpanded: true,
-                        initialValue: _ivaId,
-                        decoration: InputDecoration(labelText: l10n.catalogIva),
-                        items: [
-                          for (final t in ivas)
-                            DropdownMenuItem(value: t.id, child: Text(t.name)),
-                        ],
-                        validator: (v) =>
-                            v == null ? l10n.catalogRequired : null,
-                        onChanged: (v) => setState(() => _ivaId = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 200,
-                      child: DropdownButtonFormField<String?>(
-                        key: const Key('product-ieps-field'),
-                        isExpanded: true,
-                        initialValue: _iepsId,
-                        decoration: InputDecoration(
-                          labelText: l10n.catalogIeps,
-                        ),
-                        items: [
-                          DropdownMenuItem(child: Text(l10n.catalogNoIeps)),
-                          for (final t in iepss)
-                            DropdownMenuItem(value: t.id, child: Text(t.name)),
-                        ],
-                        onChanged: (v) => setState(() => _iepsId = v),
-                      ),
-                    ),
-                    if (_p != null)
-                      SizedBox(
-                        width: 200,
-                        child: SwitchListTile(
-                          key: const Key('product-active-switch'),
-                          title: Text(l10n.catalogActive),
-                          value: _active,
-                          onChanged: (v) => setState(() => _active = v),
-                        ),
-                      ),
-                  ],
-                ),
-                TextFormField(
-                  key: const Key('product-description-field'),
-                  controller: _description,
-                  maxLines: 2,
-                  decoration: InputDecoration(
-                    labelText: l10n.catalogProductDescription,
+                      );
+                    },
                   ),
                 ),
-                const SizedBox(height: AppDimensions.paddingMedium),
-                Text(
-                  l10n.catalogDayOld,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                Wrap(
-                  spacing: AppDimensions.paddingMedium,
-                  children: [
-                    for (final (c, label, key) in [
-                      (
-                        _discountDays,
-                        l10n.catalogDayOldDiscountDays,
-                        'dayold-days',
-                      ),
-                      (
-                        _discountPercent,
-                        l10n.catalogDayOldDiscountPercent,
-                        'dayold-percent',
-                      ),
-                      (_wasteDays, l10n.catalogDayOldWasteDays, 'dayold-waste'),
-                    ])
-                      SizedBox(
-                        width: 220,
-                        child: TextFormField(
-                          key: Key(key),
-                          controller: c,
-                          inputFormatters: key == 'dayold-percent'
-                              ? null
-                              : digits,
-                          decoration: InputDecoration(labelText: label),
-                          validator: (v) =>
-                              key == 'dayold-percent' &&
-                                  (v ?? '').trim().isNotEmpty &&
-                                  (parsePercentBp(v!) ?? 0) < 1
-                              ? l10n.catalogTaxRateInvalid
-                              : null,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppDimensions.paddingMedium),
-                Wrap(
-                  spacing: AppDimensions.paddingMedium,
-                  runSpacing: AppDimensions.paddingSmall,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      l10n.catalogVariants,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    SizedBox(
-                      width: 240,
-                      child: DropdownButtonFormField<ProductOptionKind?>(
-                        key: const Key('product-option-kind-field'),
-                        isExpanded: true,
-                        initialValue: _optionKind,
-                        decoration: InputDecoration(
-                          labelText: l10n.catalogOptionKind,
-                          isDense: true,
-                        ),
-                        items: [
-                          for (final k in <ProductOptionKind?>[
-                            null,
-                            ...ProductOptionKind.values.where(
-                              (k) => k != ProductOptionKind.$unknown,
-                            ),
-                          ])
-                            DropdownMenuItem(
-                              value: k,
-                              child: Text(optionKindLabel(k, l10n)),
-                            ),
-                        ],
-                        onChanged: (v) => setState(() => _optionKind = v),
-                      ),
-                    ),
-                  ],
-                ),
-                if (_optionKind == ProductOptionKind.flavor ||
-                    _optionKind == ProductOptionKind.filling)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      top: AppDimensions.paddingSmall,
-                    ),
-                    child: Text(
-                      l10n.catalogOptionKindHint,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
-                for (final r in _rows)
-                  _variantRow(l10n, r, branches, bpOf(_ivaId), bpOf(_iepsId)),
-                TextButton.icon(
-                  key: const Key('add-variant-button'),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.catalogAddVariant),
-                  onPressed: () => setState(() => _rows.add(_VariantRow())),
-                ),
-              ],
-            ),
+              ),
+              _footer(l10n, branches),
+            ],
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.commonCancel),
-        ),
-        ElevatedButton(
-          key: const Key('product-save-button'),
-          onPressed: _saving ? null : () => _save(branches),
-          child: Text(l10n.commonSave),
-        ),
-      ],
+    );
+  }
+}
+
+/// One button of an IVA or IEPS choice.
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.text,
+    required this.selected,
+    required this.onTap,
+    required this.count,
+    this.width,
+  });
+
+  final String text;
+  final bool selected;
+  final VoidCallback onTap;
+  final int count;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        return SizedBox(
+          width: width,
+          height: 38,
+          child: Material(
+            color: selected ? BoColors.surface : Colors.transparent,
+            elevation: selected ? 1 : 0,
+            shadowColor: const Color(0x22000000),
+            borderRadius: BorderRadius.circular(6),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(6),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                      color: selected ? BoColors.ink : BoColors.muted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

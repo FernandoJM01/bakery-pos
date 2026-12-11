@@ -5183,6 +5183,186 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =0{Agregar} =1{Agregar 1} other{Agregar {count}}}'**
   String saleOptionAdd(int count);
+
+  /// No description provided for @catalogUntitledProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto sin nombre'**
+  String get catalogUntitledProduct;
+
+  /// No description provided for @catalogSoldAtTill.
+  ///
+  /// In es, this message translates to:
+  /// **'Se vende en caja'**
+  String get catalogSoldAtTill;
+
+  /// No description provided for @catalogPhotoChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get catalogPhotoChange;
+
+  /// No description provided for @catalogPhotoRemoveShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get catalogPhotoRemoveShort;
+
+  /// No description provided for @catalogPhotoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'JPG, PNG o WebP de hasta 5 MB. Se ve en la caja y en el catálogo.'**
+  String get catalogPhotoHint;
+
+  /// No description provided for @catalogTaxesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio de venta ya los incluye.'**
+  String get catalogTaxesHint;
+
+  /// No description provided for @catalogTillPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Así se ve en la caja'**
+  String get catalogTillPreview;
+
+  /// No description provided for @catalogGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Información general'**
+  String get catalogGeneral;
+
+  /// No description provided for @catalogPricesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Presentaciones y precios'**
+  String get catalogPricesTitle;
+
+  /// No description provided for @catalogPricesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada fila es lo que el cajero elige en la caja.'**
+  String get catalogPricesHint;
+
+  /// No description provided for @catalogCostShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo'**
+  String get catalogCostShort;
+
+  /// No description provided for @catalogMargin.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen'**
+  String get catalogMargin;
+
+  /// No description provided for @catalogMarginValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent}%'**
+  String catalogMarginValue(String percent);
+
+  /// No description provided for @catalogVariantDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles'**
+  String get catalogVariantDetails;
+
+  /// No description provided for @catalogVariantDetailsOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles de “{name}”'**
+  String catalogVariantDetailsOf(String name);
+
+  /// No description provided for @catalogVariantDetailsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles de la nueva fila'**
+  String get catalogVariantDetailsNew;
+
+  /// No description provided for @catalogDayOldHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Baja el precio solo y lo manda a merma. Déjalo vacío si no aplica.'**
+  String get catalogDayOldHint;
+
+  /// No description provided for @catalogDayOldAfter.
+  ///
+  /// In es, this message translates to:
+  /// **'Después de'**
+  String get catalogDayOldAfter;
+
+  /// No description provided for @catalogDayOldLower.
+  ///
+  /// In es, this message translates to:
+  /// **'días, bajar'**
+  String get catalogDayOldLower;
+
+  /// No description provided for @catalogDayOldThen.
+  ///
+  /// In es, this message translates to:
+  /// **'· A los'**
+  String get catalogDayOldThen;
+
+  /// No description provided for @catalogDayOldToWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'días, a merma.'**
+  String get catalogDayOldToWaste;
+
+  /// No description provided for @catalogDayOldClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar regla'**
+  String get catalogDayOldClear;
+
+  /// No description provided for @catalogDayOldToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get catalogDayOldToday;
+
+  /// No description provided for @catalogDayOldDiscountDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día {days} · −{percent}%'**
+  String catalogDayOldDiscountDay(int days, String percent);
+
+  /// No description provided for @catalogDayOldWasteDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día {days}'**
+  String catalogDayOldWasteDay(int days);
+
+  /// No description provided for @catalogDayOldWasteLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma'**
+  String get catalogDayOldWasteLabel;
+
+  /// No description provided for @catalogPercentSuffix.
+  ///
+  /// In es, this message translates to:
+  /// **'%'**
+  String get catalogPercentSuffix;
+
+  /// No description provided for @catalogUnsaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios sin guardar'**
+  String get catalogUnsaved;
+
+  /// No description provided for @catalogSaveChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get catalogSaveChanges;
+
+  /// No description provided for @catalogCreateProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear producto'**
+  String get catalogCreateProduct;
 }
 
 class _AppLocalizationsDelegate
