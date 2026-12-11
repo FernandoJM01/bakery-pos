@@ -172,6 +172,10 @@ model AuthSession {
   rotatedTokenHashes String[]  @default([]) @map("rotated_token_hashes")
   expiresAt          DateTime  @map("expires_at") @db.Timestamptz(6)
   revokedAt          DateTime? @map("revoked_at") @db.Timestamptz(6)
+  /// Back office "Mantener sesión iniciada": 7 days, no idle limit.
+  persistent         Boolean   @default(false)
+  /// Last sign-in or refresh of a back office cookie session (idle limit).
+  lastUsedAt         DateTime? @map("last_used_at") @db.Timestamptz(6)
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   staff  Staff   @relation(fields: [staffId], references: [id], onDelete: Cascade)
