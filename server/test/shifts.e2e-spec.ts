@@ -594,6 +594,138 @@ describe('Cash shifts (e2e)', () => {
     expect(forbidden.status).toBe(403);
   });
 
+  it('M24: the list has sales and review state; the detail adds up the drawer; a difference is reviewed once', async () => {
+    const t = await newTill(branchId);
+    const open = opened();
+    const s1 = sale(t, open.id);
+    const s2 = sale(t, open.id, 2500);
+    const results = await push(t.token, [
+      open,
+      s1,
+      s2,
+      movement(open.id),
+      refund(s1.id, open.id, 1500),
+    ]);
+    expect(results.map((r) => r.status)).toEqual(Array(5).fill('APPLIED'));
+
+    // Open: what should be in the drawer now.
+    const live = await request(server)
+      .get(`/v1/shifts/${open.id}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(live.status).toBe(200);
+    expect(
+      validateResponseAgainstContract({
+        path: '/v1/shifts/{shiftId}',
+        method: 'GET',
+        status: 200,
+        body: live.body,
+      }).errors ?? [],
+    ).toEqual([]);
+    expect(live.body).toMatchObject({
+      status: 'OPEN',
+      saleCount: 2,
+      salesCents: 4000,
+      cash: {
+        floatCents: 100000,
+        cashSalesCents: 4000,
+        cashSaleCount: 2,
+        cashInCents: 20000,
+        cashOutCents: 0,
+        cashRefundsCents: 1500,
+        expectedCents: 122500,
+      },
+      payments: [{ method: 'CASH', saleCount: 2, amountCents: 4000 }],
+      firstFolio: `${t.prefix}-000001`,
+      lastFolio: `${t.prefix}-000002`,
+    });
+    expect((live.body as { refunds: unknown[] }).refunds).toHaveLength(1);
+
+    // Close $100 short: flagged, pending review.
+    expect(
+      (await pushOne(t, closed(t, open.id, 122500, 112500, { note: 'Falta' })))
+        .status,
+    ).toBe('APPLIED');
+    const pending = await request(server)
+      .get('/v1/shifts')
+      .query({ deviceId: t.id, review: 'pending' })
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(
+      validateResponseAgainstContract({
+        path: '/v1/shifts',
+        method: 'GET',
+        status: 200,
+        body: pending.body,
+      }).errors ?? [],
+    ).toEqual([]);
+    const items = (pending.body as { items: Record<string, unknown>[] }).items;
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      saleCount: 2,
+      salesCents: 4000,
+      needsReview: true,
+      reviewedAt: null,
+      toleranceCents: 5000,
+    });
+    const openOnly = await request(server)
+      .get('/v1/shifts')
+      .query({ deviceId: t.id, status: 'OPEN' })
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect((openOnly.body as { items: unknown[] }).items).toHaveLength(0);
+
+    // Over the tolerance a note is required.
+    const noNote = await request(server)
+      .post(`/v1/shifts/${open.id}/review`)
+      .send({ reason: 'COUNT_ERROR' })
+      .set('Authorization', `Bearer ${managerToken}`);
+    expect(noNote.status).toBe(400);
+    const otherBranch = await request(server)
+      .post(`/v1/shifts/${open.id}/review`)
+      .send({ reason: 'COUNT_ERROR', note: 'x' })
+      .set('Authorization', `Bearer ${otherManagerToken}`);
+    expect(otherBranch.status).toBe(404);
+
+    const reviewed = await request(server)
+      .post(`/v1/shifts/${open.id}/review`)
+      .send({
+        reason: 'WRONG_CHANGE',
+        note: 'Cambio mal dado en la tarde',
+        chargeToStaff: true,
+      })
+      .set('Authorization', `Bearer ${managerToken}`);
+    expect(reviewed.status).toBe(200);
+    expect(
+      validateResponseAgainstContract({
+        path: '/v1/shifts/{shiftId}/review',
+        method: 'POST',
+        status: 200,
+        body: reviewed.body,
+      }).errors ?? [],
+    ).toEqual([]);
+    expect(reviewed.body).toMatchObject({
+      needsReview: false,
+      reviewReason: 'WRONG_CHANGE',
+      chargedToStaff: true,
+    });
+    expect((reviewed.body as { notes: { note: string }[] }).notes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ note: 'Cambio mal dado en la tarde' }),
+      ]),
+    );
+    const again = await request(server)
+      .post(`/v1/shifts/${open.id}/review`)
+      .send({ reason: 'OTHER', note: 'otra vez' })
+      .set('Authorization', `Bearer ${managerToken}`);
+    expect(again.status).toBe(409);
+    const audit = await prisma.auditLog.findFirst({
+      where: { action: 'cash.shift_reviewed', entityId: open.id },
+    });
+    expect(audit?.data).toMatchObject({
+      reason: 'WRONG_CHANGE',
+      varianceCents: -10000,
+      chargedToStaff: true,
+    });
+  });
+
   it.each([
     'UPDATE "cash_count" SET "quantity" = 0',
     'DELETE FROM "cash_shift"',

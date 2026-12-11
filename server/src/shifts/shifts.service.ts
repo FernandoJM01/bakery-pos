@@ -1,21 +1,36 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CashCount, CashCountStage, Prisma, ShiftStatus } from '@prisma/client';
+import {
+  CashCount,
+  CashCountStage,
+  CashMovementKind,
+  PaymentMethod,
+  Prisma,
+  ShiftStatus,
+} from '@prisma/client';
 import { v7 as uuidv7 } from 'uuid';
 import type { AuthenticatedUser } from '../auth/interfaces/auth.interface';
 import { PrismaService } from '../prisma/prisma.service';
-import { ShiftsQueryDto } from './dto/shifts-query.dto';
+import { SALE_SETTINGS } from '../sales/sale-settings';
+import { closeResult } from './cash-totals';
+import { ShiftReviewDto, ShiftsQueryDto } from './dto/shifts-query.dto';
 import { computeZReport } from './z-report';
 
 const SUMMARY_INCLUDE = {
-  device: { select: { folioPrefix: true } },
+  device: { select: { folioPrefix: true, name: true, tillNumber: true } },
+  branch: { select: { name: true } },
   openedBy: { select: { displayName: true } },
   closedBy: { select: { displayName: true } },
+  reviewedBy: { select: { displayName: true } },
 } satisfies Prisma.CashShiftInclude;
+
+/** Sales of a shift: how many and what they added up to (M24). */
+type SaleStats = { count: number; totalCents: number };
 
 type SummaryRow = Prisma.CashShiftGetPayload<{
   include: typeof SUMMARY_INCLUDE;
@@ -30,7 +45,7 @@ export function zLabel(prefix: string | null, zNumber: number | null) {
   return `${prefix ?? ''}-Z${String(zNumber).padStart(4, '0')}`;
 }
 
-function summary(s: SummaryRow) {
+function summary(s: SummaryRow, stats?: SaleStats) {
   return {
     id: s.id,
     branchId: s.branchId,
@@ -49,6 +64,18 @@ function summary(s: SummaryRow) {
     countedCents: s.countedCents,
     varianceCents: s.varianceCents,
     flagged: s.flagged,
+    // M24
+    branchName: s.branch.name,
+    deviceName: s.device.name,
+    tillNumber: s.device.tillNumber,
+    saleCount: stats?.count ?? 0,
+    salesCents: stats?.totalCents ?? 0,
+    toleranceCents: SALE_SETTINGS.cashVarianceFlagCents,
+    needsReview: s.flagged && s.reviewedAt == null,
+    reviewedAt: s.reviewedAt?.toISOString() ?? null,
+    reviewedByName: s.reviewedBy?.displayName ?? null,
+    reviewReason: s.reviewReason,
+    chargedToStaff: s.chargedToStaff,
   };
 }
 
@@ -102,6 +129,11 @@ export class ShiftsService {
     if (q.branchId) and.push({ branchId: q.branchId });
     if (q.deviceId) and.push({ deviceId: q.deviceId });
     if (q.flagged !== undefined) and.push({ flagged: q.flagged });
+    if (q.status) and.push({ status: q.status });
+    if (q.review === 'pending') {
+      and.push({ flagged: true, reviewedAt: null });
+    }
+    if (q.review === 'done') and.push({ reviewedAt: { not: null } });
     if (q.from) and.push({ openedAt: { gte: new Date(q.from) } });
     if (q.to) and.push({ openedAt: { lt: new Date(q.to) } });
     if (q.cursor) {
@@ -120,8 +152,9 @@ export class ShiftsService {
       include: SUMMARY_INCLUDE,
     });
     const page = rows.slice(0, limit);
+    const stats = await this.saleStats(page.map((r) => r.id));
     return {
-      items: page.map(summary),
+      items: page.map((r) => summary(r, stats.get(r.id))),
       nextCursor:
         rows.length > limit ? encodeCursor(page[page.length - 1]) : null,
     };
@@ -142,8 +175,10 @@ export class ShiftsService {
     if (!shift || (scope && !scope.includes(shift.branchId))) throw notFound();
 
     const closed = shift.status === ShiftStatus.CLOSED;
+    const stats = await this.saleStats([shift.id]);
     return {
-      ...summary(shift),
+      ...summary(shift, stats.get(shift.id)),
+      ...(await this.cashDetail(shift.id, shift.floatCents)),
       openCount: countRows(shift.counts, CashCountStage.OPEN),
       closeCount: closed ? countRows(shift.counts, CashCountStage.CLOSE) : null,
       movements: shift.movements.map((m) => ({
@@ -163,6 +198,192 @@ export class ShiftsService {
       })),
       zReport: closed ? await this.zReport(shift.id, shift.movements) : null,
     };
+  }
+
+  private async saleStats(ids: string[]): Promise<Map<string, SaleStats>> {
+    if (ids.length === 0) return new Map();
+    const rows = await this.prisma.sale.groupBy({
+      by: ['shiftId'],
+      where: { shiftId: { in: ids } },
+      _count: { _all: true },
+      _sum: { totalCents: true },
+    });
+    return new Map(
+      rows.map((r) => [
+        r.shiftId!,
+        { count: r._count._all, totalCents: r._sum.totalCents ?? 0 },
+      ]),
+    );
+  }
+
+  /**
+   * M24: how the drawer adds up (the same sum the close checks, so an open
+   * shift shows what should be in it now), sales by payment method, the
+   * folio range, refunds and order prepayments for the timeline.
+   */
+  private async cashDetail(shiftId: string, floatCents: number) {
+    const [payments, cashRefunds, refunds, prepaid, movements, folios] =
+      await Promise.all([
+        this.prisma.payment.findMany({
+          where: { sale: { shiftId } },
+          select: { method: true, amountCents: true, saleId: true },
+        }),
+        this.prisma.refund.findMany({
+          where: {
+            shiftId,
+            sale: { payments: { some: { method: PaymentMethod.CASH } } },
+          },
+          select: { totalCents: true },
+        }),
+        this.prisma.refund.findMany({
+          where: { shiftId },
+          orderBy: { occurredAt: 'asc' },
+          select: {
+            id: true,
+            occurredAt: true,
+            totalCents: true,
+            sale: { select: { folio: true } },
+          },
+        }),
+        this.prisma.prepaidEntry.findMany({
+          where: { shiftId, kind: 'PAYMENT' },
+          orderBy: { occurredAt: 'asc' },
+          select: {
+            occurredAt: true,
+            amountCents: true,
+            customer: { select: { name: true } },
+          },
+        }),
+        this.prisma.cashMovement.findMany({
+          where: { shiftId },
+          select: { kind: true, amountCents: true },
+        }),
+        this.prisma.sale.aggregate({
+          where: { shiftId },
+          _min: { folio: true },
+          _max: { folio: true },
+        }),
+      ]);
+    const cash = payments.filter((p) => p.method === PaymentMethod.CASH);
+    const amountsOf = (kind: CashMovementKind) =>
+      movements.filter((m) => m.kind === kind).map((m) => m.amountCents);
+    const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+    const expected = closeResult(
+      {
+        floatCents,
+        saleAmountsCents: cash.map((p) => p.amountCents),
+        cashInCents: amountsOf(CashMovementKind.IN),
+        cashOutCents: amountsOf(CashMovementKind.OUT),
+        refundsCents: cashRefunds.map((r) => r.totalCents),
+        prepaymentsCents: prepaid.map((p) => p.amountCents),
+      },
+      0,
+      SALE_SETTINGS.cashVarianceFlagCents,
+    ).expectedCents;
+    const byMethod = new Map<string, { sales: Set<string>; cents: number }>();
+    for (const p of payments) {
+      const m = byMethod.get(p.method) ?? { sales: new Set(), cents: 0 };
+      m.sales.add(p.saleId);
+      m.cents += p.amountCents;
+      byMethod.set(p.method, m);
+    }
+    return {
+      cash: {
+        floatCents,
+        cashSalesCents: sum(cash.map((p) => p.amountCents)),
+        cashSaleCount: new Set(cash.map((p) => p.saleId)).size,
+        prepaidCents: sum(prepaid.map((p) => p.amountCents)),
+        cashInCents: sum(amountsOf(CashMovementKind.IN)),
+        cashOutCents: sum(amountsOf(CashMovementKind.OUT)),
+        cashRefundsCents: sum(cashRefunds.map((r) => r.totalCents)),
+        expectedCents: expected,
+      },
+      payments: [...byMethod.entries()]
+        .map(([method, m]) => ({
+          method,
+          saleCount: m.sales.size,
+          amountCents: m.cents,
+        }))
+        .sort((a, b) => b.amountCents - a.amountCents),
+      firstFolio: folios._min.folio,
+      lastFolio: folios._max.folio,
+      refunds: refunds.map((r) => ({
+        id: r.id,
+        occurredAt: r.occurredAt.toISOString(),
+        totalCents: r.totalCents,
+        folio: r.sale.folio,
+      })),
+      prepayments: prepaid.map((p) => ({
+        occurredAt: p.occurredAt.toISOString(),
+        amountCents: p.amountCents,
+        customerName: p.customer.name,
+      })),
+    };
+  }
+
+  /**
+   * M24: a manager records what happened with a difference, once. A
+   * difference over the tolerance needs a note. Writes `cash.shift_reviewed`.
+   */
+  async review(user: AuthenticatedUser, id: string, dto: ShiftReviewDto) {
+    const shift = await this.prisma.cashShift.findUnique({ where: { id } });
+    const scope = this.scope(user);
+    if (!shift || (scope && !scope.includes(shift.branchId))) throw notFound();
+    if (shift.status !== ShiftStatus.CLOSED || !shift.varianceCents) {
+      throw new BadRequestException({
+        code: 'VALIDATION_FAILED',
+        message: 'Only a closed shift with a difference can be reviewed',
+      });
+    }
+    if (shift.reviewedAt) {
+      throw new ConflictException({
+        code: 'ALREADY_REVIEWED',
+        message: 'This difference was already reviewed',
+      });
+    }
+    const note = dto.note?.trim() ?? '';
+    if (
+      Math.abs(shift.varianceCents) > SALE_SETTINGS.cashVarianceFlagCents &&
+      !note
+    ) {
+      throw new BadRequestException({
+        code: 'VALIDATION_FAILED',
+        message: 'A difference over the tolerance needs a note',
+      });
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.cashShift.update({
+        where: { id },
+        data: {
+          reviewedAt: new Date(),
+          reviewedByStaffId: user.staffId,
+          reviewReason: dto.reason,
+          chargedToStaff: dto.chargeToStaff ?? false,
+        },
+      });
+      if (note) {
+        await tx.cashShiftNote.create({
+          data: { id: uuidv7(), shiftId: id, staffId: user.staffId, note },
+        });
+      }
+      await tx.auditLog.create({
+        data: {
+          id: uuidv7(),
+          action: 'cash.shift_reviewed',
+          branchId: shift.branchId,
+          actorStaffId: user.staffId,
+          entityType: 'cash_shift',
+          entityId: id,
+          data: {
+            reason: dto.reason,
+            note: note || null,
+            varianceCents: shift.varianceCents,
+            chargedToStaff: dto.chargeToStaff ?? false,
+          },
+        },
+      });
+    });
+    return this.get(user, id);
   }
 
   private async zReport(

@@ -1,6 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsIn,
   IsInt,
   IsISO8601,
   IsOptional,
@@ -36,6 +37,16 @@ export class ShiftsQueryDto {
   @IsBoolean()
   flagged?: boolean;
 
+  /** M24: open or closed shifts only. */
+  @IsOptional()
+  @IsIn(['OPEN', 'CLOSED'])
+  status?: 'OPEN' | 'CLOSED';
+
+  /** M24: differences to review (`pending`) or already reviewed (`done`). */
+  @IsOptional()
+  @IsIn(['pending', 'done'])
+  review?: 'pending' | 'done';
+
   @IsOptional()
   @IsString()
   cursor?: string;
@@ -53,4 +64,26 @@ export class ShiftNoteDto {
   @MinLength(1)
   @MaxLength(500)
   note!: string;
+}
+
+export const REVIEW_REASONS = [
+  'COUNT_ERROR',
+  'WRONG_CHANGE',
+  'UNRECORDED_WITHDRAWAL',
+  'OTHER',
+] as const;
+export type ReviewReason = (typeof REVIEW_REASONS)[number];
+
+export class ShiftReviewDto {
+  @IsIn(REVIEW_REASONS)
+  reason!: ReviewReason;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  chargeToStaff?: boolean;
 }
