@@ -2850,4 +2850,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navGroupAdmin => 'Administración';
+
+  @override
+  String get cashCountBills => 'Billetes';
+
+  @override
+  String get cashCountCoins => 'Monedas';
+
+  @override
+  String get cashCountClear => 'Limpiar';
 }

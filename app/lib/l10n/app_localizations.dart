@@ -5081,6 +5081,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Administración'**
   String get navGroupAdmin;
+
+  /// No description provided for @cashCountBills.
+  ///
+  /// In es, this message translates to:
+  /// **'Billetes'**
+  String get cashCountBills;
+
+  /// No description provided for @cashCountCoins.
+  ///
+  /// In es, this message translates to:
+  /// **'Monedas'**
+  String get cashCountCoins;
+
+  /// No description provided for @cashCountClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get cashCountClear;
 }
 
 class _AppLocalizationsDelegate
