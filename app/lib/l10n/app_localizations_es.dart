@@ -2922,4 +2922,21 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get loginWhoIsServing => '¿Quién atiende?';
+
+  @override
+  String get loginTapNameHint => 'Toca tu nombre y escribe tu PIN';
+
+  @override
+  String get loginPinFor => 'PIN de';
+
+  @override
+  String get loginRefreshStaff => 'Actualizar personal';
+
+  @override
+  String loginFreshBaked(String product) {
+    return 'Recién horneado: $product';
+  }
 }

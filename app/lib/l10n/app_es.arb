@@ -16,7 +16,13 @@
   "dateRangePick": "Elige el día de inicio y el de fin",
   "dateRangeApply": "Aplicar",
   "dateRangeDays": "{count, plural, =1{1 día} other{{count} días}}",
-  "@dateRangeDays": {"placeholders": {"count": {"type": "int"}}},
+  "@dateRangeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "commonAccept": "Aceptar",
   "commonSave": "Guardar",
   "commonClose": "Cerrar",
@@ -1911,10 +1917,43 @@
   "saleOptionQuestionPresentation": "¿Qué presentación?",
   "saleOptionQuestionOther": "Elige una opción",
   "saleOptionQuestionSeveral": "{question} Puedes elegir varios.",
-  "@saleOptionQuestionSeveral": {"placeholders": {"question": {"type": "String"}}},
+  "@saleOptionQuestionSeveral": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
   "saleOptionNoneYet": "Toca un sabor para sumarlo",
   "saleOptionSummary": "{count, plural, =1{1 pieza} other{{count} piezas}} · {total}",
-  "@saleOptionSummary": {"placeholders": {"count": {"type": "int"}, "total": {"type": "String"}}},
+  "@saleOptionSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "saleOptionAdd": "{count, plural, =0{Agregar} =1{Agregar 1} other{Agregar {count}}}",
-  "@saleOptionAdd": {"placeholders": {"count": {"type": "int"}}}
+  "@saleOptionAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginWhoIsServing": "¿Quién atiende?",
+  "loginTapNameHint": "Toca tu nombre y escribe tu PIN",
+  "loginPinFor": "PIN de",
+  "loginRefreshStaff": "Actualizar personal",
+  "loginFreshBaked": "Recién horneado: {product}",
+  "@loginFreshBaked": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  }
 }
