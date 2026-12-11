@@ -20,7 +20,8 @@
     "test:e2e": "node -e \"if (!process.env.MIGRATION_DATABASE_URL) process.env.MIGRATION_DATABASE_URL = process.env.DATABASE_URL || 'postgres://pos:pos_dev_only@127.0.0.1:5432/pos_dev'; const { execSync } = require('child_process'); execSync('npx prisma migrate deploy', { stdio: 'inherit', env: process.env });\" && jest --config ./test/jest-e2e.json",
     "seed": "prisma db seed",
     "create-owner": "node dist/cli/create-owner.js",
-    "create-owner:dev": "ts-node src/cli/create-owner.ts"
+    "create-owner:dev": "ts-node src/cli/create-owner.ts",
+    "seed-demo": "node dist/cli/seed-demo.js"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
