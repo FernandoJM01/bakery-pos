@@ -152,6 +152,33 @@ void main() {
     },
   );
 
+  testWidgets('Quitar removes the line and stays on the sale screen', (
+    tester,
+  ) async {
+    await pumpSale(tester, sessionOf(cashier, cashierPermissions));
+    await tester.tap(find.text('Concha'));
+    await tester.tap(find.text('Galletas'));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('ticket-line-1')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('line-remove')));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('line-remove')), findsNothing);
+    expect(find.byType(SaleScreen), findsOneWidget);
+    expect(find.byKey(const Key('ticket-line-1')), findsOneWidget);
+    expect(find.byKey(const Key('ticket-line-2')), findsNothing);
+
+    // The last line too: the ticket empties and the screen stays.
+    await tester.tap(find.byKey(const Key('ticket-line-1')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('line-remove')));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SaleScreen), findsOneWidget);
+    expect(find.byKey(const Key('ticket-empty')), findsOneWidget);
+  });
+
   testWidgets(
     'D4: a 10% line discount and a \$5.00 ticket discount charge the reduced total',
     (tester) async {

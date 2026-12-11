@@ -600,8 +600,13 @@ class LineDialog extends ConsumerWidget {
     final ticket = ref.watch(ticketProvider);
     if (index >= ticket.lines.length) {
       // The line was removed; close on the next frame.
+      // Only if this dialog is still on top: when Quitar already closed it,
+      // a second pop would close the sale screen and exit the app.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) Navigator.of(context).pop();
+        if (!context.mounted) return;
+        if (ModalRoute.of(context)?.isCurrent ?? false) {
+          Navigator.of(context).pop();
+        }
       });
       return const SizedBox.shrink();
     }
@@ -675,8 +680,8 @@ class LineDialog extends ConsumerWidget {
           key: const Key('line-remove'),
           style: TextButton.styleFrom(foregroundColor: AppColors.alertRed),
           onPressed: () {
-            notifier.remove(index, staffId: staffId);
             Navigator.of(context).pop();
+            notifier.remove(index, staffId: staffId);
           },
           child: Text(l10n.saleLineRemove),
         ),
