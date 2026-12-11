@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'day_old_days.dart';
 import 'product_option_kind.dart';
 import 'product_unit.dart';
+import 'production_unit_input.dart';
 
 part 'product_update.g.dart';
 
@@ -19,6 +20,7 @@ class ProductUpdate {
     this.unit,
     this.photoId,
     this.optionKind,
+    this.productionUnits,
     this.ivaRateId,
     this.iepsRateId,
     this.dayOldDiscountAfterDays,
@@ -39,6 +41,9 @@ class ProductUpdate {
 
   /// Null for plain variants
   final ProductOptionKind? optionKind;
+
+  /// Replaces the whole list. Names are unique and not "Pieza"; at most one default (M20).
+  final List<ProductionUnitInput>? productionUnits;
   final String? ivaRateId;
   final String? iepsRateId;
   final DayOldDays? dayOldDiscountAfterDays;

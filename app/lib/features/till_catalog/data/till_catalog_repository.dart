@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,6 +26,7 @@ class GridProduct {
     this.iepsBp = 0,
     this.dayOldAfterDays,
     this.dayOldBp,
+    this.productionUnits = const [],
   });
 
   final String id;
@@ -53,6 +56,9 @@ class GridProduct {
   final int? dayOldAfterDays;
   final int? dayOldBp;
 
+  /// How bakers count it, beyond single pieces (M20).
+  final List<BakeUnit> productionUnits;
+
   int get lowestPriceCents =>
       variants.map((v) => v.priceCents).reduce((a, b) => a < b ? a : b);
   bool get hasPriceRange =>
@@ -79,6 +85,35 @@ class GridVariant {
   final String? barcode;
   final int priceCents;
   final int? unitsPerTray;
+}
+
+/// "Charola, 20 piezas": a way to count a product out of the oven (M20).
+class BakeUnit {
+  const BakeUnit({
+    required this.name,
+    required this.pieces,
+    this.isDefault = false,
+  });
+
+  final String name;
+  final int pieces;
+  final bool isDefault;
+
+  static List<BakeUnit> parse(String? json) {
+    if (json == null || json.isEmpty) return const [];
+    try {
+      return [
+        for (final u in jsonDecode(json) as List<dynamic>)
+          BakeUnit(
+            name: (u as Map<String, dynamic>)['name'] as String,
+            pieces: u['pieces'] as int,
+            isDefault: u['isDefault'] == true,
+          ),
+      ];
+    } on Object {
+      return const [];
+    }
+  }
 }
 
 class GridCategory {
@@ -170,6 +205,18 @@ class TillCatalogRepository {
             unit: p.unit.json ?? '',
             photoId: Value(p.photoId),
             optionKind: Value(p.optionKind?.json),
+            productionUnitsJson: Value(
+              p.productionUnits == null
+                  ? null
+                  : jsonEncode([
+                      for (final u in p.productionUnits!)
+                        {
+                          'name': u.name,
+                          'pieces': u.pieces,
+                          'isDefault': u.isDefault,
+                        },
+                    ]),
+            ),
             ivaRateId: p.ivaRateId,
             iepsRateId: Value(p.iepsRateId),
             dayOldDiscountAfterDays: Value(p.dayOldDiscountAfterDays),
@@ -294,6 +341,7 @@ class TillCatalogRepository {
               iepsBp: p.iepsRateId == null ? 0 : rates[p.iepsRateId] ?? 0,
               dayOldAfterDays: p.dayOldDiscountAfterDays,
               dayOldBp: p.dayOldDiscountBp,
+              productionUnits: BakeUnit.parse(p.productionUnitsJson),
             ),
       ],
     );

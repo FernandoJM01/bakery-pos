@@ -74,38 +74,184 @@ void main() {
     await settle(t);
   }
 
-  testWidgets('F1: a baker records output in 2 taps, in trays when set', (
-    t,
-  ) async {
+  Future<Map<String, dynamic>> lastPayload(WidgetTester t) async {
+    final rows = await t.runAsync(() => db.select(db.outboxEntries).get());
+    return jsonDecode(rows!.last.payload) as Map<String, dynamic>;
+  }
+
+  Future<void> tap(WidgetTester t, String key) async {
+    await t.ensureVisible(find.byKey(Key(key)));
+    await t.pump();
+    await t.runAsync(() => t.tap(find.byKey(Key(key))));
+    await settle(t);
+  }
+
+  testWidgets(
+    'F1 / M20: the old pieces per tray show as Charola; 2½ charolas are '
+    '45 pieces with the unit and note kept',
+    (t) async {
+      await pump(t, const ['stock.production_entry']);
+      await t.runAsync(
+        () =>
+            (db.update(db.catalogVariants)
+                  ..where((v) => v.id.equals(concha.variantId)))
+                .write(const CatalogVariantsCompanion(unitsPerTray: Value(18))),
+      );
+      await t.pumpWidget(const SizedBox());
+      await pump2(t, db, now);
+
+      await tap(t, 'produce-${concha.variantId}');
+      expect(find.byKey(const Key('prod-register')), findsOneWidget);
+      // Charola is chosen first; 2 then ½ on the keypad.
+      await tap(t, 'prod-key-2');
+      await tap(t, 'prod-key-half');
+      expect(t.widget<Text>(find.byKey(const Key('prod-qty'))).data, '2½');
+      expect(find.text('Registrar 2½ charolas · 45 piezas'), findsOneWidget);
+      await t.enterText(find.byKey(const Key('prod-note')), 'Orilla quemada');
+      await tap(t, 'prod-save');
+
+      final p = await lastPayload(t);
+      expect(p['quantity'], 45);
+      expect(p['unitName'], 'Charola');
+      expect(p['unitPieces'], 18);
+      expect(p['unitQty'], 2.5);
+      expect(p['note'], 'Orilla quemada');
+      expect(p['producedOn'], localDayOf(now));
+    },
+  );
+
+  testWidgets('M20: 14 loose pieces: Piezas, type 14, save', (t) async {
     await pump(t, const ['stock.production_entry']);
-    await t.runAsync(
-      () =>
-          (db.update(db.catalogVariants)
-                ..where((v) => v.id.equals(concha.variantId)))
-              .write(const CatalogVariantsCompanion(unitsPerTray: Value(18))),
-    );
-    await t.pumpWidget(const SizedBox());
-    await pump2(t, db, now);
-
-    var taps = 0;
-    Future<void> tap(String key) async {
-      taps++;
-      await t.runAsync(() => t.tap(find.byKey(Key(key))));
-      await settle(t);
-    }
-
-    await tap('produce-${concha.variantId}');
-    expect(find.text('2 charolas'), findsOneWidget);
-    await tap('amount-2');
-    expect(taps, 2);
-
-    final row = await t.runAsync(() => db.select(db.outboxEntries).getSingle());
-    final p = jsonDecode(row!.payload) as Map<String, dynamic>;
-    expect(row.type, 'stock.produced');
-    expect(p['quantity'], 36);
-    expect(p['producedOn'], localDayOf(now));
-    expect(find.text('En existencia: 36'), findsOneWidget);
+    await tap(t, 'produce-${concha.variantId}');
+    // No units set: Pieza is the only one and has no half key.
+    expect(find.byKey(const Key('unit-pieza')), findsOneWidget);
+    await tap(t, 'prod-key-1');
+    await tap(t, 'prod-key-4');
+    await tap(t, 'prod-key-half');
+    expect(find.text('Registrar 14 piezas'), findsOneWidget);
+    await tap(t, 'prod-save');
+    final p = await lastPayload(t);
+    expect(p['quantity'], 14);
+    expect(p.containsKey('unitName'), isFalse);
   });
+
+  testWidgets(
+    'M20: the catalog units come first, the default chosen; − and + move by one',
+    (t) async {
+      await t.runAsync(() => seedTill(db));
+      await t.runAsync(
+        () => db
+            .update(db.catalogProducts)
+            .write(
+              const CatalogProductsCompanion(
+                productionUnitsJson: Value(
+                  '[{"name":"Charola","pieces":20,"isDefault":false},'
+                  '{"name":"Rejilla","pieces":60,"isDefault":true}]',
+                ),
+              ),
+            ),
+      );
+      await pump2(t, db, now);
+      await tap(t, 'produce-${concha.variantId}');
+      expect(find.byKey(const Key('unit-Charola')), findsOneWidget);
+      await tap(t, 'qty-plus');
+      expect(find.text('Registrar 1 rejilla · 60 piezas'), findsOneWidget);
+      await tap(t, 'unit-Charola');
+      await tap(t, 'quick-3');
+      await tap(t, 'qty-minus');
+      expect(find.text('Registrar 2 charolas · 40 piezas'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'M20: Historial lists today; the baker undoes their own entry, then it '
+    'shows struck out and the stock goes back',
+    (t) async {
+      await pump(t, const ['stock.production_entry']);
+      await tap(t, 'produce-${concha.variantId}');
+      await tap(t, 'quick-12');
+      await tap(t, 'prod-save');
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('prod-stat-baked')),
+          matching: find.text('12'),
+        ),
+        findsOneWidget,
+      );
+
+      await tap(t, 'tab-history');
+      final id = (await t.runAsync(
+        () => db.select(db.outboxEntries).getSingle(),
+      ))!.id;
+      expect(find.byKey(Key('entry-$id')), findsOneWidget);
+      expect(find.byKey(const Key('hist-offline')), findsOneWidget);
+      expect(find.text('Deshacer · 5 min'), findsOneWidget);
+      await tap(t, 'undo-$id');
+      final p = await lastPayload(t);
+      expect(p['entryId'], id);
+      expect(p['pieces'], 12);
+      expect(p['variantId'], concha.variantId);
+      expect(find.byKey(Key('entry-undone-$id')), findsOneWidget);
+      expect(find.byKey(Key('undo-$id')), findsNothing);
+      final stock = await t.runAsync(() => StockRepository(db, null).view(now));
+      expect(stock![concha.variantId]?.onHand ?? 0, 0);
+    },
+  );
+
+  testWidgets(
+    'M20: after 5 minutes only a manager corrects, and needs a reason',
+    (t) async {
+      await t.runAsync(() async {
+        await seedTill(db);
+        await db
+            .into(db.outboxEntries)
+            .insert(
+              OutboxEntriesCompanion.insert(
+                id: 'old-entry',
+                type: 'stock.produced',
+                occurredAt: now.subtract(const Duration(minutes: 10)).toUtc(),
+                actorStaffId: Value(cashier.id),
+                payload: jsonEncode({
+                  'variantId': concha.variantId,
+                  'quantity': 20,
+                  'producedOn': localDayOf(now),
+                  'staffId': cashier.id,
+                }),
+              ),
+            );
+      });
+      await pump2(t, db, now);
+      await tap(t, 'tab-history');
+      expect(find.byKey(const Key('undo-old-entry')), findsNothing);
+      expect(find.byKey(const Key('correct-old-entry')), findsNothing);
+
+      await t.pumpWidget(const SizedBox());
+      await pump2(
+        t,
+        db,
+        now,
+        permissions: const ['stock.production_entry', 'stock.count_adjust'],
+      );
+      await tap(t, 'tab-history');
+      await tap(t, 'correct-old-entry');
+      expect(
+        t
+            .widget<FilledButton>(find.byKey(const Key('prod-correct-save')))
+            .onPressed,
+        isNull,
+      );
+      await t.enterText(
+        find.byKey(const Key('prod-correct-reason')),
+        'Se contó doble',
+      );
+      await t.pump();
+      await tap(t, 'prod-correct-save');
+      final p = await lastPayload(t);
+      expect(p['entryId'], 'old-entry');
+      expect(p['reason'], 'Se contó doble');
+      expect(find.textContaining('Se contó doble'), findsOneWidget);
+    },
+  );
 
   testWidgets('M6.3: a manager confirms the waste list and it empties', (
     t,

@@ -37,6 +37,7 @@ Map<String, dynamic> _product() => {
   'sortOrder': 0,
   'isActive': true,
   'updatedAt': _ts,
+  'productionUnits': <Object>[],
   'variants': <Object>[],
 };
 

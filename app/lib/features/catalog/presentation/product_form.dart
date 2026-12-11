@@ -6,6 +6,7 @@ import 'package:bakery_pos/core/api/generated/models/product.dart';
 import 'package:bakery_pos/core/api/generated/models/product_create.dart';
 import 'package:bakery_pos/core/api/generated/models/product_option_kind.dart';
 import 'package:bakery_pos/core/api/generated/models/product_unit.dart';
+import 'package:bakery_pos/core/api/generated/models/production_unit_input.dart';
 import 'package:bakery_pos/core/api/generated/models/tax_kind.dart';
 import 'package:bakery_pos/core/api/generated/models/tax_rate.dart';
 import 'package:bakery_pos/core/api/generated/models/variant.dart';
@@ -82,6 +83,22 @@ String? _blankToNull(String s) => s.trim().isEmpty ? null : s.trim();
 
 /// Create or edit a product with its variants, photo, taxes, day-old rule and
 /// branch prices, all in one dialog (M2 brief 4.1).
+/// One way the bakers count this product when it comes out (M20).
+class _BakeUnitRow {
+  _BakeUnitRow({String name = '', int? pieces, this.isDefault = false})
+    : name = TextEditingController(text: name),
+      pieces = TextEditingController(text: pieces?.toString() ?? '');
+
+  final TextEditingController name;
+  final TextEditingController pieces;
+  bool isDefault;
+
+  void dispose() {
+    name.dispose();
+    pieces.dispose();
+  }
+}
+
 class ProductFormDialog extends ConsumerStatefulWidget {
   const ProductFormDialog({super.key, this.product});
 
@@ -123,6 +140,11 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
             if (v.isActive) _VariantRow(v),
         ];
   final _removed = <Variant>[];
+  late final List<_BakeUnitRow> _bakeUnits = [
+    for (final u in _p?.productionUnits ?? const [])
+      _BakeUnitRow(name: u.name, pieces: u.pieces, isDefault: u.isDefault),
+  ];
+  bool _unitsToCategory = false;
   String? _error;
   bool _saving = false;
   bool _dirty = false;
@@ -148,7 +170,45 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     for (final r in _rows) {
       r.dispose();
     }
+    for (final u in _bakeUnits) {
+      u.dispose();
+    }
     super.dispose();
+  }
+
+  /// The units to send, or null when one is wrong: a name, 2 to 1000
+  /// pieces, not "pieza" (always there) and no name twice. Blank rows are
+  /// left out.
+  List<ProductionUnitInput>? _unitsInput() {
+    final out = <ProductionUnitInput>[];
+    final seen = <String>{};
+    for (final u in _bakeUnits) {
+      final name = u.name.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+      final pieces = int.tryParse(u.pieces.text.trim());
+      if (name.isEmpty && u.pieces.text.trim().isEmpty) continue;
+      final key = name.toLowerCase();
+      if (name.isEmpty ||
+          pieces == null ||
+          pieces < 2 ||
+          pieces > 1000 ||
+          key == 'pieza' ||
+          key == 'piezas' ||
+          !seen.add(key)) {
+        return null;
+      }
+      out.add(
+        ProductionUnitInput(name: name, pieces: pieces, isDefault: u.isDefault),
+      );
+    }
+    if (out.isNotEmpty && !out.any((u) => u.isDefault == true)) {
+      final first = out.first;
+      out[0] = ProductionUnitInput(
+        name: first.name,
+        pieces: first.pieces,
+        isDefault: true,
+      );
+    }
+    return out;
   }
 
   int? _int(TextEditingController c) =>
@@ -201,6 +261,8 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     if (_rows.isEmpty) return setState(() => _error = l10n.catalogNeedsVariant);
     final dayOld = _dayOld(l10n);
     if (dayOld.error != null) return setState(() => _error = dayOld.error);
+    final units = _unitsInput();
+    if (units == null) return setState(() => _error = l10n.catalogUnitsInvalid);
 
     setState(() => _saving = true);
     final api = ref.read(restClientProvider).catalog;
@@ -248,6 +310,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
         'dayOldDiscountAfterDays': dayOld.days,
         'dayOldDiscountBp': dayOld.bp,
         'dayOldWasteAfterDays': dayOld.waste,
+        'productionUnits': [for (final u in units) u.toJson()],
       };
 
       final saved = <(_VariantRow, String)>[];
@@ -266,6 +329,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
             dayOldDiscountAfterDays: dayOld.days,
             dayOldDiscountBp: dayOld.bp,
             dayOldWasteAfterDays: dayOld.waste,
+            productionUnits: units,
             variants: [
               for (final (i, r) in _rows.indexed)
                 VariantCreate(
@@ -322,6 +386,19 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
           await writes.patchVariant(v.id, {'isActive': false});
         }
         await writes.patchProduct(p.id, {...fields, 'isActive': _active});
+      }
+      if (_unitsToCategory && _categoryId != null) {
+        final same = await api.listProducts(
+          categoryId: _categoryId,
+          includeInactive: true,
+          limit: 200,
+        );
+        for (final other in same.items) {
+          if (other.id == _p?.id || other.name == _name.text.trim()) continue;
+          await writes.patchProduct(other.id, {
+            'productionUnits': fields['productionUnits'],
+          });
+        }
       }
 
       for (final (row, variantId) in saved) {
@@ -635,7 +712,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
   String _unitLabel(AppLocalizations l10n) => switch (_unit) {
     ProductUnit.kg => l10n.catalogUnitKg,
     ProductUnit.package => l10n.catalogUnitPackage,
-    _ => l10n.catalogUnitPiece,
+    _ => l10n.catalogBakeUnitPiece,
   };
 
   Widget _tillPreview(AppLocalizations l10n) {
@@ -1347,6 +1424,142 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     );
   }
 
+  Widget _unitsCard(AppLocalizations l10n) {
+    final digits = [FilteringTextInputFormatter.digitsOnly];
+    void changed() => setState(() => _dirty = true);
+    return _card(
+      title: l10n.catalogUnits,
+      hint: l10n.catalogUnitsHint,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1EFEC),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  l10n.catalogBakeUnitPiece,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: BoColors.ink,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 150,
+              child: Text(
+                l10n.catalogUnitAlways,
+                style: const TextStyle(fontSize: 12.5, color: BoColors.muted),
+              ),
+            ),
+            const SizedBox(width: 48),
+          ],
+        ),
+        for (final (i, u) in _bakeUnits.indexed) ...[
+          const SizedBox(height: 10),
+          Row(
+            key: Key('bake-unit-$i'),
+            children: [
+              Expanded(
+                child: TextFormField(
+                  key: Key('bake-unit-name-$i'),
+                  controller: u.name,
+                  maxLength: 30,
+                  decoration: _dec(hint: l10n.catalogUnitNameHint)
+                      .copyWith(counterText: ''),
+                  onChanged: (_) => changed(),
+                ),
+              ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 110,
+                child: TextFormField(
+                  key: Key('bake-unit-pieces-$i'),
+                  controller: u.pieces,
+                  textAlign: TextAlign.center,
+                  inputFormatters: digits,
+                  decoration: _dec(suffix: l10n.catalogUnitPiecesSuffix),
+                  onChanged: (_) => changed(),
+                ),
+              ),
+              const SizedBox(width: 6),
+              IconButton(
+                key: Key('bake-unit-default-$i'),
+                tooltip: l10n.catalogUnitDefault,
+                isSelected: u.isDefault,
+                icon: const Icon(Icons.star_border),
+                selectedIcon: const Icon(Icons.star, color: BoColors.accentInk),
+                onPressed: () => setState(() {
+                  for (final x in _bakeUnits) {
+                    x.isDefault = x == u;
+                  }
+                  _dirty = true;
+                }),
+              ),
+              IconButton(
+                key: Key('bake-unit-remove-$i'),
+                tooltip: l10n.catalogUnitRemove,
+                icon: const Icon(Icons.close, size: 20),
+                onPressed: () => setState(() {
+                  _bakeUnits.remove(u);
+                  u.dispose();
+                  _dirty = true;
+                }),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            OutlinedButton.icon(
+              key: const Key('bake-unit-add'),
+              onPressed: _bakeUnits.length >= 8
+                  ? null
+                  : () => setState(() {
+                      _bakeUnits.add(
+                        _BakeUnitRow(isDefault: _bakeUnits.isEmpty),
+                      );
+                      _dirty = true;
+                    }),
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(l10n.catalogUnitAdd),
+            ),
+            const Spacer(),
+            if (_categoryId != null)
+              Flexible(
+                child: InkWell(
+                  key: const Key('bake-unit-category'),
+                  onTap: () =>
+                      setState(() => _unitsToCategory = !_unitsToCategory),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Checkbox(
+                        value: _unitsToCategory,
+                        onChanged: (v) =>
+                            setState(() => _unitsToCategory = v ?? false),
+                      ),
+                      Flexible(child: Text(l10n.catalogUnitsToCategory)),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _header(AppLocalizations l10n) {
     final name = _name.text.trim();
     return Container(
@@ -1553,6 +1766,8 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
       _pricesCard(l10n, branches, bpOf(_ivaId), bpOf(_iepsId)),
       const SizedBox(height: 20),
       _dayOldCard(l10n),
+      const SizedBox(height: 20),
+      _unitsCard(l10n),
     ];
 
     return Dialog(

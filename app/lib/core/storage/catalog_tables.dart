@@ -35,6 +35,9 @@ class CatalogProducts extends Table {
   /// `FLAVOR`, `SIZE`, `FILLING`, `PRESENTATION`, `OTHER`, or null for
   /// plain variants.
   TextColumn get optionKind => text().nullable()();
+
+  /// The production units as JSON, `[{name, pieces, isDefault}]` (M20).
+  TextColumn get productionUnitsJson => text().nullable()();
   TextColumn get ivaRateId => text()();
   TextColumn get iepsRateId => text().nullable()();
   IntColumn get dayOldDiscountAfterDays => integer().nullable()();

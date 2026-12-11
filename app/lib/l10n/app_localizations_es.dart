@@ -3129,4 +3129,312 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get catalogCreateProduct => 'Crear producto';
+
+  @override
+  String get prodTabMake => 'Producir';
+
+  @override
+  String get prodTabHistory => 'Historial';
+
+  @override
+  String get prodBakedToday => 'Horneado hoy';
+
+  @override
+  String prodBakedTodaySub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return 'piezas · $_temp0';
+  }
+
+  @override
+  String get prodLow => 'Por agotarse';
+
+  @override
+  String prodLowSub(int count) {
+    return 'productos con $count o menos';
+  }
+
+  @override
+  String get prodOrders => 'Pedidos para hoy';
+
+  @override
+  String prodOrdersSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return 'piezas de $_temp0';
+  }
+
+  @override
+  String get prodSearch => 'Buscar producto';
+
+  @override
+  String get prodOnlyLow => 'Solo por agotarse';
+
+  @override
+  String prodInCase(int count) {
+    return 'Vitrina $count';
+  }
+
+  @override
+  String prodLeft(int count) {
+    return 'Quedan $count';
+  }
+
+  @override
+  String get prodSoldOut => 'Agotado';
+
+  @override
+  String prodOrderBadge(int count) {
+    return 'Pedido $count';
+  }
+
+  @override
+  String prodTodayPlus(int count) {
+    return 'Hoy +$count';
+  }
+
+  @override
+  String prodLast(String amount) {
+    return 'Último: $amount';
+  }
+
+  @override
+  String get prodLastNone => 'Último: —';
+
+  @override
+  String prodPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prodQtyUnit(String qty, String unit) {
+    return '$qty $unit';
+  }
+
+  @override
+  String prodInCaseLine(int onHand, int today) {
+    return 'En vitrina $onHand · hoy ya se hornearon $today';
+  }
+
+  @override
+  String get prodCountIn => '¿En qué lo cuentas?';
+
+  @override
+  String get prodPieceUnit => 'Piezas';
+
+  @override
+  String get prodLess => 'Uno menos';
+
+  @override
+  String get prodMore => 'Uno más';
+
+  @override
+  String get prodErase => 'Borrar';
+
+  @override
+  String prodEquals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return '= $_temp0';
+  }
+
+  @override
+  String get prodEqualsRest => ' entran a la vitrina con fecha de hoy.';
+
+  @override
+  String get prodNote => 'Nota (opcional)';
+
+  @override
+  String get prodNoteHint => 'Ej. salió quemada una orilla, se apartaron 2';
+
+  @override
+  String get prodTypeNumber => 'O teclea el número';
+
+  @override
+  String get prodTip =>
+      '¿Solo salieron 14? Elige Piezas y teclea 14. Las unidades (charola, rejilla…) se configuran en el catálogo de cada producto.';
+
+  @override
+  String get prodUndoHint =>
+      'Se puede deshacer durante 5 minutos desde Historial.';
+
+  @override
+  String prodRegister(String amount, int pieces) {
+    return 'Registrar $amount · $pieces piezas';
+  }
+
+  @override
+  String prodRegisterPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return 'Registrar $_temp0';
+  }
+
+  @override
+  String get prodToday => 'Hoy';
+
+  @override
+  String get prodYesterday => 'Ayer';
+
+  @override
+  String get prodPickDate => 'Elegir fecha';
+
+  @override
+  String get prodAllBakers => 'Panadero: todos';
+
+  @override
+  String get prodAllProducts => 'Producto: todos';
+
+  @override
+  String prodLogTitle(String date) {
+    return 'Registros del $date';
+  }
+
+  @override
+  String prodLogCount(int count, int pieces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return '$_temp0 · $pieces piezas';
+  }
+
+  @override
+  String prodEntryRest(String amount, String who) {
+    return ' · $amount · $who';
+  }
+
+  @override
+  String prodNoteLine(String note) {
+    return 'Nota: $note';
+  }
+
+  @override
+  String prodUndoneBy(String name) {
+    return 'Deshecho por $name';
+  }
+
+  @override
+  String prodCorrectedBy(String name, String reason) {
+    return 'Corregido por $name: «$reason»';
+  }
+
+  @override
+  String get prodPending => 'Sin enviar al servidor';
+
+  @override
+  String prodPiecesPlus(int count) {
+    return '+$count pzas';
+  }
+
+  @override
+  String prodUndo(int minutes) {
+    return 'Deshacer · $minutes min';
+  }
+
+  @override
+  String get prodCorrect => 'Corregir';
+
+  @override
+  String get prodByProduct => 'Por producto';
+
+  @override
+  String get prodProduct => 'Producto';
+
+  @override
+  String get prodBaked => 'Horneado';
+
+  @override
+  String get prodSold => 'Vendido';
+
+  @override
+  String get prodRules => 'Reglas';
+
+  @override
+  String get prodRule1 =>
+      '• Cada quien puede deshacer su registro durante 5 minutos.';
+
+  @override
+  String get prodRule2 =>
+      '• Después, solo el gerente corrige, con motivo; el cambio queda marcado y en auditoría.';
+
+  @override
+  String get prodOffline =>
+      'Sin conexión: solo se ven los registros de esta caja que aún no se envían.';
+
+  @override
+  String get prodNoEntries => 'No hay registros este día';
+
+  @override
+  String get prodCorrectTitle => 'Corregir registro';
+
+  @override
+  String prodCorrectBody(int pieces, String name) {
+    return 'Se quitarán $pieces piezas de $name del inventario. Si la cantidad era otra, regístrala de nuevo en Producir.';
+  }
+
+  @override
+  String get prodReason => 'Motivo *';
+
+  @override
+  String get prodRemove => 'Quitar registro';
+
+  @override
+  String get catalogUnits => 'Unidades de producción';
+
+  @override
+  String get catalogUnitsHint =>
+      'Cómo cuentan los panaderos lo que sale del horno. Al registrar producción eligen una de estas o piezas sueltas.';
+
+  @override
+  String get catalogBakeUnitPiece => 'Pieza · 1';
+
+  @override
+  String get catalogUnitAlways => 'Siempre disponible';
+
+  @override
+  String get catalogUnitNameHint => 'Ej. Charola, Rejilla, Bolsa de 10';
+
+  @override
+  String get catalogUnitPiecesSuffix => 'pzas';
+
+  @override
+  String get catalogUnitDefault => 'La que aparece elegida';
+
+  @override
+  String get catalogUnitRemove => 'Quitar unidad';
+
+  @override
+  String get catalogUnitAdd => 'Agregar unidad';
+
+  @override
+  String get catalogUnitsToCategory => 'Aplicar a toda la categoría';
+
+  @override
+  String get catalogUnitsInvalid =>
+      'Revisa las unidades: cada una lleva nombre, de 2 a 1000 piezas, sin repetir y sin llamarse Pieza';
 }

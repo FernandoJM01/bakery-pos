@@ -69,7 +69,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVerAfter, 13);
+      expect(userVerAfter, 14);
 
       await appDb.close();
     });
@@ -123,7 +123,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVer, 13);
+      expect(userVer, 14);
 
       await appDb.close();
     });
@@ -201,7 +201,7 @@ void main() {
           reason: table,
         );
       }
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 13);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 14);
       await appDb.close();
     });
 

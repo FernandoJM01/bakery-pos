@@ -7,6 +7,8 @@ import 'package:retrofit/retrofit.dart';
 
 import '../models/branch_stock.dart';
 import '../models/get_v1_stock_levels_response.dart';
+import '../models/local_date.dart';
+import '../models/production_log.dart';
 import '../models/stock_check.dart';
 import '../models/stock_event_page.dart';
 import '../models/transfer.dart';
@@ -29,6 +31,12 @@ abstract class StockApiClient {
   /// `producedOn`, so ageing at midnight needs no connection (M5 brief 4.3).
   @GET('/v1/stock/lots')
   Future<BranchStock> listBranchLots();
+
+  /// The production log of the device's branch for one day (M20).
+  ///
+  /// Every entry with its unit, note and undo, plus baked and sold per variant. Defaults to today at the branch.
+  @GET('/v1/stock/production')
+  Future<ProductionLog> getProductionLog({@Query('date') LocalDate? date});
 
   /// On-hand per variant and branch, for the back office
   @GET('/v1/stock/levels')

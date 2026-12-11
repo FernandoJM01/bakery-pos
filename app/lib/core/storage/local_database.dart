@@ -108,7 +108,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -194,6 +194,14 @@ class AppDatabase extends _$AppDatabase {
       // next oven pull fills it in.
       if (from < 13 && from >= 11) {
         await m.addColumn(localOvenTickets, localOvenTickets.notes);
+      }
+      // Made by step 4 with the column when coming from before it. Pull
+      // the catalog again so the production units arrive (M20).
+      if (from < 14 && from >= 4) {
+        await m.addColumn(catalogProducts, catalogProducts.productionUnitsJson);
+        await customStatement(
+          "DELETE FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
+        );
       }
     },
   );

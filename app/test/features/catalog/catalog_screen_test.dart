@@ -419,6 +419,48 @@ void main() {
   );
 
   testWidgets(
+    'M20: production units are set on the product and copied to its category',
+    (tester) async {
+      for (final name in ['Concha', 'Cuerno']) {
+        _call('POST', 'products', {
+          'categoryId': fake.catalog.categories.single['id'],
+          'name': name,
+          'unit': 'PIECE',
+          'ivaRateId': _rate(0, 'IVA'),
+          'variants': [
+            {'name': 'Normal', 'priceCents': 1500},
+          ],
+        });
+      }
+      await _pump(tester);
+      await _tap(tester, find.text('Concha'));
+      await _tap(tester, find.byKey(const Key('bake-unit-add')));
+      await _type(tester, 'bake-unit-name-0', 'Charola');
+      await _type(tester, 'bake-unit-pieces-0', '20');
+      await _tap(tester, find.byKey(const Key('bake-unit-add')));
+      await _type(tester, 'bake-unit-name-1', 'pieza');
+      await _type(tester, 'bake-unit-pieces-1', '60');
+      await _tap(tester, find.byKey(const Key('product-save-button')));
+      expect(
+        find.textContaining('Revisa las unidades'),
+        findsOneWidget,
+        reason: 'Pieza is always there and cannot be added again',
+      );
+
+      await _type(tester, 'bake-unit-name-1', 'Rejilla');
+      await _tap(tester, find.byKey(const Key('bake-unit-default-1')));
+      await _tap(tester, find.byKey(const Key('bake-unit-category')));
+      await _tap(tester, find.byKey(const Key('product-save-button')));
+      for (final p in fake.catalog.products) {
+        expect(p['productionUnits'], [
+          {'name': 'Charola', 'pieces': 20, 'isDefault': false},
+          {'name': 'Rejilla', 'pieces': 60, 'isDefault': true},
+        ], reason: p['name'] as String);
+      }
+    },
+  );
+
+  testWidgets(
     'categories and tax rates: create, and an in-use rate cannot be deactivated',
     (tester) async {
       _call('POST', 'products', {
