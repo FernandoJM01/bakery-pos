@@ -40,6 +40,18 @@ venta y daños en el disco.
   cajas y la administración.
 - Primer dueño (una sola vez):
   `docker compose exec server node dist/cli/create-owner.js`
+- Solo en un servidor de pruebas, datos de ejemplo (productos, cuatro
+  semanas de ventas, cortes, clientes, pedidos y horno):
+  `docker compose exec server node dist/cli/seed-demo.js --confirm`.
+  Para fotos, copia una carpeta con `concha-vainilla.jpg`, `bolillo.jpg`,
+  etc. al contenedor y agrega `--photos /ruta` (o después, `--photos-only /ruta`). Se niega si ya hay ventas o
+  productos, así que nunca se mezcla con datos reales.
+  Si ya cargaste datos de ejemplo antes de los sabores, actualízalos sin perder
+  ventas: `docker compose exec server node dist/cli/seed-demo.js --refresh-catalog`
+  (una Concha con Vainilla, Chocolate y Fresa; Bebidas se ocultan; productos nuevos).
+  Para que haya ventas de hoy antes de una demostración:
+  `docker compose exec server node dist/cli/seed-demo.js --top-up` (agrega los días
+  desde la última venta de ejemplo hasta hoy).
 - Apagar: `docker compose down` (los datos se conservan).
 - Actualizar: `git pull`, luego `./build-backoffice.sh` y
   `docker compose up -d --build`. Las migraciones corren solas antes del
@@ -103,6 +115,18 @@ damage.
   prints the address, e.g. `https://panaderia.your-tailnet.ts.net`; use it
   as the server address on the tills and for the back office.
 - First owner (once): `docker compose exec server node dist/cli/create-owner.js`
+- Test servers only, example data (products, four weeks of sales, shifts,
+  customers, orders and oven tickets):
+  `docker compose exec server node dist/cli/seed-demo.js --confirm`.
+  For photos, copy a folder with `concha-vainilla.jpg`, `bolillo.jpg`, etc.
+  into the container and add `--photos /path` (or later, `--photos-only /path`). It refuses when there are
+  already sales or products, so it never mixes with real data.
+  Example data loaded before flavors existed can be updated in place, keeping
+  its sales: `docker compose exec server node dist/cli/seed-demo.js --refresh-catalog`
+  (one Concha with Vainilla, Chocolate and Fresa; drinks hidden; newer products).
+  For sales up to today before a demo:
+  `docker compose exec server node dist/cli/seed-demo.js --top-up` (adds the days
+  from the last example sale to today).
 - Stop: `docker compose down` (data is kept).
 - Update: `git pull`, then `./build-backoffice.sh` and
   `docker compose up -d --build`. Migrations run before the server starts.
