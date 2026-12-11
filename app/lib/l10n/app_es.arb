@@ -3036,5 +3036,45 @@
   "ordersCustomerNotesHint": "Por ejemplo: recoge los sábados, sin azúcar",
   "ordersPhoneInvalid": "El teléfono debe tener de 7 a 20 dígitos",
   "ordersRfcInvalid": "Revisa el RFC: 12 o 13 caracteres, por ejemplo XAXX010101000",
-  "ordersCreateCustomer": "Crear cliente"
+  "ordersCreateCustomer": "Crear cliente",
+  "loginWhoIsServing": "¿Quién atiende?",
+  "loginTapNameHint": "Toca tu nombre y escribe tu PIN",
+  "loginPinFor": "PIN de",
+  "loginRefreshStaff": "Actualizar personal",
+  "loginFreshBaked": "Recién horneado: {product}",
+  "@loginFreshBaked": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "gridFresh": "Frescos",
+  "gridDayOld": "Día anterior",
+  "gridDayOldBanner": "Solo productos con piezas del día anterior. El precio ya trae el descuento.",
+  "gridDayOldLeft": "Quedan {count}",
+  "@gridDayOldLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saleQtyTitle": "¿Cuántas piezas de {name}?",
+  "@saleQtyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saleQtyTitleDayOld": "¿Cuántas piezas de {name} del día anterior?",
+  "@saleQtyTitleDayOld": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saleQtyBackspace": "Borrar último número"
 }

@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
+import '../../stock/domain/stock_math.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
@@ -24,9 +27,31 @@ Future<bool> refreshTillCatalog(WidgetRef ref) async {
 /// pulls happen from the top bar's sync button and the sync worker, so the
 /// grid works the same online and offline.
 class ProductGridScreen extends ConsumerStatefulWidget {
-  const ProductGridScreen({super.key, this.onProductTap});
+  const ProductGridScreen({
+    super.key,
+    this.onProductTap,
+    this.onProductLongPress,
+    this.onTicket = const {},
+    this.onTicketDayOld = const {},
+    this.dayOldStock = const {},
+  });
 
-  final void Function(GridProduct product)? onProductTap;
+  /// A tap: [dayOld] is true on the "Día anterior" tab.
+  final void Function(GridProduct product, {required bool dayOld})?
+  onProductTap;
+
+  /// A long press, to type how many (design option A).
+  final void Function(GridProduct product, {required bool dayOld})?
+  onProductLongPress;
+
+  /// Fresh pieces already on the ticket by variant id, for the card count.
+  final Map<String, int> onTicket;
+
+  /// Day-old pieces on the ticket by variant id.
+  final Map<String, int> onTicketDayOld;
+
+  /// Day-old pieces on hand by variant id; the tab shows when any remain.
+  final Map<String, int> dayOldStock;
 
   @override
   ConsumerState<ProductGridScreen> createState() => _ProductGridScreenState();
@@ -35,6 +60,12 @@ class ProductGridScreen extends ConsumerStatefulWidget {
 class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   String? _categoryId;
   String _query = '';
+  bool _dayOld = false;
+
+  /// Day-old pieces on hand of [p], when it has a day-old discount.
+  int _dayOldOf(GridProduct p) => p.dayOldBp == null
+      ? 0
+      : p.variants.fold(0, (a, v) => a + (widget.dayOldStock[v.id] ?? 0));
 
   @override
   Widget build(BuildContext context) {
@@ -63,67 +94,119 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           );
         }
         final colors = {for (final cat in c.categories) cat.id: cat.color};
-        final inCategory = _categoryId == null
-            ? c.products
-            : c.products.where((p) => p.categoryId == _categoryId).toList();
+        final dayOldTotal = c.products.fold(0, (a, p) => a + _dayOldOf(p));
+        // The tab leaves when the last day-old piece is sold.
+        final dayOld = _dayOld && dayOldTotal > 0;
+        final inCategory = [
+          for (final p in c.products)
+            if ((_categoryId == null || p.categoryId == _categoryId) &&
+                (!dayOld || _dayOldOf(p) > 0))
+              p,
+        ];
         final shown = searchProducts(inCategory, _query);
+        int countOf(GridProduct p, Map<String, int> m) =>
+            p.variants.fold(0, (a, v) => a + (m[v.id] ?? 0));
 
         return Padding(
-          padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (dayOldTotal > 0) ...[
+                _FreshDayOldSwitch(
+                  dayOld: dayOld,
+                  dayOldCount: dayOldTotal,
+                  onChanged: (v) => setState(() => _dayOld = v),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (dayOld) ...[
+                Container(
+                  key: const Key('grid-dayold-banner'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _DayOld.bg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: _DayOld.border),
+                  ),
+                  child: Text(
+                    l10n.gridDayOldBanner,
+                    style: const TextStyle(color: _DayOld.ink, fontSize: 14),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               TextField(
                 key: const Key('grid-search'),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
                   hintText: l10n.gridSearchHint,
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),
-              const SizedBox(height: AppDimensions.paddingSmall),
+              const SizedBox(height: 12),
               SizedBox(
-                height: AppDimensions.preferredTouchTarget,
+                height: 44,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
                     for (final cat in [null, ...c.categories])
                       Padding(
-                        padding: const EdgeInsets.only(
-                          right: AppDimensions.paddingSmall,
-                        ),
-                        child: ChoiceChip(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: _CategoryPill(
                           key: Key('grid-tab-${cat?.id ?? 'all'}'),
-                          label: Text(cat?.name ?? l10n.gridAll),
+                          label: cat?.name ?? l10n.gridAll,
                           selected: _categoryId == cat?.id,
-                          onSelected: (_) =>
-                              setState(() => _categoryId = cat?.id),
+                          onTap: () => setState(() => _categoryId = cat?.id),
                         ),
                       ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppDimensions.paddingSmall),
+              const SizedBox(height: 12),
               Expanded(
                 child: shown.isEmpty
                     ? Center(child: Text(l10n.gridNoMatches))
                     : GridView.builder(
                         key: const Key('product-grid'),
+                        padding: const EdgeInsets.only(bottom: 20),
                         gridDelegate:
                             const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 180,
-                              mainAxisSpacing: AppDimensions.paddingSmall,
-                              crossAxisSpacing: AppDimensions.paddingSmall,
-                              childAspectRatio: 0.8,
+                              maxCrossAxisExtent: 200,
+                              mainAxisSpacing: 12,
+                              crossAxisSpacing: 12,
+                              childAspectRatio: 0.92,
                             ),
                         itemCount: shown.length,
                         itemBuilder: (context, i) => ProductTile(
                           product: shown[i],
                           color: colors[shown[i].categoryId],
                           showPhoto: style == ProductButtonStyle.photoAndName,
+                          onTicket: countOf(
+                            shown[i],
+                            dayOld ? widget.onTicketDayOld : widget.onTicket,
+                          ),
+                          dayOldLeft: dayOld ? _dayOldOf(shown[i]) : null,
                           onTap: widget.onProductTap == null
                               ? null
-                              : () => widget.onProductTap!(shown[i]),
+                              : () => widget.onProductTap!(
+                                  shown[i],
+                                  dayOld: dayOld,
+                                ),
+                          onLongPress: widget.onProductLongPress == null
+                              ? null
+                              : () => widget.onProductLongPress!(
+                                  shown[i],
+                                  dayOld: dayOld,
+                                ),
                         ),
                       ),
               ),
@@ -155,63 +238,314 @@ String productInitials(String name) {
   return word.substring(0, word.length < 2 ? word.length : 2).toUpperCase();
 }
 
+/// A product card from design A: the photo on a soft tint, the name, the
+/// price, and a count of how many are already on the ticket.
 class ProductTile extends StatelessWidget {
   const ProductTile({
     super.key,
     required this.product,
     required this.color,
     required this.showPhoto,
+    this.onTicket = 0,
+    this.dayOldLeft,
     this.onTap,
+    this.onLongPress,
   });
 
   final GridProduct product;
   final String? color;
   final bool showPhoto;
+  final int onTicket;
+
+  /// Set on the "Día anterior" tab: pieces left, and the card shows the
+  /// discounted price next to the full one.
+  final int? dayOldLeft;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    final price = formatCents(product.lowestPriceCents);
-    return Card(
+    final dayOld = dayOldLeft != null && product.dayOldBp != null;
+    final price = formatCents(
+      dayOld
+          ? dayOldPrice(product.lowestPriceCents, product.dayOldBp!)
+          : product.lowestPriceCents,
+    );
+    final countColor = dayOld ? _DayOld.accent : scheme.primary;
+    final radius = BorderRadius.circular(16);
+    return Material(
       key: Key('grid-tile-${product.id}'),
+      color: scheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: onTicket > 0
+              ? countColor
+              : dayOld
+              ? _DayOld.border
+              : scheme.outlineVariant,
+          width: onTicket > 0 || dayOld ? 2 : 1,
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap ?? () {},
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        onLongPress: onLongPress,
+        child: Stack(
           children: [
-            if (showPhoto)
-              Expanded(
-                child: TillPhotoSlot(
-                  photoId: product.photoId,
-                  name: product.name,
-                  color: tillHexColor(color) ?? scheme.surfaceContainerHighest,
-                ),
-              ),
             Padding(
-              padding: const EdgeInsets.all(AppDimensions.paddingSmall),
+              padding: const EdgeInsets.all(10),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (showPhoto)
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: TillPhotoSlot(
+                          photoId: product.photoId,
+                          name: product.name,
+                          color:
+                              tillHexColor(color) ??
+                              scheme.surfaceContainerHighest,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
                   Text(
                     product.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  Text(
-                    product.hasPriceRange ? l10n.gridPriceFrom(price) : price,
-                    style: TextStyle(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          product.hasPriceRange
+                              ? l10n.gridPriceFrom(price)
+                              : price,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: dayOld
+                                ? _DayOld.ink
+                                : Color.lerp(scheme.primary, Colors.black, 0.2),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (dayOld) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          formatCents(product.lowestPriceCents),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF8A847C),
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (dayOld)
+                    Text(
+                      l10n.gridDayOldLeft(dayOldLeft!),
+                      key: Key('grid-dayold-left-${product.id}'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: _DayOld.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (onTicket > 0)
+              Positioned(
+                top: 16,
+                right: 16,
+                child: Container(
+                  key: Key('grid-count-${product.id}'),
+                  constraints: const BoxConstraints(minWidth: 28),
+                  height: 28,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: countColor,
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x33000000), blurRadius: 6),
+                    ],
+                  ),
+                  child: Text(
+                    onTicket.toString(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The amber of everything day-old on the till.
+abstract final class _DayOld {
+  static const accent = Color(0xFFC98A12);
+  static const bg = Color(0xFFFDF3DC);
+  static const border = Color(0xFFE9C46A);
+  static const ink = Color(0xFF7A5208);
+}
+
+/// "Frescos | Día anterior (14)": the till sells fresh by default; the
+/// second tab lists only what has day-old pieces, already discounted.
+class _FreshDayOldSwitch extends StatelessWidget {
+  const _FreshDayOldSwitch({
+    required this.dayOld,
+    required this.dayOldCount,
+    required this.onChanged,
+  });
+
+  final bool dayOld;
+  final int dayOldCount;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    Widget tab(bool value, Widget child, Key key) => Expanded(
+      child: Material(
+        color: dayOld == value ? Colors.white : Colors.transparent,
+        elevation: dayOld == value ? 1 : 0,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          key: key,
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => onChanged(value),
+          child: SizedBox(height: 44, child: Center(child: child)),
+        ),
+      ),
+    );
+    final label = TextStyle(
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      color: dayOld ? const Color(0xFF6B655E) : const Color(0xFF1D1B19),
+    );
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 380),
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFECE9E4),
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Row(
+          children: [
+            tab(
+              false,
+              Text(l10n.gridFresh, style: label),
+              const Key('grid-mode-fresh'),
+            ),
+            const SizedBox(width: 4),
+            tab(
+              true,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.gridDayOld,
+                      overflow: TextOverflow.ellipsis,
+                      style: label.copyWith(
+                        color: dayOld ? _DayOld.ink : const Color(0xFF6B655E),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _DayOld.accent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      dayOldCount.toString(),
+                      key: const Key('grid-dayold-count'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
               ),
+              const Key('grid-mode-dayold'),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A category filter: dark when chosen, white with a border otherwise.
+class _CategoryPill extends StatelessWidget {
+  const _CategoryPill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(22);
+    return Material(
+      color: selected ? scheme.onSurface : scheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: selected ? scheme.onSurface : scheme.outlineVariant,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: selected ? scheme.surface : scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         ),
       ),
     );

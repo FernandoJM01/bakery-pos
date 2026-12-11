@@ -357,7 +357,8 @@ void main() {
   );
 
   testWidgets(
-    'F11: fresh and day-old are two buttons, each with its stock and price',
+    'F11 / option A: a tap adds a fresh piece; the Día anterior tab sells '
+    'the day-old ones at their price',
     (tester) async {
       await tester.runAsync(() async {
         await seedTill(db);
@@ -385,30 +386,58 @@ void main() {
         sessionOf(cashier, cashierPermissions),
         seed: false,
       );
-      await tester.tap(find.text('Concha'));
-      await settle(tester);
-      expect(find.byKey(Key('variant-${concha.variantId}')), findsOneWidget);
-      expect(find.text('Pieza día anterior (4)'), findsOneWidget);
-      expect(find.text(r'$10.50'), findsOneWidget);
-
-      await tester.tap(find.byKey(Key('dayold-${concha.variantId}')));
-      await settle(tester);
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SaleScreen)),
       );
-      final line = container.read(ticketProvider).lines.single;
-      expect(line.item.dayOld, isTrue);
-      expect(line.item.unitPriceCents, 1050);
-      expect(line.item.fullPriceCents, 1500);
 
-      // Tapping again without a fresh choice keeps two separate lines apart.
-      await tester.tap(find.text('Concha').first);
+      // No question for fresh bread: one tap, one piece.
+      await tester.tap(find.text('Concha'));
       await settle(tester);
-      await tester.tap(find.byKey(Key('variant-${concha.variantId}')));
+      expect(find.byKey(const Key('option-picker')), findsNothing);
+      var lines = container.read(ticketProvider).lines;
+      expect(lines.single.item.dayOld, isFalse);
+      expect(lines.single.quantity, 1);
+
+      // The tab shows the 4 day-old pieces, discounted.
+      expect(
+        tester.widget<Text>(find.byKey(const Key('grid-dayold-count'))).data,
+        '4',
+      );
+      await tester.tap(find.byKey(const Key('grid-mode-dayold')));
       await settle(tester);
-      expect(container.read(ticketProvider).lines, hasLength(2));
+      expect(find.byKey(const Key('grid-dayold-banner')), findsOneWidget);
+      expect(find.text(r'$10.50'), findsWidgets);
+      await tester.tap(find.text('Concha'));
+      await settle(tester);
+      lines = container.read(ticketProvider).lines;
+      expect(lines, hasLength(2));
+      final old = lines.firstWhere((l) => l.item.dayOld);
+      expect(old.item.unitPriceCents, 1050);
+      expect(old.item.fullPriceCents, 1500);
+
+      // Back on Frescos, the card counts only the fresh one.
+      await tester.tap(find.byKey(const Key('grid-mode-fresh')));
+      await settle(tester);
+      expect(find.byKey(const Key('grid-dayold-banner')), findsNothing);
     },
   );
+
+  testWidgets('option A: a long press types how many', (tester) async {
+    await pumpSale(tester, sessionOf(cashier, cashierPermissions));
+    await tester.longPress(find.text('Concha'));
+    await settle(tester);
+    expect(find.byKey(const Key('qty-keypad')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('qty-1')));
+    await tester.tap(find.byKey(const Key('qty-2')));
+    await tester.pump();
+    expect(tester.widget<Text>(find.byKey(const Key('qty-value'))).data, '12');
+    await tester.tap(find.byKey(const Key('qty-add')));
+    await settle(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SaleScreen)),
+    );
+    expect(container.read(ticketProvider).lines.single.quantity, 12);
+  });
 
   group('flavors', () {
     /// A Concha whose four variants are flavors (or, for the size test,
