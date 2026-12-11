@@ -5081,6 +5081,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Administración'**
   String get navGroupAdmin;
+
+  /// No description provided for @backofficeRememberMe.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantener sesión iniciada'**
+  String get backofficeRememberMe;
+
+  /// No description provided for @backofficeRememberMeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta 7 días en este equipo. No lo marques en una computadora compartida.'**
+  String get backofficeRememberMeHint;
+
+  /// No description provided for @backofficeSignedOutIdle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerramos tu sesión tras 30 minutos sin actividad. Vuelve a entrar.'**
+  String get backofficeSignedOutIdle;
+
+  /// No description provided for @backofficeSessionExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión terminó. Vuelve a entrar.'**
+  String get backofficeSessionExpired;
 }
 
 class _AppLocalizationsDelegate

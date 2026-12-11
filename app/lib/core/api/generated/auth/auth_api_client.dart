@@ -13,6 +13,9 @@ import '../models/password_login_request.dart';
 import '../models/pin_login_request.dart';
 import '../models/refresh_request.dart';
 import '../models/token_pair.dart';
+import '../models/web_login_request.dart';
+import '../models/web_session.dart';
+import '../models/x_requested_with.dart';
 
 part 'auth_api_client.g.dart';
 
@@ -37,6 +40,42 @@ abstract class AuthApiClient {
   /// Revoke the current session
   @POST('/v1/auth/logout')
   Future<void> logout();
+
+  /// Back office sign-in that keeps the session in a protected cookie.
+  ///
+  /// For the back office in a browser. The refresh token never reaches.
+  /// JavaScript: it is set as the `bp_session` cookie (HttpOnly,.
+  /// SameSite=Strict, Path=/v1/auth/web, Secure over HTTPS). With.
+  /// `remember` the cookie and the session last 7 days; without it the.
+  /// cookie ends when the browser closes, the session after 12 hours, and.
+  /// the server refuses a refresh after 45 minutes without one.
+  ///
+  /// [xRequestedWith] - Must be `BakeryPOS`. A page on another site cannot send it, so cookie requests cannot be forged from elsewhere.
+  @POST('/v1/auth/web/login')
+  Future<WebSession> webLogin({
+    @Header('X-Requested-With') required XRequestedWith xRequestedWith,
+    @Body() required WebLoginRequest body,
+  });
+
+  /// New access token from the session cookie (also on page reload).
+  ///
+  /// Rotates the cookie. Reusing an old cookie value revokes the session.
+  ///
+  /// [xRequestedWith] - Must be `BakeryPOS`. A page on another site cannot send it, so cookie requests cannot be forged from elsewhere.
+  @POST('/v1/auth/web/refresh')
+  Future<WebSession> webRefresh({
+    @Header('X-Requested-With') required XRequestedWith xRequestedWith,
+  });
+
+  /// End the cookie session and clear the cookie.
+  ///
+  /// Succeeds also when there is no session, so a stale tab can always sign out.
+  ///
+  /// [xRequestedWith] - Must be `BakeryPOS`. A page on another site cannot send it, so cookie requests cannot be forged from elsewhere.
+  @POST('/v1/auth/web/logout')
+  Future<void> webLogout({
+    @Header('X-Requested-With') required XRequestedWith xRequestedWith,
+  });
 
   /// A manager approves a sensitive action with their PIN.
   ///

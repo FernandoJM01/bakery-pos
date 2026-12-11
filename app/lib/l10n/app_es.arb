@@ -1896,5 +1896,9 @@
   "navGroupGeneral": "General",
   "navGroupOperations": "Operación",
   "navGroupCatalog": "Catálogo",
-  "navGroupAdmin": "Administración"
+  "navGroupAdmin": "Administración",
+  "backofficeRememberMe": "Mantener sesión iniciada",
+  "backofficeRememberMeHint": "Hasta 7 días en este equipo. No lo marques en una computadora compartida.",
+  "backofficeSignedOutIdle": "Cerramos tu sesión tras 30 minutos sin actividad. Vuelve a entrar.",
+  "backofficeSessionExpired": "Tu sesión terminó. Vuelve a entrar."
 }

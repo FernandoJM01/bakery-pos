@@ -20,6 +20,7 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _isLoading = false;
+  bool _remember = false;
   String? _errorMessage;
 
   @override
@@ -41,7 +42,11 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
     final authService = ref.read(backofficeAuthServiceProvider);
 
     try {
-      await authService.login(_emailController.text, _passwordController.text);
+      await authService.login(
+        _emailController.text,
+        _passwordController.text,
+        remember: _remember,
+      );
     } on BackofficeAuthInvalidCredentialsException {
       if (mounted) {
         setState(() {
@@ -75,6 +80,14 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final signedOut = ref.watch(backofficeAuthServiceProvider).lastSignOut;
+    final notice = _errorMessage != null
+        ? null
+        : switch (signedOut) {
+            BackofficeSignOutReason.idle => l10n.backofficeSignedOutIdle,
+            BackofficeSignOutReason.expired => l10n.backofficeSessionExpired,
+            _ => null,
+          };
 
     return Scaffold(
       body: Center(
@@ -133,6 +146,22 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                         ),
                         const SizedBox(height: AppDimensions.paddingMedium),
                       ],
+                      if (notice != null) ...[
+                        Container(
+                          key: const Key('backoffice-signed-out-notice'),
+                          padding: const EdgeInsets.all(
+                            AppDimensions.paddingMedium,
+                          ),
+                          decoration: BoxDecoration(
+                            color: BoColors.infoBg,
+                            borderRadius: BorderRadius.circular(
+                              AppDimensions.radiusSmall,
+                            ),
+                          ),
+                          child: Text(notice, textAlign: TextAlign.center),
+                        ),
+                        const SizedBox(height: AppDimensions.paddingMedium),
+                      ],
                       TextFormField(
                         key: const Key('backoffice-email-input'),
                         controller: _emailController,
@@ -167,7 +196,18 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: AppDimensions.paddingLarge),
+                      const SizedBox(height: AppDimensions.paddingSmall),
+                      CheckboxListTile(
+                        key: const Key('backoffice-remember-me'),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: _remember,
+                        onChanged: (v) =>
+                            setState(() => _remember = v ?? false),
+                        title: Text(l10n.backofficeRememberMe),
+                        subtitle: Text(l10n.backofficeRememberMeHint),
+                      ),
+                      const SizedBox(height: AppDimensions.paddingMedium),
                       SizedBox(
                         height: AppDimensions.preferredTouchTarget,
                         child: ElevatedButton(

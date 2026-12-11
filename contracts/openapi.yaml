@@ -189,6 +189,94 @@ paths:
         '204': { description: Logged out }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /v1/auth/web/login:
+    post:
+      tags: [auth]
+      operationId: webLogin
+      summary: Back office sign-in that keeps the session in a protected cookie
+      description: |
+        For the back office in a browser. The refresh token never reaches
+        JavaScript: it is set as the `bp_session` cookie (HttpOnly,
+        SameSite=Strict, Path=/v1/auth/web, Secure over HTTPS). With
+        `remember` the cookie and the session last 7 days; without it the
+        cookie ends when the browser closes, the session after 12 hours, and
+        the server refuses a refresh after 45 minutes without one.
+      security: []
+      x-public: true
+      parameters:
+        - $ref: '#/components/parameters/RequestedWith'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebLoginRequest' }
+      responses:
+        '200':
+          description: Signed in; `Set-Cookie` carries the session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WebSession' }
+        '401':
+          description: '`AUTH_INVALID_CREDENTIALS`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: '`AUTH_CLIENT_REQUIRED`: the X-Requested-With header is missing'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '423':
+          description: '`AUTH_LOCKED`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /v1/auth/web/refresh:
+    post:
+      tags: [auth]
+      operationId: webRefresh
+      summary: New access token from the session cookie (also on page reload)
+      description: Rotates the cookie. Reusing an old cookie value revokes the session.
+      security: []
+      x-public: true
+      parameters:
+        - $ref: '#/components/parameters/RequestedWith'
+      responses:
+        '200':
+          description: Still signed in; `Set-Cookie` carries the rotated session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WebSession' }
+        '401':
+          description: No cookie, or the session is invalid, expired, idle too long or reused (`AUTH_REFRESH_INVALID`); the cookie is cleared
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: '`AUTH_CLIENT_REQUIRED`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /v1/auth/web/logout:
+    post:
+      tags: [auth]
+      operationId: webLogout
+      summary: End the cookie session and clear the cookie
+      description: Succeeds also when there is no session, so a stale tab can always sign out.
+      security: []
+      x-public: true
+      parameters:
+        - $ref: '#/components/parameters/RequestedWith'
+      responses:
+        '204': { description: Signed out }
+        '403':
+          description: '`AUTH_CLIENT_REQUIRED`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /v1/auth/approvals:
     post:
       tags: [auth]
@@ -2202,6 +2290,12 @@ components:
       description: Opaque device token from activateDevice.
 
   parameters:
+    RequestedWith:
+      name: X-Requested-With
+      in: header
+      required: true
+      description: Must be `BakeryPOS`. A page on another site cannot send it, so cookie requests cannot be forged from elsewhere.
+      schema: { type: string, enum: [BakeryPOS] }
     BranchId:
       name: branchId
       in: path
@@ -2584,6 +2678,25 @@ components:
           type: string
           format: date-time
           description: Till sessions end at 04:00 branch local time the next day; back office sessions after 12 hours.
+    WebLoginRequest:
+      type: object
+      required: [email, password]
+      additionalProperties: false
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1, maxLength: 200 }
+        remember:
+          type: boolean
+          description: '"Mantener sesión iniciada": 7 days, survives closing the browser'
+    WebSession:
+      type: object
+      required: [accessToken, accessTokenExpiresAt, sessionExpiresAt, remember, me]
+      properties:
+        accessToken: { type: string }
+        accessTokenExpiresAt: { type: string, format: date-time }
+        sessionExpiresAt: { type: string, format: date-time }
+        remember: { type: boolean }
+        me: { $ref: '#/components/schemas/Me' }
     LoginResponse:
       allOf:
         - $ref: '#/components/schemas/TokenPair'

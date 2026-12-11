@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/api/api_client_provider.dart';
 import 'core/router/app_router.dart';
+import 'core/theme/backoffice_colors.dart';
 import 'features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'features/backoffice/auth/presentation/backoffice_login_screen.dart';
 import 'features/backoffice/shell/presentation/backoffice_shell.dart';
@@ -35,8 +37,78 @@ void main() => runApp(
   ),
 );
 
-class BackofficeAppRoot extends ConsumerWidget {
+/// Asks the server for a saved session before showing anything, so a reload
+/// lands back on the same page signed in, and counts clicks and keys for
+/// the 30-minute sign-out.
+class BackofficeAppRoot extends ConsumerStatefulWidget {
   const BackofficeAppRoot({super.key});
+
+  @override
+  ConsumerState<BackofficeAppRoot> createState() => _BackofficeAppRootState();
+}
+
+class _BackofficeAppRootState extends ConsumerState<BackofficeAppRoot> {
+  late final Future<bool> _restored = ref
+      .read(backofficeAuthServiceProvider)
+      .restore();
+
+  bool _onKey(KeyEvent _) {
+    ref.read(backofficeAuthServiceProvider).noteActivity();
+    return false;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_onKey);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _restored,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const _RestoringSession();
+        }
+        final auth = ref.read(backofficeAuthServiceProvider);
+        return Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => auth.noteActivity(),
+          onPointerHover: (_) => auth.noteActivity(),
+          onPointerSignal: (_) => auth.noteActivity(),
+          child: const _BackofficeRouterApp(),
+        );
+      },
+    );
+  }
+}
+
+/// Shown for the moment the server takes to answer. Deliberately not a
+/// MaterialApp: one would reset the browser address to "/", and the router
+/// built next would then forget the page that was reloaded.
+class _RestoringSession extends StatelessWidget {
+  const _RestoringSession();
+
+  @override
+  Widget build(BuildContext context) => const Directionality(
+    key: Key('backoffice-restoring'),
+    textDirection: TextDirection.ltr,
+    child: ColoredBox(
+      color: BoColors.page,
+      child: Center(child: CircularProgressIndicator(color: BoColors.accent)),
+    ),
+  );
+}
+
+class _BackofficeRouterApp extends ConsumerWidget {
+  const _BackofficeRouterApp();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
