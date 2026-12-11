@@ -1896,5 +1896,17 @@
   "navGroupGeneral": "General",
   "navGroupOperations": "Operación",
   "navGroupCatalog": "Catálogo",
-  "navGroupAdmin": "Administración"
+  "navGroupAdmin": "Administración",
+  "ordersNewCustomerHint": "Para apartados, pedidos y saldo a favor.",
+  "ordersCustomerNameLabel": "Nombre *",
+  "ordersCustomerNameHint": "Nombre o negocio, por ejemplo Fonda Mary",
+  "ordersCustomerPhoneLabel": "Teléfono",
+  "ordersCustomerPhoneHint": "55 1234 5678",
+  "ordersCustomerRfcLabel": "RFC (para factura)",
+  "ordersCustomerRfcHint": "XAXX010101000",
+  "ordersCustomerNotesLabel": "Notas",
+  "ordersCustomerNotesHint": "Por ejemplo: recoge los sábados, sin azúcar",
+  "ordersPhoneInvalid": "El teléfono debe tener de 7 a 20 dígitos",
+  "ordersRfcInvalid": "Revisa el RFC: 12 o 13 caracteres, por ejemplo XAXX010101000",
+  "ordersCreateCustomer": "Crear cliente"
 }
