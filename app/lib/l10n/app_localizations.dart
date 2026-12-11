@@ -5081,6 +5081,186 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Administración'**
   String get navGroupAdmin;
+
+  /// No description provided for @salesKpiNet.
+  ///
+  /// In es, this message translates to:
+  /// **'Venta neta'**
+  String get salesKpiNet;
+
+  /// No description provided for @salesKpiTickets.
+  ///
+  /// In es, this message translates to:
+  /// **'Tickets'**
+  String get salesKpiTickets;
+
+  /// No description provided for @salesKpiAverage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket promedio'**
+  String get salesKpiAverage;
+
+  /// No description provided for @salesKpiRefunds.
+  ///
+  /// In es, this message translates to:
+  /// **'Devoluciones'**
+  String get salesKpiRefunds;
+
+  /// No description provided for @salesKpiUp.
+  ///
+  /// In es, this message translates to:
+  /// **'▲ {percent}% vs anterior'**
+  String salesKpiUp(String percent);
+
+  /// No description provided for @salesKpiDown.
+  ///
+  /// In es, this message translates to:
+  /// **'▼ {percent}% vs anterior'**
+  String salesKpiDown(String percent);
+
+  /// No description provided for @salesKpiSame.
+  ///
+  /// In es, this message translates to:
+  /// **'Igual que antes'**
+  String get salesKpiSame;
+
+  /// No description provided for @salesKpiNoPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin periodo previo'**
+  String get salesKpiNoPrevious;
+
+  /// No description provided for @salesKpiPickDates.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige fechas para ver las cifras del periodo.'**
+  String get salesKpiPickDates;
+
+  /// No description provided for @salesLast7Days.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 7 días'**
+  String get salesLast7Days;
+
+  /// No description provided for @salesFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get salesFilterAll;
+
+  /// No description provided for @salesFilterCompleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Completadas'**
+  String get salesFilterCompleted;
+
+  /// No description provided for @salesFilterRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Con devolución'**
+  String get salesFilterRefunded;
+
+  /// No description provided for @salesFilterVoided.
+  ///
+  /// In es, this message translates to:
+  /// **'Canceladas'**
+  String get salesFilterVoided;
+
+  /// No description provided for @salesSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar folio o producto'**
+  String get salesSearchHint;
+
+  /// No description provided for @salesColBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal'**
+  String get salesColBranch;
+
+  /// No description provided for @salesColProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get salesColProducts;
+
+  /// No description provided for @salesColPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago'**
+  String get salesColPayment;
+
+  /// No description provided for @salesItemPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'{quantity} {product}'**
+  String salesItemPreview(int quantity, String product);
+
+  /// No description provided for @salesItemsMore.
+  ///
+  /// In es, this message translates to:
+  /// **'+{count} más'**
+  String salesItemsMore(int count);
+
+  /// No description provided for @salesPayCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get salesPayCash;
+
+  /// No description provided for @salesPayPrepaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo de cliente'**
+  String get salesPayPrepaid;
+
+  /// No description provided for @salesPaymentPrepaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo del cliente {amount}'**
+  String salesPaymentPrepaid(String amount);
+
+  /// No description provided for @salesShowing.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrando {shown} de {total}'**
+  String salesShowing(int shown, int total);
+
+  /// No description provided for @salesDetailWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · {branch} · {device}'**
+  String salesDetailWhen(String date, String branch, String device);
+
+  /// No description provided for @salesDetailCashier.
+  ///
+  /// In es, this message translates to:
+  /// **'Atendió {name}'**
+  String salesDetailCashier(String name);
+
+  /// No description provided for @salesCopyFolio.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar folio'**
+  String get salesCopyFolio;
+
+  /// No description provided for @salesFolioCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Folio copiado'**
+  String get salesFolioCopied;
+
+  /// No description provided for @salesTillActionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las devoluciones y la reimpresión del ticket se hacen en la caja de la sucursal con este folio.'**
+  String get salesTillActionsHint;
+
+  /// No description provided for @salesExportExcel.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar Excel'**
+  String get salesExportExcel;
 }
 
 class _AppLocalizationsDelegate

@@ -2850,4 +2850,112 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navGroupAdmin => 'Administración';
+
+  @override
+  String get salesKpiNet => 'Venta neta';
+
+  @override
+  String get salesKpiTickets => 'Tickets';
+
+  @override
+  String get salesKpiAverage => 'Ticket promedio';
+
+  @override
+  String get salesKpiRefunds => 'Devoluciones';
+
+  @override
+  String salesKpiUp(String percent) {
+    return '▲ $percent% vs anterior';
+  }
+
+  @override
+  String salesKpiDown(String percent) {
+    return '▼ $percent% vs anterior';
+  }
+
+  @override
+  String get salesKpiSame => 'Igual que antes';
+
+  @override
+  String get salesKpiNoPrevious => 'Sin periodo previo';
+
+  @override
+  String get salesKpiPickDates =>
+      'Elige fechas para ver las cifras del periodo.';
+
+  @override
+  String get salesLast7Days => 'Últimos 7 días';
+
+  @override
+  String get salesFilterAll => 'Todas';
+
+  @override
+  String get salesFilterCompleted => 'Completadas';
+
+  @override
+  String get salesFilterRefunded => 'Con devolución';
+
+  @override
+  String get salesFilterVoided => 'Canceladas';
+
+  @override
+  String get salesSearchHint => 'Buscar folio o producto';
+
+  @override
+  String get salesColBranch => 'Sucursal';
+
+  @override
+  String get salesColProducts => 'Productos';
+
+  @override
+  String get salesColPayment => 'Pago';
+
+  @override
+  String salesItemPreview(int quantity, String product) {
+    return '$quantity $product';
+  }
+
+  @override
+  String salesItemsMore(int count) {
+    return '+$count más';
+  }
+
+  @override
+  String get salesPayCash => 'Efectivo';
+
+  @override
+  String get salesPayPrepaid => 'Saldo de cliente';
+
+  @override
+  String salesPaymentPrepaid(String amount) {
+    return 'Saldo del cliente $amount';
+  }
+
+  @override
+  String salesShowing(int shown, int total) {
+    return 'Mostrando $shown de $total';
+  }
+
+  @override
+  String salesDetailWhen(String date, String branch, String device) {
+    return '$date · $branch · $device';
+  }
+
+  @override
+  String salesDetailCashier(String name) {
+    return 'Atendió $name';
+  }
+
+  @override
+  String get salesCopyFolio => 'Copiar folio';
+
+  @override
+  String get salesFolioCopied => 'Folio copiado';
+
+  @override
+  String get salesTillActionsHint =>
+      'Las devoluciones y la reimpresión del ticket se hacen en la caja de la sucursal con este folio.';
+
+  @override
+  String get salesExportExcel => 'Exportar Excel';
 }

@@ -566,12 +566,20 @@ class FakeCatalog {
         return _ok(dashboard);
       case ('GET', ['reports', 'sales']):
         final group = query['groupBy']?.toString() ?? 'day';
+        final rows =
+            salesReport[group] ??
+            (group == 'day'
+                ? _salesByDay(
+                    query['from']?.toString(),
+                    query['to']?.toString(),
+                  )
+                : const <Map<String, dynamic>>[]);
         return _ok({
           'from': query['from'],
           'to': query['to'],
           'groupBy': group,
-          'items': salesReport[group] ?? <Object>[],
-          'totals': _salesTotals(salesReport[group] ?? const []),
+          'items': rows,
+          'totals': _salesTotals(rows),
         });
       case ('GET', ['customers']):
         final q = (query['q']?.toString() ?? '').toLowerCase();
@@ -719,6 +727,19 @@ class FakeCatalog {
 
       case ('GET', ['sales']):
         return _ok(_listSales(query));
+      case ('GET', ['sales', 'export']):
+        // The demo has no spreadsheet writer: a CSV with the same columns.
+        final rows =
+            (_listSales({...query, 'limit': '100000'})['items'] as List)
+                .cast<Map<String, dynamic>>();
+        String pesos(Object? c) => ((c as int? ?? 0) / 100).toStringAsFixed(2);
+        final text = [
+          'Folio,Fecha,Total,Devuelto,Estado',
+          for (final r in rows)
+            '${r['folio']},${r['occurredAt']},${pesos(r['totalCents'])},'
+                '${pesos(r['refundedCents'])},${r['status']}',
+        ].join('\n');
+        return _ok(utf8.encode('\uFEFF$text\n'));
       case ('GET', ['sales', 'lookup']):
         final folio = query['folio']?.toString();
         final sale = sales.where((x) => x['folio'] == folio).firstOrNull;
@@ -813,13 +834,27 @@ class FakeCatalog {
     final to = DateTime.tryParse(query['to']?.toString() ?? '');
     final branch = query['branchId']?.toString();
     final folio = query['folio']?.toString();
+    final text = query['q']?.toString().toLowerCase();
+    final group = query['statusGroup']?.toString();
     final limit = int.tryParse(query['limit']?.toString() ?? '') ?? 50;
     final offset = int.tryParse(query['cursor']?.toString() ?? '') ?? 0;
-    final matches =
+    bool found(Map<String, dynamic> s) =>
+        text == null ||
+        (s['folio'] as String).toLowerCase().contains(text) ||
+        (s['lines'] as List).any(
+          (l) => (l['productName'] as String).toLowerCase().contains(text),
+        );
+    String groupOf(Map<String, dynamic> s) => switch (s['status']) {
+      'PARTIALLY_REFUNDED' || 'REFUNDED' => 'refunded',
+      'VOIDED' => 'voided',
+      _ => 'completed',
+    };
+    final filtered =
         [
           for (final s in sales.map(saleView))
             if ((branch == null || s['branchId'] == branch) &&
                 (folio == null || s['folio'] == folio) &&
+                found(s) &&
                 (from == null ||
                     !DateTime.parse(s['occurredAt'] as String)
                         .isBefore(from)) &&
@@ -830,9 +865,22 @@ class FakeCatalog {
           (a, b) =>
               (b['occurredAt'] as String).compareTo(a['occurredAt'] as String),
         );
+    final matches = [
+      for (final s in filtered)
+        if (group == null || groupOf(s) == group) s,
+    ];
     final page = matches.skip(offset).take(limit).toList();
     final next = offset + page.length;
+    int count(String g) => filtered.where((s) => groupOf(s) == g).length;
     return {
+      'counts': offset > 0
+          ? null
+          : {
+              'all': filtered.length,
+              'completed': count('completed'),
+              'refunded': count('refunded'),
+              'voided': count('voided'),
+            },
       'items': [
         for (final s in page)
           {...s}
@@ -885,7 +933,59 @@ class FakeCatalog {
       'payments': p['payments'],
       'voidedLines': p['voidedLines'] ?? <Object>[],
       'refunds': p['refunds'] ?? <Object>[],
+      'itemsPreview': [
+        for (final l in lines.take(3))
+          {
+            'productName': l['productName'],
+            'variantName': l['variantName'],
+            'quantity': l['quantity'],
+          },
+      ],
+      'paymentMethods': {
+        for (final pay in (p['payments'] as List? ?? const []).cast<Map>())
+          pay['method'],
+      }.toList(),
     };
+  }
+
+  /// Sales by day from the stored sales, for a report tests did not seed:
+  /// what the Ventas figures show in the demo.
+  List<Map<String, dynamic>> _salesByDay(String? from, String? to) {
+    final rows = <String, Map<String, dynamic>>{};
+    for (final s in sales.map(saleView)) {
+      final day = (s['occurredAt'] as String).substring(0, 10);
+      if (from != null && day.compareTo(from) < 0) continue;
+      if (to != null && day.compareTo(to) > 0) continue;
+      final r = rows.putIfAbsent(
+        day,
+        () => {
+          'key': day,
+          'label': day,
+          'saleCount': 0,
+          'quantity': null,
+          'grossCents': 0,
+          'discountCents': 0,
+          'netCents': 0,
+          'cashCents': 0,
+          'prepaidCents': 0,
+          'refundCents': 0,
+          'baseCents': null,
+          'taxCents': null,
+        },
+      );
+      r['saleCount'] = (r['saleCount'] as int) + 1;
+      for (final (k, v) in [
+        ('grossCents', s['grossCents']),
+        ('discountCents', s['discountCents']),
+        ('netCents', s['totalCents']),
+        ('cashCents', s['totalCents']),
+        ('refundCents', s['refundedCents']),
+      ]) {
+        r[k] = (r[k] as int) + ((v as int?) ?? 0);
+      }
+    }
+    return rows.values.toList()
+      ..sort((a, b) => (a['key'] as String).compareTo(b['key'] as String));
   }
 
   /// Records with an unknown type, or a payload holding a PIN, are
