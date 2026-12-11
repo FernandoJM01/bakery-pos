@@ -3161,5 +3161,8 @@
       }
     }
   },
-  "receiptStay": "Quedarme en esta pantalla"
+  "receiptStay": "Quedarme en esta pantalla",
+  "cashCountBills": "Billetes",
+  "cashCountCoins": "Monedas",
+  "cashCountClear": "Limpiar"
 }
