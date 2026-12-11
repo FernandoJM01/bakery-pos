@@ -12,6 +12,7 @@ part 'variant_update.g.dart';
 class VariantUpdate {
   const VariantUpdate({
     this.name,
+    this.photoId,
     this.sku,
     this.barcode,
     this.priceCents,
@@ -25,6 +26,7 @@ class VariantUpdate {
       _$VariantUpdateFromJson(json);
 
   final String? name;
+  final String? photoId;
   final String? sku;
   final String? barcode;
   final Cents? priceCents;

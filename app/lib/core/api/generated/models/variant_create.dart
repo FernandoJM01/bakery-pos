@@ -13,6 +13,7 @@ class VariantCreate {
   const VariantCreate({
     required this.name,
     required this.priceCents,
+    this.photoId,
     this.sku,
     this.barcode,
     this.sortOrder,
@@ -22,6 +23,7 @@ class VariantCreate {
       _$VariantCreateFromJson(json);
 
   final String name;
+  final String? photoId;
   final String? sku;
   final String? barcode;
   final Cents priceCents;

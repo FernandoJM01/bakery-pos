@@ -108,7 +108,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -177,6 +177,18 @@ class AppDatabase extends _$AppDatabase {
       if (from < 11) {
         await m.createTable(localOvenRules);
         await m.createTable(localOvenTickets);
+      }
+      if (from < 12) {
+        // Made by step 4 with the columns when coming from before it.
+        if (from >= 4) {
+          await m.addColumn(catalogProducts, catalogProducts.optionKind);
+          await m.addColumn(catalogVariants, catalogVariants.photoId);
+          // Rows already here lack the new fields and the server only
+          // resends changed rows: pull the whole catalog again.
+          await customStatement(
+            "DELETE FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
+          );
+        }
       }
     },
   );

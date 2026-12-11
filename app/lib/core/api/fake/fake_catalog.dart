@@ -251,6 +251,7 @@ class FakeCatalog {
         'id': _id('7c'),
         'productId': productId,
         'name': b['name'],
+        'photoId': b['photoId'],
         'sku': b['sku'],
         'barcode': b['barcode'],
         'priceCents': b['priceCents'],
@@ -264,6 +265,7 @@ class FakeCatalog {
     'description',
     'unit',
     'photoId',
+    'optionKind',
     'ivaRateId',
     'iepsRateId',
     'dayOldDiscountAfterDays',
@@ -485,6 +487,7 @@ class FakeCatalog {
         }
         for (final k in [
           'name',
+          'photoId',
           'sku',
           'barcode',
           'priceCents',

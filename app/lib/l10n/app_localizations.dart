@@ -5081,6 +5081,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Administración'**
   String get navGroupAdmin;
+
+  /// No description provided for @catalogOptionKind.
+  ///
+  /// In es, this message translates to:
+  /// **'Las variantes son'**
+  String get catalogOptionKind;
+
+  /// No description provided for @catalogOptionFlavor.
+  ///
+  /// In es, this message translates to:
+  /// **'Sabor'**
+  String get catalogOptionFlavor;
+
+  /// No description provided for @catalogOptionSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño'**
+  String get catalogOptionSize;
+
+  /// No description provided for @catalogOptionFilling.
+  ///
+  /// In es, this message translates to:
+  /// **'Relleno'**
+  String get catalogOptionFilling;
+
+  /// No description provided for @catalogOptionPresentation.
+  ///
+  /// In es, this message translates to:
+  /// **'Presentación'**
+  String get catalogOptionPresentation;
+
+  /// No description provided for @catalogOptionOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra opción'**
+  String get catalogOptionOther;
+
+  /// No description provided for @catalogOptionKindHint.
+  ///
+  /// In es, this message translates to:
+  /// **'En caja se eligen varios a la vez: 3 de vainilla y 2 de chocolate en un solo paso.'**
+  String get catalogOptionKindHint;
+
+  /// No description provided for @catalogVariantPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de esta variante (opcional; si no, se usa la del producto)'**
+  String get catalogVariantPhoto;
+
+  /// No description provided for @saleOptionQuestionFlavor.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué sabor?'**
+  String get saleOptionQuestionFlavor;
+
+  /// No description provided for @saleOptionQuestionSize.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué tamaño?'**
+  String get saleOptionQuestionSize;
+
+  /// No description provided for @saleOptionQuestionFilling.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué relleno?'**
+  String get saleOptionQuestionFilling;
+
+  /// No description provided for @saleOptionQuestionPresentation.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué presentación?'**
+  String get saleOptionQuestionPresentation;
+
+  /// No description provided for @saleOptionQuestionOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una opción'**
+  String get saleOptionQuestionOther;
+
+  /// No description provided for @saleOptionQuestionSeveral.
+  ///
+  /// In es, this message translates to:
+  /// **'{question} Puedes elegir varios.'**
+  String saleOptionQuestionSeveral(String question);
+
+  /// No description provided for @saleOptionNoneYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un sabor para sumarlo'**
+  String get saleOptionNoneYet;
+
+  /// No description provided for @saleOptionSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pieza} other{{count} piezas}} · {total}'**
+  String saleOptionSummary(int count, String total);
+
+  /// No description provided for @saleOptionAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Agregar} =1{Agregar 1} other{Agregar {count}}}'**
+  String saleOptionAdd(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -60,6 +60,7 @@ export 'models/category.dart';
 export 'models/category_create.dart';
 export 'models/category_update.dart';
 export 'models/product_unit.dart';
+export 'models/product_option_kind.dart';
 export 'models/day_old_days.dart';
 export 'models/product.dart';
 export 'models/product_create.dart';

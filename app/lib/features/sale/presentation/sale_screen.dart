@@ -24,6 +24,7 @@ import '../data/sale_repository.dart';
 import '../domain/ticket.dart';
 import 'discount_dialog.dart';
 import 'held_tickets.dart';
+import 'option_picker.dart';
 import 'payment_dialog.dart';
 import 'receipt_dialog.dart';
 import 'refund_dialog.dart';
@@ -104,56 +105,46 @@ class SaleScreen extends ConsumerWidget {
           saleItemOf(p, v, dayOld: true),
       ],
     ];
-    SaleItem? item = options.length == 1 ? options.single : null;
-    item ??= await showDialog<SaleItem>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l10n.saleChooseVariantTitle(p.name)),
-        children: [
-          for (final o in options)
-            SimpleDialogOption(
-              key: Key(
-                o.dayOld ? 'dayold-${o.variantId}' : 'variant-${o.variantId}',
-              ),
-              onPressed: () => Navigator.of(context).pop(o),
-              child: SizedBox(
-                height: AppDimensions.preferredTouchTarget,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        o.dayOld
-                            ? l10n.saleDayOldOption(
-                                o.variantName,
-                                stock[o.variantId]?.dayOld ?? 0,
-                              )
-                            : o.variantName,
-                      ),
-                    ),
-                    Text(formatCents(o.unitPriceCents)),
-                  ],
-                ),
-              ),
+    final OptionPick? picked = options.length == 1
+        ? [(options.single, 1)]
+        : await showOptionPicker(
+            context,
+            product: p,
+            options: options,
+            dayOldStock: {
+              for (final v in p.variants) v.id: stock[v.id]?.dayOld ?? 0,
+            },
+            color: tillHexColor(
+              ref
+                  .read(tillCatalogProvider)
+                  .value
+                  ?.categories
+                  .where((c) => c.id == p.categoryId)
+                  .firstOrNull
+                  ?.color,
             ),
-        ],
-      ),
-    );
-    if (item == null) return;
-    notifier.add(item);
+          );
+    if (picked == null) return;
+    for (final (item, count) in picked) {
+      for (var i = 0; i < count; i++) {
+        notifier.add(item);
+      }
+    }
 
     // A warning only: the bread in front of the cashier is more real than
     // any number, so the sale goes on (M5 brief 2).
-    final known = stock[item.variantId];
-    if (known != null) {
-      final onTicket = ref
-          .read(ticketProvider)
-          .lines
-          .where((l) => l.item.variantId == item!.variantId)
+    final lines = ref.read(ticketProvider).lines;
+    for (final (item, _) in picked) {
+      final known = stock[item.variantId];
+      if (known == null) continue;
+      final onTicket = lines
+          .where((l) => l.item.variantId == item.variantId)
           .fold(0, (a, l) => a + l.quantity);
       if (onTicket > known.onHand) {
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.saleStockLow(item.productName))),
         );
+        break;
       }
     }
   }

@@ -14,6 +14,7 @@ class CatalogVariant {
     required this.id,
     required this.productId,
     required this.name,
+    required this.photoId,
     required this.sku,
     required this.barcode,
     required this.priceCents,
@@ -28,6 +29,7 @@ class CatalogVariant {
   final String id;
   final String productId;
   final String name;
+  final String? photoId;
   final String? sku;
   final String? barcode;
   final Cents priceCents;

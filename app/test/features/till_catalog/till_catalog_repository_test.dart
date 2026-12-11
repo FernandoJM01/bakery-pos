@@ -75,6 +75,43 @@ void main() {
     expect((await repo.load()).products.single.name, 'Concha de vainilla');
   });
 
+  test('flavors: the kind and each flavor photo reach the till', () async {
+    final cat = owner.category('Pan dulce');
+    final p = owner.call('POST', 'products', {
+      'categoryId': cat,
+      'name': 'Concha',
+      'unit': 'PIECE',
+      'optionKind': 'FLAVOR',
+      'ivaRateId': owner.rate(1600),
+      'variants': [
+        {'name': 'Vainilla', 'priceCents': 1200},
+        {'name': 'Chocolate', 'priceCents': 1200, 'photoId': 'photo-choco'},
+      ],
+    });
+    final pan = owner.product(cat, 'Pastel', [4500, 6500]);
+    owner.call('PATCH', 'products/${pan['id']}', {'optionKind': 'SIZE'});
+    owner.product(cat, 'Bolillo', [350]);
+
+    await repo.pull();
+    final products = {for (final g in (await repo.load()).products) g.name: g};
+    final concha = products['Concha']!;
+    expect(concha.optionKind, 'FLAVOR');
+    expect(concha.picksSeveral, isTrue);
+    expect(concha.variants.map((v) => v.photoId), [null, 'photo-choco']);
+    // Sizes are one choice; a single variant needs no picker at all.
+    expect(products['Pastel']!.optionKind, 'SIZE');
+    expect(products['Pastel']!.picksSeveral, isFalse);
+    expect(products['Bolillo']!.picksSeveral, isFalse);
+
+    owner.call('PATCH', 'products/${p['id']}', {'optionKind': null});
+    await repo.pull();
+    final after = (await repo.load()).products.firstWhere(
+      (g) => g.name == 'Concha',
+    );
+    expect(after.optionKind, isNull);
+    expect(after.picksSeveral, isFalse);
+  });
+
   test('C3: pages are applied until hasMore is false', () async {
     final cat = owner.category('Pan dulce');
     for (var i = 0; i < 6; i++) {

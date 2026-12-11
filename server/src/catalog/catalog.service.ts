@@ -288,6 +288,7 @@ export class CatalogService {
       ivaRateId?: string;
       iepsRateId?: string | null;
       photoId?: string | null;
+      variantPhotoIds?: (string | null | undefined)[];
     },
   ): Promise<void> {
     if (refs.categoryId !== undefined) {
@@ -306,9 +307,16 @@ export class CatalogService {
         throw invalid(`${kind} rate must be an active ${kind} tax rate`);
       }
     }
-    if (refs.photoId) {
-      const p = await tx.photo.findUnique({ where: { id: refs.photoId } });
-      if (!p) throw invalid('Photo does not exist');
+    const photoIds = new Set(
+      [refs.photoId, ...(refs.variantPhotoIds ?? [])].filter(
+        (p): p is string => typeof p === 'string',
+      ),
+    );
+    if (photoIds.size > 0) {
+      const found = await tx.photo.count({
+        where: { id: { in: [...photoIds] } },
+      });
+      if (found !== photoIds.size) throw invalid('Photo does not exist');
     }
   }
 
@@ -322,7 +330,10 @@ export class CatalogService {
     const id = uuidv7();
     await withFieldConflict(() =>
       this.prisma.$transaction(async (tx) => {
-        await this.assertReferences(tx, dto);
+        await this.assertReferences(tx, {
+          ...dto,
+          variantPhotoIds: dto.variants.map((v) => v.photoId),
+        });
         await tx.product.create({
           data: {
             id,
@@ -331,6 +342,7 @@ export class CatalogService {
             description: dto.description ?? null,
             unit: dto.unit,
             photoId: dto.photoId ?? null,
+            optionKind: dto.optionKind ?? null,
             ivaRateId: dto.ivaRateId,
             iepsRateId: dto.iepsRateId ?? null,
             ...dayOld,
@@ -339,6 +351,7 @@ export class CatalogService {
               create: dto.variants.map((v, i) => ({
                 id: uuidv7(),
                 name: v.name,
+                photoId: v.photoId ?? null,
                 sku: v.sku ?? null,
                 barcode: v.barcode ?? null,
                 priceCents: v.priceCents,
@@ -412,11 +425,13 @@ export class CatalogService {
     const variant = await withFieldConflict(() =>
       this.prisma.$transaction(async (tx) => {
         await lockProduct(tx, productId);
+        await this.assertReferences(tx, { variantPhotoIds: [dto.photoId] });
         const v = await tx.productVariant.create({
           data: {
             id: uuidv7(),
             productId,
             name: dto.name,
+            photoId: dto.photoId ?? null,
             sku: dto.sku ?? null,
             barcode: dto.barcode ?? null,
             priceCents: dto.priceCents,
@@ -451,6 +466,9 @@ export class CatalogService {
           where: { id },
         });
         const changes = changedFields(before, { ...dto });
+        if (changes.photoId) {
+          await this.assertReferences(tx, { variantPhotoIds: [dto.photoId] });
+        }
         if (dto.isActive === false && before.isActive && product.isActive) {
           const others = await tx.productVariant.count({
             where: { productId: product.id, isActive: true, id: { not: id } },

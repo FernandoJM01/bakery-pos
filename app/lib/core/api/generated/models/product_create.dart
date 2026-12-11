@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'day_old_days.dart';
+import 'product_option_kind.dart';
 import 'product_unit.dart';
 import 'variant_create.dart';
 
@@ -21,6 +22,7 @@ class ProductCreate {
     required this.variants,
     this.description,
     this.photoId,
+    this.optionKind,
     this.iepsRateId,
     this.dayOldDiscountAfterDays,
     this.dayOldDiscountBp,
@@ -36,6 +38,9 @@ class ProductCreate {
   final String? description;
   final ProductUnit unit;
   final String? photoId;
+
+  /// Null for plain variants
+  final ProductOptionKind? optionKind;
   final String ivaRateId;
   final String? iepsRateId;
   final DayOldDays? dayOldDiscountAfterDays;

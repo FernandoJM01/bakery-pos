@@ -13,6 +13,9 @@ Product _$ProductFromJson(Map<String, dynamic> json) => Product(
   description: json['description'] as String?,
   unit: ProductUnit.fromJson(json['unit'] as String),
   photoId: json['photoId'] as String?,
+  optionKind: json['optionKind'] == null
+      ? null
+      : ProductOptionKind.fromJson(json['optionKind'] as String),
   ivaRateId: json['ivaRateId'] as String,
   iepsRateId: json['iepsRateId'] as String?,
   dayOldDiscountAfterDays: (json['dayOldDiscountAfterDays'] as num?)?.toInt(),
@@ -33,6 +36,7 @@ Map<String, dynamic> _$ProductToJson(Product instance) => <String, dynamic>{
   'description': ?instance.description,
   'unit': _$ProductUnitEnumMap[instance.unit]!,
   'photoId': ?instance.photoId,
+  'optionKind': ?_$ProductOptionKindEnumMap[instance.optionKind],
   'ivaRateId': instance.ivaRateId,
   'iepsRateId': ?instance.iepsRateId,
   'dayOldDiscountAfterDays': ?instance.dayOldDiscountAfterDays,
@@ -49,4 +53,13 @@ const _$ProductUnitEnumMap = {
   ProductUnit.kg: 'KG',
   ProductUnit.package: 'PACKAGE',
   ProductUnit.$unknown: r'$unknown',
+};
+
+const _$ProductOptionKindEnumMap = {
+  ProductOptionKind.flavor: 'FLAVOR',
+  ProductOptionKind.size: 'SIZE',
+  ProductOptionKind.filling: 'FILLING',
+  ProductOptionKind.presentation: 'PRESENTATION',
+  ProductOptionKind.other: 'OTHER',
+  ProductOptionKind.$unknown: r'$unknown',
 };

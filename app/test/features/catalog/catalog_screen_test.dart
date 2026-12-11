@@ -201,6 +201,61 @@ void main() {
     },
   );
 
+  testWidgets(
+    'flavors: one Concha whose variants are flavors, one with its own photo',
+    (tester) async {
+      await _pump(tester);
+      await _tap(tester, find.byKey(const Key('create-product-button')));
+      await _fillBasics(tester);
+      await _choose(tester, 'product-option-kind-field', 'Sabor');
+      expect(
+        find.textContaining('En caja se eligen varios a la vez'),
+        findsOneWidget,
+      );
+      // The name box now asks for the flavor.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('variant-name-0')),
+          matching: find.text('Sabor'),
+        ),
+        findsOneWidget,
+      );
+      await _type(tester, 'variant-name-0', 'Vainilla');
+      await _type(tester, 'variant-price-0', '12');
+      await _tap(tester, find.byKey(const Key('add-variant-button')));
+      await _type(tester, 'variant-name-1', 'Chocolate');
+      await _type(tester, 'variant-price-1', '12');
+      await _tap(tester, find.byKey(const Key('variant-photo-1')));
+      expect(find.byKey(const Key('variant-photo-remove-1')), findsOneWidget);
+      expect(find.byKey(const Key('variant-photo-remove-0')), findsNothing);
+      await _tap(tester, find.byKey(const Key('product-save-button')));
+
+      expect(find.text('Producto guardado'), findsOneWidget);
+      final product = fake.catalog.products.single;
+      expect(product['optionKind'], 'FLAVOR');
+      expect(product['photoId'], isNull);
+      final variants = fake.catalog.variants
+          .where((v) => v['productId'] == product['id'])
+          .toList();
+      expect(variants.map((v) => v['name']), ['Vainilla', 'Chocolate']);
+      expect(variants[0]['photoId'], isNull);
+      expect(variants[1]['photoId'], fake.catalog.photoIds.single);
+
+      // Editing: the kind and the photo are kept; removing the photo and
+      // going back to plain variants clears both.
+      await _tap(tester, find.byKey(Key('product-row-${product['id']}')));
+      expect(find.byKey(const Key('variant-photo-remove-1')), findsOneWidget);
+      await _tap(tester, find.byKey(const Key('variant-photo-remove-1')));
+      await _choose(tester, 'product-option-kind-field', 'Variante');
+      await _tap(tester, find.byKey(const Key('product-save-button')));
+      expect(fake.catalog.products.single['optionKind'], isNull);
+      expect(
+        fake.catalog.variants.map((v) => v['photoId']),
+        everyElement(isNull),
+      );
+    },
+  );
+
   testWidgets('C5: the form shows the tax split for the chosen rates', (
     tester,
   ) async {

@@ -1,4 +1,4 @@
-import { TaxKind, ProductUnit } from '@prisma/client';
+import { TaxKind, ProductOptionKind, ProductUnit } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -105,6 +105,11 @@ export class CreateVariantDto {
   @MaxLength(60)
   name!: string;
 
+  /** Own picture, such as the chocolate concha; null uses the product's. */
+  @Nullable()
+  @IsUUID()
+  photoId?: string | null;
+
   @Nullable()
   @IsString()
   @MinLength(1)
@@ -173,6 +178,11 @@ class ProductFieldsDto {
   @Nullable()
   @IsUUID()
   photoId?: string | null;
+
+  /** What the variants are (flavor, size…); null for plain variants. */
+  @Nullable()
+  @IsEnum(ProductOptionKind)
+  optionKind?: ProductOptionKind | null;
 
   @Nullable()
   @IsUUID()
