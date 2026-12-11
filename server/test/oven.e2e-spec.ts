@@ -245,8 +245,18 @@ describe('Oven service (e2e)', () => {
   });
 
   it('M8.2, M8.3: the board marks in oven and ready, and a late step never goes back', async () => {
-    const dish = received({ feeSaleId: null });
+    const dish = received({
+      feeSaleId: null,
+      notes: '  Sin sal, trae tapa roja ',
+    });
     expect((await pushOne(dish)).status).toBe('APPLIED');
+    // A till from before M18 sends no notes.
+    const old = received();
+    expect((await pushOne(old)).status).toBe('APPLIED');
+    expect(
+      (await prisma.ovenTicket.findUniqueOrThrow({ where: { id: old.id } }))
+        .notes,
+    ).toBeNull();
     const step = (status: string) =>
       record('oven.status', { ticketId: dish.id, status, staffId: bakerId });
     const late = step('IN_OVEN');
@@ -263,9 +273,14 @@ describe('Oven service (e2e)', () => {
       .set('X-Device-Token', till.token);
     expect(board.status).toBe(200);
     valid('/v1/oven/board', 'GET', board);
-    const b = board.body as { enabled: boolean; tickets: { id: string }[] };
+    const b = board.body as {
+      enabled: boolean;
+      tickets: { id: string; notes: string | null }[];
+    };
     expect(b.enabled).toBe(true);
-    expect(b.tickets.map((x) => x.id)).toContain(dish.id);
+    expect(b.tickets.find((x) => x.id === dish.id)?.notes).toBe(
+      'Sin sal, trae tapa roja',
+    );
 
     const cashierStep = record('oven.status', {
       ticketId: dish.id,

@@ -1051,6 +1051,8 @@ model OvenTicket {
   customerName      String     @map("customer_name") @db.VarChar(120)
   phone             String?    @db.VarChar(20)
   description       String     @db.VarChar(200)
+  /// Free observations from the drop-off ("sin sal", "trae tapa roja").
+  notes             String?    @db.VarChar(300)
   ruleId            String     @map("rule_id") @db.Uuid
   weightGrams       Int        @map("weight_grams")
   feeCents          Int        @map("fee_cents")

@@ -69,7 +69,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVerAfter, 12);
+      expect(userVerAfter, 13);
 
       await appDb.close();
     });
@@ -123,7 +123,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVer, 12);
+      expect(userVer, 13);
 
       await appDb.close();
     });
@@ -201,7 +201,7 @@ void main() {
           reason: table,
         );
       }
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 12);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 13);
       await appDb.close();
     });
 
@@ -307,7 +307,7 @@ void main() {
       await appDb.close();
     });
 
-    test('upgrades v11 to v12: catalog rows stay, gain flavor kind and variant photo, and the catalog is pulled again', () async {
+    test('upgrades v11 to v13: catalog rows stay, gain flavor kind and variant photo, the catalog is pulled again, and oven dishes gain notes', () async {
       final sqliteDb = sqlite3.openInMemory();
       sqliteDb.execute('''
         $catalogV4
@@ -327,6 +327,22 @@ void main() {
         INSERT INTO catalog_variants VALUES ('v1', 'p1', 'Vainilla', NULL,
           NULL, 1200, NULL, 0, 1);
         INSERT INTO sync_state_entries VALUES ('lastCatalogSeq', 42);
+        CREATE TABLE local_oven_tickets (
+          id TEXT NOT NULL PRIMARY KEY,
+          tag TEXT NOT NULL,
+          customer_name TEXT NOT NULL,
+          phone TEXT,
+          description TEXT NOT NULL,
+          rule_id TEXT NOT NULL,
+          weight_grams INTEGER NOT NULL,
+          fee_cents INTEGER NOT NULL,
+          requested_at INTEGER NOT NULL,
+          status TEXT NOT NULL,
+          ready_at INTEGER,
+          paid INTEGER NOT NULL
+        );
+        INSERT INTO local_oven_tickets VALUES ('o1', '7', 'Rosa', NULL,
+          'Pavo', 'r1', 3000, 20000, 0, 'RECEIVED', NULL, 0);
         PRAGMA user_version = 11;
       ''');
       final appDb = AppDatabase(NativeDatabase.opened(sqliteDb));
@@ -337,6 +353,10 @@ void main() {
       expect(variant.priceCents, 1200);
       expect(variant.photoId, isNull);
       expect(await appDb.select(appDb.syncStateEntries).get(), isEmpty);
+      // v13 (M18): oven dishes keep their rows and gain observations.
+      final dish = (await appDb.select(appDb.localOvenTickets).get()).single;
+      expect(dish.tag, '7');
+      expect(dish.notes, isNull);
       await appDb.close();
     });
   });

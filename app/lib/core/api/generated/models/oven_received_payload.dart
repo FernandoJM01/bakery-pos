@@ -21,6 +21,7 @@ class OvenReceivedPayload {
     required this.requestedAt,
     required this.staffId,
     this.phone,
+    this.notes,
     this.feeSaleId,
   });
 
@@ -31,6 +32,9 @@ class OvenReceivedPayload {
   final String customerName;
   final String? phone;
   final String description;
+
+  /// Observations (M18); older tills omit it
+  final String? notes;
   final String ruleId;
   final int weightGrams;
   final AnyCents feeCents;

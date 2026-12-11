@@ -4857,7 +4857,7 @@ abstract class AppLocalizations {
   /// No description provided for @ovenIncomplete.
   ///
   /// In es, this message translates to:
-  /// **'Escribe ficha, nombre, platillo y peso (hasta 100 kg)'**
+  /// **'Escribe nombre, elige el platillo y escribe el peso (hasta 100 kg)'**
   String get ovenIncomplete;
 
   /// No description provided for @ovenSave.
@@ -5183,6 +5183,192 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =0{Agregar} =1{Agregar 1} other{Agregar {count}}}'**
   String saleOptionAdd(int count);
+
+  /// No description provided for @ovenContainerFoil.
+  ///
+  /// In es, this message translates to:
+  /// **'Charola de aluminio'**
+  String get ovenContainerFoil;
+
+  /// No description provided for @ovenContainerGlass.
+  ///
+  /// In es, this message translates to:
+  /// **'Refractario'**
+  String get ovenContainerGlass;
+
+  /// No description provided for @ovenContainerClay.
+  ///
+  /// In es, this message translates to:
+  /// **'Cazuela de barro'**
+  String get ovenContainerClay;
+
+  /// No description provided for @ovenContainerPot.
+  ///
+  /// In es, this message translates to:
+  /// **'Olla'**
+  String get ovenContainerPot;
+
+  /// No description provided for @ovenContainerBag.
+  ///
+  /// In es, this message translates to:
+  /// **'Bolsa para horno'**
+  String get ovenContainerBag;
+
+  /// No description provided for @ovenContainerLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Recipiente'**
+  String get ovenContainerLabel;
+
+  /// No description provided for @ovenLid.
+  ///
+  /// In es, this message translates to:
+  /// **'Trae tapa'**
+  String get ovenLid;
+
+  /// No description provided for @ovenLidShort.
+  ///
+  /// In es, this message translates to:
+  /// **'trae tapa'**
+  String get ovenLidShort;
+
+  /// No description provided for @ovenTagNextFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente libre'**
+  String get ovenTagNextFree;
+
+  /// No description provided for @ovenTagNextFreeIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente libre en {branch}'**
+  String ovenTagNextFreeIn(String branch);
+
+  /// No description provided for @ovenTagTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'La ficha {tag} ya está en el horno'**
+  String ovenTagTaken(String tag);
+
+  /// No description provided for @ovenTagChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get ovenTagChange;
+
+  /// No description provided for @ovenCustomerLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del cliente *'**
+  String get ovenCustomerLabel;
+
+  /// No description provided for @ovenPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono (para avisarle)'**
+  String get ovenPhoneLabel;
+
+  /// No description provided for @ovenPickupAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo recoge a las'**
+  String get ovenPickupAt;
+
+  /// No description provided for @ovenTimeOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra'**
+  String get ovenTimeOther;
+
+  /// No description provided for @ovenWhatDish.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué trae?'**
+  String get ovenWhatDish;
+
+  /// No description provided for @ovenOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get ovenOther;
+
+  /// No description provided for @ovenOtherHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el platillo, p. ej. Lechón, Costillas'**
+  String get ovenOtherHint;
+
+  /// No description provided for @ovenChargeAs.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar como'**
+  String get ovenChargeAs;
+
+  /// No description provided for @ovenRuleRate.
+  ///
+  /// In es, this message translates to:
+  /// **'{base} + {perKg}/kg'**
+  String ovenRuleRate(String base, String perKg);
+
+  /// No description provided for @ovenNotesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Observaciones'**
+  String get ovenNotesLabel;
+
+  /// No description provided for @ovenNotesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Indicaciones del cliente'**
+  String get ovenNotesHint;
+
+  /// No description provided for @ovenNoteSeasoned.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya viene sazonado'**
+  String get ovenNoteSeasoned;
+
+  /// No description provided for @ovenNoteWellDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Bien dorado'**
+  String get ovenNoteWellDone;
+
+  /// No description provided for @ovenNoteCover.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapar con aluminio'**
+  String get ovenNoteCover;
+
+  /// No description provided for @ovenNoteFragile.
+  ///
+  /// In es, this message translates to:
+  /// **'Recipiente frágil'**
+  String get ovenNoteFragile;
+
+  /// No description provided for @ovenNotesLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Obs.: {notes}'**
+  String ovenNotesLine(String notes);
+
+  /// No description provided for @ovenFeePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el platillo y escribe el peso para ver el cobro'**
+  String get ovenFeePending;
+
+  /// No description provided for @ovenReceiveAndPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibir e imprimir ficha {tag}'**
+  String ovenReceiveAndPrint(String tag);
+
+  /// No description provided for @ovenBoardLineNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'{line}\nObs.: {notes}'**
+  String ovenBoardLineNotes(String line, String notes);
 }
 
 class _AppLocalizationsDelegate

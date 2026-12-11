@@ -62,6 +62,9 @@ class LocalOvenTickets extends Table {
   TextColumn get customerName => text()();
   TextColumn get phone => text().nullable()();
   TextColumn get description => text()();
+
+  /// Observations from the drop-off (M18).
+  TextColumn get notes => text().nullable()();
   TextColumn get ruleId => text()();
   IntColumn get weightGrams => integer()();
   IntColumn get feeCents => integer()();

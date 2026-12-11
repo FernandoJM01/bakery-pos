@@ -2715,7 +2715,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ovenIncomplete =>
-      'Escribe ficha, nombre, platillo y peso (hasta 100 kg)';
+      'Escribe nombre, elige el platillo y escribe el peso (hasta 100 kg)';
 
   @override
   String get ovenSave => 'Recibir';
@@ -2921,5 +2921,111 @@ class AppLocalizationsEs extends AppLocalizations {
       zero: 'Agregar',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get ovenContainerFoil => 'Charola de aluminio';
+
+  @override
+  String get ovenContainerGlass => 'Refractario';
+
+  @override
+  String get ovenContainerClay => 'Cazuela de barro';
+
+  @override
+  String get ovenContainerPot => 'Olla';
+
+  @override
+  String get ovenContainerBag => 'Bolsa para horno';
+
+  @override
+  String get ovenContainerLabel => 'Recipiente';
+
+  @override
+  String get ovenLid => 'Trae tapa';
+
+  @override
+  String get ovenLidShort => 'trae tapa';
+
+  @override
+  String get ovenTagNextFree => 'Siguiente libre';
+
+  @override
+  String ovenTagNextFreeIn(String branch) {
+    return 'Siguiente libre en $branch';
+  }
+
+  @override
+  String ovenTagTaken(String tag) {
+    return 'La ficha $tag ya está en el horno';
+  }
+
+  @override
+  String get ovenTagChange => 'Cambiar';
+
+  @override
+  String get ovenCustomerLabel => 'Nombre del cliente *';
+
+  @override
+  String get ovenPhoneLabel => 'Teléfono (para avisarle)';
+
+  @override
+  String get ovenPickupAt => 'Lo recoge a las';
+
+  @override
+  String get ovenTimeOther => 'Otra';
+
+  @override
+  String get ovenWhatDish => '¿Qué trae?';
+
+  @override
+  String get ovenOther => 'Otro';
+
+  @override
+  String get ovenOtherHint => 'Escribe el platillo, p. ej. Lechón, Costillas';
+
+  @override
+  String get ovenChargeAs => 'Cobrar como';
+
+  @override
+  String ovenRuleRate(String base, String perKg) {
+    return '$base + $perKg/kg';
+  }
+
+  @override
+  String get ovenNotesLabel => 'Observaciones';
+
+  @override
+  String get ovenNotesHint => 'Indicaciones del cliente';
+
+  @override
+  String get ovenNoteSeasoned => 'Ya viene sazonado';
+
+  @override
+  String get ovenNoteWellDone => 'Bien dorado';
+
+  @override
+  String get ovenNoteCover => 'Tapar con aluminio';
+
+  @override
+  String get ovenNoteFragile => 'Recipiente frágil';
+
+  @override
+  String ovenNotesLine(String notes) {
+    return 'Obs.: $notes';
+  }
+
+  @override
+  String get ovenFeePending =>
+      'Elige el platillo y escribe el peso para ver el cobro';
+
+  @override
+  String ovenReceiveAndPrint(String tag) {
+    return 'Recibir e imprimir ficha $tag';
+  }
+
+  @override
+  String ovenBoardLineNotes(String line, String notes) {
+    return '$line\nObs.: $notes';
   }
 }

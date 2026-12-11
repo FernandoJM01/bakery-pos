@@ -12524,6 +12524,15 @@ class $LocalOvenTicketsTable extends LocalOvenTickets
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _ruleIdMeta = const VerificationMeta('ruleId');
   @override
   late final GeneratedColumn<String> ruleId = GeneratedColumn<String>(
@@ -12605,6 +12614,7 @@ class $LocalOvenTicketsTable extends LocalOvenTickets
     customerName,
     phone,
     description,
+    notes,
     ruleId,
     weightGrams,
     feeCents,
@@ -12665,6 +12675,12 @@ class $LocalOvenTicketsTable extends LocalOvenTickets
       );
     } else if (isInserting) {
       context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('rule_id')) {
       context.handle(
@@ -12755,6 +12771,10 @@ class $LocalOvenTicketsTable extends LocalOvenTickets
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
       ruleId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}rule_id'],
@@ -12798,6 +12818,9 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
   final String customerName;
   final String? phone;
   final String description;
+
+  /// Observations from the drop-off (M18).
+  final String? notes;
   final String ruleId;
   final int weightGrams;
   final int feeCents;
@@ -12813,6 +12836,7 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
     required this.customerName,
     this.phone,
     required this.description,
+    this.notes,
     required this.ruleId,
     required this.weightGrams,
     required this.feeCents,
@@ -12831,6 +12855,9 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
       map['phone'] = Variable<String>(phone);
     }
     map['description'] = Variable<String>(description);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
     map['rule_id'] = Variable<String>(ruleId);
     map['weight_grams'] = Variable<int>(weightGrams);
     map['fee_cents'] = Variable<int>(feeCents);
@@ -12852,6 +12879,9 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
           ? const Value.absent()
           : Value(phone),
       description: Value(description),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
       ruleId: Value(ruleId),
       weightGrams: Value(weightGrams),
       feeCents: Value(feeCents),
@@ -12875,6 +12905,7 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
       customerName: serializer.fromJson<String>(json['customerName']),
       phone: serializer.fromJson<String?>(json['phone']),
       description: serializer.fromJson<String>(json['description']),
+      notes: serializer.fromJson<String?>(json['notes']),
       ruleId: serializer.fromJson<String>(json['ruleId']),
       weightGrams: serializer.fromJson<int>(json['weightGrams']),
       feeCents: serializer.fromJson<int>(json['feeCents']),
@@ -12893,6 +12924,7 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
       'customerName': serializer.toJson<String>(customerName),
       'phone': serializer.toJson<String?>(phone),
       'description': serializer.toJson<String>(description),
+      'notes': serializer.toJson<String?>(notes),
       'ruleId': serializer.toJson<String>(ruleId),
       'weightGrams': serializer.toJson<int>(weightGrams),
       'feeCents': serializer.toJson<int>(feeCents),
@@ -12909,6 +12941,7 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
     String? customerName,
     Value<String?> phone = const Value.absent(),
     String? description,
+    Value<String?> notes = const Value.absent(),
     String? ruleId,
     int? weightGrams,
     int? feeCents,
@@ -12922,6 +12955,7 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
     customerName: customerName ?? this.customerName,
     phone: phone.present ? phone.value : this.phone,
     description: description ?? this.description,
+    notes: notes.present ? notes.value : this.notes,
     ruleId: ruleId ?? this.ruleId,
     weightGrams: weightGrams ?? this.weightGrams,
     feeCents: feeCents ?? this.feeCents,
@@ -12941,6 +12975,7 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
       description: data.description.present
           ? data.description.value
           : this.description,
+      notes: data.notes.present ? data.notes.value : this.notes,
       ruleId: data.ruleId.present ? data.ruleId.value : this.ruleId,
       weightGrams: data.weightGrams.present
           ? data.weightGrams.value
@@ -12963,6 +12998,7 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
           ..write('customerName: $customerName, ')
           ..write('phone: $phone, ')
           ..write('description: $description, ')
+          ..write('notes: $notes, ')
           ..write('ruleId: $ruleId, ')
           ..write('weightGrams: $weightGrams, ')
           ..write('feeCents: $feeCents, ')
@@ -12981,6 +13017,7 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
     customerName,
     phone,
     description,
+    notes,
     ruleId,
     weightGrams,
     feeCents,
@@ -12998,6 +13035,7 @@ class LocalOvenTicket extends DataClass implements Insertable<LocalOvenTicket> {
           other.customerName == this.customerName &&
           other.phone == this.phone &&
           other.description == this.description &&
+          other.notes == this.notes &&
           other.ruleId == this.ruleId &&
           other.weightGrams == this.weightGrams &&
           other.feeCents == this.feeCents &&
@@ -13013,6 +13051,7 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
   final Value<String> customerName;
   final Value<String?> phone;
   final Value<String> description;
+  final Value<String?> notes;
   final Value<String> ruleId;
   final Value<int> weightGrams;
   final Value<int> feeCents;
@@ -13027,6 +13066,7 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
     this.customerName = const Value.absent(),
     this.phone = const Value.absent(),
     this.description = const Value.absent(),
+    this.notes = const Value.absent(),
     this.ruleId = const Value.absent(),
     this.weightGrams = const Value.absent(),
     this.feeCents = const Value.absent(),
@@ -13042,6 +13082,7 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
     required String customerName,
     this.phone = const Value.absent(),
     required String description,
+    this.notes = const Value.absent(),
     required String ruleId,
     required int weightGrams,
     required int feeCents,
@@ -13066,6 +13107,7 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
     Expression<String>? customerName,
     Expression<String>? phone,
     Expression<String>? description,
+    Expression<String>? notes,
     Expression<String>? ruleId,
     Expression<int>? weightGrams,
     Expression<int>? feeCents,
@@ -13081,6 +13123,7 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
       if (customerName != null) 'customer_name': customerName,
       if (phone != null) 'phone': phone,
       if (description != null) 'description': description,
+      if (notes != null) 'notes': notes,
       if (ruleId != null) 'rule_id': ruleId,
       if (weightGrams != null) 'weight_grams': weightGrams,
       if (feeCents != null) 'fee_cents': feeCents,
@@ -13098,6 +13141,7 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
     Value<String>? customerName,
     Value<String?>? phone,
     Value<String>? description,
+    Value<String?>? notes,
     Value<String>? ruleId,
     Value<int>? weightGrams,
     Value<int>? feeCents,
@@ -13113,6 +13157,7 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
       customerName: customerName ?? this.customerName,
       phone: phone ?? this.phone,
       description: description ?? this.description,
+      notes: notes ?? this.notes,
       ruleId: ruleId ?? this.ruleId,
       weightGrams: weightGrams ?? this.weightGrams,
       feeCents: feeCents ?? this.feeCents,
@@ -13141,6 +13186,9 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
     }
     if (description.present) {
       map['description'] = Variable<String>(description.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
     }
     if (ruleId.present) {
       map['rule_id'] = Variable<String>(ruleId.value);
@@ -13177,6 +13225,7 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
           ..write('customerName: $customerName, ')
           ..write('phone: $phone, ')
           ..write('description: $description, ')
+          ..write('notes: $notes, ')
           ..write('ruleId: $ruleId, ')
           ..write('weightGrams: $weightGrams, ')
           ..write('feeCents: $feeCents, ')
@@ -19949,6 +19998,7 @@ typedef $$LocalOvenTicketsTableCreateCompanionBuilder =
       required String customerName,
       Value<String?> phone,
       required String description,
+      Value<String?> notes,
       required String ruleId,
       required int weightGrams,
       required int feeCents,
@@ -19965,6 +20015,7 @@ typedef $$LocalOvenTicketsTableUpdateCompanionBuilder =
       Value<String> customerName,
       Value<String?> phone,
       Value<String> description,
+      Value<String?> notes,
       Value<String> ruleId,
       Value<int> weightGrams,
       Value<int> feeCents,
@@ -20006,6 +20057,11 @@ class $$LocalOvenTicketsTableFilterComposer
 
   ColumnFilters<String> get description => $composableBuilder(
     column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -20079,6 +20135,11 @@ class $$LocalOvenTicketsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get ruleId => $composableBuilder(
     column: $table.ruleId,
     builder: (column) => ColumnOrderings(column),
@@ -20142,6 +20203,9 @@ class $$LocalOvenTicketsTableAnnotationComposer
     column: $table.description,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
 
   GeneratedColumn<String> get ruleId =>
       $composableBuilder(column: $table.ruleId, builder: (column) => column);
@@ -20211,6 +20275,7 @@ class $$LocalOvenTicketsTableTableManager
                 Value<String> customerName = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
                 Value<String> description = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
                 Value<String> ruleId = const Value.absent(),
                 Value<int> weightGrams = const Value.absent(),
                 Value<int> feeCents = const Value.absent(),
@@ -20225,6 +20290,7 @@ class $$LocalOvenTicketsTableTableManager
                 customerName: customerName,
                 phone: phone,
                 description: description,
+                notes: notes,
                 ruleId: ruleId,
                 weightGrams: weightGrams,
                 feeCents: feeCents,
@@ -20241,6 +20307,7 @@ class $$LocalOvenTicketsTableTableManager
                 required String customerName,
                 Value<String?> phone = const Value.absent(),
                 required String description,
+                Value<String?> notes = const Value.absent(),
                 required String ruleId,
                 required int weightGrams,
                 required int feeCents,
@@ -20255,6 +20322,7 @@ class $$LocalOvenTicketsTableTableManager
                 customerName: customerName,
                 phone: phone,
                 description: description,
+                notes: notes,
                 ruleId: ruleId,
                 weightGrams: weightGrams,
                 feeCents: feeCents,
