@@ -136,6 +136,7 @@ export class OvenSyncService {
             customerName: p.customerName.trim(),
             phone: p.phone?.replace(/\s/g, '') ?? null,
             description: p.description.trim(),
+            notes: p.notes?.trim() || null,
             ruleId: rule.id,
             weightGrams: p.weightGrams,
             feeCents: fee,

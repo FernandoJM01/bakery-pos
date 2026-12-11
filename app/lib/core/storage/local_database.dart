@@ -108,7 +108,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -189,6 +189,11 @@ class AppDatabase extends _$AppDatabase {
             "DELETE FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
           );
         }
+      }
+      // Made by step 11 with the column when coming from before it; the
+      // next oven pull fills it in.
+      if (from < 13 && from >= 11) {
+        await m.addColumn(localOvenTickets, localOvenTickets.notes);
       }
     },
   );

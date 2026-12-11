@@ -55,6 +55,7 @@ export function formatOvenTicket(t: Prisma.OvenTicketGetPayload<object>) {
     customerName: t.customerName,
     phone: t.phone,
     description: t.description,
+    notes: t.notes,
     ruleId: t.ruleId,
     weightGrams: t.weightGrams,
     feeCents: t.feeCents,

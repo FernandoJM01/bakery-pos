@@ -48,6 +48,7 @@ List<PrintLine> ovenClaimDocument(
   PrintLine(d.customerName, bold: true),
   if (d.phone != null) PrintLine(d.phone!),
   PrintLine(d.description),
+  if (d.notes != null) PrintLine(l10n.ovenNotesLine(d.notes!)),
   PrintLine(l10n.ovenDishWeight(ruleName, _kg(d.weightGrams))),
   PrintLine(l10n.ovenRequested(formatPrintDate(d.requestedAt))),
   if (d.readyAt != null) PrintLine(l10n.ovenReadyAt(_hm(d.readyAt!))),
@@ -273,6 +274,35 @@ class _Counter extends ConsumerWidget {
   }
 }
 
+/// The containers offered as chips; anything else goes in the notes.
+const ovenContainers = [
+  'ovenContainerFoil',
+  'ovenContainerGlass',
+  'ovenContainerClay',
+  'ovenContainerPot',
+  'ovenContainerBag',
+];
+
+String _containerLabel(AppLocalizations l10n, String key) => switch (key) {
+  'ovenContainerFoil' => l10n.ovenContainerFoil,
+  'ovenContainerGlass' => l10n.ovenContainerGlass,
+  'ovenContainerClay' => l10n.ovenContainerClay,
+  'ovenContainerPot' => l10n.ovenContainerPot,
+  _ => l10n.ovenContainerBag,
+};
+
+/// The rule an "Otro" dish is charged by: one named like "otro" or
+/// "general" when the branch set one up, else the first.
+LocalOvenRule ovenOtherRule(List<LocalOvenRule> rules) =>
+    rules.where((r) {
+      final n = r.name.toLowerCase();
+      return n.contains('otro') || n.contains('general');
+    }).firstOrNull ??
+    rules.first;
+
+/// Recibir platillo (M18 design): the system hands out the ficha, the dish
+/// is a button per fee rule or "Otro" with its name typed, the container
+/// and lid are chips, and observations go on the slip.
 class _IntakeDialog extends ConsumerStatefulWidget {
   const _IntakeDialog({required this.rules});
 
@@ -286,18 +316,42 @@ class _IntakeDialogState extends ConsumerState<_IntakeDialog> {
   final _tag = TextEditingController();
   final _name = TextEditingController();
   final _phone = TextEditingController();
-  final _description = TextEditingController();
+  final _other = TextEditingController();
+  final _notes = TextEditingController();
   final _kg = TextEditingController();
-  late LocalOvenRule _rule = widget.rules.first;
-  TimeOfDay _time = TimeOfDay.fromDateTime(
-    DateTime.now().add(const Duration(hours: 3)),
-  );
+  late List<OvenDish> _dishes;
+  bool _editTag = false;
+
+  /// A fee rule, or null for "Otro".
+  LocalOvenRule? _rule;
+  late LocalOvenRule _otherRule = ovenOtherRule(widget.rules);
+  String? _container;
+  bool _lid = false;
+  late List<TimeOfDay> _times;
+  late TimeOfDay _time;
   bool _payNow = false;
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _dishes = ref.read(ovenDishesProvider).value ?? const [];
+    _tag.text = nextFreeOvenTag(_dishes);
+    _rule = widget.rules.length == 1 ? widget.rules.first : null;
+    final now = ref.read(saleClockProvider)();
+    // Two, three and four hours ahead, on the hour.
+    final base = now.minute == 0 ? now.hour : now.hour + 1;
+    _times = [
+      for (final h in [base + 2, base + 3, base + 4])
+        if (h < 24) TimeOfDay(hour: h, minute: 0),
+    ];
+    if (_times.isEmpty) _times = [const TimeOfDay(hour: 23, minute: 0)];
+    _time = _times[_times.length > 1 ? 1 : 0];
+  }
+
+  @override
   void dispose() {
-    for (final c in [_tag, _name, _phone, _description, _kg]) {
+    for (final c in [_tag, _name, _phone, _other, _notes, _kg]) {
       c.dispose();
     }
     super.dispose();
@@ -310,34 +364,66 @@ class _IntakeDialogState extends ConsumerState<_IntakeDialog> {
     return g < 1 || g > ovenMaxGrams ? null : g;
   }
 
+  /// The rule the fee comes from: the chosen dish, or the "Otro" one.
+  LocalOvenRule get _feeRule => _rule ?? _otherRule;
+
+  bool get _isOther => _rule == null && _chosen;
+  bool _chosen = false;
+
+  /// "Pavo · Charola de aluminio · trae tapa", at most 200 characters.
+  String _description(AppLocalizations l10n) {
+    final parts = [
+      _rule?.name ?? _other.text.trim(),
+      if (_container != null) _containerLabel(l10n, _container!),
+      if (_lid) l10n.ovenLidShort,
+    ];
+    final d = parts.where((p) => p.isNotEmpty).join(' · ');
+    return d.length > 200 ? d.substring(0, 200) : d;
+  }
+
+  void _addNote(String chip) {
+    final t = _notes.text.trim();
+    if (t.contains(chip)) return;
+    _notes.text = t.isEmpty ? chip : '$t, ${chip.toLowerCase()}';
+    setState(() {});
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final grams = _grams;
     final session = ref.read(tillSessionProvider);
+    final tag = _tag.text.trim();
     if (session == null ||
         grams == null ||
-        _tag.text.trim().isEmpty ||
+        tag.isEmpty ||
         _name.text.trim().isEmpty ||
-        _description.text.trim().isEmpty) {
+        !_chosen ||
+        (_isOther && _other.text.trim().isEmpty)) {
       setState(() => _error = l10n.ovenIncomplete);
+      return;
+    }
+    if (ovenTagInUse(_dishes, tag)) {
+      setState(() => _error = l10n.ovenTagTaken(tag));
       return;
     }
     if (cleanOvenPhone(_phone.text) == '') {
       setState(() => _error = l10n.ovenBadPhone);
       return;
     }
+    final rule = _feeRule;
     final now = ref.read(saleClockProvider)();
-    final fee = ovenFee(_rule.baseCents, _rule.perKgCents, grams);
+    final fee = ovenFee(rule.baseCents, rule.perKgCents, grams);
     String? saleId;
     if (_payNow) {
       try {
-        saleId = await _Counter.payFee(context, ref, _rule, fee);
+        saleId = await _Counter.payFee(context, ref, rule, fee);
       } on NoOpenShiftException {
         setState(() => _error = l10n.saleNoShift);
         return;
       }
       if (saleId == null) return;
     }
+    if (!mounted) return;
     final today = DateTime(
       now.year,
       now.month,
@@ -348,14 +434,17 @@ class _IntakeDialogState extends ConsumerState<_IntakeDialog> {
     final requested = today.isBefore(now)
         ? today.add(const Duration(days: 1))
         : today;
+    final description = _description(l10n);
+    final notes = _notes.text.trim();
     final id = await ref
         .read(ovenRepositoryProvider)
         .receive(
-          tag: _tag.text,
+          tag: tag,
           customerName: _name.text,
           phone: _phone.text,
-          description: _description.text,
-          rule: _rule,
+          description: description,
+          notes: notes,
+          rule: rule,
           weightGrams: grams,
           requestedAt: requested,
           staffId: session.staff.id,
@@ -366,11 +455,12 @@ class _IntakeDialogState extends ConsumerState<_IntakeDialog> {
     Navigator.of(context).pop(
       OvenDish(
         id: id,
-        tag: _tag.text.trim(),
+        tag: tag,
         customerName: _name.text.trim(),
         phone: cleanOvenPhone(_phone.text),
-        description: _description.text.trim(),
-        ruleId: _rule.id,
+        description: description,
+        notes: notes.isEmpty ? null : notes,
+        ruleId: rule.id,
         weightGrams: grams,
         feeCents: fee,
         requestedAt: requested,
@@ -384,76 +474,213 @@ class _IntakeDialogState extends ConsumerState<_IntakeDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final branch = ref.watch(enrolledBranchNameProvider).value;
     final grams = _grams;
-    final fee = grams == null
+    final rule = _feeRule;
+    final fee = grams == null || !_chosen
         ? null
-        : ovenFee(_rule.baseCents, _rule.perKgCents, grams);
-    return AlertDialog(
-      title: Text(l10n.ovenNewDish),
-      content: SizedBox(
-        width: 480,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        : ovenFee(rule.baseCents, rule.perKgCents, grams);
+    const label = TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: Color(0xFF4A4540),
+    );
+    InputDecoration box(String? hint) => InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.white,
+      counterText: '',
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    );
+    Widget field(String title, Widget child) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: label),
+        const SizedBox(height: 6),
+        child,
+      ],
+    );
+    Widget choice({
+      required Key key,
+      required bool selected,
+      required VoidCallback onTap,
+      required String title,
+      String? subtitle,
+      double height = 64,
+    }) => SizedBox(
+      height: height,
+      child: OutlinedButton(
+        key: key,
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          backgroundColor: selected ? scheme.primaryContainer : Colors.white,
+          side: BorderSide(
+            color: selected ? scheme.primary : const Color(0xFFE6E2DC),
+            width: selected ? 2 : 1,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: selected
+                    ? scheme.onPrimaryContainer
+                    : const Color(0xFF1D1B19),
+              ),
+            ),
+            if (subtitle != null)
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF6B655E)),
+              ),
+          ],
+        ),
+      ),
+    );
+    String rate(LocalOvenRule r) =>
+        l10n.ovenRuleRate(formatCents(r.baseCents), formatCents(r.perKgCents));
+
+    final left = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          key: const Key('oven-tag-card'),
+          padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1D1B19),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
             children: [
-              TextField(
-                key: const Key('oven-tag'),
-                controller: _tag,
-                autofocus: true,
-                maxLength: 10,
-                decoration: InputDecoration(labelText: l10n.ovenTagLabel),
-              ),
-              TextField(
-                key: const Key('oven-name'),
-                controller: _name,
-                maxLength: 120,
-                decoration: InputDecoration(labelText: l10n.ordersCustomerName),
-              ),
-              TextField(
-                key: const Key('oven-phone'),
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  labelText: l10n.ordersCustomerPhone,
-                ),
-              ),
-              TextField(
-                key: const Key('oven-description'),
-                controller: _description,
-                maxLength: 200,
-                decoration: InputDecoration(labelText: l10n.ovenDescription),
-              ),
-              const SizedBox(height: AppDimensions.paddingSmall),
-              Wrap(
-                spacing: AppDimensions.paddingSmall,
-                children: [
-                  for (final r in widget.rules)
-                    ChoiceChip(
-                      key: Key('oven-rule-${r.id}'),
-                      label: Text(r.name),
-                      selected: _rule.id == r.id,
-                      onSelected: (_) => setState(() => _rule = r),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.ovenTagLabel,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
                     ),
-                ],
-              ),
-              TextField(
-                key: const Key('oven-kg'),
-                controller: _kg,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                    if (_editTag)
+                      SizedBox(
+                        width: 140,
+                        child: TextField(
+                          key: const Key('oven-tag'),
+                          controller: _tag,
+                          autofocus: true,
+                          maxLength: 10,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 40,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          decoration: const InputDecoration(
+                            counterText: '',
+                            isDense: true,
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white54),
+                            ),
+                          ),
+                          onChanged: (_) => setState(() => _error = null),
+                        ),
+                      )
+                    else
+                      Text(
+                        _tag.text,
+                        key: const Key('oven-tag-auto'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 52,
+                          height: 1.05,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    Text(
+                      _editTag && ovenTagInUse(_dishes, _tag.text)
+                          ? l10n.ovenTagTaken(_tag.text.trim())
+                          : branch == null
+                          ? l10n.ovenTagNextFree
+                          : l10n.ovenTagNextFreeIn(branch),
+                      style: TextStyle(
+                        color: _editTag && ovenTagInUse(_dishes, _tag.text)
+                            ? const Color(0xFFFFB4A8)
+                            : Colors.white70,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                ],
-                decoration: InputDecoration(labelText: l10n.ovenWeightKg),
-                onChanged: (_) => setState(() {}),
               ),
-              ListTile(
+              if (!_editTag)
+                OutlinedButton(
+                  key: const Key('oven-tag-change'),
+                  onPressed: () => setState(() => _editTag = true),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white54),
+                  ),
+                  child: Text(l10n.ovenTagChange),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        field(
+          l10n.ovenCustomerLabel,
+          TextField(
+            key: const Key('oven-name'),
+            controller: _name,
+            maxLength: 120,
+            textCapitalization: TextCapitalization.words,
+            decoration: box(null),
+          ),
+        ),
+        const SizedBox(height: 14),
+        field(
+          l10n.ovenPhoneLabel,
+          TextField(
+            key: const Key('oven-phone'),
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            decoration: box(null),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(l10n.ovenPickupAt, style: label),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            for (final (i, t) in _times.indexed) ...[
+              Expanded(
+                child: choice(
+                  key: Key('oven-time-$i'),
+                  selected: _time == t,
+                  onTap: () => setState(() => _time = t),
+                  title: t.format(context),
+                  height: 48,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: choice(
                 key: const Key('oven-time'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.ovenRequestedAt(_time.format(context))),
-                trailing: const Icon(Icons.schedule),
+                selected: !_times.contains(_time),
                 onTap: () async {
                   final t = await showTimePicker(
                     context: context,
@@ -461,45 +688,286 @@ class _IntakeDialogState extends ConsumerState<_IntakeDialog> {
                   );
                   if (t != null) setState(() => _time = t);
                 },
+                title: _times.contains(_time)
+                    ? l10n.ovenTimeOther
+                    : _time.format(context),
+                height: 48,
               ),
-              if (fee != null)
-                Text(
-                  l10n.ovenFeeLine(
-                    formatCents(_rule.baseCents),
-                    formatCents(_rule.perKgCents),
-                    formatCents(fee),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final right = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.ovenWhatDish, style: label),
+        const SizedBox(height: 6),
+        GridView.count(
+          crossAxisCount: 4,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 2.3,
+          children: [
+            for (final r in widget.rules)
+              choice(
+                key: Key('oven-rule-${r.id}'),
+                selected: _chosen && _rule?.id == r.id,
+                onTap: () => setState(() {
+                  _rule = r;
+                  _chosen = true;
+                }),
+                title: r.name,
+                subtitle: rate(r),
+              ),
+            choice(
+              key: const Key('oven-other'),
+              selected: _isOther,
+              onTap: () => setState(() {
+                _rule = null;
+                _chosen = true;
+              }),
+              title: l10n.ovenOther,
+              subtitle: rate(_otherRule),
+            ),
+          ],
+        ),
+        if (_isOther) ...[
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('oven-other-text'),
+            controller: _other,
+            autofocus: true,
+            maxLength: 80,
+            decoration: box(l10n.ovenOtherHint),
+            onChanged: (_) => setState(() {}),
+          ),
+          if (widget.rules.length > 1) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(l10n.ovenChargeAs, style: label),
+                for (final r in widget.rules)
+                  ChoiceChip(
+                    key: Key('oven-other-rule-${r.id}'),
+                    label: Text(r.name),
+                    selected: _otherRule.id == r.id,
+                    onSelected: (_) => setState(() => _otherRule = r),
                   ),
-                  key: const Key('oven-fee'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              SwitchListTile(
-                key: const Key('oven-pay-now'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.ovenPayNow),
-                value: _payNow,
-                onChanged: (v) => setState(() => _payNow = v),
+              ],
+            ),
+          ],
+        ],
+        const SizedBox(height: 14),
+        Text(l10n.ovenContainerLabel, style: label),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final c in ovenContainers)
+              ChoiceChip(
+                key: Key('oven-container-$c'),
+                label: Text(_containerLabel(l10n, c)),
+                selected: _container == c,
+                onSelected: (on) => setState(() => _container = on ? c : null),
               ),
-              if (_error != null)
-                Text(
+            FilterChip(
+              key: const Key('oven-lid'),
+              label: Text(l10n.ovenLid),
+              selected: _lid,
+              onSelected: (v) => setState(() => _lid = v),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 150,
+              child: field(
+                l10n.ovenWeightKg,
+                TextField(
+                  key: const Key('oven-kg'),
+                  controller: _kg,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: box(null),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: field(
+                l10n.ovenNotesLabel,
+                TextField(
+                  key: const Key('oven-notes'),
+                  controller: _notes,
+                  maxLength: 300,
+                  minLines: 2,
+                  maxLines: 3,
+                  decoration: box(l10n.ovenNotesHint),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final chip in [
+              l10n.ovenNoteSeasoned,
+              l10n.ovenNoteWellDone,
+              l10n.ovenNoteCover,
+              l10n.ovenNoteFragile,
+            ])
+              ActionChip(label: Text(chip), onPressed: () => _addNote(chip)),
+          ],
+        ),
+      ],
+    );
+
+    return Dialog(
+      key: const Key('oven-intake'),
+      insetPadding: const EdgeInsets.all(24),
+      backgroundColor: const Color(0xFFF7F6F4),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1040, maxHeight: 860),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 18, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.ovenNewDish,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.commonCancel,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: LayoutBuilder(
+                  builder: (context, c) => c.maxWidth < 760
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [left, const SizedBox(height: 20), right],
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(width: 330, child: left),
+                            const SizedBox(width: 24),
+                            Expanded(child: right),
+                          ],
+                        ),
+                ),
+              ),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: Text(
                   _error!,
                   key: const Key('oven-error'),
                   style: const TextStyle(color: AppColors.alertRed),
                 ),
-            ],
-          ),
+              ),
+            Container(
+              padding: const EdgeInsets.fromLTRB(24, 14, 24, 18),
+              color: Colors.white,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: fee == null
+                        ? Text(
+                            l10n.ovenFeePending,
+                            style: const TextStyle(color: Color(0xFF6B655E)),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                formatCents(fee),
+                                key: const Key('oven-fee-total'),
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                l10n.ovenFeeLine(
+                                  formatCents(rule.baseCents),
+                                  formatCents(rule.perKgCents),
+                                  formatCents(fee),
+                                ),
+                                key: const Key('oven-fee'),
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: Color(0xFF6B655E),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Switch(
+                        key: const Key('oven-pay-now'),
+                        value: _payNow,
+                        onChanged: (v) => setState(() => _payNow = v),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(l10n.ovenPayNow),
+                    ],
+                  ),
+                  const SizedBox(width: 16),
+                  SizedBox(
+                    height: 56,
+                    child: FilledButton.icon(
+                      key: const Key('oven-save'),
+                      icon: const Icon(Icons.print_outlined),
+                      onPressed: _save,
+                      label: Text(l10n.ovenReceiveAndPrint(_tag.text.trim())),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          key: const Key('oven-save'),
-          onPressed: _save,
-          child: Text(l10n.ovenSave),
-        ),
-      ],
     );
   }
 }
@@ -540,12 +1008,22 @@ class _Board extends ConsumerWidget {
               leading: CircleAvatar(child: Text(d.tag)),
               title: Text(d.description),
               subtitle: Text(
-                l10n.ovenBoardLine(
-                  d.customerName,
-                  _kg(d.weightGrams),
-                  _hm(d.requestedAt),
-                ),
+                d.notes == null
+                    ? l10n.ovenBoardLine(
+                        d.customerName,
+                        _kg(d.weightGrams),
+                        _hm(d.requestedAt),
+                      )
+                    : l10n.ovenBoardLineNotes(
+                        l10n.ovenBoardLine(
+                          d.customerName,
+                          _kg(d.weightGrams),
+                          _hm(d.requestedAt),
+                        ),
+                        d.notes!,
+                      ),
               ),
+              isThreeLine: d.notes != null,
               trailing: d.status == 'RECEIVED'
                   ? FilledButton(
                       key: Key('in-oven-${d.id}'),

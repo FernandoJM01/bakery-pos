@@ -17,6 +17,7 @@ OvenReceivedPayload _$OvenReceivedPayloadFromJson(Map<String, dynamic> json) =>
       requestedAt: DateTime.parse(json['requestedAt'] as String),
       staffId: json['staffId'] as String,
       phone: json['phone'] as String?,
+      notes: json['notes'] as String?,
       feeSaleId: json['feeSaleId'] as String?,
     );
 
@@ -27,6 +28,7 @@ Map<String, dynamic> _$OvenReceivedPayloadToJson(
   'customerName': instance.customerName,
   'phone': ?instance.phone,
   'description': instance.description,
+  'notes': ?instance.notes,
   'ruleId': instance.ruleId,
   'weightGrams': instance.weightGrams,
   'feeCents': instance.feeCents,

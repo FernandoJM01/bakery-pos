@@ -21,6 +21,7 @@ class OvenDish {
     required this.customerName,
     required this.phone,
     required this.description,
+    this.notes,
     required this.ruleId,
     required this.weightGrams,
     required this.feeCents,
@@ -35,6 +36,7 @@ class OvenDish {
   final String customerName;
   final String? phone;
   final String description;
+  final String? notes;
   final String ruleId;
   final int weightGrams;
   final int feeCents;
@@ -85,6 +87,7 @@ class OvenRepository {
               customerName: t.customerName,
               phone: Value(t.phone),
               description: t.description,
+              notes: Value(t.notes),
               ruleId: t.ruleId,
               weightGrams: t.weightGrams,
               feeCents: t.feeCents,
@@ -115,6 +118,7 @@ class OvenRepository {
         customerName: t.customerName,
         phone: t.phone,
         description: t.description,
+        notes: t.notes,
         ruleId: t.ruleId,
         weightGrams: t.weightGrams,
         feeCents: t.feeCents,
@@ -140,6 +144,7 @@ class OvenRepository {
             customerName: p['customerName'] as String,
             phone: p['phone'] as String?,
             description: p['description'] as String,
+            notes: p['notes'] as String?,
             ruleId: p['ruleId'] as String,
             weightGrams: p['weightGrams'] as int,
             feeCents: p['feeCents'] as int,
@@ -221,6 +226,7 @@ class OvenRepository {
     required String customerName,
     String? phone,
     required String description,
+    String? notes,
     required LocalOvenRule rule,
     required int weightGrams,
     required DateTime requestedAt,
@@ -232,6 +238,7 @@ class OvenRepository {
     'customerName': customerName.trim(),
     'phone': phone == null ? null : cleanOvenPhone(phone),
     'description': description.trim(),
+    'notes': notes == null || notes.trim().isEmpty ? null : notes.trim(),
     'ruleId': rule.id,
     'weightGrams': weightGrams,
     'feeCents': ovenFee(rule.baseCents, rule.perKgCents, weightGrams),
@@ -262,6 +269,25 @@ class OvenRepository {
     'feeSaleId': feeSaleId,
   });
 }
+
+/// The ficha the system hands out: the lowest number no dish still in the
+/// branch is using (picked-up dishes free theirs), so plastic fichas
+/// 1–40 keep cycling (M18).
+String nextFreeOvenTag(Iterable<OvenDish> dishes) {
+  final used = {
+    for (final d in dishes)
+      if (d.status != 'PICKED_UP') d.tag.trim(),
+  };
+  var n = 1;
+  while (used.contains('$n')) {
+    n++;
+  }
+  return '$n';
+}
+
+/// Whether [tag] is on a dish not yet picked up.
+bool ovenTagInUse(Iterable<OvenDish> dishes, String tag) =>
+    dishes.any((d) => d.status != 'PICKED_UP' && d.tag.trim() == tag.trim());
 
 final ovenRepositoryProvider = Provider<OvenRepository>(
   (ref) => OvenRepository(

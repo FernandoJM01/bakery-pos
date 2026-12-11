@@ -4133,14 +4133,15 @@ components:
       enum: [RECEIVED, IN_OVEN, READY, PICKED_UP]
     OvenTicket:
       type: object
-      required: [id, branchId, tag, customerName, phone, description, ruleId, weightGrams, feeCents, requestedAt, status, receivedAt, inOvenAt, readyAt, pickedUpAt, paid]
+      required: [id, branchId, tag, customerName, phone, description, notes, ruleId, weightGrams, feeCents, requestedAt, status, receivedAt, inOvenAt, readyAt, pickedUpAt, paid]
       properties:
         id: { type: string, format: uuid }
         branchId: { type: string, format: uuid }
         tag: { type: string }
         customerName: { type: string }
         phone: { type: [string, 'null'] }
-        description: { type: string }
+        description: { type: string, description: 'Dish and container, e.g. "Pavo · Charola de aluminio · trae tapa"' }
+        notes: { type: [string, 'null'], description: 'Observations from the drop-off (M18)' }
         ruleId: { type: string, format: uuid }
         weightGrams: { type: integer }
         feeCents: { $ref: '#/components/schemas/AnyCents' }
@@ -4192,6 +4193,7 @@ components:
         customerName: { type: string, minLength: 1, maxLength: 120 }
         phone: { type: [string, 'null'], pattern: '^[0-9+ ]{7,20}$' }
         description: { type: string, minLength: 1, maxLength: 200 }
+        notes: { type: [string, 'null'], maxLength: 300, description: 'Observations (M18); older tills omit it' }
         ruleId: { type: string, format: uuid }
         weightGrams: { type: integer, minimum: 1, maximum: 100000 }
         feeCents: { $ref: '#/components/schemas/AnyCents' }

@@ -18,6 +18,7 @@ class OvenTicket {
     required this.customerName,
     required this.phone,
     required this.description,
+    required this.notes,
     required this.ruleId,
     required this.weightGrams,
     required this.feeCents,
@@ -38,7 +39,12 @@ class OvenTicket {
   final String tag;
   final String customerName;
   final String? phone;
+
+  /// Dish and container, e.g. "Pavo · Charola de aluminio · trae tapa"
   final String description;
+
+  /// Observations from the drop-off (M18)
+  final String? notes;
   final String ruleId;
   final int weightGrams;
   final AnyCents feeCents;

@@ -98,13 +98,15 @@ void main() {
   Future<void> intake(WidgetTester t, {bool payNow = false}) async {
     await t.tap(find.byKey(const Key('oven-new')));
     await settle(t);
+    // The system offers ficha 1; plastic ficha 12 is typed instead.
+    expect(t.widget<Text>(find.byKey(const Key('oven-tag-auto'))).data, '1');
+    await t.tap(find.byKey(const Key('oven-tag-change')));
+    await t.pump();
     await t.enterText(find.byKey(const Key('oven-tag')), '12');
     await t.enterText(find.byKey(const Key('oven-name')), 'Familia López');
     await t.enterText(find.byKey(const Key('oven-phone')), '55 1234 5678');
-    await t.enterText(
-      find.byKey(const Key('oven-description')),
-      'Pavo en charola',
-    );
+    await t.tap(find.byKey(const Key('oven-rule-$turkeyRule')));
+    await t.tap(find.byKey(const Key('oven-container-ovenContainerFoil')));
     await t.enterText(find.byKey(const Key('oven-kg')), '3.2');
     await t.pump();
     expect(
@@ -137,6 +139,9 @@ void main() {
     expect(p['feeCents'], 20800);
     expect(p['feeSaleId'], isNull);
     expect(find.textContaining('Recibido: ficha 12'), findsOneWidget);
+    expect(p['tag'], '12');
+    expect(p['description'], 'Pavo · Charola de aluminio');
+    expect(p['notes'], isNull);
 
     await t.tap(find.byKey(const Key('tab-board')));
     await settle(t);
@@ -208,10 +213,9 @@ void main() {
     await pump(t);
     await t.tap(find.byKey(const Key('oven-new')));
     await settle(t);
-    await t.enterText(find.byKey(const Key('oven-tag')), '3');
     await t.enterText(find.byKey(const Key('oven-name')), 'Rosa');
     await t.enterText(find.byKey(const Key('oven-phone')), '123');
-    await t.enterText(find.byKey(const Key('oven-description')), 'Pierna');
+    await t.tap(find.byKey(const Key('oven-rule-$turkeyRule')));
     await t.enterText(find.byKey(const Key('oven-kg')), '2');
     await t.runAsync(() => t.tap(find.byKey(const Key('oven-save'))));
     await settle(t);
@@ -219,4 +223,52 @@ void main() {
     expect(await outbox(t), isEmpty);
     await finish(t);
   });
+
+  testWidgets(
+    'M18: "Otro" with its name typed, lid and observations; the next ficha '
+    'skips the ones in use and a taken one is refused',
+    (t) async {
+      await pump(t);
+      await t.tap(find.byKey(const Key('oven-new')));
+      await settle(t);
+      await t.enterText(find.byKey(const Key('oven-name')), 'Rosa');
+      await t.tap(find.byKey(const Key('oven-other')));
+      await t.pump();
+      await t.enterText(find.byKey(const Key('oven-other-text')), 'Lechón');
+      await t.tap(find.byKey(const Key('oven-container-ovenContainerClay')));
+      await t.tap(find.byKey(const Key('oven-lid')));
+      await t.tap(find.text('Ya viene sazonado'));
+      await t.pump();
+      await t.enterText(find.byKey(const Key('oven-kg')), '5');
+      await t.pump();
+      expect(find.text('Recibir e imprimir ficha 1'), findsOneWidget);
+      await t.runAsync(() => t.tap(find.byKey(const Key('oven-save'))));
+      await settle(t);
+      final [(_, p)] = await outbox(t);
+      expect(p['tag'], '1');
+      expect(p['ruleId'], turkeyRule);
+      expect(p['description'], 'Lechón · Cazuela de barro · trae tapa');
+      expect(p['notes'], 'Ya viene sazonado');
+
+      // Ficha 1 is in the oven now: the next one is 2, and typing 1 is
+      // refused.
+      await t.tap(find.byKey(const Key('oven-new')));
+      await settle(t);
+      expect(t.widget<Text>(find.byKey(const Key('oven-tag-auto'))).data, '2');
+      await t.tap(find.byKey(const Key('oven-tag-change')));
+      await t.pump();
+      await t.enterText(find.byKey(const Key('oven-tag')), '1');
+      await t.enterText(find.byKey(const Key('oven-name')), 'Luis');
+      await t.tap(find.byKey(const Key('oven-rule-$turkeyRule')));
+      await t.enterText(find.byKey(const Key('oven-kg')), '2');
+      await t.runAsync(() => t.tap(find.byKey(const Key('oven-save'))));
+      await settle(t);
+      expect(
+        t.widget<Text>(find.byKey(const Key('oven-error'))).data,
+        'La ficha 1 ya está en el horno',
+      );
+      expect(await outbox(t), hasLength(1));
+      await finish(t);
+    },
+  );
 }

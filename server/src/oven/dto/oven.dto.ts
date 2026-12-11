@@ -111,6 +111,12 @@ export class OvenReceivedPayloadDto {
   @MaxLength(200)
   description!: string;
 
+  /** Observations; older tills send none. */
+  @OrNull()
+  @IsString()
+  @MaxLength(300)
+  notes?: string | null;
+
   @IsUUID()
   ruleId!: string;
 
