@@ -2,6 +2,7 @@ import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/api/generated/models/customer.dart';
 import 'package:bakery_pos/core/api/generated/models/customer_create.dart';
 import 'package:bakery_pos/core/api/generated/models/customer_detail.dart';
+import 'package:bakery_pos/core/api/generated/models/customer_update.dart';
 import 'package:bakery_pos/core/api/generated/models/customer_order.dart';
 import 'package:bakery_pos/core/api/generated/models/missed_rule.dart';
 import 'package:bakery_pos/core/api/generated/models/order_create.dart';
@@ -16,6 +17,7 @@ import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
+import 'package:bakery_pos/features/orders/presentation/pickup_time.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,7 +68,13 @@ final orderVariantsProvider = FutureProvider.autoDispose<List<OrderVariant>>(
   (ref) async => [
     for (final v
         in (await ref.read(restClientProvider).catalog.listCosts()).items)
-      (variantId: v.variantId, name: v.productName, priceCents: v.priceCents),
+      (
+        variantId: v.variantId,
+        name: v.variantName.isEmpty || v.variantName == 'Pieza'
+            ? v.productName
+            : '${v.productName} · ${v.variantName}',
+        priceCents: v.priceCents,
+      ),
   ],
 );
 
@@ -99,11 +107,11 @@ class _OrdersAdminScreenState extends ConsumerState<OrdersAdminScreen> {
   }
 
   Future<void> _newCustomer() async {
-    final created = await showDialog<bool>(
+    final created = await showDialog<Customer>(
       context: context,
-      builder: (_) => const _CustomerDialog(),
+      builder: (_) => const CustomerFormDialog(),
     );
-    if (created == true) _reload();
+    if (created != null) _reload();
   }
 
   @override
@@ -197,20 +205,31 @@ class _OrdersAdminScreenState extends ConsumerState<OrdersAdminScreen> {
   }
 }
 
-class _CustomerDialog extends ConsumerStatefulWidget {
-  const _CustomerDialog();
+/// New customer, or [customer] to fix a misspelled name or a phone (M25).
+/// Pops the saved [Customer].
+class CustomerFormDialog extends ConsumerStatefulWidget {
+  const CustomerFormDialog({super.key, this.customer, this.initialName});
+
+  final Customer? customer;
+
+  /// What the cashier typed in the search, for a new one.
+  final String? initialName;
 
   @override
-  ConsumerState<_CustomerDialog> createState() => _CustomerDialogState();
+  ConsumerState<CustomerFormDialog> createState() => _CustomerDialogState();
 }
 
-class _CustomerDialogState extends ConsumerState<_CustomerDialog> {
-  final _name = TextEditingController();
-  final _phone = TextEditingController();
-  final _rfc = TextEditingController();
-  final _notes = TextEditingController();
+class _CustomerDialogState extends ConsumerState<CustomerFormDialog> {
+  late final _name = TextEditingController(
+    text: widget.customer?.name ?? widget.initialName ?? '',
+  );
+  late final _phone = TextEditingController(text: widget.customer?.phone);
+  late final _rfc = TextEditingController(text: widget.customer?.rfc);
+  late final _notes = TextEditingController(text: widget.customer?.notes);
   String? _error;
   bool _saving = false;
+
+  bool get _editing => widget.customer != null;
 
   static final _phonePattern = RegExp(r'^[0-9+ ]{7,20}$');
   static final _rfcPattern = RegExp(r'^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$');
@@ -246,18 +265,26 @@ class _CustomerDialogState extends ConsumerState<_CustomerDialog> {
       _error = null;
     });
     try {
-      await ref
-          .read(restClientProvider)
-          .orders
-          .createCustomer(
-            body: CustomerCreate(
-              name: _name.text.trim(),
-              phone: phone,
-              rfc: rfc,
-              notes: _orNull(_notes),
-            ),
-          );
-      if (mounted) Navigator.of(context).pop(true);
+      final api = ref.read(restClientProvider).orders;
+      final saved = _editing
+          ? await api.updateCustomer(
+              customerId: widget.customer!.id,
+              body: CustomerUpdate(
+                name: _name.text.trim(),
+                phone: phone,
+                rfc: rfc,
+                notes: _orNull(_notes),
+              ),
+            )
+          : await api.createCustomer(
+              body: CustomerCreate(
+                name: _name.text.trim(),
+                phone: phone,
+                rfc: rfc,
+                notes: _orNull(_notes),
+              ),
+            );
+      if (mounted) Navigator.of(context).pop(saved);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -330,7 +357,9 @@ class _CustomerDialogState extends ConsumerState<_CustomerDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      l10n.ordersNewCustomer,
+                      _editing
+                          ? l10n.pdEditCustomerTitle
+                          : l10n.ordersNewCustomer,
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -347,7 +376,7 @@ class _CustomerDialogState extends ConsumerState<_CustomerDialog> {
               ),
               const SizedBox(height: 2),
               Text(
-                l10n.ordersNewCustomerHint,
+                _editing ? l10n.pdEditAudit : l10n.ordersNewCustomerHint,
                 style: const TextStyle(fontSize: 13.5, color: BoColors.muted),
               ),
               const SizedBox(height: 22),
@@ -360,11 +389,15 @@ class _CustomerDialogState extends ConsumerState<_CustomerDialog> {
                   maxLength: 120,
                   textCapitalization: TextCapitalization.words,
                   buildCounter: _noCounter,
+                  onChanged: (_) => setState(() {}),
                   decoration: _input(
                     l10n.ordersCustomerNameHint,
                     icon: Icons.person_outline,
                   ),
                 ),
+                hint: _editing && _name.text.trim() != widget.customer!.name
+                    ? l10n.pdWasNamed(widget.customer!.name)
+                    : null,
               ),
               const SizedBox(height: 18),
               LayoutBuilder(
@@ -455,7 +488,9 @@ class _CustomerDialogState extends ConsumerState<_CustomerDialog> {
                       minimumSize: const Size(140, 48),
                     ),
                     onPressed: _saving ? null : _save,
-                    child: Text(l10n.ordersCreateCustomer),
+                    child: Text(
+                      _editing ? l10n.pdSaveChanges : l10n.ordersCreateCustomer,
+                    ),
                   ),
                 ],
               ),
@@ -614,7 +649,38 @@ class _CustomerDetailState extends ConsumerState<CustomerDialog> {
             return ListView(
               key: const Key('customer-detail'),
               children: [
-                Text(c.name, style: Theme.of(context).textTheme.titleLarge),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        c.name,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('customer-edit'),
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: Text(l10n.pdEditCustomer),
+                      onPressed: () async {
+                        final saved = await showDialog<Customer>(
+                          context: context,
+                          builder: (_) => CustomerFormDialog(
+                            customer: Customer(
+                              id: c.id,
+                              name: c.name,
+                              phone: c.phone,
+                              rfc: c.rfc,
+                              notes: c.notes,
+                              isActive: c.isActive,
+                              balanceCents: c.balanceCents,
+                            ),
+                          ),
+                        );
+                        if (saved != null) _reload();
+                      },
+                    ),
+                  ],
+                ),
                 Text(
                   l10n.ordersBalance(formatCents(c.balanceCents)),
                   key: const Key('customer-balance'),
@@ -685,7 +751,7 @@ class _OrderFormState extends ConsumerState<OrderFormDialog> {
   OrderKind _kind = OrderKind.standing;
   int _weekdays = 31;
   late String _start = _day(DateTime.now());
-  final _time = TextEditingController(text: '07:30');
+  String _time = '07:30';
   bool _charge = true;
   String? _branchId;
   final _quantities = <String, TextEditingController>{};
@@ -693,7 +759,6 @@ class _OrderFormState extends ConsumerState<OrderFormDialog> {
 
   @override
   void dispose() {
-    _time.dispose();
     for (final c in _quantities.values) {
       c.dispose();
     }
@@ -709,7 +774,7 @@ class _OrderFormState extends ConsumerState<OrderFormDialog> {
         if ((int.tryParse(e.value.text) ?? 0) > 0)
           OrderLineInput(variantId: e.key, quantity: int.parse(e.value.text)),
     ];
-    final time = _time.text.trim();
+    final time = _time;
     if (branchId == null ||
         lines.isEmpty ||
         !RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time) ||
@@ -815,10 +880,14 @@ class _OrderFormState extends ConsumerState<OrderFormDialog> {
                 if (d != null) setState(() => _start = _day(d));
               },
             ),
-            TextField(
+            const SizedBox(height: AppDimensions.paddingSmall),
+            Text(l10n.pdTime, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 6),
+            PickupTimePicker(
               key: const Key('order-time'),
-              controller: _time,
-              decoration: InputDecoration(labelText: l10n.ordersPickupTime),
+              value: _time,
+              columns: 6,
+              onChanged: (t) => setState(() => _time = t),
             ),
             SwitchListTile(
               key: const Key('order-charge'),

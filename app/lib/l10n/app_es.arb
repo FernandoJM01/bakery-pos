@@ -3164,5 +3164,258 @@
   "receiptStay": "Quedarme en esta pantalla",
   "cashCountBills": "Billetes",
   "cashCountCoins": "Monedas",
-  "cashCountClear": "Limpiar"
+  "cashCountClear": "Limpiar",
+  "pdTitle": "Pedidos",
+  "pdToday": "Hoy · {count}",
+  "@pdToday": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pdTomorrow": "Mañana · {count}",
+  "@pdTomorrow": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pdLater": "Próximos · {count}",
+  "@pdLater": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pdCustomers": "Clientes",
+  "pdNew": "Nuevo pedido",
+  "pdSearch": "Cliente, teléfono o producto",
+  "pdLate": "Atrasado",
+  "pdLateCount": "Atrasados · {count}",
+  "@pdLateCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pdPending": "Por entregar",
+  "pdPendingCount": "Por entregar · {count}",
+  "@pdPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pdDone": "Entregado",
+  "pdDoneCount": "Entregados · {count}",
+  "@pdDoneCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pdNothing": "No hay pedidos para este día",
+  "pdNoMatch": "Ningún pedido coincide con la búsqueda",
+  "pdPickOne": "Toca un pedido para ver el detalle",
+  "pdDayTime": "{day} · {time}",
+  "@pdDayTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pdDayToday": "Hoy",
+  "pdDayTomorrow": "Mañana",
+  "pdDayYesterday": "Ayer",
+  "pdBalanceFavor": "Saldo a favor",
+  "pdToCollect": "Por cobrar",
+  "pdTotal": "Total",
+  "pdPaid": "Pagado",
+  "pdOwes": "Debe {amount}",
+  "@pdOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pdFavor": "Saldo a favor {amount}",
+  "@pdFavor": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pdHandOver": "Entregar",
+  "pdCollectAndHandOver": "Cobrar {amount} y entregar",
+  "@pdCollectAndHandOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pdEditOrder": "Editar pedido",
+  "pdEditCustomer": "Editar",
+  "pdNote": "Nota: {note}",
+  "@pdNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "pdOnce": "Una vez",
+  "pdWeekly": "Cada semana · {days}",
+  "@pdWeekly": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "pdWho": "¿Para quién es el pedido?",
+  "pdNewCustomerNamed": "Cliente nuevo “{name}”",
+  "@pdNewCustomerNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdWhoHint": "Busca por nombre o teléfono; no importan los acentos. Así no se crea el mismo cliente dos veces.",
+  "pdTypeToSearch": "Escribe al menos 2 letras",
+  "pdCustomerActions": "¿Qué hacemos con {name}?",
+  "@pdCustomerActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdEditCustomerTitle": "Editar cliente",
+  "pdSaveChanges": "Guardar cambios",
+  "pdWasNamed": "Antes: “{name}”. Se corrige en sus pedidos y comprobantes nuevos.",
+  "@pdWasNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdEditAudit": "Queda en Auditoría quién lo cambió. El saldo y el historial no cambian.",
+  "pdStep1": "Paso 1 de 2 · Productos",
+  "pdStep2": "Paso 2 de 2 · Cuándo y anticipo",
+  "pdEditing": "Editar pedido",
+  "pdNoChargeNow": "No se cobra ahora; solo el anticipo, si lo hay",
+  "pdCancel": "Cancelar",
+  "pdBack": "Productos",
+  "pdCustomer": "Cliente",
+  "pdChange": "Cambiar",
+  "pdPieces": "Pedido · {count} piezas",
+  "@pdPieces": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pdEmptyOrder": "Toca los productos para agregarlos al pedido",
+  "pdAddNote": "Nota para el pedido (dedicatoria, sin azúcar…)",
+  "pdNext": "Siguiente: fecha y hora",
+  "pdRepeats": "Se repite",
+  "pdDay": "Día",
+  "pdWeekdays": "Días",
+  "pdStartsDay": "Empieza",
+  "pdTime": "Hora de recoger",
+  "pdOtherTime": "Otra hora…",
+  "pdOtherDate": "Otra fecha",
+  "pdAdvance": "Anticipo",
+  "pdNoAdvance": "Sin anticipo",
+  "pdHalf": "50% · {amount}",
+  "@pdHalf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pdAll": "Todo · {amount}",
+  "@pdAll": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pdOther": "Otro",
+  "pdAdvanceHint": "± $10 por toque, o escribe la cantidad",
+  "pdMissed": "Si no viene",
+  "pdMissedCharge": "Se cobra del saldo",
+  "pdMissedFree": "No se cobra",
+  "pdSummary": "Resumen",
+  "pdAdvanceToday": "Anticipo hoy",
+  "pdPayOnPickup": "Paga al recoger",
+  "pdSave": "Guardar pedido",
+  "pdSaveAndCharge": "Guardar pedido y cobrar {amount}",
+  "@pdSaveAndCharge": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pdSaveChangesOrder": "Guardar cambios del pedido",
+  "pdSlipHint": "Imprime el comprobante y abre el cajón.",
+  "pdNeedsServer": "Se necesita conexión con el servidor para guardar el pedido",
+  "pdSaved": "Pedido guardado para {when}",
+  "@pdSaved": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "pdIncomplete": "Elige al menos un producto, el día y la hora",
+  "pdClockTitle": "Hora de recoger",
+  "pdHour": "Hora",
+  "pdMinute": "Minutos",
+  "pdAccept": "Aceptar",
+  "pdWhenOnce": "{day} · {time}",
+  "@pdWhenOnce": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pdWhenWeekly": "{days} · {time}",
+  "@pdWhenWeekly": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pdWeekdayShort": "lun,mar,mié,jue,vie,sáb,dom",
+  "@pdWeekdayShort": {
+    "description": "Short weekday names, Monday first, comma separated (M25 day buttons)."
+  }
 }

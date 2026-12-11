@@ -4346,4 +4346,312 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cashCountClear => 'Limpiar';
+
+  @override
+  String get pdTitle => 'Pedidos';
+
+  @override
+  String pdToday(String count) {
+    return 'Hoy · $count';
+  }
+
+  @override
+  String pdTomorrow(String count) {
+    return 'Mañana · $count';
+  }
+
+  @override
+  String pdLater(String count) {
+    return 'Próximos · $count';
+  }
+
+  @override
+  String get pdCustomers => 'Clientes';
+
+  @override
+  String get pdNew => 'Nuevo pedido';
+
+  @override
+  String get pdSearch => 'Cliente, teléfono o producto';
+
+  @override
+  String get pdLate => 'Atrasado';
+
+  @override
+  String pdLateCount(String count) {
+    return 'Atrasados · $count';
+  }
+
+  @override
+  String get pdPending => 'Por entregar';
+
+  @override
+  String pdPendingCount(String count) {
+    return 'Por entregar · $count';
+  }
+
+  @override
+  String get pdDone => 'Entregado';
+
+  @override
+  String pdDoneCount(String count) {
+    return 'Entregados · $count';
+  }
+
+  @override
+  String get pdNothing => 'No hay pedidos para este día';
+
+  @override
+  String get pdNoMatch => 'Ningún pedido coincide con la búsqueda';
+
+  @override
+  String get pdPickOne => 'Toca un pedido para ver el detalle';
+
+  @override
+  String pdDayTime(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String get pdDayToday => 'Hoy';
+
+  @override
+  String get pdDayTomorrow => 'Mañana';
+
+  @override
+  String get pdDayYesterday => 'Ayer';
+
+  @override
+  String get pdBalanceFavor => 'Saldo a favor';
+
+  @override
+  String get pdToCollect => 'Por cobrar';
+
+  @override
+  String get pdTotal => 'Total';
+
+  @override
+  String get pdPaid => 'Pagado';
+
+  @override
+  String pdOwes(String amount) {
+    return 'Debe $amount';
+  }
+
+  @override
+  String pdFavor(String amount) {
+    return 'Saldo a favor $amount';
+  }
+
+  @override
+  String get pdHandOver => 'Entregar';
+
+  @override
+  String pdCollectAndHandOver(String amount) {
+    return 'Cobrar $amount y entregar';
+  }
+
+  @override
+  String get pdEditOrder => 'Editar pedido';
+
+  @override
+  String get pdEditCustomer => 'Editar';
+
+  @override
+  String pdNote(String note) {
+    return 'Nota: $note';
+  }
+
+  @override
+  String get pdOnce => 'Una vez';
+
+  @override
+  String pdWeekly(String days) {
+    return 'Cada semana · $days';
+  }
+
+  @override
+  String get pdWho => '¿Para quién es el pedido?';
+
+  @override
+  String pdNewCustomerNamed(String name) {
+    return 'Cliente nuevo “$name”';
+  }
+
+  @override
+  String get pdWhoHint =>
+      'Busca por nombre o teléfono; no importan los acentos. Así no se crea el mismo cliente dos veces.';
+
+  @override
+  String get pdTypeToSearch => 'Escribe al menos 2 letras';
+
+  @override
+  String pdCustomerActions(String name) {
+    return '¿Qué hacemos con $name?';
+  }
+
+  @override
+  String get pdEditCustomerTitle => 'Editar cliente';
+
+  @override
+  String get pdSaveChanges => 'Guardar cambios';
+
+  @override
+  String pdWasNamed(String name) {
+    return 'Antes: “$name”. Se corrige en sus pedidos y comprobantes nuevos.';
+  }
+
+  @override
+  String get pdEditAudit =>
+      'Queda en Auditoría quién lo cambió. El saldo y el historial no cambian.';
+
+  @override
+  String get pdStep1 => 'Paso 1 de 2 · Productos';
+
+  @override
+  String get pdStep2 => 'Paso 2 de 2 · Cuándo y anticipo';
+
+  @override
+  String get pdEditing => 'Editar pedido';
+
+  @override
+  String get pdNoChargeNow => 'No se cobra ahora; solo el anticipo, si lo hay';
+
+  @override
+  String get pdCancel => 'Cancelar';
+
+  @override
+  String get pdBack => 'Productos';
+
+  @override
+  String get pdCustomer => 'Cliente';
+
+  @override
+  String get pdChange => 'Cambiar';
+
+  @override
+  String pdPieces(String count) {
+    return 'Pedido · $count piezas';
+  }
+
+  @override
+  String get pdEmptyOrder => 'Toca los productos para agregarlos al pedido';
+
+  @override
+  String get pdAddNote => 'Nota para el pedido (dedicatoria, sin azúcar…)';
+
+  @override
+  String get pdNext => 'Siguiente: fecha y hora';
+
+  @override
+  String get pdRepeats => 'Se repite';
+
+  @override
+  String get pdDay => 'Día';
+
+  @override
+  String get pdWeekdays => 'Días';
+
+  @override
+  String get pdStartsDay => 'Empieza';
+
+  @override
+  String get pdTime => 'Hora de recoger';
+
+  @override
+  String get pdOtherTime => 'Otra hora…';
+
+  @override
+  String get pdOtherDate => 'Otra fecha';
+
+  @override
+  String get pdAdvance => 'Anticipo';
+
+  @override
+  String get pdNoAdvance => 'Sin anticipo';
+
+  @override
+  String pdHalf(String amount) {
+    return '50% · $amount';
+  }
+
+  @override
+  String pdAll(String amount) {
+    return 'Todo · $amount';
+  }
+
+  @override
+  String get pdOther => 'Otro';
+
+  @override
+  String get pdAdvanceHint => '± \$10 por toque, o escribe la cantidad';
+
+  @override
+  String get pdMissed => 'Si no viene';
+
+  @override
+  String get pdMissedCharge => 'Se cobra del saldo';
+
+  @override
+  String get pdMissedFree => 'No se cobra';
+
+  @override
+  String get pdSummary => 'Resumen';
+
+  @override
+  String get pdAdvanceToday => 'Anticipo hoy';
+
+  @override
+  String get pdPayOnPickup => 'Paga al recoger';
+
+  @override
+  String get pdSave => 'Guardar pedido';
+
+  @override
+  String pdSaveAndCharge(String amount) {
+    return 'Guardar pedido y cobrar $amount';
+  }
+
+  @override
+  String get pdSaveChangesOrder => 'Guardar cambios del pedido';
+
+  @override
+  String get pdSlipHint => 'Imprime el comprobante y abre el cajón.';
+
+  @override
+  String get pdNeedsServer =>
+      'Se necesita conexión con el servidor para guardar el pedido';
+
+  @override
+  String pdSaved(String when) {
+    return 'Pedido guardado para $when';
+  }
+
+  @override
+  String get pdIncomplete => 'Elige al menos un producto, el día y la hora';
+
+  @override
+  String get pdClockTitle => 'Hora de recoger';
+
+  @override
+  String get pdHour => 'Hora';
+
+  @override
+  String get pdMinute => 'Minutos';
+
+  @override
+  String get pdAccept => 'Aceptar';
+
+  @override
+  String pdWhenOnce(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String pdWhenWeekly(String days, String time) {
+    return '$days · $time';
+  }
+
+  @override
+  String get pdWeekdayShort => 'lun,mar,mié,jue,vie,sáb,dom';
 }
