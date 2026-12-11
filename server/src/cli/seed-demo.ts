@@ -6,6 +6,7 @@
  *   node dist/cli/seed-demo.js --confirm [--photos <folder>] [--days 28]
  *   node dist/cli/seed-demo.js --photos-only <folder>
  *   node dist/cli/seed-demo.js --refresh-catalog [--photos <folder>]
+ *   node dist/cli/seed-demo.js --top-up
  *
  * Till records go through the same sync code a real till uses, through a
  * demo till that is revoked when the run ends. It refuses to run when the
@@ -813,19 +814,24 @@ async function main() {
   if (process.argv.includes('--refresh-catalog')) {
     return refreshCatalog(arg('--photos'));
   }
-  if (!process.argv.includes('--confirm')) {
+  const topUp = process.argv.includes('--top-up');
+  if (!topUp && !process.argv.includes('--confirm')) {
     console.error(
       'Adds example data to this server. Run again with --confirm.',
     );
     process.exit(2);
   }
-  const days = Number(arg('--days') ?? 28);
+  let days = Number(arg('--days') ?? 28);
   const photoDir = arg('--photos');
 
   const prisma = new PrismaClient();
   const sales = await prisma.sale.count();
   const products = await prisma.product.count({ where: { isActive: true } });
-  if (sales > 0 || products > 0) {
+  if (topUp && sales === 0) {
+    console.error('No example sales yet; load them with --confirm first.');
+    process.exit(1);
+  }
+  if (!topUp && (sales > 0 || products > 0)) {
     console.error(
       `This server already has ${sales} sales and ${products} products; example data only goes into an empty one.`,
     );
@@ -865,251 +871,290 @@ async function main() {
         orderBy: { createdAt: 'asc' },
       });
 
-    // ---------------- Catalog and photos
-    const categoryIds = new Map<Kind, string>();
-    for (const [i, c] of CATEGORIES.entries()) {
-      const id = uuidv7();
-      await prisma.category.create({
-        data: { id, name: c.name, color: c.color, sortOrder: i },
-      });
-      categoryIds.set(c.kind, id);
-    }
-    let photoCount = 0;
     const variants: Variant[] = [];
-    for (const [i, p] of PRODUCTS.entries()) {
-      const photoId = photoDir
-        ? await uploadPhoto(photos, ownerUser, photoDir, p.photo)
-        : null;
-      if (photoId) photoCount++;
-      const ivaRateId = IVA0;
-      const iepsRateId = p.kind === 'galleta' ? IEPS8 : null;
-      const fresh = p.kind === 'dulce' || p.kind === 'salado';
-      const productId = uuidv7();
-      await prisma.product.create({
-        data: {
-          id: productId,
-          categoryId: categoryIds.get(p.kind)!,
-          name: p.name,
-          description: p.description,
-          unit: 'PIECE',
-          photoId,
-          ivaRateId,
-          iepsRateId,
-          sortOrder: i,
-          optionKind: p.optionKind ?? null,
-          productionUnits: unitsFor(p),
-          // Bread is sold at 30% off the day after, thrown out after two.
-          dayOldDiscountAfterDays: fresh ? 1 : null,
-          dayOldDiscountBp: fresh ? 3000 : null,
-          dayOldWasteAfterDays: fresh ? 2 : null,
-        },
+    const customers: { id: string; name: string }[] = [];
+    let turkeyId = '';
+    let legId = '';
+    // --top-up: the days since the last example sale, today included,
+    // with the catalog and customers already on the server.
+    let firstDay = -days;
+    if (topUp) {
+      variants.push(...(await variantsNow(prisma)));
+      customers.push(
+        ...(await prisma.customer.findMany({
+          orderBy: { createdAt: 'asc' },
+          select: { id: true, name: true },
+        })),
+      );
+      const last = await prisma.sale.aggregate({
+        where: { device: { name: 'Caja de ejemplo' } },
+        _max: { occurredAt: true },
       });
-      for (const [j, v] of p.variants.entries()) {
+      const lastDay = last._max.occurredAt
+        ? localDate(last._max.occurredAt, 0)
+        : localDate(now, -1);
+      let gap = 0;
+      while (localDate(now, -gap) > lastDay) gap++;
+      firstDay = -(gap - 1);
+      days = gap - 1;
+      if (gap === 0) {
+        console.log('The example sales already reach today.');
+        return;
+      }
+      console.log(
+        `Adding ${gap} day(s) of sales, from ${localDate(now, firstDay)}.`,
+      );
+    } else {
+      // ---------------- Catalog and photos
+      const categoryIds = new Map<Kind, string>();
+      for (const [i, c] of CATEGORIES.entries()) {
         const id = uuidv7();
-        const variantPhoto =
-          photoDir && v.photo && v.photo !== p.photo
-            ? await uploadPhoto(photos, ownerUser, photoDir, v.photo)
-            : null;
-        await prisma.productVariant.create({
+        await prisma.category.create({
+          data: { id, name: c.name, color: c.color, sortOrder: i },
+        });
+        categoryIds.set(c.kind, id);
+      }
+      let photoCount = 0;
+      for (const [i, p] of PRODUCTS.entries()) {
+        const photoId = photoDir
+          ? await uploadPhoto(photos, ownerUser, photoDir, p.photo)
+          : null;
+        if (photoId) photoCount++;
+        const ivaRateId = IVA0;
+        const iepsRateId = p.kind === 'galleta' ? IEPS8 : null;
+        const fresh = p.kind === 'dulce' || p.kind === 'salado';
+        const productId = uuidv7();
+        await prisma.product.create({
           data: {
-            id,
-            productId,
-            name: v.name,
-            photoId: variantPhoto,
-            sku: skuFor(p, j),
-            priceCents: v.price,
-            costCents: v.cost,
-            unitsPerTray: v.tray ?? null,
-            sortOrder: j,
+            id: productId,
+            categoryId: categoryIds.get(p.kind)!,
+            name: p.name,
+            description: p.description,
+            unit: 'PIECE',
+            photoId,
+            ivaRateId,
+            iepsRateId,
+            sortOrder: i,
+            optionKind: p.optionKind ?? null,
+            productionUnits: unitsFor(p),
+            // Bread is sold at 30% off the day after, thrown out after two.
+            dayOldDiscountAfterDays: fresh ? 1 : null,
+            dayOldDiscountBp: fresh ? 3000 : null,
+            dayOldWasteAfterDays: fresh ? 2 : null,
           },
         });
-        variants.push({
-          id,
-          productName: p.name,
-          name: v.name,
-          price: v.price,
-          ivaBp: 0,
-          ivaRateId,
-          iepsBp: iepsRateId ? 800 : 0,
-          iepsRateId,
-          kind: p.kind,
-          daily: v.daily,
-          qty: v.qty,
+        for (const [j, v] of p.variants.entries()) {
+          const id = uuidv7();
+          const variantPhoto =
+            photoDir && v.photo && v.photo !== p.photo
+              ? await uploadPhoto(photos, ownerUser, photoDir, v.photo)
+              : null;
+          await prisma.productVariant.create({
+            data: {
+              id,
+              productId,
+              name: v.name,
+              photoId: variantPhoto,
+              sku: skuFor(p, j),
+              priceCents: v.price,
+              costCents: v.cost,
+              unitsPerTray: v.tray ?? null,
+              sortOrder: j,
+            },
+          });
+          variants.push({
+            id,
+            productName: p.name,
+            name: v.name,
+            price: v.price,
+            ivaBp: 0,
+            ivaRateId,
+            iepsBp: iepsRateId ? 800 : 0,
+            iepsRateId,
+            kind: p.kind,
+            daily: v.daily,
+            qty: v.qty,
+          });
+        }
+      }
+      console.log(
+        `Catalog: ${PRODUCTS.length} products, ${variants.length} variants, ${photoCount} photos.`,
+      );
+
+      // ---------------- Oven service (Centro only)
+      const main = branches[0];
+      await oven.setBranch(ownerUser, main.id, true);
+      const turkey = await oven.createRule(ownerUser, {
+        name: 'Pavo',
+        baseCents: 18000,
+        perKgCents: 3000,
+        ivaRateId: IVA16,
+        sortOrder: 0,
+      });
+      turkeyId = turkey.id;
+      const leg = await oven.createRule(ownerUser, {
+        name: 'Pierna de cerdo',
+        baseCents: 15000,
+        perKgCents: 2500,
+        ivaRateId: IVA16,
+        sortOrder: 1,
+      });
+      legId = leg.id;
+
+      // ---------------- Customers and orders (Centro)
+      for (const [name, phone, notes] of [
+        ['Cafetería La Esquina', '5551230001', 'Paga cada viernes.'],
+        [
+          'Hotel Plaza Real',
+          '5551230002',
+          'Entrega por la puerta de servicio.',
+        ],
+        ['Restaurante El Fogón', '5551230003', null],
+        [
+          'María Fernanda López',
+          '5551230004',
+          'Le gusta la concha recién salida.',
+        ],
+        ['Jorge Ramírez', '5551230005', null],
+        ['Oficinas Grupo Norte', '5551230006', 'Factura a fin de mes.'],
+        ['Lucía Hernández', '5551230007', null],
+        ['Escuela Montessori Sol', '5551230008', 'Pedido de fin de curso.'],
+      ] as const) {
+        const c = await ordersService.createCustomer(ownerUser, {
+          name,
+          phone,
+          rfc: null,
+          notes,
+        });
+        customers.push({ id: c.id, name });
+      }
+      const v = (product: string, variant?: string) => {
+        const found = variants.find(
+          (x) => x.productName === product && (!variant || x.name === variant),
+        );
+        if (!found) throw new Error(`No ${product} ${variant ?? ''}`);
+        return found.id;
+      };
+      const MON_SAT = 1 + 2 + 4 + 8 + 16 + 32;
+      const today = localDate(now, 0);
+      const orderSpecs = [
+        {
+          c: 0,
+          kind: 'STANDING',
+          weekdays: MON_SAT,
+          start: localDate(now, -days),
+          time: '07:00',
+          lines: [
+            [v('Bolillo'), 40],
+            [v('Telera'), 20],
+            [v('Cuernito'), 12],
+          ],
+          note: null,
+        },
+        {
+          c: 1,
+          kind: 'STANDING',
+          weekdays: 127,
+          start: localDate(now, -days),
+          time: '06:30',
+          lines: [
+            [v('Concha', 'Vainilla'), 24],
+            [v('Concha', 'Chocolate'), 24],
+            [v('Cuernito'), 30],
+          ],
+          note: 'Desayuno buffet.',
+        },
+        {
+          c: 2,
+          kind: 'STANDING',
+          weekdays: 16 + 32 + 64,
+          start: localDate(now, -14),
+          time: '11:00',
+          lines: [
+            [v('Baguette'), 8],
+            [v('Chapata'), 10],
+          ],
+          note: null,
+        },
+        {
+          c: 5,
+          kind: 'STANDING',
+          weekdays: 1 + 4 + 16,
+          start: localDate(now, -7),
+          time: '09:00',
+          lines: [
+            [v('Galleta con chispas'), 10],
+            [v('Dona glaseada'), 10],
+          ],
+          note: 'Juntas de lunes, miércoles y viernes.',
+        },
+        {
+          c: 3,
+          kind: 'ONE_OFF',
+          weekdays: 0,
+          start: localDate(now, 2),
+          time: '17:00',
+          lines: [[v('Pastel tres leches', 'Entero (12 porciones)'), 1]],
+          note: 'Escribir: Feliz cumpleaños, Ana.',
+        },
+        {
+          c: 4,
+          kind: 'ONE_OFF',
+          weekdays: 0,
+          start: `${today.slice(0, 4)}-12-24`,
+          time: '12:00',
+          lines: [
+            [v('Panettone'), 2],
+            [v('Buñuelos'), 3],
+          ],
+          note: null,
+        },
+        {
+          c: 6,
+          kind: 'ONE_OFF',
+          weekdays: 0,
+          start: `${Number(today.slice(0, 4)) + 1}-01-06`,
+          time: '10:00',
+          lines: [
+            [v('Rosca de Reyes', 'Grande (20 a 25)'), 1],
+            [v('Buñuelos'), 4],
+          ],
+          note: 'Rosca con 6 muñecos.',
+        },
+        {
+          c: 7,
+          kind: 'ONE_OFF',
+          weekdays: 0,
+          start: localDate(now, 5),
+          time: '13:00',
+          lines: [
+            [v('Galleta con chispas'), 60],
+            [v('Churro relleno', 'Cajeta'), 30],
+          ],
+          note: 'Festival de invierno.',
+        },
+      ] as const;
+      for (const o of orderSpecs) {
+        await ordersService.createOrder(ownerUser, {
+          customerId: customers[o.c].id,
+          branchId: main.id,
+          kind: o.kind,
+          weekdays: o.weekdays,
+          startDate: o.start,
+          endDate: null,
+          pickupTime: o.time,
+          missedRule: 'CHARGE',
+          note: o.note,
+          lines: o.lines.map(([variantId, quantity]) => ({
+            variantId,
+            quantity,
+          })),
         });
       }
-    }
-    console.log(
-      `Catalog: ${PRODUCTS.length} products, ${variants.length} variants, ${photoCount} photos.`,
-    );
-
-    // ---------------- Oven service (Centro only)
-    const main = branches[0];
-    await oven.setBranch(ownerUser, main.id, true);
-    const turkey = await oven.createRule(ownerUser, {
-      name: 'Pavo',
-      baseCents: 18000,
-      perKgCents: 3000,
-      ivaRateId: IVA16,
-      sortOrder: 0,
-    });
-    const leg = await oven.createRule(ownerUser, {
-      name: 'Pierna de cerdo',
-      baseCents: 15000,
-      perKgCents: 2500,
-      ivaRateId: IVA16,
-      sortOrder: 1,
-    });
-
-    // ---------------- Customers and orders (Centro)
-    const customers: { id: string; name: string }[] = [];
-    for (const [name, phone, notes] of [
-      ['Cafetería La Esquina', '5551230001', 'Paga cada viernes.'],
-      ['Hotel Plaza Real', '5551230002', 'Entrega por la puerta de servicio.'],
-      ['Restaurante El Fogón', '5551230003', null],
-      [
-        'María Fernanda López',
-        '5551230004',
-        'Le gusta la concha recién salida.',
-      ],
-      ['Jorge Ramírez', '5551230005', null],
-      ['Oficinas Grupo Norte', '5551230006', 'Factura a fin de mes.'],
-      ['Lucía Hernández', '5551230007', null],
-      ['Escuela Montessori Sol', '5551230008', 'Pedido de fin de curso.'],
-    ] as const) {
-      const c = await ordersService.createCustomer(ownerUser, {
-        name,
-        phone,
-        rfc: null,
-        notes,
-      });
-      customers.push({ id: c.id, name });
-    }
-    const v = (product: string, variant?: string) => {
-      const found = variants.find(
-        (x) => x.productName === product && (!variant || x.name === variant),
+      console.log(
+        `Customers: ${customers.length}, orders: ${orderSpecs.length}.`,
       );
-      if (!found) throw new Error(`No ${product} ${variant ?? ''}`);
-      return found.id;
-    };
-    const MON_SAT = 1 + 2 + 4 + 8 + 16 + 32;
-    const today = localDate(now, 0);
-    const orderSpecs = [
-      {
-        c: 0,
-        kind: 'STANDING',
-        weekdays: MON_SAT,
-        start: localDate(now, -days),
-        time: '07:00',
-        lines: [
-          [v('Bolillo'), 40],
-          [v('Telera'), 20],
-          [v('Cuernito'), 12],
-        ],
-        note: null,
-      },
-      {
-        c: 1,
-        kind: 'STANDING',
-        weekdays: 127,
-        start: localDate(now, -days),
-        time: '06:30',
-        lines: [
-          [v('Concha', 'Vainilla'), 24],
-          [v('Concha', 'Chocolate'), 24],
-          [v('Cuernito'), 30],
-        ],
-        note: 'Desayuno buffet.',
-      },
-      {
-        c: 2,
-        kind: 'STANDING',
-        weekdays: 16 + 32 + 64,
-        start: localDate(now, -14),
-        time: '11:00',
-        lines: [
-          [v('Baguette'), 8],
-          [v('Chapata'), 10],
-        ],
-        note: null,
-      },
-      {
-        c: 5,
-        kind: 'STANDING',
-        weekdays: 1 + 4 + 16,
-        start: localDate(now, -7),
-        time: '09:00',
-        lines: [
-          [v('Galleta con chispas'), 10],
-          [v('Dona glaseada'), 10],
-        ],
-        note: 'Juntas de lunes, miércoles y viernes.',
-      },
-      {
-        c: 3,
-        kind: 'ONE_OFF',
-        weekdays: 0,
-        start: localDate(now, 2),
-        time: '17:00',
-        lines: [[v('Pastel tres leches', 'Entero (12 porciones)'), 1]],
-        note: 'Escribir: Feliz cumpleaños, Ana.',
-      },
-      {
-        c: 4,
-        kind: 'ONE_OFF',
-        weekdays: 0,
-        start: `${today.slice(0, 4)}-12-24`,
-        time: '12:00',
-        lines: [
-          [v('Panettone'), 2],
-          [v('Buñuelos'), 3],
-        ],
-        note: null,
-      },
-      {
-        c: 6,
-        kind: 'ONE_OFF',
-        weekdays: 0,
-        start: `${Number(today.slice(0, 4)) + 1}-01-06`,
-        time: '10:00',
-        lines: [
-          [v('Rosca de Reyes', 'Grande (20 a 25)'), 1],
-          [v('Buñuelos'), 4],
-        ],
-        note: 'Rosca con 6 muñecos.',
-      },
-      {
-        c: 7,
-        kind: 'ONE_OFF',
-        weekdays: 0,
-        start: localDate(now, 5),
-        time: '13:00',
-        lines: [
-          [v('Galleta con chispas'), 60],
-          [v('Churro relleno', 'Cajeta'), 30],
-        ],
-        note: 'Festival de invierno.',
-      },
-    ] as const;
-    for (const o of orderSpecs) {
-      await ordersService.createOrder(ownerUser, {
-        customerId: customers[o.c].id,
-        branchId: main.id,
-        kind: o.kind,
-        weekdays: o.weekdays,
-        startDate: o.start,
-        endDate: null,
-        pickupTime: o.time,
-        missedRule: 'CHARGE',
-        note: o.note,
-        lines: o.lines.map(([variantId, quantity]) => ({
-          variantId,
-          quantity,
-        })),
-      });
     }
-    console.log(
-      `Customers: ${customers.length}, orders: ${orderSpecs.length}.`,
-    );
 
     // ---------------- Days of trade, through a demo till per branch
     let saleTotal = 0;
@@ -1161,7 +1206,7 @@ async function main() {
         return id;
       };
 
-      for (let d = -days; d <= 0; d++) {
+      for (let d = firstDay; d <= 0; d++) {
         const date = localDate(now, d);
         const nowMinute = Math.floor(
           (now.getTime() - at(date, 0).getTime()) / 60_000,
@@ -1416,16 +1461,17 @@ async function main() {
       }
 
       // A stock count three days ago, and Christmas oven tickets.
-      await push('stock.counted', at(localDate(now, -3), 21 * 60 + 10), {
-        staffId: manager.id,
-        lines: variants
-          .filter((x) => x.kind === 'salado')
-          .map((x) => ({ variantId: x.id, counted: between(0, 6) })),
-      });
-      if (bi === 0) {
+      if (!topUp)
+        await push('stock.counted', at(localDate(now, -3), 21 * 60 + 10), {
+          staffId: manager.id,
+          lines: variants
+            .filter((x) => x.kind === 'salado')
+            .map((x) => ({ variantId: x.id, counted: between(0, 6) })),
+        });
+      if (bi === 0 && !topUp) {
         const rules = [
-          { id: turkey.id, base: 18000, kg: 3000, what: 'Pavo relleno' },
-          { id: leg.id, base: 15000, kg: 2500, what: 'Pierna adobada' },
+          { id: turkeyId, base: 18000, kg: 3000, what: 'Pavo relleno' },
+          { id: legId, base: 15000, kg: 2500, what: 'Pierna adobada' },
         ];
         const names = [
           'Familia Torres',
@@ -1481,6 +1527,41 @@ async function main() {
     await app.close();
     await prisma.$disconnect();
   }
+}
+
+/** The active catalog as sale lines need it, for --top-up. */
+async function variantsNow(prisma: PrismaClient): Promise<Variant[]> {
+  const rates = new Map(
+    (await prisma.taxRate.findMany()).map((r) => [r.id, r.rateBp]),
+  );
+  const rows = await prisma.productVariant.findMany({
+    where: {
+      isActive: true,
+      product: { isActive: true, category: { isActive: true } },
+    },
+    include: { product: { include: { category: true } } },
+  });
+  const known = [...PRODUCTS, ...EXTRA_PRODUCTS];
+  return rows.map((r) => {
+    const p = known.find((x) => x.name === r.product.name);
+    const v = p?.variants.find((x) => x.name === r.name) ?? p?.variants[0];
+    const kind =
+      CATEGORIES.find((c) => c.name === r.product.category.name)?.kind ??
+      'dulce';
+    return {
+      id: r.id,
+      productName: r.product.name,
+      name: r.name,
+      price: r.priceCents,
+      ivaBp: rates.get(r.product.ivaRateId) ?? 0,
+      ivaRateId: r.product.ivaRateId,
+      iepsBp: r.product.iepsRateId ? (rates.get(r.product.iepsRateId) ?? 0) : 0,
+      iepsRateId: r.product.iepsRateId,
+      kind,
+      daily: v?.daily ?? 4,
+      qty: v?.qty ?? [1, 2],
+    };
+  });
 }
 
 /** The drawer total the server expects, computed as it does at close. */

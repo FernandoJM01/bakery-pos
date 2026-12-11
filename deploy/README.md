@@ -49,6 +49,9 @@ venta y daños en el disco.
   Si ya cargaste datos de ejemplo antes de los sabores, actualízalos sin perder
   ventas: `docker compose exec server node dist/cli/seed-demo.js --refresh-catalog`
   (una Concha con Vainilla, Chocolate y Fresa; Bebidas se ocultan; productos nuevos).
+  Para que haya ventas de hoy antes de una demostración:
+  `docker compose exec server node dist/cli/seed-demo.js --top-up` (agrega los días
+  desde la última venta de ejemplo hasta hoy).
 - Apagar: `docker compose down` (los datos se conservan).
 - Actualizar: `git pull`, luego `./build-backoffice.sh` y
   `docker compose up -d --build`. Las migraciones corren solas antes del
@@ -121,6 +124,9 @@ damage.
   Example data loaded before flavors existed can be updated in place, keeping
   its sales: `docker compose exec server node dist/cli/seed-demo.js --refresh-catalog`
   (one Concha with Vainilla, Chocolate and Fresa; drinks hidden; newer products).
+  For sales up to today before a demo:
+  `docker compose exec server node dist/cli/seed-demo.js --top-up` (adds the days
+  from the last example sale to today).
 - Stop: `docker compose down` (data is kept).
 - Update: `git pull`, then `./build-backoffice.sh` and
   `docker compose up -d --build`. Migrations run before the server starts.
