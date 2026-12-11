@@ -161,12 +161,21 @@ class SaleScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(stockViewProvider);
+    final onTicket = <String, int>{};
+    for (final l in ref.watch(ticketProvider).lines) {
+      onTicket.update(
+        l.item.variantId,
+        (q) => q + l.quantity,
+        ifAbsent: () => l.quantity,
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: ProductGridScreen(
             onProductTap: (p) => _onProduct(context, ref, p),
+            onTicket: onTicket,
           ),
         ),
         const VerticalDivider(width: 1, color: AppColors.surfaceHighlight),
@@ -299,160 +308,174 @@ class TicketPanel extends ConsumerWidget {
         shift.hasValue &&
         (shift.value == null || shift.value!.status != 'OPEN');
 
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (noShift)
-            MaterialBanner(
-              key: const Key('no-shift-banner'),
-              content: Text(l10n.saleNoShift),
-              actions: [
-                TextButton(
-                  key: const Key('no-shift-open'),
-                  onPressed: () => context.go(AppRoutes.tillCash),
-                  child: Text(l10n.saleOpenShift),
-                ),
-              ],
-            ),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.saleTicketTitle,
-                  style: theme.textTheme.titleLarge,
-                ),
-              ),
-              IconButton(
-                key: const Key('ticket-clear'),
-                tooltip: l10n.saleClear,
-                icon: const Icon(Icons.delete_sweep_outlined),
-                onPressed: ticket.isEmpty
-                    ? null
-                    : () => confirmDiscardTicket(context, ref),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              OutlinedButton.icon(
-                key: const Key('ticket-hold'),
-                icon: const Icon(Icons.pause_circle_outline),
-                label: Text(l10n.saleHold),
-                onPressed: ticket.isEmpty
-                    ? null
-                    : () => holdCurrentTicket(context, ref),
-              ),
-              const SizedBox(width: AppDimensions.paddingSmall),
-              Expanded(
-                child: TextButton(
-                  key: const Key('held-open'),
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (_) => const HeldTicketsDialog(),
-                  ),
-                  child: Text(l10n.saleHeldOpen(heldCount)),
-                ),
-              ),
-              PopupMenuButton<RefundKind>(
-                key: const Key('sale-menu'),
-                tooltip: l10n.saleMenu,
-                onSelected: (kind) => _refund(context, ref, kind),
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    key: const Key('menu-refund'),
-                    value: RefundKind.refund,
-                    child: Text(l10n.saleMenuRefund),
-                  ),
-                  PopupMenuItem(
-                    key: const Key('menu-void'),
-                    value: RefundKind.voidSale,
-                    child: Text(l10n.saleMenuVoid),
+    return Material(
+      color: theme.colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (noShift)
+              MaterialBanner(
+                key: const Key('no-shift-banner'),
+                content: Text(l10n.saleNoShift),
+                actions: [
+                  TextButton(
+                    key: const Key('no-shift-open'),
+                    onPressed: () => context.go(AppRoutes.tillCash),
+                    child: Text(l10n.saleOpenShift),
                   ),
                 ],
               ),
-            ],
-          ),
-          const Divider(),
-          Expanded(
-            child: ticket.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.saleTicketEmpty,
-                      key: const Key('ticket-empty'),
-                      textAlign: TextAlign.center,
-                    ),
-                  )
-                : ListView.builder(
-                    key: const Key('ticket-lines'),
-                    itemCount: ticket.lines.length,
-                    itemBuilder: (context, i) => _LineTile(
-                      index: i,
-                      line: ticket.lines[i],
-                      lineGross: totals.lines[i].grossCents,
-                      lineDiscount: totals.lines[i].lineDiscountCents,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.saleTicketTitle,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-          ),
-          const Divider(),
-          if (totals.discountCents > 0) ...[
-            _Amount(l10n.saleSubtotal, formatCents(totals.grossCents)),
-            _Amount(
-              l10n.saleDiscounts,
-              '−${formatCents(totals.discountCents)}',
-              valueKey: const Key('ticket-discounts'),
-            ),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: Text(l10n.saleTotal, style: theme.textTheme.titleLarge),
-              ),
-              Text(
-                formatCents(totals.totalCents),
-                key: const Key('ticket-total'),
-                style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppDimensions.paddingMedium),
-          Row(
-            children: [
-              SizedBox(
-                height: AppDimensions.preferredTouchTarget,
-                child: OutlinedButton.icon(
-                  key: const Key('ticket-discount'),
-                  icon: const Icon(Icons.percent),
-                  label: Text(l10n.saleDiscountButton),
+                IconButton(
+                  key: const Key('ticket-clear'),
+                  tooltip: l10n.saleClear,
+                  icon: const Icon(Icons.delete_sweep_outlined),
                   onPressed: ticket.isEmpty
                       ? null
-                      : () => _ticketDiscount(context, ref),
+                      : () => confirmDiscardTicket(context, ref),
                 ),
+              ],
+            ),
+            Row(
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('ticket-hold'),
+                  icon: const Icon(Icons.pause_circle_outline),
+                  label: Text(l10n.saleHold),
+                  onPressed: ticket.isEmpty
+                      ? null
+                      : () => holdCurrentTicket(context, ref),
+                ),
+                const SizedBox(width: AppDimensions.paddingSmall),
+                Expanded(
+                  child: TextButton(
+                    key: const Key('held-open'),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => const HeldTicketsDialog(),
+                    ),
+                    child: Text(l10n.saleHeldOpen(heldCount)),
+                  ),
+                ),
+                PopupMenuButton<RefundKind>(
+                  key: const Key('sale-menu'),
+                  tooltip: l10n.saleMenu,
+                  onSelected: (kind) => _refund(context, ref, kind),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      key: const Key('menu-refund'),
+                      value: RefundKind.refund,
+                      child: Text(l10n.saleMenuRefund),
+                    ),
+                    PopupMenuItem(
+                      key: const Key('menu-void'),
+                      value: RefundKind.voidSale,
+                      child: Text(l10n.saleMenuVoid),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const Divider(),
+            Expanded(
+              child: ticket.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n.saleTicketEmpty,
+                        key: const Key('ticket-empty'),
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  : ListView.builder(
+                      key: const Key('ticket-lines'),
+                      itemCount: ticket.lines.length,
+                      itemBuilder: (context, i) => _LineTile(
+                        index: i,
+                        line: ticket.lines[i],
+                        lineGross: totals.lines[i].grossCents,
+                        lineDiscount: totals.lines[i].lineDiscountCents,
+                      ),
+                    ),
+            ),
+            const Divider(),
+            if (totals.discountCents > 0) ...[
+              _Amount(l10n.saleSubtotal, formatCents(totals.grossCents)),
+              _Amount(
+                l10n.saleDiscounts,
+                '−${formatCents(totals.discountCents)}',
+                valueKey: const Key('ticket-discounts'),
               ),
-              const SizedBox(width: AppDimensions.paddingSmall),
-              Expanded(
-                child: SizedBox(
-                  height: AppDimensions.largeTouchTarget,
-                  child: FilledButton(
-                    key: const Key('ticket-pay'),
-                    onPressed: ticket.isEmpty || noShift
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.saleTotal,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                Text(
+                  formatCents(totals.totalCents),
+                  key: const Key('ticket-total'),
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppDimensions.paddingMedium),
+            Row(
+              children: [
+                SizedBox(
+                  height: AppDimensions.preferredTouchTarget,
+                  child: OutlinedButton.icon(
+                    key: const Key('ticket-discount'),
+                    icon: const Icon(Icons.percent),
+                    label: Text(l10n.saleDiscountButton),
+                    onPressed: ticket.isEmpty
                         ? null
-                        : () => _pay(context, ref),
-                    child: Text(
-                      l10n.salePay,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: theme.colorScheme.onPrimary,
+                        : () => _ticketDiscount(context, ref),
+                  ),
+                ),
+                const SizedBox(width: AppDimensions.paddingSmall),
+                Expanded(
+                  child: SizedBox(
+                    height: AppDimensions.largeTouchTarget,
+                    child: FilledButton(
+                      key: const Key('ticket-pay'),
+                      style: FilledButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: ticket.isEmpty || noShift
+                          ? null
+                          : () => _pay(context, ref),
+                      child: Text(
+                        l10n.salePay,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.onPrimary,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -493,10 +516,28 @@ class _LineTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
     return ListTile(
       key: Key('ticket-line-${index + 1}'),
       contentPadding: EdgeInsets.zero,
       minVerticalPadding: AppDimensions.paddingSmall,
+      leading: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          line.quantity.toString(),
+          style: TextStyle(
+            color: scheme.onPrimaryContainer,
+            fontWeight: FontWeight.w800,
+            fontSize: 16,
+          ),
+        ),
+      ),
       title: Text(
         (line.item.variantName.isEmpty
                 ? line.item.productName

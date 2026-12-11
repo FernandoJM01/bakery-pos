@@ -224,215 +224,363 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
               .indexWhere((s) => s.section == currentSection)
               .clamp(0, permittedSections.length - 1);
 
+    final scheme = Theme.of(context).colorScheme;
+    final activeLabel = permittedSections.isEmpty
+        ? l10n.appTitle
+        : permittedSections[selectedIndex].getLabel(l10n);
+
+    void goTo(TillSectionConfig target) {
+      try {
+        context.go(target.route);
+      } catch (_) {
+        setState(() => _selectedSection = target.section);
+      }
+    }
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle, key: const Key('mode-label')),
-        actions: [
-          // Branch name
-          if (branchName != null && branchName.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Center(
-                child: Text(
-                  branchName,
-                  key: const Key('branch-name-label'),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Design A: a slim menu with the logo on top and the person below.
+          Container(
+            key: const Key('till-navigation-rail'),
+            width: 96,
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              border: Border(right: BorderSide(color: scheme.outlineVariant)),
             ),
-          // Online / Offline Status
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  isOffline
-                      ? Icons.cloud_off_rounded
-                      : Icons.cloud_done_rounded,
-                  key: Key(
-                    isOffline
-                        ? 'status-offline-indicator'
-                        : 'status-online-indicator',
-                  ),
-                  color: isOffline
-                      ? AppColors.primaryAmber
-                      : AppColors.successGreen,
-                  size: 20,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  isOffline ? l10n.statusOffline : l10n.statusOnline,
-                  style: TextStyle(
-                    color: isOffline
-                        ? AppColors.primaryAmber
-                        : AppColors.successGreen,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SyncIndicator(),
-          IconButton(
-            key: const Key('home-sync-button'),
-            icon: const Icon(Icons.sync_rounded),
-            tooltip: l10n.commonRetry,
-            onPressed: () => _handleSync(context),
-          ),
-          IconButton(
-            key: const Key('home-settings-button'),
-            icon: const Icon(Icons.palette_outlined),
-            tooltip: l10n.settingsAppearance,
-            onPressed: () => context.go(AppRoutes.tillSettings),
-          ),
-          if (session != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.paddingMedium,
-              ),
-              child: Center(
-                child: InkWell(
-                  key: const Key('switch-user-button'),
-                  borderRadius: BorderRadius.circular(
-                    AppDimensions.radiusMedium,
-                  ),
-                  onTap: () {
-                    final uri = GoRouterState.of(context).uri.toString();
-                    ref
-                        .read(sessionLockManagerProvider)
-                        .lockCurrentSession(currentRoute: uri);
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
-                    child: Text(
-                      session.staff.displayName,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(decoration: TextDecoration.underline),
+            child: SafeArea(
+              right: false,
+              child: Column(
+                children: [
+                  const SizedBox(height: 16),
+                  Tooltip(
+                    message: l10n.appTitle,
+                    child: Container(
+                      key: const Key('mode-label'),
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        Icons.bakery_dining_rounded,
+                        color: scheme.onPrimary,
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          for (final (i, config) in permittedSections.indexed)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: _RailButton(
+                                icon: Icon(
+                                  config.icon,
+                                  key: Key('nav-icon-${config.section.name}'),
+                                ),
+                                label: config.getLabel(l10n),
+                                selected: i == selectedIndex,
+                                onTap: () => goTo(config),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('home-settings-button'),
+                    icon: const Icon(Icons.palette_outlined),
+                    tooltip: l10n.settingsAppearance,
+                    onPressed: () => context.go(AppRoutes.tillSettings),
+                  ),
+                  if (session != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Tooltip(
+                        message: session.staff.displayName,
+                        child: InkWell(
+                          key: const Key('switch-user-button'),
+                          customBorder: const CircleBorder(),
+                          onTap: () {
+                            final uri = GoRouterState.of(context).uri
+                                .toString();
+                            ref
+                                .read(sessionLockManagerProvider)
+                                .lockCurrentSession(currentRoute: uri);
+                          },
+                          child: Column(
+                            children: [
+                              CircleAvatar(
+                                radius: 22,
+                                backgroundColor: scheme.primary,
+                                child: Text(
+                                  _initials(session.staff.displayName),
+                                  style: TextStyle(
+                                    color: scheme.onPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              SizedBox(
+                                width: 84,
+                                child: Text(
+                                  session.staff.displayName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  IconButton(
+                    key: const Key('home-logout-button'),
+                    icon: const Icon(Icons.logout_rounded),
+                    tooltip: l10n.commonLogout,
+                    onPressed: () async {
+                      // A ticket being rung up is not left for the next person.
+                      if (!await confirmDiscardTicket(context, ref)) return;
+                      ref.read(sessionLockManagerProvider).clearLockedState();
+                      await ref.read(tillSessionProvider.notifier).logout();
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                ],
               ),
             ),
-          IconButton(
-            key: const Key('home-logout-button'),
-            icon: const Icon(Icons.logout_rounded),
-            tooltip: l10n.commonLogout,
-            onPressed: () async {
-              // A ticket being rung up is not left for the next person.
-              if (!await confirmDiscardTicket(context, ref)) return;
-              ref.read(sessionLockManagerProvider).clearLockedState();
-              await ref.read(tillSessionProvider.notifier).logout();
-            },
+          ),
+          Expanded(
+            child: SafeArea(
+              left: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    height: 68,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      border: Border(
+                        bottom: BorderSide(color: scheme.outlineVariant),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          activeLabel,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        if (branchName != null && branchName.isNotEmpty) ...[
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Text(
+                              branchName,
+                              key: const Key('branch-name-label'),
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: AppColors.textMuted),
+                            ),
+                          ),
+                        ],
+                        const Spacer(),
+                        _StatusPill(isOffline: isOffline),
+                        const SizedBox(width: 4),
+                        const SyncIndicator(),
+                        IconButton(
+                          key: const Key('home-sync-button'),
+                          icon: const Icon(Icons.sync_rounded),
+                          tooltip: l10n.commonRetry,
+                          onPressed: () => _handleSync(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (isOffline)
+                    InkWell(
+                      key: const Key('login-offline-session-banner'),
+                      onTap: () => _handleSync(context),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: AppDimensions.paddingMedium,
+                        ),
+                        color: AppColors.amberGlow,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.cloud_off_rounded,
+                              color: AppColors.primaryAmberHover,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              l10n.loginOfflineSession,
+                              style: const TextStyle(
+                                color: AppColors.primaryAmberHover,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: permittedSections.isEmpty
+                        ? Center(
+                            child: Text(
+                              l10n.placeholderSectionMessage,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                          )
+                        : widget.child ??
+                              (currentSection == TillSection.sales
+                                  ? const SaleScreen(key: Key('section-sales'))
+                                  : TillSectionPlaceholder(
+                                      key: Key(
+                                        'section-${currentSection.name}',
+                                      ),
+                                      section: currentSection,
+                                    )),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
-      body: Column(
-        children: [
-          if (isOffline)
-            InkWell(
-              key: const Key('login-offline-session-banner'),
-              onTap: () => _handleSync(context),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 8,
-                  horizontal: AppDimensions.paddingMedium,
-                ),
-                color: AppColors.surfaceHighlight,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.cloud_off_rounded,
-                      color: AppColors.primaryAmber,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      l10n.loginOfflineSession,
-                      style: const TextStyle(
-                        color: AppColors.primaryAmber,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+    );
+  }
+
+  static String _initials(String name) {
+    final parts = name
+        .replaceAll(RegExp(r'\([^)]*\)'), '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) {
+      final w = parts.first;
+      return w.substring(0, w.length < 2 ? w.length : 2).toUpperCase();
+    }
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+}
+
+/// One section in the till's menu: icon over a short label, on a soft
+/// accent pill when it is the open one.
+class _RailButton extends StatelessWidget {
+  const _RailButton({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Widget icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = selected
+        ? Color.lerp(scheme.primary, Colors.black, 0.25)!
+        : scheme.onSurfaceVariant;
+    final radius = BorderRadius.circular(14);
+    return Material(
+      color: selected ? scheme.primaryContainer : Colors.transparent,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: SizedBox(
+          width: 76,
+          height: 64,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconTheme(
+                data: IconThemeData(color: fg, size: 24),
+                child: icon,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "En línea" in green or "Sin conexión" in amber, as a rounded pill.
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.isOffline});
+
+  final bool isOffline;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final fg = isOffline
+        ? AppColors.primaryAmberHover
+        : const Color(0xFF067647);
+    final bg = isOffline ? AppColors.amberGlow : AppColors.successGreenBg;
+    return Container(
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(17),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isOffline ? Icons.cloud_off_rounded : Icons.circle,
+            key: Key(
+              isOffline
+                  ? 'status-offline-indicator'
+                  : 'status-online-indicator',
             ),
-          Expanded(
-            child: permittedSections.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.placeholderSectionMessage,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  )
-                : Row(
-                    children: [
-                      NavigationRail(
-                        key: const Key('till-navigation-rail'),
-                        selectedIndex: selectedIndex,
-                        onDestinationSelected: (index) {
-                          final target = permittedSections[index];
-                          try {
-                            context.go(target.route);
-                          } catch (_) {
-                            setState(() {
-                              _selectedSection = target.section;
-                            });
-                          }
-                        },
-                        backgroundColor: AppColors.surfaceCard,
-                        selectedIconTheme: const IconThemeData(
-                          color: AppColors.primaryAmber,
-                        ),
-                        unselectedIconTheme: const IconThemeData(
-                          color: AppColors.textMuted,
-                        ),
-                        selectedLabelTextStyle: const TextStyle(
-                          color: AppColors.primaryAmber,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        unselectedLabelTextStyle: const TextStyle(
-                          color: AppColors.textMuted,
-                        ),
-                        labelType: NavigationRailLabelType.all,
-                        destinations: permittedSections.map((config) {
-                          return NavigationRailDestination(
-                            icon: Icon(
-                              config.icon,
-                              key: Key('nav-icon-${config.section.name}'),
-                            ),
-                            selectedIcon: Icon(config.icon),
-                            label: Text(config.getLabel(l10n)),
-                          );
-                        }).toList(),
-                      ),
-                      const VerticalDivider(
-                        thickness: 1,
-                        width: 1,
-                        color: AppColors.surfaceHighlight,
-                      ),
-                      Expanded(
-                        child:
-                            widget.child ??
-                            (currentSection == TillSection.sales
-                                ? const SaleScreen(key: Key('section-sales'))
-                                : TillSectionPlaceholder(
-                                    key: Key('section-${currentSection.name}'),
-                                    section: currentSection,
-                                  )),
-                      ),
-                    ],
-                  ),
+            color: isOffline ? fg : AppColors.successGreen,
+            size: isOffline ? 16 : 10,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            isOffline ? l10n.statusOffline : l10n.statusOnline,
+            style: TextStyle(
+              color: fg,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
