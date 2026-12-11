@@ -5081,6 +5081,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Administración'**
   String get navGroupAdmin;
+
+  /// No description provided for @loginWhoIsServing.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién atiende?'**
+  String get loginWhoIsServing;
+
+  /// No description provided for @loginTapNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca tu nombre y escribe tu PIN'**
+  String get loginTapNameHint;
+
+  /// No description provided for @loginPinFor.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN de'**
+  String get loginPinFor;
+
+  /// No description provided for @loginRefreshStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar personal'**
+  String get loginRefreshStaff;
+
+  /// No description provided for @loginFreshBaked.
+  ///
+  /// In es, this message translates to:
+  /// **'Recién horneado: {product}'**
+  String loginFreshBaked(String product);
 }
 
 class _AppLocalizationsDelegate

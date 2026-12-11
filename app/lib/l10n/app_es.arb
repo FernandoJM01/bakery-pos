@@ -1896,5 +1896,11 @@
   "navGroupGeneral": "General",
   "navGroupOperations": "Operación",
   "navGroupCatalog": "Catálogo",
-  "navGroupAdmin": "Administración"
+  "navGroupAdmin": "Administración",
+  "loginWhoIsServing": "¿Quién atiende?",
+  "loginTapNameHint": "Toca tu nombre y escribe tu PIN",
+  "loginPinFor": "PIN de",
+  "loginRefreshStaff": "Actualizar personal",
+  "loginFreshBaked": "Recién horneado: {product}",
+  "@loginFreshBaked": {"placeholders": {"product": {"type": "String"}}}
 }
