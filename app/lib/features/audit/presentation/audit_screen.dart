@@ -66,6 +66,8 @@ String auditActionLabel(AuditAction action, AppLocalizations l10n) {
       return l10n.auditCashDrawerOpened;
     case 'cash.note_added':
       return l10n.auditCashNoteAdded;
+    case 'cash.shift_reviewed':
+      return l10n.auditCashShiftReviewed;
     default:
       return action.json ?? action.name;
   }

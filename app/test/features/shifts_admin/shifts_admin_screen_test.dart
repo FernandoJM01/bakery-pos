@@ -32,6 +32,34 @@ Map<String, dynamic> shift(String id, int z, int counted, bool flagged) => {
   'countedCents': counted,
   'varianceCents': counted - 150000,
   'flagged': flagged,
+  'branchName': 'Sucursal Centro',
+  'deviceName': 'Caja 1',
+  'tillNumber': 1,
+  'saleCount': 12,
+  'salesCents': 55000,
+  'toleranceCents': 5000,
+  'needsReview': flagged,
+  'reviewedAt': null,
+  'reviewedByName': null,
+  'reviewReason': null,
+  'chargedToStaff': false,
+  'cash': {
+    'floatCents': 100000,
+    'cashSalesCents': 55000,
+    'cashSaleCount': 12,
+    'prepaidCents': 0,
+    'cashInCents': 0,
+    'cashOutCents': 5000,
+    'cashRefundsCents': 0,
+    'expectedCents': 150000,
+  },
+  'payments': [
+    {'method': 'CASH', 'saleCount': 12, 'amountCents': 55000},
+  ],
+  'firstFolio': 'SUC1-01-000001',
+  'lastFolio': 'SUC1-01-000012',
+  'refunds': <Object>[],
+  'prepayments': <Object>[],
   'openCount': [
     {'denominationCents': 50000, 'quantity': 2},
   ],
@@ -87,11 +115,11 @@ void main() {
             RestClient(Dio()..interceptors.add(fake)),
           ),
         ],
-        child: const MaterialApp(
+        child: MaterialApp(
           locale: Locale('es', 'MX'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: ShiftsAdminScreen(),
+          home: ShiftsAdminScreen(today: DateTime(2026, 11, 2)),
         ),
       ),
     );
@@ -106,32 +134,121 @@ void main() {
     ]);
   });
 
-  testWidgets('E13: lists shifts, flags a difference, filters to differences', (
+  testWidgets('E13/M24: lists shifts with their state and filters to review', (
     t,
   ) async {
     await pump(t);
-    expect(find.text('SUC1-01-Z0001'), findsOneWidget);
-    expect(find.text('SUC1-01-Z0002'), findsOneWidget);
+    expect(find.text('SUC1-01-Z0001'), findsWidgets);
+    expect(find.text('SUC1-01-Z0002'), findsWidgets);
     expect(find.byKey(const Key('shift-flag-$_short')), findsOneWidget);
-    expect(find.text(r'-$100.00'), findsOneWidget);
+    expect(find.text(r'−$100.00'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('shift-state-$_short')),
+        matching: find.text('Por revisar'),
+      ),
+      findsOneWidget,
+    );
+    // Cards: net difference and exact cortes.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tu-kpi-net')),
+        matching: find.text(r'−$100.00'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tu-kpi-exact')),
+        matching: find.text('1 de 2'),
+      ),
+      findsOneWidget,
+    );
 
     await t.tap(find.byKey(const Key('shifts-flagged-filter')));
     await t.pumpAndSettle();
-    expect(find.text('SUC1-01-Z0001'), findsNothing);
-    expect(find.text('SUC1-01-Z0002'), findsOneWidget);
+    expect(find.byKey(const Key('shift-state-$_balanced')), findsNothing);
+    expect(find.byKey(const Key('shift-state-$_short')), findsOneWidget);
   });
 
-  testWidgets('E13: opens a Z report and adds a note', (t) async {
+  testWidgets('M24: the side panel adds up the drawer; the full corte has the '
+      'Z ticket and takes a note', (t) async {
     await pump(t);
-    await t.tap(find.text('SUC1-01-Z0002'));
+    await t.tap(find.text('SUC1-01-Z0002').first);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('tu-panel')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tu-diff-box')),
+        matching: find.text('Faltan en caja'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('tu-review')), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('tu-open-corte')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('shift-detail')), findsOneWidget);
+    expect(find.text('Folios SUC1-01-000001 a SUC1-01-000012'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tu-payments')),
+        matching: find.text('Efectivo · 12 ventas'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tu-timeline')),
+        matching: find.text('Depósito al banco'),
+      ),
+      findsOneWidget,
+    );
+    await t.tap(find.byKey(const Key('tu-ticket')));
+    await t.pumpAndSettle();
     expect(find.text('Corte Z SUC1-01-Z0002'), findsOneWidget);
-    expect(find.text('Depósito al banco'), findsWidgets);
+    await t.tap(find.text('Cerrar').last);
+    await t.pumpAndSettle();
 
     await t.enterText(find.byKey(const Key('shift-note')), 'Revisado');
     await t.tap(find.byKey(const Key('shift-note-save')));
     await t.pumpAndSettle();
     expect(find.text('Revisado'), findsOneWidget);
+  });
+
+  testWidgets('M24: reviewing a difference needs a note over the tolerance, '
+      'then it leaves the queue', (t) async {
+    await pump(t);
+    await t.tap(find.byKey(const Key('tu-tab-differences')));
+    await t.pumpAndSettle();
+    expect(find.text('Por revisar (1)'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tu-by-cashier')),
+        matching: find.text('50%'),
+      ),
+      findsOneWidget,
+    );
+    await t.tap(find.byKey(const Key('diff-$_short')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('tu-review-dialog')), findsOneWidget);
+    await t.tap(find.byKey(const Key('tu-reason-WRONG_CHANGE')));
+    await t.tap(find.byKey(const Key('tu-review-save')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('tu-review-error')), findsOneWidget);
+
+    await t.enterText(
+      find.byKey(const Key('tu-review-note')),
+      'Cambio mal dado',
+    );
+    await t.tap(find.byKey(const Key('tu-review-charge')));
+    await t.tap(find.byKey(const Key('tu-review-save')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('tu-review-dialog')), findsNothing);
+    expect(find.byKey(const Key('tu-no-pending')), findsOneWidget);
+    expect(find.text('Revisada por Gerente · Cambio mal dado'), findsOneWidget);
+    final saved = fake.catalog.shifts.firstWhere((s) => s['id'] == _short);
+    expect(saved['reviewReason'], 'WRONG_CHANGE');
+    expect(saved['chargedToStaff'], true);
   });
 }

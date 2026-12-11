@@ -16,6 +16,13 @@ ShiftSummary _$ShiftSummaryFromJson(Map<String, dynamic> json) => ShiftSummary(
   openedByName: json['openedByName'] as String,
   floatCents: (json['floatCents'] as num).toInt(),
   flagged: json['flagged'] as bool,
+  branchName: json['branchName'] as String,
+  deviceName: json['deviceName'] as String,
+  saleCount: (json['saleCount'] as num).toInt(),
+  salesCents: (json['salesCents'] as num).toInt(),
+  toleranceCents: (json['toleranceCents'] as num).toInt(),
+  needsReview: json['needsReview'] as bool,
+  chargedToStaff: json['chargedToStaff'] as bool,
   zNumber: (json['zNumber'] as num?)?.toInt(),
   zLabel: json['zLabel'] as String?,
   closedAt: json['closedAt'] == null
@@ -26,6 +33,14 @@ ShiftSummary _$ShiftSummaryFromJson(Map<String, dynamic> json) => ShiftSummary(
   expectedCents: (json['expectedCents'] as num?)?.toInt(),
   countedCents: (json['countedCents'] as num?)?.toInt(),
   varianceCents: (json['varianceCents'] as num?)?.toInt(),
+  tillNumber: (json['tillNumber'] as num?)?.toInt(),
+  reviewedAt: json['reviewedAt'] == null
+      ? null
+      : DateTime.parse(json['reviewedAt'] as String),
+  reviewedByName: json['reviewedByName'] as String?,
+  reviewReason: json['reviewReason'] == null
+      ? null
+      : ShiftReviewReason.fromJson(json['reviewReason'] as String),
 );
 
 Map<String, dynamic> _$ShiftSummaryToJson(ShiftSummary instance) =>
@@ -47,10 +62,29 @@ Map<String, dynamic> _$ShiftSummaryToJson(ShiftSummary instance) =>
       'countedCents': ?instance.countedCents,
       'varianceCents': ?instance.varianceCents,
       'flagged': instance.flagged,
+      'branchName': instance.branchName,
+      'deviceName': instance.deviceName,
+      'tillNumber': ?instance.tillNumber,
+      'saleCount': instance.saleCount,
+      'salesCents': instance.salesCents,
+      'toleranceCents': instance.toleranceCents,
+      'needsReview': instance.needsReview,
+      'reviewedAt': ?instance.reviewedAt?.toIso8601String(),
+      'reviewedByName': ?instance.reviewedByName,
+      'reviewReason': ?_$ShiftReviewReasonEnumMap[instance.reviewReason],
+      'chargedToStaff': instance.chargedToStaff,
     };
 
 const _$ShiftStatusEnumMap = {
   ShiftStatus.open: 'OPEN',
   ShiftStatus.closed: 'CLOSED',
   ShiftStatus.$unknown: r'$unknown',
+};
+
+const _$ShiftReviewReasonEnumMap = {
+  ShiftReviewReason.countError: 'COUNT_ERROR',
+  ShiftReviewReason.wrongChange: 'WRONG_CHANGE',
+  ShiftReviewReason.unrecordedWithdrawal: 'UNRECORDED_WITHDRAWAL',
+  ShiftReviewReason.other: 'OTHER',
+  ShiftReviewReason.$unknown: r'$unknown',
 };

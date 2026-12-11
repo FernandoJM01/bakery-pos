@@ -552,11 +552,11 @@ paths:
         - name: status
           in: query
           description: M24 — open or closed shifts only
-          schema: { type: string, enum: [OPEN, CLOSED] }
+          schema: { $ref: '#/components/schemas/ShiftStatus' }
         - name: review
           in: query
           description: M24 — differences still to review (`pending`) or already reviewed (`done`)
-          schema: { type: string, enum: [pending, done] }
+          schema: { $ref: '#/components/schemas/ShiftReviewFilter' }
         - name: cursor
           in: query
           schema: { type: string }
@@ -3560,6 +3560,31 @@ components:
         reason: { $ref: '#/components/schemas/ShiftReviewReason' }
         note: { type: string, maxLength: 500, description: Required when the difference is over the tolerance }
         chargeToStaff: { type: boolean, default: false, description: The difference is charged to the cashier }
+    ShiftReviewFilter:
+      type: string
+      enum: [pending, done]
+    ShiftPaymentTotal:
+      type: object
+      required: [method, saleCount, amountCents]
+      properties:
+        method: { $ref: '#/components/schemas/PaymentMethod' }
+        saleCount: { type: integer }
+        amountCents: { type: integer }
+    ShiftRefund:
+      type: object
+      required: [id, occurredAt, totalCents, folio]
+      properties:
+        id: { type: string, format: uuid }
+        occurredAt: { type: string, format: date-time }
+        totalCents: { type: integer }
+        folio: { type: string }
+    ShiftPrepayment:
+      type: object
+      required: [occurredAt, amountCents, customerName]
+      properties:
+        occurredAt: { type: string, format: date-time }
+        amountCents: { type: integer }
+        customerName: { type: string }
     ShiftCash:
       type: object
       description: M24 — how the drawer adds up; for an open shift, what should be in it now
@@ -3639,34 +3664,15 @@ components:
             payments:
               type: array
               description: M24 — sales by payment method
-              items:
-                type: object
-                required: [method, saleCount, amountCents]
-                properties:
-                  method: { $ref: '#/components/schemas/PaymentMethod' }
-                  saleCount: { type: integer }
-                  amountCents: { type: integer }
+              items: { $ref: '#/components/schemas/ShiftPaymentTotal' }
             firstFolio: { type: [string, 'null'] }
             lastFolio: { type: [string, 'null'] }
             refunds:
               type: array
-              items:
-                type: object
-                required: [id, occurredAt, totalCents, folio]
-                properties:
-                  id: { type: string, format: uuid }
-                  occurredAt: { type: string, format: date-time }
-                  totalCents: { type: integer }
-                  folio: { type: string }
+              items: { $ref: '#/components/schemas/ShiftRefund' }
             prepayments:
               type: array
-              items:
-                type: object
-                required: [occurredAt, amountCents, customerName]
-                properties:
-                  occurredAt: { type: string, format: date-time }
-                  amountCents: { type: integer }
-                  customerName: { type: string }
+              items: { $ref: '#/components/schemas/ShiftPrepayment' }
             openCount: { $ref: '#/components/schemas/CashCount' }
             closeCount:
               oneOf:

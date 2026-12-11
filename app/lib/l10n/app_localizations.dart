@@ -6443,6 +6443,714 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ajustes por conteo: cada diferencia que se confirmó al contar.'**
   String get invCountsHint;
+
+  /// No description provided for @tuTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Turnos y cortes'**
+  String get tuTitle;
+
+  /// No description provided for @tuSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada apertura y cierre de caja, con su corte Z y su diferencia'**
+  String get tuSubtitle;
+
+  /// No description provided for @tuTabShifts.
+  ///
+  /// In es, this message translates to:
+  /// **'Turnos'**
+  String get tuTabShifts;
+
+  /// No description provided for @tuTabDifferences.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencias'**
+  String get tuTabDifferences;
+
+  /// No description provided for @tuToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get tuToday;
+
+  /// No description provided for @tuYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get tuYesterday;
+
+  /// No description provided for @tuWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'7 días'**
+  String get tuWeek;
+
+  /// No description provided for @tuMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get tuMonth;
+
+  /// No description provided for @tuRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Rango'**
+  String get tuRange;
+
+  /// No description provided for @tuAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get tuAll;
+
+  /// No description provided for @tuOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abiertos'**
+  String get tuOpen;
+
+  /// No description provided for @tuToReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar'**
+  String get tuToReview;
+
+  /// No description provided for @tuSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajero(a) o corte Z'**
+  String get tuSearch;
+
+  /// No description provided for @tuKpiOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajas abiertas ahora'**
+  String get tuKpiOpen;
+
+  /// No description provided for @tuKpiOpenNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna caja abierta'**
+  String get tuKpiOpenNone;
+
+  /// No description provided for @tuKpiOpenSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{branch} · desde {time}'**
+  String tuKpiOpenSub(String branch, String time);
+
+  /// No description provided for @tuKpiSold.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendido en los turnos'**
+  String get tuKpiSold;
+
+  /// No description provided for @tuKpiSoldSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{shifts} turnos · {sales} ventas'**
+  String tuKpiSoldSub(String shifts, String sales);
+
+  /// No description provided for @tuKpiNet.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia neta'**
+  String get tuKpiNet;
+
+  /// No description provided for @tuKpiNetSub.
+  ///
+  /// In es, this message translates to:
+  /// **'faltantes {short} · sobrantes {over}'**
+  String tuKpiNetSub(String short, String over);
+
+  /// No description provided for @tuKpiExact.
+  ///
+  /// In es, this message translates to:
+  /// **'Cortes exactos'**
+  String get tuKpiExact;
+
+  /// No description provided for @tuKpiExactValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{exact} de {total}'**
+  String tuKpiExactValue(String exact, String total);
+
+  /// No description provided for @tuKpiExactSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{pending} por revisar'**
+  String tuKpiExactSub(String pending);
+
+  /// No description provided for @tuStatusOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto'**
+  String get tuStatusOpen;
+
+  /// No description provided for @tuStatusClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado'**
+  String get tuStatusClosed;
+
+  /// No description provided for @tuStatusReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar'**
+  String get tuStatusReview;
+
+  /// No description provided for @tuStatusReviewed.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisado'**
+  String get tuStatusReviewed;
+
+  /// No description provided for @tuColStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get tuColStatus;
+
+  /// No description provided for @tuColCorte.
+  ///
+  /// In es, this message translates to:
+  /// **'Corte'**
+  String get tuColCorte;
+
+  /// No description provided for @tuColOpened.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrió'**
+  String get tuColOpened;
+
+  /// No description provided for @tuColCashier.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajero(a)'**
+  String get tuColCashier;
+
+  /// No description provided for @tuColSold.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendido'**
+  String get tuColSold;
+
+  /// No description provided for @tuColExpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperado'**
+  String get tuColExpected;
+
+  /// No description provided for @tuColCounted.
+  ///
+  /// In es, this message translates to:
+  /// **'Contado'**
+  String get tuColCounted;
+
+  /// No description provided for @tuColDiff.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia'**
+  String get tuColDiff;
+
+  /// No description provided for @tuInProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'en curso · {duration}'**
+  String tuInProgress(String duration);
+
+  /// No description provided for @tuClosesAt.
+  ///
+  /// In es, this message translates to:
+  /// **'cierra {time} · {duration}'**
+  String tuClosesAt(String time, String duration);
+
+  /// No description provided for @tuSalesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} ventas'**
+  String tuSalesCount(String count);
+
+  /// No description provided for @tuNow.
+  ///
+  /// In es, this message translates to:
+  /// **'ahora'**
+  String get tuNow;
+
+  /// No description provided for @tuDuration.
+  ///
+  /// In es, this message translates to:
+  /// **'{h} h {m} m'**
+  String tuDuration(String h, String m);
+
+  /// No description provided for @tuTill.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja {number}'**
+  String tuTill(String number);
+
+  /// No description provided for @tuBranchTill.
+  ///
+  /// In es, this message translates to:
+  /// **'{branch} · {till}'**
+  String tuBranchTill(String branch, String till);
+
+  /// No description provided for @tuHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un turno para ver su resumen. El turno abierto muestra lo que debería haber en caja en este momento.'**
+  String get tuHint;
+
+  /// No description provided for @tuPanelEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un turno para ver su resumen'**
+  String get tuPanelEmpty;
+
+  /// No description provided for @tuShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan en caja'**
+  String get tuShort;
+
+  /// No description provided for @tuOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobran en caja'**
+  String get tuOver;
+
+  /// No description provided for @tuExact.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadró exacto'**
+  String get tuExact;
+
+  /// No description provided for @tuShouldHave.
+  ///
+  /// In es, this message translates to:
+  /// **'Debería haber en caja ahora'**
+  String get tuShouldHave;
+
+  /// No description provided for @tuExpectedCounted.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperado {expected} · contado {counted}'**
+  String tuExpectedCounted(String expected, String counted);
+
+  /// No description provided for @tuFloat.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo inicial'**
+  String get tuFloat;
+
+  /// No description provided for @tuCashSales.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Ventas en efectivo ({count})'**
+  String tuCashSales(String count);
+
+  /// No description provided for @tuPrepaid.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Anticipos de pedidos'**
+  String get tuPrepaid;
+
+  /// No description provided for @tuCashIn.
+  ///
+  /// In es, this message translates to:
+  /// **'+ Entradas'**
+  String get tuCashIn;
+
+  /// No description provided for @tuCashOut.
+  ///
+  /// In es, this message translates to:
+  /// **'− Salidas'**
+  String get tuCashOut;
+
+  /// No description provided for @tuCashRefunds.
+  ///
+  /// In es, this message translates to:
+  /// **'− Devoluciones en efectivo'**
+  String get tuCashRefunds;
+
+  /// No description provided for @tuExpectedTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'= Esperado en caja'**
+  String get tuExpectedTotal;
+
+  /// No description provided for @tuCounted.
+  ///
+  /// In es, this message translates to:
+  /// **'Contado'**
+  String get tuCounted;
+
+  /// No description provided for @tuHintFloat.
+  ///
+  /// In es, this message translates to:
+  /// **'Pista: lo contado es igual al fondo. ¿Se retiró el efectivo antes de contar?'**
+  String get tuHintFloat;
+
+  /// No description provided for @tuWithinTolerance.
+  ///
+  /// In es, this message translates to:
+  /// **'Dentro de la tolerancia ({amount})'**
+  String tuWithinTolerance(String amount);
+
+  /// No description provided for @tuOverTolerance.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuera de la tolerancia ({amount})'**
+  String tuOverTolerance(String amount);
+
+  /// No description provided for @tuReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar diferencia'**
+  String get tuReview;
+
+  /// No description provided for @tuOpenCorte.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver corte completo'**
+  String get tuOpenCorte;
+
+  /// No description provided for @tuZTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket del corte Z'**
+  String get tuZTicket;
+
+  /// No description provided for @tuOpenedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrió'**
+  String get tuOpenedBy;
+
+  /// No description provided for @tuClosedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerró'**
+  String get tuClosedBy;
+
+  /// No description provided for @tuNetSale.
+  ///
+  /// In es, this message translates to:
+  /// **'Venta neta'**
+  String get tuNetSale;
+
+  /// No description provided for @tuStillOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía abierto'**
+  String get tuStillOpen;
+
+  /// No description provided for @tuWhoAt.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · {time}'**
+  String tuWhoAt(String name, String time);
+
+  /// No description provided for @tuFolios.
+  ///
+  /// In es, this message translates to:
+  /// **'Folios {first} a {last}'**
+  String tuFolios(String first, String last);
+
+  /// No description provided for @tuFloatOf.
+  ///
+  /// In es, this message translates to:
+  /// **'fondo {amount}'**
+  String tuFloatOf(String amount);
+
+  /// No description provided for @tuAvgTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'ticket promedio {amount}'**
+  String tuAvgTicket(String amount);
+
+  /// No description provided for @tuCashSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadre de efectivo'**
+  String get tuCashSection;
+
+  /// No description provided for @tuPaymentsSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas por forma de pago'**
+  String get tuPaymentsSection;
+
+  /// No description provided for @tuPayCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get tuPayCash;
+
+  /// No description provided for @tuPayPrepaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo a favor (pedidos)'**
+  String get tuPayPrepaid;
+
+  /// No description provided for @tuPaySales.
+  ///
+  /// In es, this message translates to:
+  /// **'{method} · {count} ventas'**
+  String tuPaySales(String method, String count);
+
+  /// No description provided for @tuCountClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Conteo al cierre'**
+  String get tuCountClose;
+
+  /// No description provided for @tuCountOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Conteo al abrir'**
+  String get tuCountOpen;
+
+  /// No description provided for @tuDenomination.
+  ///
+  /// In es, this message translates to:
+  /// **'Denominación'**
+  String get tuDenomination;
+
+  /// No description provided for @tuPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas'**
+  String get tuPieces;
+
+  /// No description provided for @tuAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe'**
+  String get tuAmount;
+
+  /// No description provided for @tuTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get tuTotal;
+
+  /// No description provided for @tuTaxes.
+  ///
+  /// In es, this message translates to:
+  /// **'Impuestos'**
+  String get tuTaxes;
+
+  /// No description provided for @tuTaxLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{kind} {rate}%'**
+  String tuTaxLine(String kind, String rate);
+
+  /// No description provided for @tuTimeline.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea de tiempo'**
+  String get tuTimeline;
+
+  /// No description provided for @tuEvOpened.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrió {name} · fondo {amount}'**
+  String tuEvOpened(String name, String amount);
+
+  /// No description provided for @tuEvClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerró {name} · contó {amount}'**
+  String tuEvClosed(String name, String amount);
+
+  /// No description provided for @tuEvRefund.
+  ///
+  /// In es, this message translates to:
+  /// **'Devolución · {folio}'**
+  String tuEvRefund(String folio);
+
+  /// No description provided for @tuEvPrepaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Anticipo · {name}'**
+  String tuEvPrepaid(String name);
+
+  /// No description provided for @tuDiscountsLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuentos {discounts} · cancelaciones {voids} · devoluciones {refunds}'**
+  String tuDiscountsLine(String discounts, String voids, String refunds);
+
+  /// No description provided for @tuReviewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar {label}'**
+  String tuReviewTitle(String label);
+
+  /// No description provided for @tuReviewDiff.
+  ///
+  /// In es, this message translates to:
+  /// **'{label} · {amount} · {name}'**
+  String tuReviewDiff(String label, String amount, String name);
+
+  /// No description provided for @tuReviewWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué pasó?'**
+  String get tuReviewWhat;
+
+  /// No description provided for @tuReasonCountError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error de conteo'**
+  String get tuReasonCountError;
+
+  /// No description provided for @tuReasonWrongChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio mal dado'**
+  String get tuReasonWrongChange;
+
+  /// No description provided for @tuReasonWithdrawal.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiro sin registrar'**
+  String get tuReasonWithdrawal;
+
+  /// No description provided for @tuReasonOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get tuReasonOther;
+
+  /// No description provided for @tuReviewNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get tuReviewNote;
+
+  /// No description provided for @tuReviewNoteRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe qué pasó: la diferencia pasa la tolerancia'**
+  String get tuReviewNoteRequired;
+
+  /// No description provided for @tuChargeStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Descontar a {name} (queda en su historial)'**
+  String tuChargeStaff(String name);
+
+  /// No description provided for @tuMarkReviewed.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como revisada'**
+  String get tuMarkReviewed;
+
+  /// No description provided for @tuReviewAudit.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda en Auditoría con tu nombre y la hora.'**
+  String get tuReviewAudit;
+
+  /// No description provided for @tuReviewedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisada por {name} · {reason}'**
+  String tuReviewedBy(String name, String reason);
+
+  /// No description provided for @tuCharged.
+  ///
+  /// In es, this message translates to:
+  /// **'Descontada al cajero(a)'**
+  String get tuCharged;
+
+  /// No description provided for @tuDiffByDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia por día'**
+  String get tuDiffByDay;
+
+  /// No description provided for @tuShortLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'faltante'**
+  String get tuShortLegend;
+
+  /// No description provided for @tuOverLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'sobrante'**
+  String get tuOverLegend;
+
+  /// No description provided for @tuQueue.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar ({count})'**
+  String tuQueue(String count);
+
+  /// No description provided for @tuReviewedList.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisadas'**
+  String get tuReviewedList;
+
+  /// No description provided for @tuByCashier.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cajero(a)'**
+  String get tuByCashier;
+
+  /// No description provided for @tuShifts.
+  ///
+  /// In es, this message translates to:
+  /// **'Turnos'**
+  String get tuShifts;
+
+  /// No description provided for @tuExactPct.
+  ///
+  /// In es, this message translates to:
+  /// **'Exactos'**
+  String get tuExactPct;
+
+  /// No description provided for @tuNet.
+  ///
+  /// In es, this message translates to:
+  /// **'Neto'**
+  String get tuNet;
+
+  /// No description provided for @tuNoPending.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay diferencias por revisar'**
+  String get tuNoPending;
+
+  /// No description provided for @tuNoDifferences.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin diferencias en este periodo'**
+  String get tuNoDifferences;
+
+  /// No description provided for @tuDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día'**
+  String get tuDay;
+
+  /// No description provided for @auditCashShiftReviewed.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia de turno revisada'**
+  String get auditCashShiftReviewed;
+
+  /// No description provided for @tuDayDiff.
+  ///
+  /// In es, this message translates to:
+  /// **'{day} · {amount}'**
+  String tuDayDiff(String day, String amount);
 }
 
 class _AppLocalizationsDelegate

@@ -2088,40 +2088,118 @@
   "prodTabHistory": "Historial",
   "prodBakedToday": "Horneado hoy",
   "prodBakedTodaySub": "piezas · {count, plural, =1{1 registro} other{{count} registros}}",
-  "@prodBakedTodaySub": {"placeholders": {"count": {"type": "int"}}},
+  "@prodBakedTodaySub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodLow": "Por agotarse",
   "prodLowSub": "productos con {count} o menos",
-  "@prodLowSub": {"placeholders": {"count": {"type": "int"}}},
+  "@prodLowSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodOrders": "Pedidos para hoy",
   "prodOrdersSub": "piezas de {count, plural, =1{1 producto} other{{count} productos}}",
-  "@prodOrdersSub": {"placeholders": {"count": {"type": "int"}}},
+  "@prodOrdersSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodSearch": "Buscar producto",
   "prodOnlyLow": "Solo por agotarse",
   "prodInCase": "Vitrina {count}",
-  "@prodInCase": {"placeholders": {"count": {"type": "int"}}},
+  "@prodInCase": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodLeft": "Quedan {count}",
-  "@prodLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@prodLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodSoldOut": "Agotado",
   "prodOrderBadge": "Pedido {count}",
-  "@prodOrderBadge": {"placeholders": {"count": {"type": "int"}}},
+  "@prodOrderBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodTodayPlus": "Hoy +{count}",
-  "@prodTodayPlus": {"placeholders": {"count": {"type": "int"}}},
+  "@prodTodayPlus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodLast": "Último: {amount}",
-  "@prodLast": {"placeholders": {"amount": {"type": "String"}}},
+  "@prodLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "prodLastNone": "Último: —",
   "prodPieces": "{count, plural, =1{1 pieza} other{{count} piezas}}",
-  "@prodPieces": {"placeholders": {"count": {"type": "int"}}},
+  "@prodPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodQtyUnit": "{qty} {unit}",
-  "@prodQtyUnit": {"placeholders": {"qty": {"type": "String"}, "unit": {"type": "String"}}},
+  "@prodQtyUnit": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "prodInCaseLine": "En vitrina {onHand} · hoy ya se hornearon {today}",
-  "@prodInCaseLine": {"placeholders": {"onHand": {"type": "int"}, "today": {"type": "int"}}},
+  "@prodInCaseLine": {
+    "placeholders": {
+      "onHand": {
+        "type": "int"
+      },
+      "today": {
+        "type": "int"
+      }
+    }
+  },
   "prodCountIn": "¿En qué lo cuentas?",
   "prodPieceUnit": "Piezas",
   "prodLess": "Uno menos",
   "prodMore": "Uno más",
   "prodErase": "Borrar",
   "prodEquals": "= {count, plural, =1{1 pieza} other{{count} piezas}}",
-  "@prodEquals": {"placeholders": {"count": {"type": "int"}}},
+  "@prodEquals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodEqualsRest": " entran a la vitrina con fecha de hoy.",
   "prodNote": "Nota (opcional)",
   "prodNoteHint": "Ej. salió quemada una orilla, se apartaron 2",
@@ -2129,31 +2207,103 @@
   "prodTip": "¿Solo salieron 14? Elige Piezas y teclea 14. Las unidades (charola, rejilla…) se configuran en el catálogo de cada producto.",
   "prodUndoHint": "Se puede deshacer durante 5 minutos desde Historial.",
   "prodRegister": "Registrar {amount} · {pieces} piezas",
-  "@prodRegister": {"placeholders": {"amount": {"type": "String"}, "pieces": {"type": "int"}}},
+  "@prodRegister": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "pieces": {
+        "type": "int"
+      }
+    }
+  },
   "prodRegisterPieces": "Registrar {count, plural, =1{1 pieza} other{{count} piezas}}",
-  "@prodRegisterPieces": {"placeholders": {"count": {"type": "int"}}},
+  "@prodRegisterPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodToday": "Hoy",
   "prodYesterday": "Ayer",
   "prodPickDate": "Elegir fecha",
   "prodAllBakers": "Panadero: todos",
   "prodAllProducts": "Producto: todos",
   "prodLogTitle": "Registros del {date}",
-  "@prodLogTitle": {"placeholders": {"date": {"type": "String"}}},
+  "@prodLogTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "prodLogCount": "{count, plural, =1{1 registro} other{{count} registros}} · {pieces} piezas",
-  "@prodLogCount": {"placeholders": {"count": {"type": "int"}, "pieces": {"type": "int"}}},
+  "@prodLogCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pieces": {
+        "type": "int"
+      }
+    }
+  },
   "prodEntryRest": " · {amount} · {who}",
-  "@prodEntryRest": {"placeholders": {"amount": {"type": "String"}, "who": {"type": "String"}}},
+  "@prodEntryRest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
   "prodNoteLine": "Nota: {note}",
-  "@prodNoteLine": {"placeholders": {"note": {"type": "String"}}},
+  "@prodNoteLine": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "prodUndoneBy": "Deshecho por {name}",
-  "@prodUndoneBy": {"placeholders": {"name": {"type": "String"}}},
+  "@prodUndoneBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "prodCorrectedBy": "Corregido por {name}: «{reason}»",
-  "@prodCorrectedBy": {"placeholders": {"name": {"type": "String"}, "reason": {"type": "String"}}},
+  "@prodCorrectedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "prodPending": "Sin enviar al servidor",
   "prodPiecesPlus": "+{count} pzas",
-  "@prodPiecesPlus": {"placeholders": {"count": {"type": "int"}}},
+  "@prodPiecesPlus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prodUndo": "Deshacer · {minutes} min",
-  "@prodUndo": {"placeholders": {"minutes": {"type": "int"}}},
+  "@prodUndo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "prodCorrect": "Corregir",
   "prodByProduct": "Por producto",
   "prodProduct": "Producto",
@@ -2166,7 +2316,16 @@
   "prodNoEntries": "No hay registros este día",
   "prodCorrectTitle": "Corregir registro",
   "prodCorrectBody": "Se quitarán {pieces} piezas de {name} del inventario. Si la cantidad era otra, regístrala de nuevo en Producir.",
-  "@prodCorrectBody": {"placeholders": {"pieces": {"type": "int"}, "name": {"type": "String"}}},
+  "@prodCorrectBody": {
+    "placeholders": {
+      "pieces": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "prodReason": "Motivo *",
   "prodRemove": "Quitar registro",
   "catalogUnits": "Unidades de producción",
@@ -2186,65 +2345,215 @@
   "invReasonUnsoldHint": "Fin del día",
   "invDueHint": "Ya pasaron los días de su regla. Agrupado por producto.",
   "invConfirmAll": "Confirmar todo · {count}",
-  "@invConfirmAll": {"placeholders": {"count": {"type": "int"}}},
+  "@invConfirmAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invConfirmN": "Confirmar {count}",
-  "@invConfirmN": {"placeholders": {"count": {"type": "int"}}},
+  "@invConfirmN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invNothingDue": "Nada para merma hoy",
   "invDueLine": "{count, plural, =1{1 pieza} other{{count} piezas}} · hechas el {days}",
-  "@invDueLine": {"placeholders": {"count": {"type": "int"}, "days": {"type": "String"}}},
+  "@invDueLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "invDueTapHint": "Toca un producto para ver cada lote y confirmar solo algunos (si alguno ya se vendió).",
   "invInCase": "En vitrina",
   "invInCaseSub": "{fresh} frescas · {dayOld} del día anterior",
-  "@invInCaseSub": {"placeholders": {"fresh": {"type": "int"}, "dayOld": {"type": "int"}}},
+  "@invInCaseSub": {
+    "placeholders": {
+      "fresh": {
+        "type": "int"
+      },
+      "dayOld": {
+        "type": "int"
+      }
+    }
+  },
   "invDueSub": "piezas · {count, plural, =1{1 producto} other{{count} productos}}",
-  "@invDueSub": {"placeholders": {"count": {"type": "int"}}},
+  "@invDueSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invDayOldSub": "piezas con descuento",
   "invWasteSub": "Quemado, dañado, caducado…",
   "invCountSub": "Por categoría, con lo esperado",
   "invDueTag": "{count} para merma",
-  "@invDueTag": {"placeholders": {"count": {"type": "int"}}},
+  "@invDueTag": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invDueLotsHint": "Desmarca los lotes que ya no están (por ejemplo, si se vendieron).",
   "invStepProduct": "1 · ¿Qué producto?",
   "invStepReason": "2 · ¿Por qué?",
   "invStepQty": "3 · ¿Cuántas piezas?",
   "invOfOnHand": "piezas de {count}",
-  "@invOfOnHand": {"placeholders": {"count": {"type": "int"}}},
+  "@invOfOnHand": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invAll": "Todas",
   "invTooBig": "Más de {count} piezas: pide al gerente que la registre.",
-  "@invTooBig": {"placeholders": {"count": {"type": "int"}}},
+  "@invTooBig": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invWasteSummary": "{name} · {count, plural, =1{1 pieza} other{{count} piezas}} · {reason}. Sale de las piezas más viejas.",
-  "@invWasteSummary": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}, "reason": {"type": "String"}}},
+  "@invWasteSummary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "invOldestFirst": "Se descuenta de las piezas más viejas primero",
   "invBigHint": "Más de {count} piezas en una merma: solo el gerente.",
-  "@invBigHint": {"placeholders": {"count": {"type": "int"}}},
+  "@invBigHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invSaveWaste": "Registrar merma · {count, plural, =1{1 pieza} other{{count} piezas}}",
-  "@invSaveWaste": {"placeholders": {"count": {"type": "int"}}},
+  "@invSaveWaste": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invCatProgress": "{name} · {done}/{total}",
-  "@invCatProgress": {"placeholders": {"name": {"type": "String"}, "done": {"type": "int"}, "total": {"type": "int"}}},
+  "@invCatProgress": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "invNotCounted": "Sin contar",
   "invMatches": "✓ Cuadra",
   "invMissing": "Faltan {count}",
-  "@invMissing": {"placeholders": {"count": {"type": "int"}}},
+  "@invMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invExtra": "Sobran {count}",
-  "@invExtra": {"placeholders": {"count": {"type": "int"}}},
+  "@invExtra": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invExpected": "Esperado {count}",
-  "@invExpected": {"placeholders": {"count": {"type": "int"}}},
+  "@invExpected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invCounted": "Contado",
   "invReviewTitle": "{count, plural, =1{1 producto contado} other{{count} productos contados}} · {diffs, plural, =0{sin diferencias} =1{1 diferencia} other{{diffs} diferencias}}",
-  "@invReviewTitle": {"placeholders": {"count": {"type": "int"}, "diffs": {"type": "int"}}},
+  "@invReviewTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "diffs": {
+        "type": "int"
+      }
+    }
+  },
   "invAllMatch": "Todo cuadra con lo esperado.",
   "invDiffLine": "esperado {expected} · contado {counted}",
-  "@invDiffLine": {"placeholders": {"expected": {"type": "int"}, "counted": {"type": "int"}}},
+  "@invDiffLine": {
+    "placeholders": {
+      "expected": {
+        "type": "int"
+      },
+      "counted": {
+        "type": "int"
+      }
+    }
+  },
   "invReviewHint": "Al confirmar, el inventario queda como lo contaste y cada diferencia queda en auditoría.",
   "invCurrent": "{name} · esperado {count}",
-  "@invCurrent": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "@invCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invTakeExpected": "= {count}",
-  "@invTakeExpected": {"placeholders": {"count": {"type": "int"}}},
+  "@invTakeExpected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invNext": "Siguiente",
   "invAllCats": "Todo",
   "invBlind": "Conteo a ciegas",
   "invCountedOf": "{done} de {total} contados",
-  "@invCountedOf": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@invCountedOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "invBack": "Volver",
   "invConfirmCount": "Confirmar conteo",
   "invReview": "Revisar diferencias",
@@ -2258,20 +2567,53 @@
   "invKpiValue": "Valor en vitrina",
   "invKpiValueSub": "a costo, lo que hay ahora",
   "invKpiValueMissing": "a costo · {count, plural, =1{1 producto sin costo} other{{count} productos sin costo}}",
-  "@invKpiValueMissing": {"placeholders": {"count": {"type": "int"}}},
+  "@invKpiValueMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invKpiWaste": "Merma del periodo",
   "invKpiWastePieces": "{count} piezas",
-  "@invKpiWastePieces": {"placeholders": {"count": {"type": "int"}}},
+  "@invKpiWastePieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invKpiWastePct": "{count} piezas · {pct}% de lo horneado",
-  "@invKpiWastePct": {"placeholders": {"count": {"type": "int"}, "pct": {"type": "String"}}},
+  "@invKpiWastePct": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "invPieces": "{count} pzas",
-  "@invPieces": {"placeholders": {"count": {"type": "int"}}},
+  "@invPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "invKpiCheck": "Revisión nocturna",
   "invCheckOk": "✓ Correcta",
   "invByReason": "Merma por motivo",
   "invByReasonHint": "Piezas en el periodo",
   "invTopWaste": "Más merma: {list}",
-  "@invTopWaste": {"placeholders": {"list": {"type": "String"}}},
+  "@invTopWaste": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
   "invTransferFlagged": "No coincide",
   "invTransferOnTheWay": "En camino",
   "invTransferDone": "Recibida",
@@ -2280,5 +2622,407 @@
   "invOnlyDue": "Solo con merma",
   "invValue": "Valor",
   "invLevelsHint": "Toca un producto para ver todos sus movimientos.",
-  "invCountsHint": "Ajustes por conteo: cada diferencia que se confirmó al contar."
+  "invCountsHint": "Ajustes por conteo: cada diferencia que se confirmó al contar.",
+  "tuTitle": "Turnos y cortes",
+  "tuSubtitle": "Cada apertura y cierre de caja, con su corte Z y su diferencia",
+  "tuTabShifts": "Turnos",
+  "tuTabDifferences": "Diferencias",
+  "tuToday": "Hoy",
+  "tuYesterday": "Ayer",
+  "tuWeek": "7 días",
+  "tuMonth": "Este mes",
+  "tuRange": "Rango",
+  "tuAll": "Todos",
+  "tuOpen": "Abiertos",
+  "tuToReview": "Por revisar",
+  "tuSearch": "Cajero(a) o corte Z",
+  "tuKpiOpen": "Cajas abiertas ahora",
+  "tuKpiOpenNone": "Ninguna caja abierta",
+  "tuKpiOpenSub": "{branch} · desde {time}",
+  "@tuKpiOpenSub": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tuKpiSold": "Vendido en los turnos",
+  "tuKpiSoldSub": "{shifts} turnos · {sales} ventas",
+  "@tuKpiSoldSub": {
+    "placeholders": {
+      "shifts": {
+        "type": "String"
+      },
+      "sales": {
+        "type": "String"
+      }
+    }
+  },
+  "tuKpiNet": "Diferencia neta",
+  "tuKpiNetSub": "faltantes {short} · sobrantes {over}",
+  "@tuKpiNetSub": {
+    "placeholders": {
+      "short": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      }
+    }
+  },
+  "tuKpiExact": "Cortes exactos",
+  "tuKpiExactValue": "{exact} de {total}",
+  "@tuKpiExactValue": {
+    "placeholders": {
+      "exact": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tuKpiExactSub": "{pending} por revisar",
+  "@tuKpiExactSub": {
+    "placeholders": {
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "tuStatusOpen": "Abierto",
+  "tuStatusClosed": "Cerrado",
+  "tuStatusReview": "Por revisar",
+  "tuStatusReviewed": "Revisado",
+  "tuColStatus": "Estado",
+  "tuColCorte": "Corte",
+  "tuColOpened": "Abrió",
+  "tuColCashier": "Cajero(a)",
+  "tuColSold": "Vendido",
+  "tuColExpected": "Esperado",
+  "tuColCounted": "Contado",
+  "tuColDiff": "Diferencia",
+  "tuInProgress": "en curso · {duration}",
+  "@tuInProgress": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "tuClosesAt": "cierra {time} · {duration}",
+  "@tuClosesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "tuSalesCount": "{count} ventas",
+  "@tuSalesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tuNow": "ahora",
+  "tuDuration": "{h} h {m} m",
+  "@tuDuration": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "tuTill": "Caja {number}",
+  "@tuTill": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "tuBranchTill": "{branch} · {till}",
+  "@tuBranchTill": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "till": {
+        "type": "String"
+      }
+    }
+  },
+  "tuHint": "Toca un turno para ver su resumen. El turno abierto muestra lo que debería haber en caja en este momento.",
+  "tuPanelEmpty": "Elige un turno para ver su resumen",
+  "tuShort": "Faltan en caja",
+  "tuOver": "Sobran en caja",
+  "tuExact": "Cuadró exacto",
+  "tuShouldHave": "Debería haber en caja ahora",
+  "tuExpectedCounted": "Esperado {expected} · contado {counted}",
+  "@tuExpectedCounted": {
+    "placeholders": {
+      "expected": {
+        "type": "String"
+      },
+      "counted": {
+        "type": "String"
+      }
+    }
+  },
+  "tuFloat": "Fondo inicial",
+  "tuCashSales": "+ Ventas en efectivo ({count})",
+  "@tuCashSales": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tuPrepaid": "+ Anticipos de pedidos",
+  "tuCashIn": "+ Entradas",
+  "tuCashOut": "− Salidas",
+  "tuCashRefunds": "− Devoluciones en efectivo",
+  "tuExpectedTotal": "= Esperado en caja",
+  "tuCounted": "Contado",
+  "tuHintFloat": "Pista: lo contado es igual al fondo. ¿Se retiró el efectivo antes de contar?",
+  "tuWithinTolerance": "Dentro de la tolerancia ({amount})",
+  "@tuWithinTolerance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tuOverTolerance": "Fuera de la tolerancia ({amount})",
+  "@tuOverTolerance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tuReview": "Revisar diferencia",
+  "tuOpenCorte": "Ver corte completo",
+  "tuZTicket": "Ticket del corte Z",
+  "tuOpenedBy": "Abrió",
+  "tuClosedBy": "Cerró",
+  "tuNetSale": "Venta neta",
+  "tuStillOpen": "Todavía abierto",
+  "tuWhoAt": "{name} · {time}",
+  "@tuWhoAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tuFolios": "Folios {first} a {last}",
+  "@tuFolios": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "tuFloatOf": "fondo {amount}",
+  "@tuFloatOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tuAvgTicket": "ticket promedio {amount}",
+  "@tuAvgTicket": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tuCashSection": "Cuadre de efectivo",
+  "tuPaymentsSection": "Ventas por forma de pago",
+  "tuPayCash": "Efectivo",
+  "tuPayPrepaid": "Saldo a favor (pedidos)",
+  "tuPaySales": "{method} · {count} ventas",
+  "@tuPaySales": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tuCountClose": "Conteo al cierre",
+  "tuCountOpen": "Conteo al abrir",
+  "tuDenomination": "Denominación",
+  "tuPieces": "Piezas",
+  "tuAmount": "Importe",
+  "tuTotal": "Total",
+  "tuTaxes": "Impuestos",
+  "tuTaxLine": "{kind} {rate}%",
+  "@tuTaxLine": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "tuTimeline": "Línea de tiempo",
+  "tuEvOpened": "Abrió {name} · fondo {amount}",
+  "@tuEvOpened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tuEvClosed": "Cerró {name} · contó {amount}",
+  "@tuEvClosed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tuEvRefund": "Devolución · {folio}",
+  "@tuEvRefund": {
+    "placeholders": {
+      "folio": {
+        "type": "String"
+      }
+    }
+  },
+  "tuEvPrepaid": "Anticipo · {name}",
+  "@tuEvPrepaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tuDiscountsLine": "Descuentos {discounts} · cancelaciones {voids} · devoluciones {refunds}",
+  "@tuDiscountsLine": {
+    "placeholders": {
+      "discounts": {
+        "type": "String"
+      },
+      "voids": {
+        "type": "String"
+      },
+      "refunds": {
+        "type": "String"
+      }
+    }
+  },
+  "tuReviewTitle": "Revisar {label}",
+  "@tuReviewTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tuReviewDiff": "{label} · {amount} · {name}",
+  "@tuReviewDiff": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tuReviewWhat": "¿Qué pasó?",
+  "tuReasonCountError": "Error de conteo",
+  "tuReasonWrongChange": "Cambio mal dado",
+  "tuReasonWithdrawal": "Retiro sin registrar",
+  "tuReasonOther": "Otro",
+  "tuReviewNote": "Nota",
+  "tuReviewNoteRequired": "Escribe qué pasó: la diferencia pasa la tolerancia",
+  "tuChargeStaff": "Descontar a {name} (queda en su historial)",
+  "@tuChargeStaff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tuMarkReviewed": "Marcar como revisada",
+  "tuReviewAudit": "Queda en Auditoría con tu nombre y la hora.",
+  "tuReviewedBy": "Revisada por {name} · {reason}",
+  "@tuReviewedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "tuCharged": "Descontada al cajero(a)",
+  "tuDiffByDay": "Diferencia por día",
+  "tuShortLegend": "faltante",
+  "tuOverLegend": "sobrante",
+  "tuQueue": "Por revisar ({count})",
+  "@tuQueue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tuReviewedList": "Revisadas",
+  "tuByCashier": "Por cajero(a)",
+  "tuShifts": "Turnos",
+  "tuExactPct": "Exactos",
+  "tuNet": "Neto",
+  "tuNoPending": "No hay diferencias por revisar",
+  "tuNoDifferences": "Sin diferencias en este periodo",
+  "tuDay": "Día",
+  "auditCashShiftReviewed": "Diferencia de turno revisada",
+  "tuDayDiff": "{day} · {amount}",
+  "@tuDayDiff": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

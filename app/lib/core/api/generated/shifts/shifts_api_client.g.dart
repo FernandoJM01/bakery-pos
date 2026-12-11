@@ -28,6 +28,8 @@ class _ShiftsApiClient implements ShiftsApiClient {
     String? branchId,
     String? deviceId,
     bool? flagged,
+    ShiftStatus? status,
+    ShiftReviewFilter? review,
     String? cursor,
   }) async {
     final _extra = <String, dynamic>{};
@@ -38,6 +40,8 @@ class _ShiftsApiClient implements ShiftsApiClient {
       r'branchId': branchId,
       r'deviceId': deviceId,
       r'flagged': flagged,
+      r'status': status,
+      r'review': review,
       r'cursor': cursor,
     };
     queryParameters.removeWhere((k, v) => v == null);
@@ -75,6 +79,37 @@ class _ShiftsApiClient implements ShiftsApiClient {
           .compose(
             _dio.options,
             '/v1/shifts/${shiftId}',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late ShiftDetail _value;
+    try {
+      _value = ShiftDetail.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<ShiftDetail> reviewShift({
+    required String shiftId,
+    required ShiftReview body,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
+    final _options = _setStreamType<ShiftDetail>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/v1/shifts/${shiftId}/review',
             queryParameters: queryParameters,
             data: _data,
           )

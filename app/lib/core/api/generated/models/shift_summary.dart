@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'any_cents.dart';
+import 'shift_review_reason.dart';
 import 'shift_status.dart';
 
 part 'shift_summary.g.dart';
@@ -21,6 +22,13 @@ class ShiftSummary {
     required this.openedByName,
     required this.floatCents,
     required this.flagged,
+    required this.branchName,
+    required this.deviceName,
+    required this.saleCount,
+    required this.salesCents,
+    required this.toleranceCents,
+    required this.needsReview,
+    required this.chargedToStaff,
     this.zNumber,
     this.zLabel,
     this.closedAt,
@@ -29,6 +37,10 @@ class ShiftSummary {
     this.expectedCents,
     this.countedCents,
     this.varianceCents,
+    this.tillNumber,
+    this.reviewedAt,
+    this.reviewedByName,
+    this.reviewReason,
   });
 
   factory ShiftSummary.fromJson(Map<String, Object?> json) =>
@@ -51,6 +63,27 @@ class ShiftSummary {
   final int? countedCents;
   final int? varianceCents;
   final bool flagged;
+
+  /// M24
+  final String branchName;
+  final String deviceName;
+  final int? tillNumber;
+
+  /// Sales in the shift
+  final int saleCount;
+
+  /// What those sales added up to
+  final int salesCents;
+
+  /// A difference above this is flagged
+  final int toleranceCents;
+
+  /// Flagged and not reviewed yet
+  final bool needsReview;
+  final DateTime? reviewedAt;
+  final String? reviewedByName;
+  final ShiftReviewReason? reviewReason;
+  final bool chargedToStaff;
 
   Map<String, Object?> toJson() => _$ShiftSummaryToJson(this);
 }
