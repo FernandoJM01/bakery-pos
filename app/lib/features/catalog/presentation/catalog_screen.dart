@@ -34,6 +34,7 @@ class CatalogScreen extends StatelessWidget {
           bottom: TabBar(
             // The theme aligns tabs to the start, which needs a scrollable bar.
             isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
               Tab(
                 key: const Key('tab-products'),
