@@ -5987,6 +5987,462 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Revisa las unidades: cada una lleva nombre, de 2 a 1000 piezas, sin repetir y sin llamarse Pieza'**
   String get catalogUnitsInvalid;
+
+  /// No description provided for @invReasonBurntHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Salió mal del horno'**
+  String get invReasonBurntHint;
+
+  /// No description provided for @invReasonExpiredHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasó su regla'**
+  String get invReasonExpiredHint;
+
+  /// No description provided for @invReasonDamagedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cayó o aplastó'**
+  String get invReasonDamagedHint;
+
+  /// No description provided for @invReasonUnsoldHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Fin del día'**
+  String get invReasonUnsoldHint;
+
+  /// No description provided for @invDueHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya pasaron los días de su regla. Agrupado por producto.'**
+  String get invDueHint;
+
+  /// No description provided for @invConfirmAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar todo · {count}'**
+  String invConfirmAll(int count);
+
+  /// No description provided for @invConfirmN.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar {count}'**
+  String invConfirmN(int count);
+
+  /// No description provided for @invNothingDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada para merma hoy'**
+  String get invNothingDue;
+
+  /// No description provided for @invDueLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pieza} other{{count} piezas}} · hechas el {days}'**
+  String invDueLine(int count, String days);
+
+  /// No description provided for @invDueTapHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un producto para ver cada lote y confirmar solo algunos (si alguno ya se vendió).'**
+  String get invDueTapHint;
+
+  /// No description provided for @invInCase.
+  ///
+  /// In es, this message translates to:
+  /// **'En vitrina'**
+  String get invInCase;
+
+  /// No description provided for @invInCaseSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{fresh} frescas · {dayOld} del día anterior'**
+  String invInCaseSub(int fresh, int dayOld);
+
+  /// No description provided for @invDueSub.
+  ///
+  /// In es, this message translates to:
+  /// **'piezas · {count, plural, =1{1 producto} other{{count} productos}}'**
+  String invDueSub(int count);
+
+  /// No description provided for @invDayOldSub.
+  ///
+  /// In es, this message translates to:
+  /// **'piezas con descuento'**
+  String get invDayOldSub;
+
+  /// No description provided for @invWasteSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Quemado, dañado, caducado…'**
+  String get invWasteSub;
+
+  /// No description provided for @invCountSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Por categoría, con lo esperado'**
+  String get invCountSub;
+
+  /// No description provided for @invDueTag.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} para merma'**
+  String invDueTag(int count);
+
+  /// No description provided for @invDueLotsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Desmarca los lotes que ya no están (por ejemplo, si se vendieron).'**
+  String get invDueLotsHint;
+
+  /// No description provided for @invStepProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'1 · ¿Qué producto?'**
+  String get invStepProduct;
+
+  /// No description provided for @invStepReason.
+  ///
+  /// In es, this message translates to:
+  /// **'2 · ¿Por qué?'**
+  String get invStepReason;
+
+  /// No description provided for @invStepQty.
+  ///
+  /// In es, this message translates to:
+  /// **'3 · ¿Cuántas piezas?'**
+  String get invStepQty;
+
+  /// No description provided for @invOfOnHand.
+  ///
+  /// In es, this message translates to:
+  /// **'piezas de {count}'**
+  String invOfOnHand(int count);
+
+  /// No description provided for @invAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get invAll;
+
+  /// No description provided for @invTooBig.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de {count} piezas: pide al gerente que la registre.'**
+  String invTooBig(int count);
+
+  /// No description provided for @invWasteSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · {count, plural, =1{1 pieza} other{{count} piezas}} · {reason}. Sale de las piezas más viejas.'**
+  String invWasteSummary(String name, int count, String reason);
+
+  /// No description provided for @invOldestFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Se descuenta de las piezas más viejas primero'**
+  String get invOldestFirst;
+
+  /// No description provided for @invBigHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de {count} piezas en una merma: solo el gerente.'**
+  String invBigHint(int count);
+
+  /// No description provided for @invSaveWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar merma · {count, plural, =1{1 pieza} other{{count} piezas}}'**
+  String invSaveWaste(int count);
+
+  /// No description provided for @invCatProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · {done}/{total}'**
+  String invCatProgress(String name, int done, int total);
+
+  /// No description provided for @invNotCounted.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin contar'**
+  String get invNotCounted;
+
+  /// No description provided for @invMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'✓ Cuadra'**
+  String get invMatches;
+
+  /// No description provided for @invMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan {count}'**
+  String invMissing(int count);
+
+  /// No description provided for @invExtra.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobran {count}'**
+  String invExtra(int count);
+
+  /// No description provided for @invExpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperado {count}'**
+  String invExpected(int count);
+
+  /// No description provided for @invCounted.
+  ///
+  /// In es, this message translates to:
+  /// **'Contado'**
+  String get invCounted;
+
+  /// No description provided for @invReviewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto contado} other{{count} productos contados}} · {diffs, plural, =0{sin diferencias} =1{1 diferencia} other{{diffs} diferencias}}'**
+  String invReviewTitle(int count, int diffs);
+
+  /// No description provided for @invAllMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo cuadra con lo esperado.'**
+  String get invAllMatch;
+
+  /// No description provided for @invDiffLine.
+  ///
+  /// In es, this message translates to:
+  /// **'esperado {expected} · contado {counted}'**
+  String invDiffLine(int expected, int counted);
+
+  /// No description provided for @invReviewHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Al confirmar, el inventario queda como lo contaste y cada diferencia queda en auditoría.'**
+  String get invReviewHint;
+
+  /// No description provided for @invCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · esperado {count}'**
+  String invCurrent(String name, int count);
+
+  /// No description provided for @invTakeExpected.
+  ///
+  /// In es, this message translates to:
+  /// **'= {count}'**
+  String invTakeExpected(int count);
+
+  /// No description provided for @invNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get invNext;
+
+  /// No description provided for @invAllCats.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get invAllCats;
+
+  /// No description provided for @invBlind.
+  ///
+  /// In es, this message translates to:
+  /// **'Conteo a ciegas'**
+  String get invBlind;
+
+  /// No description provided for @invCountedOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} contados'**
+  String invCountedOf(int done, int total);
+
+  /// No description provided for @invBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get invBack;
+
+  /// No description provided for @invConfirmCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar conteo'**
+  String get invConfirmCount;
+
+  /// No description provided for @invReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar diferencias'**
+  String get invReview;
+
+  /// No description provided for @invAllBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal: todas'**
+  String get invAllBranches;
+
+  /// No description provided for @invPeriodToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get invPeriodToday;
+
+  /// No description provided for @invPeriodWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 7 días'**
+  String get invPeriodWeek;
+
+  /// No description provided for @invPeriodMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 30 días'**
+  String get invPeriodMonth;
+
+  /// No description provided for @invTabSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get invTabSummary;
+
+  /// No description provided for @invTabMoves.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos'**
+  String get invTabMoves;
+
+  /// No description provided for @invTabCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Conteos'**
+  String get invTabCounts;
+
+  /// No description provided for @invKpiValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor en vitrina'**
+  String get invKpiValue;
+
+  /// No description provided for @invKpiValueSub.
+  ///
+  /// In es, this message translates to:
+  /// **'a costo, lo que hay ahora'**
+  String get invKpiValueSub;
+
+  /// No description provided for @invKpiValueMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'a costo · {count, plural, =1{1 producto sin costo} other{{count} productos sin costo}}'**
+  String invKpiValueMissing(int count);
+
+  /// No description provided for @invKpiWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma del periodo'**
+  String get invKpiWaste;
+
+  /// No description provided for @invKpiWastePieces.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} piezas'**
+  String invKpiWastePieces(int count);
+
+  /// No description provided for @invKpiWastePct.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} piezas · {pct}% de lo horneado'**
+  String invKpiWastePct(int count, String pct);
+
+  /// No description provided for @invPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} pzas'**
+  String invPieces(int count);
+
+  /// No description provided for @invKpiCheck.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisión nocturna'**
+  String get invKpiCheck;
+
+  /// No description provided for @invCheckOk.
+  ///
+  /// In es, this message translates to:
+  /// **'✓ Correcta'**
+  String get invCheckOk;
+
+  /// No description provided for @invByReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma por motivo'**
+  String get invByReason;
+
+  /// No description provided for @invByReasonHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas en el periodo'**
+  String get invByReasonHint;
+
+  /// No description provided for @invTopWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Más merma: {list}'**
+  String invTopWaste(String list);
+
+  /// No description provided for @invTransferFlagged.
+  ///
+  /// In es, this message translates to:
+  /// **'No coincide'**
+  String get invTransferFlagged;
+
+  /// No description provided for @invTransferOnTheWay.
+  ///
+  /// In es, this message translates to:
+  /// **'En camino'**
+  String get invTransferOnTheWay;
+
+  /// No description provided for @invTransferDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibida'**
+  String get invTransferDone;
+
+  /// No description provided for @invLatestMoves.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos movimientos'**
+  String get invLatestMoves;
+
+  /// No description provided for @invLevelsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Existencias por producto'**
+  String get invLevelsTitle;
+
+  /// No description provided for @invOnlyDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con merma'**
+  String get invOnlyDue;
+
+  /// No description provided for @invValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor'**
+  String get invValue;
+
+  /// No description provided for @invLevelsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un producto para ver todos sus movimientos.'**
+  String get invLevelsHint;
+
+  /// No description provided for @invCountsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes por conteo: cada diferencia que se confirmó al contar.'**
+  String get invCountsHint;
 }
 
 class _AppLocalizationsDelegate

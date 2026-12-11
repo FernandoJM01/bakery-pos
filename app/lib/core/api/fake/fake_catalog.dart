@@ -668,7 +668,53 @@ class FakeCatalog {
       case ('GET', ['stock', 'checks', 'latest']):
         return _ok(stockCheck);
       case ('GET', ['stock', 'events']):
-        return _ok({'items': stockEvents, 'nextCursor': null});
+        return _ok({
+          'items': [
+            for (final e in stockEvents)
+              if ((query['variantId'] == null ||
+                      e['variantId'] == null ||
+                      e['variantId'] == query['variantId'].toString()) &&
+                  (query['kind'] == null ||
+                      e['kind'] == query['kind'].toString()))
+                e,
+          ],
+          'nextCursor': null,
+        });
+      case ('GET', ['stock', 'summary']):
+        final reasons = <String, Map<String, int>>{};
+        var wasted = 0;
+        var cost = 0;
+        for (final w in waste) {
+          final q = w['quantity'] as int;
+          final c = q * ((w['costCents'] as int?) ?? 0);
+          wasted += q;
+          cost += c;
+          final r = reasons[w['reason'] as String] ??= {
+            'units': 0,
+            'costCents': 0,
+          };
+          r['units'] = r['units']! + q;
+          r['costCents'] = r['costCents']! + c;
+        }
+        final now = DateTime.now().toUtc();
+        return _ok({
+          'from': now.subtract(const Duration(days: 7)).toIso8601String(),
+          'to': now.toIso8601String(),
+          'producedUnits': stockEvents
+              .where((e) => e['kind'] == 'PRODUCTION')
+              .fold<int>(0, (a, e) => a + (e['quantity'] as int)),
+          'soldUnits': -stockEvents
+              .where((e) => e['kind'] == 'SALE')
+              .fold<int>(0, (a, e) => a + (e['quantity'] as int)),
+          'wastedUnits': wasted,
+          'wasteCostCents': cost,
+          'wasteByReason': [
+            for (final e in reasons.entries) {'reason': e.key, ...e.value},
+          ],
+          'topWaste': <Object>[],
+          'stockValueCents': 0,
+          'uncostedVariants': 0,
+        });
       case ('GET', ['stock', 'waste']):
         return _ok({
           'items': waste,

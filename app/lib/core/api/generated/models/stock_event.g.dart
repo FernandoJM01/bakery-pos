@@ -15,6 +15,10 @@ StockEvent _$StockEventFromJson(Map<String, dynamic> json) => StockEvent(
   referenceType: json['referenceType'] as String?,
   referenceId: json['referenceId'] as String?,
   staffId: json['staffId'] as String?,
+  variantId: json['variantId'] as String?,
+  productName: json['productName'] as String?,
+  variantName: json['variantName'] as String?,
+  staffName: json['staffName'] as String?,
 );
 
 Map<String, dynamic> _$StockEventToJson(StockEvent instance) =>
@@ -27,6 +31,10 @@ Map<String, dynamic> _$StockEventToJson(StockEvent instance) =>
       'referenceId': ?instance.referenceId,
       'staffId': ?instance.staffId,
       'occurredAt': instance.occurredAt.toIso8601String(),
+      'variantId': ?instance.variantId,
+      'productName': ?instance.productName,
+      'variantName': ?instance.variantName,
+      'staffName': ?instance.staffName,
     };
 
 const _$StockEventKindEnumMap = {

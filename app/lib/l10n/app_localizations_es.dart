@@ -3437,4 +3437,331 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get catalogUnitsInvalid =>
       'Revisa las unidades: cada una lleva nombre, de 2 a 1000 piezas, sin repetir y sin llamarse Pieza';
+
+  @override
+  String get invReasonBurntHint => 'Salió mal del horno';
+
+  @override
+  String get invReasonExpiredHint => 'Pasó su regla';
+
+  @override
+  String get invReasonDamagedHint => 'Se cayó o aplastó';
+
+  @override
+  String get invReasonUnsoldHint => 'Fin del día';
+
+  @override
+  String get invDueHint =>
+      'Ya pasaron los días de su regla. Agrupado por producto.';
+
+  @override
+  String invConfirmAll(int count) {
+    return 'Confirmar todo · $count';
+  }
+
+  @override
+  String invConfirmN(int count) {
+    return 'Confirmar $count';
+  }
+
+  @override
+  String get invNothingDue => 'Nada para merma hoy';
+
+  @override
+  String invDueLine(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0 · hechas el $days';
+  }
+
+  @override
+  String get invDueTapHint =>
+      'Toca un producto para ver cada lote y confirmar solo algunos (si alguno ya se vendió).';
+
+  @override
+  String get invInCase => 'En vitrina';
+
+  @override
+  String invInCaseSub(int fresh, int dayOld) {
+    return '$fresh frescas · $dayOld del día anterior';
+  }
+
+  @override
+  String invDueSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return 'piezas · $_temp0';
+  }
+
+  @override
+  String get invDayOldSub => 'piezas con descuento';
+
+  @override
+  String get invWasteSub => 'Quemado, dañado, caducado…';
+
+  @override
+  String get invCountSub => 'Por categoría, con lo esperado';
+
+  @override
+  String invDueTag(int count) {
+    return '$count para merma';
+  }
+
+  @override
+  String get invDueLotsHint =>
+      'Desmarca los lotes que ya no están (por ejemplo, si se vendieron).';
+
+  @override
+  String get invStepProduct => '1 · ¿Qué producto?';
+
+  @override
+  String get invStepReason => '2 · ¿Por qué?';
+
+  @override
+  String get invStepQty => '3 · ¿Cuántas piezas?';
+
+  @override
+  String invOfOnHand(int count) {
+    return 'piezas de $count';
+  }
+
+  @override
+  String get invAll => 'Todas';
+
+  @override
+  String invTooBig(int count) {
+    return 'Más de $count piezas: pide al gerente que la registre.';
+  }
+
+  @override
+  String invWasteSummary(String name, int count, String reason) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return '$name · $_temp0 · $reason. Sale de las piezas más viejas.';
+  }
+
+  @override
+  String get invOldestFirst => 'Se descuenta de las piezas más viejas primero';
+
+  @override
+  String invBigHint(int count) {
+    return 'Más de $count piezas en una merma: solo el gerente.';
+  }
+
+  @override
+  String invSaveWaste(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return 'Registrar merma · $_temp0';
+  }
+
+  @override
+  String invCatProgress(String name, int done, int total) {
+    return '$name · $done/$total';
+  }
+
+  @override
+  String get invNotCounted => 'Sin contar';
+
+  @override
+  String get invMatches => '✓ Cuadra';
+
+  @override
+  String invMissing(int count) {
+    return 'Faltan $count';
+  }
+
+  @override
+  String invExtra(int count) {
+    return 'Sobran $count';
+  }
+
+  @override
+  String invExpected(int count) {
+    return 'Esperado $count';
+  }
+
+  @override
+  String get invCounted => 'Contado';
+
+  @override
+  String invReviewTitle(int count, int diffs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos contados',
+      one: '1 producto contado',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      diffs,
+      locale: localeName,
+      other: '$diffs diferencias',
+      one: '1 diferencia',
+      zero: 'sin diferencias',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get invAllMatch => 'Todo cuadra con lo esperado.';
+
+  @override
+  String invDiffLine(int expected, int counted) {
+    return 'esperado $expected · contado $counted';
+  }
+
+  @override
+  String get invReviewHint =>
+      'Al confirmar, el inventario queda como lo contaste y cada diferencia queda en auditoría.';
+
+  @override
+  String invCurrent(String name, int count) {
+    return '$name · esperado $count';
+  }
+
+  @override
+  String invTakeExpected(int count) {
+    return '= $count';
+  }
+
+  @override
+  String get invNext => 'Siguiente';
+
+  @override
+  String get invAllCats => 'Todo';
+
+  @override
+  String get invBlind => 'Conteo a ciegas';
+
+  @override
+  String invCountedOf(int done, int total) {
+    return '$done de $total contados';
+  }
+
+  @override
+  String get invBack => 'Volver';
+
+  @override
+  String get invConfirmCount => 'Confirmar conteo';
+
+  @override
+  String get invReview => 'Revisar diferencias';
+
+  @override
+  String get invAllBranches => 'Sucursal: todas';
+
+  @override
+  String get invPeriodToday => 'Hoy';
+
+  @override
+  String get invPeriodWeek => 'Últimos 7 días';
+
+  @override
+  String get invPeriodMonth => 'Últimos 30 días';
+
+  @override
+  String get invTabSummary => 'Resumen';
+
+  @override
+  String get invTabMoves => 'Movimientos';
+
+  @override
+  String get invTabCounts => 'Conteos';
+
+  @override
+  String get invKpiValue => 'Valor en vitrina';
+
+  @override
+  String get invKpiValueSub => 'a costo, lo que hay ahora';
+
+  @override
+  String invKpiValueMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos sin costo',
+      one: '1 producto sin costo',
+    );
+    return 'a costo · $_temp0';
+  }
+
+  @override
+  String get invKpiWaste => 'Merma del periodo';
+
+  @override
+  String invKpiWastePieces(int count) {
+    return '$count piezas';
+  }
+
+  @override
+  String invKpiWastePct(int count, String pct) {
+    return '$count piezas · $pct% de lo horneado';
+  }
+
+  @override
+  String invPieces(int count) {
+    return '$count pzas';
+  }
+
+  @override
+  String get invKpiCheck => 'Revisión nocturna';
+
+  @override
+  String get invCheckOk => '✓ Correcta';
+
+  @override
+  String get invByReason => 'Merma por motivo';
+
+  @override
+  String get invByReasonHint => 'Piezas en el periodo';
+
+  @override
+  String invTopWaste(String list) {
+    return 'Más merma: $list';
+  }
+
+  @override
+  String get invTransferFlagged => 'No coincide';
+
+  @override
+  String get invTransferOnTheWay => 'En camino';
+
+  @override
+  String get invTransferDone => 'Recibida';
+
+  @override
+  String get invLatestMoves => 'Últimos movimientos';
+
+  @override
+  String get invLevelsTitle => 'Existencias por producto';
+
+  @override
+  String get invOnlyDue => 'Solo con merma';
+
+  @override
+  String get invValue => 'Valor';
+
+  @override
+  String get invLevelsHint =>
+      'Toca un producto para ver todos sus movimientos.';
+
+  @override
+  String get invCountsHint =>
+      'Ajustes por conteo: cada diferencia que se confirmó al contar.';
 }
