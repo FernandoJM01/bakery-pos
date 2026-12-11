@@ -28,6 +28,8 @@ class _SalesApiClient implements SalesApiClient {
     String? branchId,
     String? deviceId,
     String? folio,
+    String? q,
+    SaleStatusGroup? statusGroup,
     String? cursor,
   }) async {
     final _extra = <String, dynamic>{};
@@ -38,6 +40,8 @@ class _SalesApiClient implements SalesApiClient {
       r'branchId': branchId,
       r'deviceId': deviceId,
       r'folio': folio,
+      r'q': q,
+      r'statusGroup': statusGroup,
       r'cursor': cursor,
     };
     queryParameters.removeWhere((k, v) => v == null);
@@ -62,6 +66,53 @@ class _SalesApiClient implements SalesApiClient {
       rethrow;
     }
     return _value;
+  }
+
+  @override
+  Stream<String> exportSales({
+    required Format format,
+    DateTime? from,
+    DateTime? to,
+    String? branchId,
+    String? deviceId,
+    String? folio,
+    String? q,
+    SaleStatusGroup? statusGroup,
+  }) async* {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'format': format,
+      r'from': from?.toIso8601String(),
+      r'to': to?.toIso8601String(),
+      r'branchId': branchId,
+      r'deviceId': deviceId,
+      r'folio': folio,
+      r'q': q,
+      r'statusGroup': statusGroup,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<String>(
+      Options(
+            method: 'GET',
+            headers: _headers,
+            extra: _extra,
+            responseType: ResponseType.stream,
+          )
+          .compose(
+            _dio.options,
+            '/v1/sales/export',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = _dio.fetch<ResponseBody>(_options);
+    final _value = _result.asStream().asyncExpand(
+      (response) => utf8.decoder.bind(response.data!.stream),
+    );
+    yield* _value;
   }
 
   @override

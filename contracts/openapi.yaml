@@ -2129,6 +2129,14 @@ paths:
           in: query
           description: Exact folio, for example `SUC1-02-000153`
           schema: { type: string, maxLength: 30 }
+        - name: q
+          in: query
+          description: Part of a folio or of a product name sold, ignoring case
+          schema: { type: string, minLength: 2, maxLength: 60 }
+        - name: statusGroup
+          in: query
+          description: Only completed sales, those with a refund (partial or whole), or cancelled ones
+          schema: { $ref: '#/components/schemas/SaleStatusGroup' }
         - name: cursor
           in: query
           schema: { type: string }
@@ -2145,6 +2153,57 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/sales/export:
+    get:
+      tags: [sales]
+      operationId: exportSales
+      summary: The sales the list's filters match, as CSV or Excel
+      description: |
+        One row per sale, newest first, with the date on the branch's clock and pesos with two
+        decimals; at most 20,000 rows. Same branch rules as `listSales`.
+      x-permission: reports.branch
+      parameters:
+        - name: from
+          in: query
+          description: Sales that occurred at or after this time
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Sales that occurred before this time
+          schema: { type: string, format: date-time }
+        - name: branchId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: deviceId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: folio
+          in: query
+          description: Exact folio, for example `SUC1-02-000153`
+          schema: { type: string, maxLength: 30 }
+        - name: q
+          in: query
+          description: Part of a folio or of a product name sold, ignoring case
+          schema: { type: string, minLength: 2, maxLength: 60 }
+        - name: statusGroup
+          in: query
+          description: Only completed sales, those with a refund (partial or whole), or cancelled ones
+          schema: { $ref: '#/components/schemas/SaleStatusGroup' }
+        - name: format
+          in: query
+          required: true
+          schema: { type: string, enum: [csv, xlsx] }
+      responses:
+        '200':
+          description: The file
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /v1/sales/lookup:
     get:
       tags: [sales]
@@ -4281,7 +4340,7 @@ components:
           items: { $ref: '#/components/schemas/RefundLine' }
     SaleSummary:
       type: object
-      required: [id, folio, branchId, deviceId, cashierStaffId, cashierName, occurredAt, status, lineCount, grossCents, discountCents, totalCents, refundedCents]
+      required: [id, folio, branchId, deviceId, cashierStaffId, cashierName, occurredAt, status, lineCount, grossCents, discountCents, totalCents, refundedCents, itemsPreview, paymentMethods]
       properties:
         id: { type: string, format: uuid }
         folio: { $ref: '#/components/schemas/Folio' }
@@ -4296,6 +4355,14 @@ components:
         discountCents: { $ref: '#/components/schemas/AnyCents' }
         totalCents: { $ref: '#/components/schemas/AnyCents' }
         refundedCents: { $ref: '#/components/schemas/AnyCents' }
+        itemsPreview:
+          type: array
+          description: The first three lines, to show what was sold without opening the sale
+          maxItems: 3
+          items: { $ref: '#/components/schemas/SaleItemPreview' }
+        paymentMethods:
+          type: array
+          items: { $ref: '#/components/schemas/PaymentMethod' }
     Sale:
       allOf:
         - { $ref: '#/components/schemas/SaleSummary' }
@@ -4332,3 +4399,26 @@ components:
           type: array
           items: { $ref: '#/components/schemas/SaleSummary' }
         nextCursor: { type: [string, 'null'] }
+        counts:
+          description: On the first page only; every other filter applies, statusGroup does not
+          oneOf:
+            - { $ref: '#/components/schemas/SaleCounts' }
+            - { type: 'null' }
+    SaleStatusGroup:
+      type: string
+      enum: [completed, refunded, voided]
+    SaleCounts:
+      type: object
+      required: [all, completed, refunded, voided]
+      properties:
+        all: { type: integer }
+        completed: { type: integer }
+        refunded: { type: integer, description: Partly or wholly refunded }
+        voided: { type: integer }
+    SaleItemPreview:
+      type: object
+      required: [productName, variantName, quantity]
+      properties:
+        productName: { type: string }
+        variantName: { type: string }
+        quantity: { type: integer }

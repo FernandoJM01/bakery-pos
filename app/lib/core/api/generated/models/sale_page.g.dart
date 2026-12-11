@@ -11,9 +11,13 @@ SalePage _$SalePageFromJson(Map<String, dynamic> json) => SalePage(
       .map((e) => SaleSummary.fromJson(e as Map<String, dynamic>))
       .toList(),
   nextCursor: json['nextCursor'] as String?,
+  counts: json['counts'] == null
+      ? null
+      : SaleCounts.fromJson(json['counts'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$SalePageToJson(SalePage instance) => <String, dynamic>{
   'items': instance.items,
   'nextCursor': ?instance.nextCursor,
+  'counts': ?instance.counts,
 };
