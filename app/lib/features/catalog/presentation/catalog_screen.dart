@@ -1,4 +1,5 @@
 import 'package:bakery_pos/core/api/api_client_provider.dart';
+import 'package:bakery_pos/core/api/catalog_writes.dart';
 import 'package:bakery_pos/core/api/generated/models/category.dart';
 import 'package:bakery_pos/core/api/generated/models/category_create.dart';
 import 'package:bakery_pos/core/api/generated/models/category_update.dart';
@@ -11,6 +12,7 @@ import 'package:bakery_pos/core/money/money.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_views.dart';
 import 'package:bakery_pos/features/catalog/data/catalog_admin_service.dart';
 import 'package:bakery_pos/features/catalog/presentation/product_form.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
@@ -30,6 +32,8 @@ class CatalogScreen extends StatelessWidget {
         appBar: AppBar(
           title: Text(l10n.catalogTitle),
           bottom: TabBar(
+            // The theme aligns tabs to the start, which needs a scrollable bar.
+            isScrollable: true,
             tabs: [
               Tab(
                 key: const Key('tab-products'),
@@ -98,6 +102,7 @@ class _ProductsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final filter = ref.watch(productFilterProvider);
+    final view = ref.watch(adminViewProvider('catalog'));
     final categories = ref.watch(adminCategoriesProvider).value ?? const [];
     final products = ref.watch(adminProductsProvider);
     final names = {for (final c in categories) c.id: c.name};
@@ -153,6 +158,7 @@ class _ProductsTab extends ConsumerWidget {
                 label: Text(l10n.catalogNewProduct),
                 onPressed: () => _openForm(context, ref, null),
               ),
+              const AdminViewToggle(section: 'catalog'),
             ],
           ),
           const SizedBox(height: AppDimensions.paddingMedium),
@@ -163,47 +169,225 @@ class _ProductsTab extends ConsumerWidget {
                 context,
                 () => ref.invalidate(adminProductsProvider),
               ),
-              data: (list) => list.isEmpty
-                  ? Center(child: Text(l10n.catalogNoProducts))
-                  : ListView.separated(
-                      key: const Key('products-list'),
+              data: (list) {
+                if (list.isEmpty) {
+                  return Center(child: Text(l10n.catalogNoProducts));
+                }
+                final baseUrl = ref.watch(serverBaseUrlProvider);
+                String? urlOf(Product p) =>
+                    p.photoId == null ? null : photoUrl(baseUrl, p.photoId!);
+                if (view == AdminView.cards) {
+                  return SingleChildScrollView(
+                    key: const Key('products-list'),
+                    child: AdminCardGrid(
                       itemCount: list.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, i) {
-                        final p = list[i];
-                        final prices = p.variants.map((v) => v.priceCents);
-                        final low = prices.isEmpty
-                            ? 0
-                            : prices.reduce((a, b) => a < b ? a : b);
-                        final high = prices.isEmpty
-                            ? 0
-                            : prices.reduce((a, b) => a > b ? a : b);
-                        return ListTile(
-                          key: Key('product-row-${p.id}'),
-                          title: Text(p.name),
-                          subtitle: Text(
-                            l10n.catalogProductSubtitle(
-                              names[p.categoryId] ?? '',
-                              l10n.catalogVariantCount(p.variants.length),
-                            ),
-                          ),
-                          trailing: Wrap(
-                            spacing: AppDimensions.paddingSmall,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              if (!p.isActive)
-                                AdminStatusChip(label: l10n.catalogInactive),
-                              Text(
-                                low == high
-                                    ? formatCents(low)
-                                    : '${formatCents(low)} – ${formatCents(high)}',
-                              ),
-                            ],
-                          ),
-                          onTap: () => _openForm(context, ref, p),
-                        );
-                      },
+                      minCardWidth: 210,
+                      cardHeight: 268,
+                      itemBuilder: (context, i) => _ProductCard(
+                        product: list[i],
+                        category: names[list[i].categoryId] ?? '',
+                        photoUrl: urlOf(list[i]),
+                        onTap: () => _openForm(context, ref, list[i]),
+                      ),
                     ),
+                  );
+                }
+                return SingleChildScrollView(
+                  key: const Key('products-list'),
+                  child: AdminTableFrame(
+                    child: AdminTableScroll(
+                      child: DataTable(
+                        key: const Key('products-table'),
+                        showCheckboxColumn: false,
+                        dataRowMinHeight: 64,
+                        dataRowMaxHeight: 64,
+                        columns: [
+                          DataColumn(label: Text(l10n.catalogColProduct)),
+                          DataColumn(label: Text(l10n.catalogColCategory)),
+                          DataColumn(label: Text(l10n.catalogColVariants)),
+                          DataColumn(
+                            label: Text(l10n.catalogColPrice),
+                            numeric: true,
+                          ),
+                          DataColumn(label: Text(l10n.branchesStatus)),
+                        ],
+                        rows: [
+                          for (final p in list)
+                            DataRow(
+                              onSelectChanged: (_) =>
+                                  _openForm(context, ref, p),
+                              cells: [
+                                DataCell(
+                                  Row(
+                                    key: Key('product-row-${p.id}'),
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 44,
+                                        height: 44,
+                                        child: AdminPhoto(
+                                          url: urlOf(p),
+                                          initials: adminInitials(p.name),
+                                          greyed: !p.isActive,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        p.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                DataCell(Text(names[p.categoryId] ?? '')),
+                                DataCell(
+                                  Text(
+                                    l10n.catalogVariantCount(p.variants.length),
+                                  ),
+                                ),
+                                DataCell(
+                                  Text(
+                                    productPriceLabel(p),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                DataCell(
+                                  AdminStatusChip(
+                                    label: p.isActive
+                                        ? l10n.catalogActive
+                                        : l10n.catalogInactive,
+                                    tone: p.isActive
+                                        ? BoTone.success
+                                        : BoTone.neutral,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "$12.00", or "$45.00 – $65.00" when the variants differ.
+String productPriceLabel(Product p) {
+  final prices = p.variants.map((v) => v.priceCents);
+  if (prices.isEmpty) return formatCents(0);
+  final low = prices.reduce((a, b) => a < b ? a : b);
+  final high = prices.reduce((a, b) => a > b ? a : b);
+  return low == high
+      ? formatCents(low)
+      : '${formatCents(low)} – ${formatCents(high)}';
+}
+
+/// A product as a card: the photo always fills the same box, so every card
+/// is the same size whatever the picture.
+class _ProductCard extends StatelessWidget {
+  const _ProductCard({
+    required this.product,
+    required this.category,
+    required this.photoUrl,
+    required this.onTap,
+  });
+
+  final Product product;
+  final String category;
+  final String? photoUrl;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = product;
+    return AdminCard(
+      key: Key('product-row-${p.id}'),
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AdminPhoto(
+                  url: photoUrl,
+                  initials: adminInitials(p.name),
+                  radius: 0,
+                  greyed: !p.isActive,
+                ),
+                if (!p.isActive)
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    child: AdminStatusChip(label: l10n.catalogInactive),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  category,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: BoColors.muted,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  p.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: BoColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        productPriceLabel(p),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: BoColors.accentInk,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      l10n.catalogVariantCount(p.variants.length),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: BoColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],

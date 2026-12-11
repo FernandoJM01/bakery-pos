@@ -5081,6 +5081,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Administración'**
   String get navGroupAdmin;
+
+  /// No description provided for @adminViewCards.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas'**
+  String get adminViewCards;
+
+  /// No description provided for @adminViewTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Tabla'**
+  String get adminViewTable;
+
+  /// No description provided for @catalogColProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get catalogColProduct;
+
+  /// No description provided for @catalogColCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get catalogColCategory;
+
+  /// No description provided for @catalogColVariants.
+  ///
+  /// In es, this message translates to:
+  /// **'Variantes'**
+  String get catalogColVariants;
+
+  /// No description provided for @catalogColPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get catalogColPrice;
+
+  /// No description provided for @staffOnTill.
+  ///
+  /// In es, this message translates to:
+  /// **'En caja: {name}'**
+  String staffOnTill(String name);
+
+  /// No description provided for @adminEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get adminEdit;
 }
 
 class _AppLocalizationsDelegate
