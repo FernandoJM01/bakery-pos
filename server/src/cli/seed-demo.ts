@@ -5,6 +5,7 @@
  *
  *   node dist/cli/seed-demo.js --confirm [--photos <folder>] [--days 28]
  *   node dist/cli/seed-demo.js --photos-only <folder>
+ *   node dist/cli/seed-demo.js --refresh-catalog [--photos <folder>]
  *
  * Till records go through the same sync code a real till uses, through a
  * demo till that is revoked when the run ends. It refuses to run when the
@@ -12,6 +13,8 @@
  * Photos are optional: files named after each product's `photo` key
  * (concha-vainilla.jpg, bolillo.png, ...) in the folder given;
  * `--photos-only` adds them later to example products that have none.
+ * `--refresh-catalog` updates an older example catalog in place (conchas as
+ * one product with flavors, drinks hidden, newer products added).
  */
 import { NestFactory } from '@nestjs/core';
 import {
@@ -46,9 +49,11 @@ const IEPS8 = '019a1e00-0000-7000-8000-000000000003';
 /** Mexico City has kept UTC-6 all year since 2022. */
 const UTC_OFFSET_HOURS = 6;
 
-type Kind = 'dulce' | 'salado' | 'pastel' | 'galleta' | 'temporada' | 'bebida';
+type Kind = 'dulce' | 'salado' | 'pastel' | 'galleta' | 'temporada';
 interface V {
   name: string;
+  /** A flavor or filling's own photo key. */
+  photo?: string;
   price: number;
   cost: number;
   tray?: number;
@@ -60,6 +65,8 @@ interface V {
 interface P {
   name: string;
   kind: Kind;
+  /** What the variants are, when they are flavors or fillings (M10). */
+  optionKind?: 'FLAVOR' | 'FILLING' | 'SIZE' | 'PRESENTATION';
   photo: string;
   description: string;
   variants: V[];
@@ -71,7 +78,6 @@ const CATEGORIES: { kind: Kind; name: string; color: string }[] = [
   { kind: 'pastel', name: 'Pasteles y pays', color: '#BE185D' },
   { kind: 'galleta', name: 'Galletas', color: '#7C3AED' },
   { kind: 'temporada', name: 'Temporada', color: '#15803D' },
-  { kind: 'bebida', name: 'Bebidas', color: '#0F766E' },
 ];
 
 const pz = (
@@ -82,20 +88,110 @@ const pz = (
   tray?: number,
 ): V[] => [{ name: 'Pieza', price, cost, daily, qty, tray }];
 
-const PRODUCTS: P[] = [
+/** Added later to the example catalog; --refresh-catalog adds them too. */
+const EXTRA_PRODUCTS: P[] = [
   {
-    name: 'Concha de vainilla',
+    name: 'Churro relleno',
     kind: 'dulce',
-    photo: 'concha-vainilla',
-    description: 'Pan suave con costra de azúcar de vainilla.',
-    variants: pz(1500, 450, 70, [1, 6], 20),
+    optionKind: 'FILLING',
+    photo: 'churro',
+    description: 'Churro recién hecho, relleno al momento.',
+    variants: [
+      {
+        name: 'Cajeta',
+        price: 2200,
+        cost: 600,
+        daily: 18,
+        qty: [1, 4],
+        tray: 30,
+      },
+      {
+        name: 'Chocolate',
+        price: 2200,
+        cost: 620,
+        daily: 15,
+        qty: [1, 4],
+        tray: 30,
+      },
+      {
+        name: 'Lechera',
+        price: 2200,
+        cost: 610,
+        daily: 12,
+        qty: [1, 4],
+        tray: 30,
+      },
+    ],
   },
   {
-    name: 'Concha de chocolate',
+    name: 'Beso',
     kind: 'dulce',
-    photo: 'concha-chocolate',
-    description: 'Pan suave con costra de cacao.',
-    variants: pz(1500, 470, 55, [1, 6], 20),
+    photo: 'beso',
+    description: 'Dos mitades unidas con mermelada y cubiertas de coco.',
+    variants: pz(1800, 520, 20, [1, 4], 20),
+  },
+  {
+    name: 'Ojo de buey',
+    kind: 'dulce',
+    photo: 'ojo-de-buey',
+    description: 'Panqué con anillo de hojaldre.',
+    variants: pz(2000, 600, 14, [1, 3], 16),
+  },
+  {
+    name: 'Bisquet',
+    kind: 'salado',
+    photo: 'bisquet',
+    description: 'Con mantequilla; se sirve con mermelada.',
+    variants: pz(1600, 450, 22, [1, 4], 24),
+  },
+  {
+    name: 'Pan de elote',
+    kind: 'pastel',
+    photo: 'pan-elote',
+    description: 'Húmedo, de elote dulce.',
+    variants: [
+      { name: 'Rebanada', price: 3500, cost: 1000, daily: 10, qty: [1, 2] },
+      { name: 'Entero', price: 22000, cost: 6500, daily: 1, qty: [1, 1] },
+    ],
+  },
+];
+
+const PRODUCTS: P[] = [
+  {
+    name: 'Concha',
+    kind: 'dulce',
+    optionKind: 'FLAVOR',
+    photo: 'concha-vainilla',
+    description: 'Pan suave con costra de azúcar. Se elige el sabor.',
+    variants: [
+      {
+        name: 'Vainilla',
+        photo: 'concha-vainilla',
+        price: 1500,
+        cost: 450,
+        daily: 70,
+        qty: [1, 6],
+        tray: 20,
+      },
+      {
+        name: 'Chocolate',
+        photo: 'concha-chocolate',
+        price: 1500,
+        cost: 470,
+        daily: 55,
+        qty: [1, 6],
+        tray: 20,
+      },
+      {
+        name: 'Fresa',
+        photo: 'concha-fresa',
+        price: 1500,
+        cost: 460,
+        daily: 25,
+        qty: [1, 4],
+        tray: 20,
+      },
+    ],
   },
   {
     name: 'Cuernito',
@@ -316,52 +412,7 @@ const PRODUCTS: P[] = [
       { name: 'Bolsa de 6', price: 7500, cost: 2000, daily: 6, qty: [1, 2] },
     ],
   },
-  {
-    name: 'Café americano',
-    kind: 'bebida',
-    photo: 'cafe-americano',
-    description: 'Grano de Veracruz, tostado medio.',
-    variants: [
-      { name: 'Chico', price: 2800, cost: 500, daily: 45, qty: [1, 2] },
-      { name: 'Grande', price: 3500, cost: 650, daily: 30, qty: [1, 2] },
-    ],
-  },
-  {
-    name: 'Capuchino',
-    kind: 'bebida',
-    photo: 'capuchino',
-    description: 'Doble carga, leche texturizada.',
-    variants: [
-      { name: 'Único', price: 4500, cost: 900, daily: 22, qty: [1, 2] },
-    ],
-  },
-  {
-    name: 'Chocolate caliente',
-    kind: 'bebida',
-    photo: 'chocolate-caliente',
-    description: 'Chocolate de mesa batido en leche.',
-    variants: [
-      { name: 'Único', price: 4000, cost: 800, daily: 20, qty: [1, 2] },
-    ],
-  },
-  {
-    name: 'Champurrado',
-    kind: 'bebida',
-    photo: 'champurrado',
-    description: 'Atole de masa con chocolate y piloncillo.',
-    variants: [
-      { name: 'Único', price: 3500, cost: 600, daily: 14, qty: [1, 2] },
-    ],
-  },
-  {
-    name: 'Jugo de naranja',
-    kind: 'bebida',
-    photo: 'jugo-naranja',
-    description: 'Exprimido al momento, 350 ml.',
-    variants: [
-      { name: '350 ml', price: 3800, cost: 1200, daily: 12, qty: [1, 2] },
-    ],
-  },
+  ...EXTRA_PRODUCTS,
 ];
 
 /** Same numbers every run, so two test servers look alike. */
@@ -445,6 +496,251 @@ interface Variant {
   qty: [number, number];
 }
 
+function skuFor(p: P, j: number): string {
+  return `${p.photo.toUpperCase().slice(0, 12)}-${j + 1}`;
+}
+
+/** Bread is counted by the tray it comes out on (M20). */
+function unitsFor(p: P) {
+  const tray = p.variants.find((v) => v.tray)?.tray;
+  return tray ? [{ name: 'Charola', pieces: tray, isDefault: true }] : [];
+}
+
+/**
+ * Brings an example catalog made before flavors up to date, keeping every
+ * sale: the two conchas become one Concha with Vainilla, Chocolate and Fresa;
+ * the drinks are hidden (not deleted) and their standing orders take cookies;
+ * the newer example products are added; bread gets its Charola unit.
+ */
+async function refreshCatalog(photoDir?: string) {
+  const prisma = new PrismaClient();
+  const app = await NestFactory.createApplicationContext(AppModule, {
+    logger: ['error', 'warn'],
+  });
+  const done: string[] = [];
+  try {
+    const owner = await prisma.staff.findFirst({
+      where: { role: Role.OWNER, isActive: true },
+    });
+    if (!owner) throw new Error('No owner yet.');
+    const user = ownerUserFor(owner.id, []);
+    const photos = app.get(PhotosService);
+    const photo = async (key: string) =>
+      photoDir ? uploadPhoto(photos, user, photoDir, key) : null;
+
+    // Concha with flavors.
+    const vainilla = await prisma.product.findFirst({
+      where: { name: 'Concha de vainilla' },
+      include: { variants: true },
+    });
+    if (vainilla) {
+      const chocolate = await prisma.product.findFirst({
+        where: { name: 'Concha de chocolate' },
+        include: { variants: true },
+      });
+      await prisma.$transaction(async (tx) => {
+        await tx.product.update({
+          where: { id: vainilla.id },
+          data: {
+            name: 'Concha',
+            optionKind: 'FLAVOR',
+            description: 'Pan suave con costra de azúcar. Se elige el sabor.',
+          },
+        });
+        const first = vainilla.variants[0];
+        if (first) {
+          await tx.productVariant.update({
+            where: { id: first.id },
+            data: { name: 'Vainilla', photoId: vainilla.photoId, sortOrder: 0 },
+          });
+        }
+        for (const v of chocolate?.variants ?? []) {
+          await tx.productVariant.update({
+            where: { id: v.id },
+            data: {
+              productId: vainilla.id,
+              name: 'Chocolate',
+              photoId: chocolate!.photoId,
+              sortOrder: 1,
+            },
+          });
+        }
+        if (chocolate) {
+          await tx.product.update({
+            where: { id: chocolate.id },
+            data: { isActive: false, name: 'Concha de chocolate (unida)' },
+          });
+        }
+      });
+      const tray = first(vainilla.variants)?.unitsPerTray ?? 20;
+      await prisma.productVariant.create({
+        data: {
+          id: uuidv7(),
+          productId: vainilla.id,
+          name: 'Fresa',
+          photoId: await photo('concha-fresa'),
+          sku: 'CONCHA-FRESA',
+          priceCents: first(vainilla.variants)?.priceCents ?? 1500,
+          costCents: 460,
+          unitsPerTray: tray,
+          sortOrder: 2,
+        },
+      });
+      done.push('Concha: Vainilla, Chocolate y Fresa');
+    }
+
+    // Drinks hidden; their standing orders and pending tickets take cookies.
+    const drinks = await prisma.category.findFirst({
+      where: { name: 'Bebidas', isActive: true },
+    });
+    if (drinks) {
+      const cookie = await prisma.productVariant.findFirst({
+        where: { product: { name: 'Galleta con chispas' } },
+        include: { product: true },
+      });
+      const drinkVariants = await prisma.productVariant.findMany({
+        where: { product: { categoryId: drinks.id } },
+        select: { id: true },
+      });
+      const ids = drinkVariants.map((v) => v.id);
+      if (cookie) {
+        const lines = await prisma.customerOrderLine.findMany({
+          where: { variantId: { in: ids } },
+        });
+        for (const l of lines) {
+          const has = await prisma.customerOrderLine.findUnique({
+            where: {
+              orderId_variantId: { orderId: l.orderId, variantId: cookie.id },
+            },
+          });
+          await prisma.customerOrderLine.delete({
+            where: {
+              orderId_variantId: { orderId: l.orderId, variantId: l.variantId },
+            },
+          });
+          if (has) {
+            await prisma.customerOrderLine.update({
+              where: {
+                orderId_variantId: { orderId: l.orderId, variantId: cookie.id },
+              },
+              data: { quantity: has.quantity + l.quantity },
+            });
+          } else {
+            await prisma.customerOrderLine.create({
+              data: {
+                orderId: l.orderId,
+                variantId: cookie.id,
+                quantity: l.quantity,
+              },
+            });
+          }
+        }
+        await prisma.orderTicketLine.updateMany({
+          where: { variantId: { in: ids }, ticket: { status: 'PENDING' } },
+          data: {
+            variantId: cookie.id,
+            productName: cookie.product.name,
+            variantName: cookie.name,
+            unitPriceCents: cookie.priceCents,
+            ivaRateId: cookie.product.ivaRateId,
+            ivaBp: 0,
+            iepsRateId: cookie.product.iepsRateId,
+            iepsBp: cookie.product.iepsRateId ? 800 : 0,
+          },
+        });
+      }
+      await prisma.product.updateMany({
+        where: { categoryId: drinks.id },
+        data: { isActive: false },
+      });
+      await prisma.category.update({
+        where: { id: drinks.id },
+        data: { isActive: false },
+      });
+      done.push('Bebidas ocultas');
+    }
+
+    // Newer example products.
+    const categories = new Map(
+      (await prisma.category.findMany()).map((c) => [c.name, c.id]),
+    );
+    const last = await prisma.product.aggregate({ _max: { sortOrder: true } });
+    let order = (last._max.sortOrder ?? 0) + 1;
+    for (const p of EXTRA_PRODUCTS) {
+      if (await prisma.product.findFirst({ where: { name: p.name } })) {
+        continue;
+      }
+      const cat = CATEGORIES.find((c) => c.kind === p.kind)!;
+      const categoryId = categories.get(cat.name);
+      if (!categoryId) continue;
+      const fresh = p.kind === 'dulce' || p.kind === 'salado';
+      const productId = uuidv7();
+      await prisma.product.create({
+        data: {
+          id: productId,
+          categoryId,
+          name: p.name,
+          description: p.description,
+          unit: 'PIECE',
+          photoId: await photo(p.photo),
+          ivaRateId: IVA0,
+          sortOrder: order++,
+          optionKind: p.optionKind ?? null,
+          productionUnits: unitsFor(p),
+          dayOldDiscountAfterDays: fresh ? 1 : null,
+          dayOldDiscountBp: fresh ? 3000 : null,
+          dayOldWasteAfterDays: fresh ? 2 : null,
+        },
+      });
+      for (const [j, v] of p.variants.entries()) {
+        await prisma.productVariant.create({
+          data: {
+            id: uuidv7(),
+            productId,
+            name: v.name,
+            sku: skuFor(p, j),
+            priceCents: v.price,
+            costCents: v.cost,
+            unitsPerTray: v.tray ?? null,
+            sortOrder: j,
+          },
+        });
+      }
+      done.push(`Nuevo: ${p.name}`);
+    }
+
+    // Charola for bread that has trays and no units yet.
+    const bare = await prisma.product.findMany({
+      where: { isActive: true },
+      include: { variants: true },
+    });
+    let units = 0;
+    for (const p of bare) {
+      if (Array.isArray(p.productionUnits) && p.productionUnits.length > 0) {
+        continue;
+      }
+      const tray = p.variants.find((v) => v.unitsPerTray)?.unitsPerTray;
+      if (!tray || tray < 2) continue;
+      await prisma.product.update({
+        where: { id: p.id },
+        data: {
+          productionUnits: [{ name: 'Charola', pieces: tray, isDefault: true }],
+        },
+      });
+      units++;
+    }
+    if (units) done.push(`Charola en ${units} productos`);
+    console.log(done.length ? done.join('\n') : 'Nothing to change.');
+  } finally {
+    await app.close();
+    await prisma.$disconnect();
+  }
+}
+
+function first<T>(xs: T[]): T | undefined {
+  return xs[0];
+}
+
 /** Uploads `<key>.jpg|jpeg|png|webp` from the folder, if there is one. */
 async function uploadPhoto(
   photos: PhotosService,
@@ -514,6 +810,9 @@ async function photosOnly(dir: string) {
 async function main() {
   const only = arg('--photos-only');
   if (only) return photosOnly(only);
+  if (process.argv.includes('--refresh-catalog')) {
+    return refreshCatalog(arg('--photos'));
+  }
   if (!process.argv.includes('--confirm')) {
     console.error(
       'Adds example data to this server. Run again with --confirm.',
@@ -582,8 +881,7 @@ async function main() {
         ? await uploadPhoto(photos, ownerUser, photoDir, p.photo)
         : null;
       if (photoId) photoCount++;
-      const ivaRateId =
-        p.kind === 'bebida' && p.photo !== 'jugo-naranja' ? IVA16 : IVA0;
+      const ivaRateId = IVA0;
       const iepsRateId = p.kind === 'galleta' ? IEPS8 : null;
       const fresh = p.kind === 'dulce' || p.kind === 'salado';
       const productId = uuidv7();
@@ -598,6 +896,8 @@ async function main() {
           ivaRateId,
           iepsRateId,
           sortOrder: i,
+          optionKind: p.optionKind ?? null,
+          productionUnits: unitsFor(p),
           // Bread is sold at 30% off the day after, thrown out after two.
           dayOldDiscountAfterDays: fresh ? 1 : null,
           dayOldDiscountBp: fresh ? 3000 : null,
@@ -606,12 +906,17 @@ async function main() {
       });
       for (const [j, v] of p.variants.entries()) {
         const id = uuidv7();
+        const variantPhoto =
+          photoDir && v.photo && v.photo !== p.photo
+            ? await uploadPhoto(photos, ownerUser, photoDir, v.photo)
+            : null;
         await prisma.productVariant.create({
           data: {
             id,
             productId,
             name: v.name,
-            sku: `${p.photo.toUpperCase().slice(0, 12)}-${j + 1}`,
+            photoId: variantPhoto,
+            sku: skuFor(p, j),
             priceCents: v.price,
             costCents: v.cost,
             unitsPerTray: v.tray ?? null,
@@ -623,7 +928,7 @@ async function main() {
           productName: p.name,
           name: v.name,
           price: v.price,
-          ivaBp: ivaRateId === IVA16 ? 1600 : 0,
+          ivaBp: 0,
           ivaRateId,
           iepsBp: iepsRateId ? 800 : 0,
           iepsRateId,
@@ -709,8 +1014,8 @@ async function main() {
         start: localDate(now, -days),
         time: '06:30',
         lines: [
-          [v('Concha de vainilla'), 24],
-          [v('Concha de chocolate'), 24],
+          [v('Concha', 'Vainilla'), 24],
+          [v('Concha', 'Chocolate'), 24],
           [v('Cuernito'), 30],
         ],
         note: 'Desayuno buffet.',
@@ -734,7 +1039,7 @@ async function main() {
         start: localDate(now, -7),
         time: '09:00',
         lines: [
-          [v('Café americano', 'Grande'), 10],
+          [v('Galleta con chispas'), 10],
           [v('Dona glaseada'), 10],
         ],
         note: 'Juntas de lunes, miércoles y viernes.',
@@ -768,7 +1073,7 @@ async function main() {
         time: '10:00',
         lines: [
           [v('Rosca de Reyes', 'Grande (20 a 25)'), 1],
-          [v('Chocolate caliente'), 10],
+          [v('Buñuelos'), 4],
         ],
         note: 'Rosca con 6 muñecos.',
       },
@@ -780,7 +1085,7 @@ async function main() {
         time: '13:00',
         lines: [
           [v('Galleta con chispas'), 60],
-          [v('Jugo de naranja'), 30],
+          [v('Churro relleno', 'Cajeta'), 30],
         ],
         note: 'Festival de invierno.',
       },
