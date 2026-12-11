@@ -4271,4 +4271,70 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saleQtyBackspace => 'Borrar último número';
+
+  @override
+  String receiptRfc(String rfc) {
+    return 'RFC: $rfc';
+  }
+
+  @override
+  String receiptPhone(String phone) {
+    return 'Tel. $phone';
+  }
+
+  @override
+  String receiptLineQty(int quantity, String name) {
+    return '$quantity x $name';
+  }
+
+  @override
+  String receiptUnitPrice(String price) {
+    return '   @ $price c/u';
+  }
+
+  @override
+  String receiptUnitDayOld(String price, String full) {
+    return '   @ $price c/u · Día anterior (antes $full)';
+  }
+
+  @override
+  String receiptItems(int count) {
+    return 'Artículos: $count';
+  }
+
+  @override
+  String get receiptCash => 'Efectivo';
+
+  @override
+  String get receiptThanks => '¡Gracias por su compra!';
+
+  @override
+  String get receiptPrinting => 'Imprimiendo ticket…';
+
+  @override
+  String get receiptPrinted => 'Ticket impreso';
+
+  @override
+  String get receiptNoPrinter => 'Sin impresora configurada';
+
+  @override
+  String receiptTotalLabel(String total) {
+    return 'Total $total';
+  }
+
+  @override
+  String get receiptChangeToGive => 'Cambio a entregar';
+
+  @override
+  String receiptCashReceived(String amount) {
+    return 'Recibido en efectivo: $amount';
+  }
+
+  @override
+  String receiptNewSaleIn(int seconds) {
+    return 'Nueva venta ($seconds s)';
+  }
+
+  @override
+  String get receiptStay => 'Quedarme en esta pantalla';
 }

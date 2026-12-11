@@ -7295,6 +7295,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Borrar último número'**
   String get saleQtyBackspace;
+
+  /// No description provided for @receiptRfc.
+  ///
+  /// In es, this message translates to:
+  /// **'RFC: {rfc}'**
+  String receiptRfc(String rfc);
+
+  /// No description provided for @receiptPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tel. {phone}'**
+  String receiptPhone(String phone);
+
+  /// No description provided for @receiptLineQty.
+  ///
+  /// In es, this message translates to:
+  /// **'{quantity} x {name}'**
+  String receiptLineQty(int quantity, String name);
+
+  /// No description provided for @receiptUnitPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'   @ {price} c/u'**
+  String receiptUnitPrice(String price);
+
+  /// No description provided for @receiptUnitDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'   @ {price} c/u · Día anterior (antes {full})'**
+  String receiptUnitDayOld(String price, String full);
+
+  /// No description provided for @receiptItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículos: {count}'**
+  String receiptItems(int count);
+
+  /// No description provided for @receiptCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get receiptCash;
+
+  /// No description provided for @receiptThanks.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Gracias por su compra!'**
+  String get receiptThanks;
+
+  /// No description provided for @receiptPrinting.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimiendo ticket…'**
+  String get receiptPrinting;
+
+  /// No description provided for @receiptPrinted.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket impreso'**
+  String get receiptPrinted;
+
+  /// No description provided for @receiptNoPrinter.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin impresora configurada'**
+  String get receiptNoPrinter;
+
+  /// No description provided for @receiptTotalLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Total {total}'**
+  String receiptTotalLabel(String total);
+
+  /// No description provided for @receiptChangeToGive.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio a entregar'**
+  String get receiptChangeToGive;
+
+  /// No description provided for @receiptCashReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibido en efectivo: {amount}'**
+  String receiptCashReceived(String amount);
+
+  /// No description provided for @receiptNewSaleIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva venta ({seconds} s)'**
+  String receiptNewSaleIn(int seconds);
+
+  /// No description provided for @receiptStay.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedarme en esta pantalla'**
+  String get receiptStay;
 }
 
 class _AppLocalizationsDelegate

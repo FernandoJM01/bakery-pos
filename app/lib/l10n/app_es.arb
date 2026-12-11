@@ -3076,5 +3076,90 @@
       }
     }
   },
-  "saleQtyBackspace": "Borrar último número"
+  "saleQtyBackspace": "Borrar último número",
+  "receiptRfc": "RFC: {rfc}",
+  "@receiptRfc": {
+    "placeholders": {
+      "rfc": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPhone": "Tel. {phone}",
+  "@receiptPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptLineQty": "{quantity} x {name}",
+  "@receiptLineQty": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptUnitPrice": "   @ {price} c/u",
+  "@receiptUnitPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptUnitDayOld": "   @ {price} c/u · Día anterior (antes {full})",
+  "@receiptUnitDayOld": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "full": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptItems": "Artículos: {count}",
+  "@receiptItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptCash": "Efectivo",
+  "receiptThanks": "¡Gracias por su compra!",
+  "receiptPrinting": "Imprimiendo ticket…",
+  "receiptPrinted": "Ticket impreso",
+  "receiptNoPrinter": "Sin impresora configurada",
+  "receiptTotalLabel": "Total {total}",
+  "@receiptTotalLabel": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptChangeToGive": "Cambio a entregar",
+  "receiptCashReceived": "Recibido en efectivo: {amount}",
+  "@receiptCashReceived": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNewSaleIn": "Nueva venta ({seconds} s)",
+  "@receiptNewSaleIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptStay": "Quedarme en esta pantalla"
 }

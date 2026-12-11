@@ -68,6 +68,7 @@ class OrdersScreen extends ConsumerWidget {
       l10n,
       receipt,
       ref.read(enrolledBranchNameProvider).value,
+      business: ref.read(businessInfoProvider),
     );
     if (!context.mounted) return;
     await showDialog<void>(
