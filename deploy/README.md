@@ -44,7 +44,7 @@ venta y daños en el disco.
   semanas de ventas, cortes, clientes, pedidos y horno):
   `docker compose exec server node dist/cli/seed-demo.js --confirm`.
   Para fotos, copia una carpeta con `concha-vainilla.jpg`, `bolillo.jpg`,
-  etc. al contenedor y agrega `--photos /ruta`. Se niega si ya hay ventas o
+  etc. al contenedor y agrega `--photos /ruta` (o después, `--photos-only /ruta`). Se niega si ya hay ventas o
   productos, así que nunca se mezcla con datos reales.
 - Apagar: `docker compose down` (los datos se conservan).
 - Actualizar: `git pull`, luego `./build-backoffice.sh` y
@@ -113,7 +113,7 @@ damage.
   customers, orders and oven tickets):
   `docker compose exec server node dist/cli/seed-demo.js --confirm`.
   For photos, copy a folder with `concha-vainilla.jpg`, `bolillo.jpg`, etc.
-  into the container and add `--photos /path`. It refuses when there are
+  into the container and add `--photos /path` (or later, `--photos-only /path`). It refuses when there are
   already sales or products, so it never mixes with real data.
 - Stop: `docker compose down` (data is kept).
 - Update: `git pull`, then `./build-backoffice.sh` and

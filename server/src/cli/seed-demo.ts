@@ -4,12 +4,14 @@
  * Z reports, production and waste, customers, orders and oven tickets.
  *
  *   node dist/cli/seed-demo.js --confirm [--photos <folder>] [--days 28]
+ *   node dist/cli/seed-demo.js --photos-only <folder>
  *
  * Till records go through the same sync code a real till uses, through a
  * demo till that is revoked when the run ends. It refuses to run when the
  * database already has sales or products, so it never mixes with real data.
  * Photos are optional: files named after each product's `photo` key
- * (concha.jpg, bolillo.png, ...) in the folder given.
+ * (concha-vainilla.jpg, bolillo.png, ...) in the folder given;
+ * `--photos-only` adds them later to example products that have none.
  */
 import { NestFactory } from '@nestjs/core';
 import {
@@ -443,7 +445,75 @@ interface Variant {
   qty: [number, number];
 }
 
+/** Uploads `<key>.jpg|jpeg|png|webp` from the folder, if there is one. */
+async function uploadPhoto(
+  photos: PhotosService,
+  user: AuthenticatedUser,
+  dir: string,
+  key: string,
+): Promise<string | null> {
+  const file = ['jpg', 'jpeg', 'png', 'webp']
+    .map((ext) => join(dir, `${key}.${ext}`))
+    .find((f) => existsSync(f));
+  if (!file) return null;
+  const buffer = readFileSync(file);
+  const up = await photos.upload(user, {
+    buffer,
+    size: buffer.length,
+    originalname: file,
+    mimetype: 'application/octet-stream',
+  } as Express.Multer.File);
+  return up.id;
+}
+
+function ownerUserFor(ownerId: string, branchIds: string[]): AuthenticatedUser {
+  return {
+    staffId: ownerId,
+    sessionId: uuidv7(),
+    deviceId: null,
+    role: Role.OWNER,
+    branchIds,
+    permissions: [...PERMISSION_KEYS],
+  };
+}
+
+/** Adds photos to example products that still have none. */
+async function photosOnly(dir: string) {
+  const prisma = new PrismaClient();
+  const app = await NestFactory.createApplicationContext(AppModule, {
+    logger: ['error', 'warn'],
+  });
+  try {
+    const owner = await prisma.staff.findFirst({
+      where: { role: Role.OWNER, isActive: true },
+    });
+    if (!owner) throw new Error('No owner yet.');
+    const user = ownerUserFor(owner.id, []);
+    const photos = app.get(PhotosService);
+    let added = 0;
+    for (const p of PRODUCTS) {
+      const product = await prisma.product.findFirst({
+        where: { name: p.name, photoId: null },
+      });
+      if (!product) continue;
+      const photoId = await uploadPhoto(photos, user, dir, p.photo);
+      if (!photoId) continue;
+      await prisma.product.update({
+        where: { id: product.id },
+        data: { photoId },
+      });
+      added++;
+    }
+    console.log(`Photos added: ${added}.`);
+  } finally {
+    await app.close();
+    await prisma.$disconnect();
+  }
+}
+
 async function main() {
+  const only = arg('--photos-only');
+  if (only) return photosOnly(only);
   if (!process.argv.includes('--confirm')) {
     console.error(
       'Adds example data to this server. Run again with --confirm.',
@@ -482,14 +552,10 @@ async function main() {
       where: { role: Role.OWNER, isActive: true },
     });
     if (!owner) throw new Error('No owner yet.');
-    const ownerUser: AuthenticatedUser = {
-      staffId: owner.id,
-      sessionId: uuidv7(),
-      deviceId: null,
-      role: Role.OWNER,
-      branchIds: branches.map((b) => b.id),
-      permissions: [...PERMISSION_KEYS],
-    };
+    const ownerUser = ownerUserFor(
+      owner.id,
+      branches.map((b) => b.id),
+    );
     const inBranch = (branchId: string, role: Role) =>
       prisma.staff.findFirst({
         where: {
@@ -512,23 +578,10 @@ async function main() {
     let photoCount = 0;
     const variants: Variant[] = [];
     for (const [i, p] of PRODUCTS.entries()) {
-      let photoId: string | null = null;
-      if (photoDir) {
-        const file = ['jpg', 'jpeg', 'png', 'webp']
-          .map((ext) => join(photoDir, `${p.photo}.${ext}`))
-          .find((f) => existsSync(f));
-        if (file) {
-          const buffer = readFileSync(file);
-          const up = await photos.upload(ownerUser, {
-            buffer,
-            size: buffer.length,
-            originalname: file,
-            mimetype: 'application/octet-stream',
-          } as Express.Multer.File);
-          photoId = up.id;
-          photoCount++;
-        }
-      }
+      const photoId = photoDir
+        ? await uploadPhoto(photos, ownerUser, photoDir, p.photo)
+        : null;
+      if (photoId) photoCount++;
       const ivaRateId =
         p.kind === 'bebida' && p.photo !== 'jugo-naranja' ? IVA16 : IVA0;
       const iepsRateId = p.kind === 'galleta' ? IEPS8 : null;
