@@ -123,7 +123,7 @@ Future<void> _pump(WidgetTester tester) async {
 /// Scrolls only inside a dialog: ensureVisible on a tab page would also move
 /// the TabBarView to another page.
 Future<void> _reveal(WidgetTester tester, Finder f) async {
-  final inDialog = find.ancestor(of: f, matching: find.byType(AlertDialog));
+  final inDialog = find.ancestor(of: f, matching: find.byType(Dialog));
   if (inDialog.evaluate().isNotEmpty) {
     await tester.ensureVisible(f);
     await tester.pumpAndSettle();
@@ -144,6 +144,12 @@ Future<void> _type(WidgetTester tester, String key, String text) async {
 }
 
 Future<void> _choose(WidgetTester tester, String key, String option) async {
+  // IVA and IEPS are rows of buttons: tap the option inside the row.
+  final inside = find.descendant(
+    of: find.byKey(Key(key)),
+    matching: find.text(option),
+  );
+  if (inside.evaluate().isNotEmpty) return _tap(tester, inside);
   await _tap(tester, find.byKey(Key(key)));
   await _tap(tester, find.text(option).last);
 }
@@ -167,7 +173,8 @@ void main() {
       await _tap(tester, find.byKey(const Key('create-product-button')));
       await _fillBasics(tester);
       await _tap(tester, find.byKey(const Key('photo-choose-button')));
-      expect(find.byType(Image), findsOneWidget);
+      // The header, the photo card and the till preview all show it.
+      expect(find.byType(Image), findsNWidgets(3));
 
       for (final (i, name, price) in [
         (0, 'Chica', '9'),
@@ -255,6 +262,65 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'redesigned form: margin, cost on a new row, day-old preview, IVA required',
+    (tester) async {
+      await _pump(tester);
+      await _tap(tester, find.byKey(const Key('create-product-button')));
+      expect(find.byKey(const Key('product-unsaved')), findsNothing);
+
+      await _type(tester, 'product-name-field', 'Concha');
+      await _choose(tester, 'product-category-field', 'Pan dulce');
+      await _type(tester, 'variant-name-0', 'Pieza');
+      await _type(tester, 'variant-price-0', '15');
+      await _type(tester, 'variant-cost-0', '4.50');
+      await tester.pump();
+      expect(find.byKey(const Key('product-unsaved')), findsOneWidget);
+      // IVA 0% is not chosen yet: the base is the whole price, 70% margin.
+      expect(find.text('70%'), findsOneWidget);
+      expect(find.text('Concha'), findsWidgets); // header and till preview
+
+      // Without IVA the save stops and says so under the buttons.
+      await _tap(tester, find.byKey(const Key('product-save-button')));
+      expect(find.text('Obligatorio'), findsOneWidget);
+      expect(fake.catalog.products, isEmpty);
+
+      await _choose(tester, 'product-iva-field', 'IVA 16%');
+      await _type(tester, 'dayold-days', '1');
+      await _type(tester, 'dayold-percent', '30');
+      await _type(tester, 'dayold-waste', '2');
+      await tester.pump();
+      expect(find.byKey(const Key('dayold-preview')), findsOneWidget);
+      expect(find.text(r'$10.50'), findsOneWidget);
+      expect(find.text('Merma'), findsOneWidget);
+
+      await _tap(tester, find.byKey(const Key('product-save-button')));
+      expect(find.text('Producto guardado'), findsOneWidget);
+      final v = fake.catalog.variants.single;
+      expect(v['costCents'], 450);
+    },
+  );
+
+  testWidgets('existing rows keep their details closed until opened', (
+    tester,
+  ) async {
+    _call('POST', 'products', {
+      'categoryId': fake.catalog.categories.single['id'],
+      'name': 'Oreja',
+      'unit': 'PIECE',
+      'ivaRateId': _rate(1600, 'IVA'),
+      'variants': [
+        {'name': 'Normal', 'priceCents': 1000},
+      ],
+    });
+    await _pump(tester);
+    await _tap(tester, find.text('Oreja'));
+    expect(find.byKey(const Key('variant-barcode-0')), findsNothing);
+    await _tap(tester, find.byKey(const Key('variant-details-0')));
+    expect(find.byKey(const Key('variant-barcode-0')), findsOneWidget);
+    expect(find.byKey(const Key('product-active-switch')), findsOneWidget);
+  });
 
   testWidgets('C5: the form shows the tax split for the chosen rates', (
     tester,
