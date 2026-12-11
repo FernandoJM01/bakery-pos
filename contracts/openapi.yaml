@@ -640,6 +640,30 @@ paths:
               schema: { $ref: '#/components/schemas/BranchStock' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /v1/stock/production:
+    get:
+      tags: [stock]
+      operationId: getProductionLog
+      summary: The production log of the device's branch for one day (M20)
+      description: Every entry with its unit, note and undo, plus baked and sold per variant. Defaults to today at the branch.
+      security:
+        - deviceToken: []
+      x-public: true
+      x-device: required
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/LocalDate' }
+      responses:
+        '200':
+          description: The day's production
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductionLog' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /v1/stock/levels:
     get:
       tags: [stock]
@@ -2790,7 +2814,7 @@ components:
     Product:
       type: object
       description: Back office view, with variants and their branch prices.
-      required: [id, categoryId, name, description, unit, photoId, optionKind, ivaRateId, iepsRateId, dayOldDiscountAfterDays, dayOldDiscountBp, dayOldWasteAfterDays, sortOrder, isActive, updatedAt, variants]
+      required: [id, categoryId, name, description, unit, photoId, optionKind, productionUnits, ivaRateId, iepsRateId, dayOldDiscountAfterDays, dayOldDiscountBp, dayOldWasteAfterDays, sortOrder, isActive, updatedAt, variants]
       properties:
         id: { type: string, format: uuid }
         categoryId: { type: string, format: uuid }
@@ -2803,6 +2827,10 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/ProductOptionKind' }
             - { type: 'null' }
+        productionUnits:
+          type: array
+          description: How bakers count it out of the oven (M20); Pieza is implied
+          items: { $ref: '#/components/schemas/ProductionUnit' }
         ivaRateId: { type: string, format: uuid }
         iepsRateId: { type: [string, 'null'], format: uuid }
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
@@ -2814,6 +2842,21 @@ components:
         variants:
           type: array
           items: { $ref: '#/components/schemas/Variant' }
+    ProductionUnit:
+      type: object
+      required: [name, pieces, isDefault]
+      properties:
+        name: { type: string, examples: [Charola] }
+        pieces: { type: integer, minimum: 2, maximum: 1000 }
+        isDefault: { type: boolean, description: 'Chosen first in Registrar producción' }
+    ProductionUnitInput:
+      type: object
+      required: [name, pieces]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 30 }
+        pieces: { type: integer, minimum: 2, maximum: 1000 }
+        isDefault: { type: boolean }
     ProductCreate:
       type: object
       required: [categoryId, name, unit, ivaRateId, variants]
@@ -2830,6 +2873,11 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/ProductOptionKind' }
             - { type: 'null' }
+        productionUnits:
+          type: array
+          maxItems: 8
+          description: Replaces the whole list. Names are unique and not "Pieza"; at most one default (M20).
+          items: { $ref: '#/components/schemas/ProductionUnitInput' }
         ivaRateId: { type: string, format: uuid }
         iepsRateId: { type: [string, 'null'], format: uuid }
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
@@ -2855,6 +2903,11 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/ProductOptionKind' }
             - { type: 'null' }
+        productionUnits:
+          type: array
+          maxItems: 8
+          description: Replaces the whole list. Names are unique and not "Pieza"; at most one default (M20).
+          items: { $ref: '#/components/schemas/ProductionUnitInput' }
         ivaRateId: { type: string, format: uuid }
         iepsRateId: { type: [string, 'null'], format: uuid }
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
@@ -2985,6 +3038,10 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/ProductOptionKind' }
             - { type: 'null' }
+        productionUnits:
+          type: array
+          description: How bakers count it out of the oven (M20); Pieza is implied
+          items: { $ref: '#/components/schemas/ProductionUnit' }
         ivaRateId: { type: string, format: uuid }
         iepsRateId: { type: [string, 'null'], format: uuid }
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
@@ -3023,13 +3080,13 @@ components:
         (payload `SaleCompletedPayload`, record `id` = sale ID) and `sale.refunded` (payload
         `SaleRefundedPayload`, record `id` = refund ID), `shift.opened` (payload `ShiftOpenedPayload`, record `id` = shift ID),
         `cash.movement` (payload `CashMovementPayload`), `shift.closed` (payload `ShiftClosedPayload`), `stock.produced`
-        (payload `StockProducedPayload`, record `id` = lot ID), `stock.wasted` (payload `StockWastedPayload`) and `stock.counted`
+        (payload `StockProducedPayload`, record `id` = lot ID), `stock.wasted` (payload `StockWastedPayload`), `stock.production_undone` (payload `StockProductionUndonePayload`) and `stock.counted`
         (payload `StockCountedPayload`) and `order.prepaid`
         (payload `OrderPrepaidPayload`, record `id` = prepaid entry ID), `oven.received`
         (payload `OvenReceivedPayload`, record `id` = oven ticket ID), `oven.status` (payload `OvenStatusPayload`) and
         `oven.picked_up` (payload `OvenPickedUpPayload`). The server accepts any string and quarantines
         unknown types with `SYNC_UNKNOWN_TYPE`, so an older server never rejects a whole batch.
-      examples: [audit.offline_event, sale.completed, sale.refunded, shift.opened, cash.movement, shift.closed, stock.produced, stock.wasted, stock.counted, order.prepaid, oven.received, oven.status, oven.picked_up]
+      examples: [audit.offline_event, sale.completed, sale.refunded, shift.opened, cash.movement, shift.closed, stock.produced, stock.production_undone, stock.wasted, stock.counted, order.prepaid, oven.received, oven.status, oven.picked_up]
     SyncRecord:
       type: object
       required: [id, type, occurredAt, payload]
@@ -3496,6 +3553,61 @@ components:
         quantity: { type: integer, minimum: 1, maximum: 9999 }
         producedOn: { $ref: '#/components/schemas/LocalDate' }
         staffId: { type: string, format: uuid }
+        unitName: { type: [string, 'null'], minLength: 1, maxLength: 30, description: 'The unit counted in (M20); with unitPieces and unitQty, quantity = unitQty × unitPieces' }
+        unitPieces: { type: [integer, 'null'], minimum: 1, maximum: 1000 }
+        unitQty: { type: [number, 'null'], minimum: 0.5, maximum: 999, description: 'Whole or half units' }
+        note: { type: [string, 'null'], maxLength: 200 }
+    StockProductionUndonePayload:
+      type: object
+      description: |
+        Payload of `stock.production_undone` (M20). The baker who made the entry may undo it within 5 minutes;
+        later only staff with `stock.count_adjust`, with a reason. The pieces leave the entry's lot first, then the oldest.
+      required: [entryId, staffId]
+      additionalProperties: false
+      properties:
+        entryId: { type: string, format: uuid, description: 'The stock.produced record (lot) id' }
+        staffId: { type: string, format: uuid }
+        reason: { type: [string, 'null'], maxLength: 200 }
+    ProductionLog:
+      type: object
+      required: [date, entries, totals]
+      properties:
+        date: { $ref: '#/components/schemas/LocalDate' }
+        entries:
+          type: array
+          description: Newest first
+          items: { $ref: '#/components/schemas/ProductionLogEntry' }
+        totals:
+          type: array
+          items: { $ref: '#/components/schemas/ProductionDayTotal' }
+    ProductionLogEntry:
+      type: object
+      required: [id, variantId, productName, variantName, staffId, staffName, pieces, unitName, unitPieces, unitQty, note, occurredAt, undoneAt, undoneByName, undoReason]
+      properties:
+        id: { type: string, format: uuid }
+        variantId: { type: string, format: uuid }
+        productName: { type: string }
+        variantName: { type: string }
+        staffId: { type: string, format: uuid }
+        staffName: { type: string }
+        pieces: { type: integer }
+        unitName: { type: [string, 'null'] }
+        unitPieces: { type: [integer, 'null'] }
+        unitQty: { type: [number, 'null'] }
+        note: { type: [string, 'null'] }
+        occurredAt: { type: string, format: date-time }
+        undoneAt: { type: [string, 'null'], format: date-time }
+        undoneByName: { type: [string, 'null'] }
+        undoReason: { type: [string, 'null'] }
+    ProductionDayTotal:
+      type: object
+      required: [variantId, productName, variantName, produced, sold]
+      properties:
+        variantId: { type: string, format: uuid }
+        productName: { type: string }
+        variantName: { type: string }
+        produced: { type: integer, description: 'Pieces baked, not counting undone entries' }
+        sold: { type: integer, description: 'Pieces sold that day, for products baked that day' }
     WasteReason:
       type: string
       enum: [BURNT, EXPIRED, DAMAGED, UNSOLD]

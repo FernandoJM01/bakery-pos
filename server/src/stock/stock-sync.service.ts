@@ -20,11 +20,15 @@ import {
 import {
   StockCountedPayloadDto,
   StockProducedPayloadDto,
+  StockProductionUndonePayloadDto,
   StockWastedPayloadDto,
 } from './dto/stock-sync.dto';
 import { StockLedgerService } from './stock-ledger.service';
 
 const DAY_MS = 86_400_000;
+
+/** A baker may undo their own entry this long after making it (M20). */
+export const PRODUCTION_UNDO_MS = 5 * 60_000;
 
 /**
  * Sync handlers for what bakers and managers record on a device (M5 brief
@@ -95,11 +99,39 @@ export class StockSyncService {
       where: { id: p.variantId },
     });
     if (!variant) return rejected('Unknown variantId');
+    const unit = p.unitName?.trim() || null;
+    let unitHalves: number | null = null;
+    if (unit) {
+      if (!p.unitPieces || !p.unitQty) {
+        return rejected('unitName needs unitPieces and unitQty');
+      }
+      unitHalves = Math.round(p.unitQty * 2);
+      if (Math.abs(unitHalves - p.unitQty * 2) > 1e-9) {
+        return rejected('unitQty must be a whole or half number');
+      }
+      if ((unitHalves * p.unitPieces) / 2 !== p.quantity) {
+        return rejected('quantity must be unitQty × unitPieces');
+      }
+    }
 
     return {
       ok: true,
       apply: async (tx) => {
         await this.ledger.lock(tx, device.branchId, p.variantId);
+        await tx.productionEntry.create({
+          data: {
+            id: record.id,
+            branchId: device.branchId,
+            variantId: p.variantId,
+            staffId: p.staffId,
+            pieces: p.quantity,
+            unitName: unit,
+            unitPieces: unit ? p.unitPieces! : null,
+            unitHalves,
+            note: p.note?.trim() || null,
+            occurredAt: new Date(record.occurredAt),
+          },
+        });
         await this.ledger.addLot(
           tx,
           {
@@ -125,6 +157,107 @@ export class StockSyncService {
               variantId: p.variantId,
               quantity: p.quantity,
               producedOn: p.producedOn,
+            },
+          ),
+        });
+      },
+    };
+  }
+
+  /**
+   * Takes back a production entry (M20): the baker who made it within
+   * five minutes, or later anyone with `stock.count_adjust` giving a
+   * reason. The pieces leave its lot first, then the oldest.
+   */
+  async planProductionUndone(
+    device: Device,
+    record: SyncRecordDto,
+  ): Promise<Plan> {
+    const parsed = parsePayload(
+      StockProductionUndonePayloadDto,
+      record.payload,
+    );
+    if (isRejection(parsed)) return parsed;
+    const p = parsed.value;
+    const staff = await this.staffFor(
+      device,
+      record,
+      p.staffId,
+      'stock.production_entry',
+    );
+    if (isRejection(staff)) return staff;
+    const entry = await this.prisma.productionEntry.findUnique({
+      where: { id: p.entryId },
+    });
+    if (!entry || entry.branchId !== device.branchId) {
+      return rejected('Unknown production entry');
+    }
+    if (entry.undoneAt) return rejected('Production entry already undone');
+    const occurredAt = new Date(record.occurredAt);
+    const own =
+      entry.staffId === p.staffId &&
+      occurredAt.getTime() - entry.occurredAt.getTime() <= PRODUCTION_UNDO_MS;
+    const reason = p.reason?.trim() || null;
+    if (!own) {
+      if (!(await holds(this.prisma, staff, 'stock.count_adjust'))) {
+        return rejected(
+          'Only the baker within 5 minutes, or a manager, may undo it',
+        );
+      }
+      if (!reason) return rejected('A manager correction needs a reason');
+    }
+
+    return {
+      ok: true,
+      apply: async (tx) => {
+        await this.ledger.lock(tx, device.branchId, entry.variantId);
+        const updated = await tx.productionEntry.updateMany({
+          where: { id: entry.id, undoneAt: null },
+          data: {
+            undoneAt: occurredAt,
+            undoneByStaffId: p.staffId,
+            undoReason: reason,
+          },
+        });
+        if (updated.count === 0) return;
+        const move = {
+          branchId: device.branchId,
+          variantId: entry.variantId,
+          kind: StockEventKind.PRODUCTION,
+          referenceType: 'production_undo',
+          referenceId: entry.id,
+          staffId: p.staffId,
+          occurredAt,
+        };
+        // Its own lot first; what was already sold from it comes off the
+        // oldest pieces left.
+        const lot = await tx.stockLot.findUnique({ where: { id: entry.id } });
+        const fromLot = Math.min(lot?.quantityLeft ?? 0, entry.pieces);
+        if (fromLot > 0) {
+          await this.ledger.take(
+            tx,
+            { ...move, quantity: fromLot },
+            { lotId: entry.id },
+          );
+        }
+        if (entry.pieces > fromLot) {
+          await this.ledger.take(tx, {
+            ...move,
+            quantity: entry.pieces - fromLot,
+          });
+        }
+        await tx.auditLog.create({
+          data: this.audit(
+            device,
+            record,
+            p.staffId,
+            'stock.production_undone',
+            {
+              entryId: entry.id,
+              variantId: entry.variantId,
+              pieces: entry.pieces,
+              reason,
+              byOwner: own,
             },
           ),
         });
