@@ -166,6 +166,7 @@ class FakeCatalog {
 
   Map<String, dynamic> _productView(Map<String, dynamic> p) => {
     ..._public(p),
+    'productionUnits': p['productionUnits'] ?? const [],
     'variants': [
       for (final v in variants)
         if (v['productId'] == p['id']) _variantView(v),
@@ -271,6 +272,7 @@ class FakeCatalog {
     'dayOldDiscountAfterDays',
     'dayOldDiscountBp',
     'dayOldWasteAfterDays',
+    'productionUnits',
     'sortOrder',
     'isActive',
   ];
@@ -491,6 +493,8 @@ class FakeCatalog {
           'sku',
           'barcode',
           'priceCents',
+          'costCents',
+          'unitsPerTray',
           'sortOrder',
           'isActive',
         ]) {

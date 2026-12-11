@@ -59,6 +59,8 @@ model Branch {
   transfersIn   StockTransfer[] @relation("TransferTo")
   orders        CustomerOrder[]
 
+  productionEntries ProductionEntry[]
+
   @@map("branch")
 }
 
@@ -96,6 +98,9 @@ model Staff {
   closedShifts       CashShift[]      @relation("ShiftClosedBy")
   cashMovements      CashMovement[]
   cashShiftNotes     CashShiftNote[]
+
+  productionEntries ProductionEntry[] @relation("ProductionBy")
+  productionUndone  ProductionEntry[] @relation("ProductionUndoneBy")
 
   @@map("staff")
 }
@@ -316,6 +321,9 @@ model Product {
   dayOldDiscountAfterDays Int?               @map("day_old_discount_after_days")
   dayOldDiscountBp        Int?               @map("day_old_discount_bp")
   dayOldWasteAfterDays    Int?               @map("day_old_waste_after_days")
+  /// How bakers count it out of the oven: `[{name, pieces, isDefault}]`
+  /// (Charola 20, Rejilla 60…). Pieza is always there and is not stored.
+  productionUnits         Json               @default("[]") @map("production_units")
   sortOrder               Int                @default(0) @map("sort_order")
   isActive                Boolean            @default(true) @map("is_active")
   changeSeq               BigInt             @default(0) @map("change_seq") @db.BigInt
@@ -349,16 +357,17 @@ model ProductVariant {
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  product       Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
-  photo         Photo?              @relation(fields: [photoId], references: [id], onDelete: SetNull)
-  branchPrices  BranchPrice[]
-  saleLines     SaleLine[]
-  stockLots     StockLot[]
-  stockEvents   StockEvent[]
-  stockWaste    StockWaste[]
-  orderLines    CustomerOrderLine[]
-  ovenFeeRule   OvenFeeRule?
-  transferLines StockTransferLine[]
+  product           Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  photo             Photo?              @relation(fields: [photoId], references: [id], onDelete: SetNull)
+  branchPrices      BranchPrice[]
+  saleLines         SaleLine[]
+  stockLots         StockLot[]
+  stockEvents       StockEvent[]
+  stockWaste        StockWaste[]
+  orderLines        CustomerOrderLine[]
+  ovenFeeRule       OvenFeeRule?
+  transferLines     StockTransferLine[]
+  productionEntries ProductionEntry[]
 
   @@index([productId])
   @@index([changeSeq])
@@ -739,6 +748,34 @@ model StockLot {
 
   @@index([branchId, variantId, producedOn])
   @@map("stock_lot")
+}
+
+/// One "Registrar producción" from a till (M20): the pieces it added, the
+/// unit the baker counted in, and its undo. The id is the lot id.
+model ProductionEntry {
+  id              String    @id @db.Uuid
+  branchId        String    @map("branch_id") @db.Uuid
+  variantId       String    @map("variant_id") @db.Uuid
+  staffId         String    @map("staff_id") @db.Uuid
+  pieces          Int
+  unitName        String?   @map("unit_name") @db.VarChar(30)
+  unitPieces      Int?      @map("unit_pieces")
+  /// How many units, in halves: 2.5 charolas is 5.
+  unitHalves      Int?      @map("unit_halves")
+  note            String?   @db.VarChar(200)
+  occurredAt      DateTime  @map("occurred_at") @db.Timestamptz(6)
+  undoneAt        DateTime? @map("undone_at") @db.Timestamptz(6)
+  undoneByStaffId String?   @map("undone_by_staff_id") @db.Uuid
+  undoReason      String?   @map("undo_reason") @db.VarChar(200)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch   Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  variant  ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  staff    Staff          @relation("ProductionBy", fields: [staffId], references: [id], onDelete: Restrict)
+  undoneBy Staff?         @relation("ProductionUndoneBy", fields: [undoneByStaffId], references: [id], onDelete: Restrict)
+
+  @@index([branchId, occurredAt])
+  @@map("production_entry")
 }
 
 /// Every stock change, signed. Insert-only for pos_app (F8).

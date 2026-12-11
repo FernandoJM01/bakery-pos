@@ -17,6 +17,7 @@ import { CurrentDevice } from '../devices/decorators/current-device.decorator';
 import { RequireDevice } from '../devices/decorators/require-device.decorator';
 import {
   CreateTransferDto,
+  ProductionLogQueryDto,
   ReceiveTransferDto,
   StockEventsQueryDto,
   StockLevelsQueryDto,
@@ -34,6 +35,17 @@ export class StockController {
   @RequireDevice()
   lots(@CurrentDevice() device: Device) {
     return this.stock.branchStock(device);
+  }
+
+  /** The production log of the till's branch for a day (M20). */
+  @Get('production')
+  @Public()
+  @RequireDevice()
+  production(
+    @CurrentDevice() device: Device,
+    @Query() q: ProductionLogQueryDto,
+  ) {
+    return this.stock.productionLog(device, q.date);
   }
 
   @Get('levels')

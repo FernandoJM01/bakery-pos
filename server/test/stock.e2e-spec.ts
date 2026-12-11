@@ -634,4 +634,140 @@ describe('Stock (e2e)', () => {
       /permission denied/,
     );
   });
+
+  it('M20: an entry keeps its unit and note; the baker undoes it within 5 min, later only a manager with a reason', async () => {
+    const v = await variant();
+    const entry = record('stock.produced', {
+      variantId: v,
+      quantity: 50,
+      producedOn: today(),
+      staffId: bakerId,
+      unitName: 'Charola',
+      unitPieces: 20,
+      unitQty: 2.5,
+      note: ' Orilla quemada ',
+    });
+    expect((await pushOne(till, entry)).status).toBe('APPLIED');
+    const row = await prisma.productionEntry.findUniqueOrThrow({
+      where: { id: entry.id },
+    });
+    expect(row).toMatchObject({
+      pieces: 50,
+      unitName: 'Charola',
+      unitHalves: 5,
+      note: 'Orilla quemada',
+    });
+
+    // The unit has to add up.
+    const wrong = record('stock.produced', {
+      variantId: v,
+      quantity: 41,
+      producedOn: today(),
+      staffId: bakerId,
+      unitName: 'Charola',
+      unitPieces: 20,
+      unitQty: 2,
+    });
+    expect((await pushOne(till, wrong)).message).toContain('unitQty');
+
+    // A sale takes 10 from the lot, then the baker undoes it: 40 from the lot
+    // and 10 from the oldest pieces, so on-hand drops by the full 50.
+    const old = produced(v, 30, daysBefore(today(), 1));
+    await pushOne(till, old);
+    await pushOne(till, sale(till, v, 10));
+    const before = await onHand(v);
+    const undo = (staffId: string, reason?: string, at = new Date()) => ({
+      ...record('stock.production_undone', {
+        entryId: entry.id,
+        variantId: v,
+        pieces: 50,
+        staffId,
+        ...(reason ? { reason } : {}),
+      }),
+      occurredAt: at.toISOString(),
+    });
+    expect((await pushOne(till, undo(bakerId))).status).toBe('APPLIED');
+    expect(await onHand(v)).toBe(before - 50);
+    expect(
+      (await prisma.stockLot.findUniqueOrThrow({ where: { id: entry.id } }))
+        .quantityLeft,
+    ).toBe(0);
+    expect((await pushOne(till, undo(bakerId))).message).toContain(
+      'already undone',
+    );
+    const mismatch = record('stock.production_undone', {
+      entryId: entry.id,
+      variantId: v,
+      pieces: 49,
+      staffId: bakerId,
+    });
+    expect((await pushOne(till, mismatch)).message).toContain('must match');
+
+    // Ten minutes later the baker cannot; a manager needs a reason.
+    const late = produced(v, 12, today());
+    await pushOne(till, late);
+    const later = new Date(Date.now() + 10 * 60_000);
+    const lateUndo = (staffId: string, reason?: string) => ({
+      ...record('stock.production_undone', {
+        entryId: late.id,
+        variantId: v,
+        pieces: 12,
+        staffId,
+        ...(reason ? { reason } : {}),
+      }),
+      occurredAt: later.toISOString(),
+    });
+    expect((await pushOne(till, lateUndo(bakerId))).message).toContain(
+      'Only the baker within 5 minutes',
+    );
+    expect((await pushOne(till, lateUndo(managerId))).message).toContain(
+      'needs a reason',
+    );
+    expect(
+      (await pushOne(till, lateUndo(managerId, 'Se contó doble'))).status,
+    ).toBe('APPLIED');
+
+    // The till's log: newest first, units, undo, baked net of undos.
+    const res = await request(server)
+      .get('/v1/stock/production')
+      .set('X-Device-Token', till.token);
+    expect(res.status).toBe(200);
+    expect(
+      validateResponseAgainstContract({
+        path: '/v1/stock/production',
+        method: 'GET',
+        status: 200,
+        body: res.body,
+      }).errors ?? [],
+    ).toEqual([]);
+    const log = res.body as {
+      date: string;
+      entries: {
+        id: string;
+        unitQty: number | null;
+        undoneByName: string | null;
+        undoReason: string | null;
+      }[];
+      totals: { variantId: string; produced: number; sold: number }[];
+    };
+    expect(log.date).toBe(today());
+    const mine = log.entries.filter((e) =>
+      [entry.id, late.id, old.id].includes(e.id),
+    );
+    expect(mine.map((e) => e.id)).toEqual([late.id, old.id, entry.id]);
+    expect(mine[2].unitQty).toBe(2.5);
+    expect(mine[0]).toMatchObject({
+      undoneByName: 'BRANCH_MANAGER',
+      undoReason: 'Se contó doble',
+    });
+    expect(log.totals.find((t) => t.variantId === v)).toMatchObject({
+      produced: 30,
+      sold: 10,
+    });
+    const otherDay = await request(server)
+      .get('/v1/stock/production')
+      .query({ date: '2020-01-01' })
+      .set('X-Device-Token', till.token);
+    expect((otherDay.body as { entries: unknown[] }).entries).toEqual([]);
+  });
 });

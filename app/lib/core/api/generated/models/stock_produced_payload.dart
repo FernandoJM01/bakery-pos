@@ -16,6 +16,10 @@ class StockProducedPayload {
     required this.quantity,
     required this.producedOn,
     required this.staffId,
+    this.unitName,
+    this.unitPieces,
+    this.unitQty,
+    this.note,
   });
 
   factory StockProducedPayload.fromJson(Map<String, Object?> json) =>
@@ -25,6 +29,14 @@ class StockProducedPayload {
   final int quantity;
   final LocalDate producedOn;
   final String staffId;
+
+  /// The unit counted in (M20); with unitPieces and unitQty, quantity = unitQty × unitPieces
+  final String? unitName;
+  final int? unitPieces;
+
+  /// Whole or half units
+  final num? unitQty;
+  final String? note;
 
   Map<String, Object?> toJson() => _$StockProducedPayloadToJson(this);
 }

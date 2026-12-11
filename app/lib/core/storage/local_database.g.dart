@@ -2342,6 +2342,17 @@ class $CatalogProductsTable extends CatalogProducts
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _productionUnitsJsonMeta =
+      const VerificationMeta('productionUnitsJson');
+  @override
+  late final GeneratedColumn<String> productionUnitsJson =
+      GeneratedColumn<String>(
+        'production_units_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _ivaRateIdMeta = const VerificationMeta(
     'ivaRateId',
   );
@@ -2429,6 +2440,7 @@ class $CatalogProductsTable extends CatalogProducts
     unit,
     photoId,
     optionKind,
+    productionUnitsJson,
     ivaRateId,
     iepsRateId,
     dayOldDiscountAfterDays,
@@ -2488,6 +2500,15 @@ class $CatalogProductsTable extends CatalogProducts
       context.handle(
         _optionKindMeta,
         optionKind.isAcceptableOrUnknown(data['option_kind']!, _optionKindMeta),
+      );
+    }
+    if (data.containsKey('production_units_json')) {
+      context.handle(
+        _productionUnitsJsonMeta,
+        productionUnitsJson.isAcceptableOrUnknown(
+          data['production_units_json']!,
+          _productionUnitsJsonMeta,
+        ),
       );
     }
     if (data.containsKey('iva_rate_id')) {
@@ -2583,6 +2604,10 @@ class $CatalogProductsTable extends CatalogProducts
         DriftSqlType.string,
         data['${effectivePrefix}option_kind'],
       ),
+      productionUnitsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}production_units_json'],
+      ),
       ivaRateId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}iva_rate_id'],
@@ -2630,6 +2655,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
   /// `FLAVOR`, `SIZE`, `FILLING`, `PRESENTATION`, `OTHER`, or null for
   /// plain variants.
   final String? optionKind;
+
+  /// The production units as JSON, `[{name, pieces, isDefault}]` (M20).
+  final String? productionUnitsJson;
   final String ivaRateId;
   final String? iepsRateId;
   final int? dayOldDiscountAfterDays;
@@ -2644,6 +2672,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     required this.unit,
     this.photoId,
     this.optionKind,
+    this.productionUnitsJson,
     required this.ivaRateId,
     this.iepsRateId,
     this.dayOldDiscountAfterDays,
@@ -2664,6 +2693,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     }
     if (!nullToAbsent || optionKind != null) {
       map['option_kind'] = Variable<String>(optionKind);
+    }
+    if (!nullToAbsent || productionUnitsJson != null) {
+      map['production_units_json'] = Variable<String>(productionUnitsJson);
     }
     map['iva_rate_id'] = Variable<String>(ivaRateId);
     if (!nullToAbsent || iepsRateId != null) {
@@ -2697,6 +2729,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       optionKind: optionKind == null && nullToAbsent
           ? const Value.absent()
           : Value(optionKind),
+      productionUnitsJson: productionUnitsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productionUnitsJson),
       ivaRateId: Value(ivaRateId),
       iepsRateId: iepsRateId == null && nullToAbsent
           ? const Value.absent()
@@ -2727,6 +2762,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       unit: serializer.fromJson<String>(json['unit']),
       photoId: serializer.fromJson<String?>(json['photoId']),
       optionKind: serializer.fromJson<String?>(json['optionKind']),
+      productionUnitsJson: serializer.fromJson<String?>(
+        json['productionUnitsJson'],
+      ),
       ivaRateId: serializer.fromJson<String>(json['ivaRateId']),
       iepsRateId: serializer.fromJson<String?>(json['iepsRateId']),
       dayOldDiscountAfterDays: serializer.fromJson<int?>(
@@ -2750,6 +2788,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       'unit': serializer.toJson<String>(unit),
       'photoId': serializer.toJson<String?>(photoId),
       'optionKind': serializer.toJson<String?>(optionKind),
+      'productionUnitsJson': serializer.toJson<String?>(productionUnitsJson),
       'ivaRateId': serializer.toJson<String>(ivaRateId),
       'iepsRateId': serializer.toJson<String?>(iepsRateId),
       'dayOldDiscountAfterDays': serializer.toJson<int?>(
@@ -2769,6 +2808,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     String? unit,
     Value<String?> photoId = const Value.absent(),
     Value<String?> optionKind = const Value.absent(),
+    Value<String?> productionUnitsJson = const Value.absent(),
     String? ivaRateId,
     Value<String?> iepsRateId = const Value.absent(),
     Value<int?> dayOldDiscountAfterDays = const Value.absent(),
@@ -2783,6 +2823,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     unit: unit ?? this.unit,
     photoId: photoId.present ? photoId.value : this.photoId,
     optionKind: optionKind.present ? optionKind.value : this.optionKind,
+    productionUnitsJson: productionUnitsJson.present
+        ? productionUnitsJson.value
+        : this.productionUnitsJson,
     ivaRateId: ivaRateId ?? this.ivaRateId,
     iepsRateId: iepsRateId.present ? iepsRateId.value : this.iepsRateId,
     dayOldDiscountAfterDays: dayOldDiscountAfterDays.present
@@ -2809,6 +2852,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       optionKind: data.optionKind.present
           ? data.optionKind.value
           : this.optionKind,
+      productionUnitsJson: data.productionUnitsJson.present
+          ? data.productionUnitsJson.value
+          : this.productionUnitsJson,
       ivaRateId: data.ivaRateId.present ? data.ivaRateId.value : this.ivaRateId,
       iepsRateId: data.iepsRateId.present
           ? data.iepsRateId.value
@@ -2836,6 +2882,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
           ..write('unit: $unit, ')
           ..write('photoId: $photoId, ')
           ..write('optionKind: $optionKind, ')
+          ..write('productionUnitsJson: $productionUnitsJson, ')
           ..write('ivaRateId: $ivaRateId, ')
           ..write('iepsRateId: $iepsRateId, ')
           ..write('dayOldDiscountAfterDays: $dayOldDiscountAfterDays, ')
@@ -2855,6 +2902,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     unit,
     photoId,
     optionKind,
+    productionUnitsJson,
     ivaRateId,
     iepsRateId,
     dayOldDiscountAfterDays,
@@ -2873,6 +2921,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
           other.unit == this.unit &&
           other.photoId == this.photoId &&
           other.optionKind == this.optionKind &&
+          other.productionUnitsJson == this.productionUnitsJson &&
           other.ivaRateId == this.ivaRateId &&
           other.iepsRateId == this.iepsRateId &&
           other.dayOldDiscountAfterDays == this.dayOldDiscountAfterDays &&
@@ -2889,6 +2938,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
   final Value<String> unit;
   final Value<String?> photoId;
   final Value<String?> optionKind;
+  final Value<String?> productionUnitsJson;
   final Value<String> ivaRateId;
   final Value<String?> iepsRateId;
   final Value<int?> dayOldDiscountAfterDays;
@@ -2904,6 +2954,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     this.unit = const Value.absent(),
     this.photoId = const Value.absent(),
     this.optionKind = const Value.absent(),
+    this.productionUnitsJson = const Value.absent(),
     this.ivaRateId = const Value.absent(),
     this.iepsRateId = const Value.absent(),
     this.dayOldDiscountAfterDays = const Value.absent(),
@@ -2920,6 +2971,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     required String unit,
     this.photoId = const Value.absent(),
     this.optionKind = const Value.absent(),
+    this.productionUnitsJson = const Value.absent(),
     required String ivaRateId,
     this.iepsRateId = const Value.absent(),
     this.dayOldDiscountAfterDays = const Value.absent(),
@@ -2942,6 +2994,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     Expression<String>? unit,
     Expression<String>? photoId,
     Expression<String>? optionKind,
+    Expression<String>? productionUnitsJson,
     Expression<String>? ivaRateId,
     Expression<String>? iepsRateId,
     Expression<int>? dayOldDiscountAfterDays,
@@ -2958,6 +3011,8 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
       if (unit != null) 'unit': unit,
       if (photoId != null) 'photo_id': photoId,
       if (optionKind != null) 'option_kind': optionKind,
+      if (productionUnitsJson != null)
+        'production_units_json': productionUnitsJson,
       if (ivaRateId != null) 'iva_rate_id': ivaRateId,
       if (iepsRateId != null) 'ieps_rate_id': iepsRateId,
       if (dayOldDiscountAfterDays != null)
@@ -2978,6 +3033,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     Value<String>? unit,
     Value<String?>? photoId,
     Value<String?>? optionKind,
+    Value<String?>? productionUnitsJson,
     Value<String>? ivaRateId,
     Value<String?>? iepsRateId,
     Value<int?>? dayOldDiscountAfterDays,
@@ -2994,6 +3050,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
       unit: unit ?? this.unit,
       photoId: photoId ?? this.photoId,
       optionKind: optionKind ?? this.optionKind,
+      productionUnitsJson: productionUnitsJson ?? this.productionUnitsJson,
       ivaRateId: ivaRateId ?? this.ivaRateId,
       iepsRateId: iepsRateId ?? this.iepsRateId,
       dayOldDiscountAfterDays:
@@ -3026,6 +3083,11 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     }
     if (optionKind.present) {
       map['option_kind'] = Variable<String>(optionKind.value);
+    }
+    if (productionUnitsJson.present) {
+      map['production_units_json'] = Variable<String>(
+        productionUnitsJson.value,
+      );
     }
     if (ivaRateId.present) {
       map['iva_rate_id'] = Variable<String>(ivaRateId.value);
@@ -3067,6 +3129,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
           ..write('unit: $unit, ')
           ..write('photoId: $photoId, ')
           ..write('optionKind: $optionKind, ')
+          ..write('productionUnitsJson: $productionUnitsJson, ')
           ..write('ivaRateId: $ivaRateId, ')
           ..write('iepsRateId: $iepsRateId, ')
           ..write('dayOldDiscountAfterDays: $dayOldDiscountAfterDays, ')
@@ -14778,6 +14841,7 @@ typedef $$CatalogProductsTableCreateCompanionBuilder =
       required String unit,
       Value<String?> photoId,
       Value<String?> optionKind,
+      Value<String?> productionUnitsJson,
       required String ivaRateId,
       Value<String?> iepsRateId,
       Value<int?> dayOldDiscountAfterDays,
@@ -14795,6 +14859,7 @@ typedef $$CatalogProductsTableUpdateCompanionBuilder =
       Value<String> unit,
       Value<String?> photoId,
       Value<String?> optionKind,
+      Value<String?> productionUnitsJson,
       Value<String> ivaRateId,
       Value<String?> iepsRateId,
       Value<int?> dayOldDiscountAfterDays,
@@ -14841,6 +14906,11 @@ class $$CatalogProductsTableFilterComposer
 
   ColumnFilters<String> get optionKind => $composableBuilder(
     column: $table.optionKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productionUnitsJson => $composableBuilder(
+    column: $table.productionUnitsJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14919,6 +14989,11 @@ class $$CatalogProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get productionUnitsJson => $composableBuilder(
+    column: $table.productionUnitsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get ivaRateId => $composableBuilder(
     column: $table.ivaRateId,
     builder: (column) => ColumnOrderings(column),
@@ -14983,6 +15058,11 @@ class $$CatalogProductsTableAnnotationComposer
 
   GeneratedColumn<String> get optionKind => $composableBuilder(
     column: $table.optionKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get productionUnitsJson => $composableBuilder(
+    column: $table.productionUnitsJson,
     builder: (column) => column,
   );
 
@@ -15059,6 +15139,7 @@ class $$CatalogProductsTableTableManager
                 Value<String> unit = const Value.absent(),
                 Value<String?> photoId = const Value.absent(),
                 Value<String?> optionKind = const Value.absent(),
+                Value<String?> productionUnitsJson = const Value.absent(),
                 Value<String> ivaRateId = const Value.absent(),
                 Value<String?> iepsRateId = const Value.absent(),
                 Value<int?> dayOldDiscountAfterDays = const Value.absent(),
@@ -15074,6 +15155,7 @@ class $$CatalogProductsTableTableManager
                 unit: unit,
                 photoId: photoId,
                 optionKind: optionKind,
+                productionUnitsJson: productionUnitsJson,
                 ivaRateId: ivaRateId,
                 iepsRateId: iepsRateId,
                 dayOldDiscountAfterDays: dayOldDiscountAfterDays,
@@ -15091,6 +15173,7 @@ class $$CatalogProductsTableTableManager
                 required String unit,
                 Value<String?> photoId = const Value.absent(),
                 Value<String?> optionKind = const Value.absent(),
+                Value<String?> productionUnitsJson = const Value.absent(),
                 required String ivaRateId,
                 Value<String?> iepsRateId = const Value.absent(),
                 Value<int?> dayOldDiscountAfterDays = const Value.absent(),
@@ -15106,6 +15189,7 @@ class $$CatalogProductsTableTableManager
                 unit: unit,
                 photoId: photoId,
                 optionKind: optionKind,
+                productionUnitsJson: productionUnitsJson,
                 ivaRateId: ivaRateId,
                 iepsRateId: iepsRateId,
                 dayOldDiscountAfterDays: dayOldDiscountAfterDays,

@@ -57,6 +57,94 @@ class WasteDue {
   final String variantName;
 }
 
+/// One "Registrar producción" in the day's log (M20).
+class BakeEntry {
+  BakeEntry({
+    required this.id,
+    required this.variantId,
+    required this.productName,
+    required this.variantName,
+    required this.staffId,
+    required this.staffName,
+    required this.pieces,
+    required this.occurredAt,
+    this.unitName,
+    this.unitPieces,
+    this.unitQty,
+    this.note,
+    this.undoneAt,
+    this.undoneByName,
+    this.undoReason,
+    this.pending = false,
+  });
+
+  final String id;
+  final String variantId;
+  final String productName;
+  final String variantName;
+  final String staffId;
+  final String staffName;
+  final int pieces;
+  final String? unitName;
+  final int? unitPieces;
+  final double? unitQty;
+  final String? note;
+  final DateTime occurredAt;
+  DateTime? undoneAt;
+  String? undoneByName;
+  String? undoReason;
+
+  /// Not on the server yet.
+  final bool pending;
+
+  /// "Concha · Vainilla", or just the product for its only piece.
+  String get name =>
+      variantName.isEmpty ||
+          variantName == productName ||
+          variantName == 'Pieza'
+      ? productName
+      : '$productName · $variantName';
+
+  /// The baker who made it can undo it this long after (M20).
+  static const undoWindow = Duration(minutes: 5);
+
+  bool undoableBy(String staffId, DateTime now) =>
+      undoneAt == null &&
+      staffId == this.staffId &&
+      now.difference(occurredAt) <= undoWindow;
+}
+
+/// Baked and sold of one variant on the day.
+class BakeTotal {
+  BakeTotal({
+    required this.variantId,
+    required this.name,
+    required this.produced,
+    required this.sold,
+  });
+
+  final String variantId;
+  final String name;
+  int produced;
+  final int sold;
+}
+
+class BakeLog {
+  const BakeLog({
+    required this.day,
+    required this.entries,
+    required this.totals,
+    required this.online,
+  });
+
+  final String day;
+  final List<BakeEntry> entries;
+  final List<BakeTotal> totals;
+
+  /// False when only this till's unsent entries could be shown.
+  final bool online;
+}
+
 /// Stock on the till: the server's lots plus what this till has not synced.
 /// The server assigns lots for real (M5 brief 2); this is the till's best
 /// view for its buttons and warnings, and it works offline.
@@ -106,18 +194,162 @@ class StockRepository {
         ),
       );
 
-  /// A baker's entry: one lot dated today (M5.1).
-  Future<void> produce({
+  /// A baker's entry: one lot dated today (M5.1), with the unit counted
+  /// in and a note (M20). Returns the entry (and lot) id.
+  Future<String> produce({
     required String variantId,
     required int quantity,
     required String staffId,
     required DateTime now,
-  }) => _record(_uuid.v7(), 'stock.produced', now, staffId, {
-    'variantId': variantId,
-    'quantity': quantity,
-    'producedOn': localDayOf(now),
+    String? unitName,
+    int? unitPieces,
+    double? unitQty,
+    String? note,
+  }) async {
+    final id = _uuid.v7();
+    final n = note?.trim() ?? '';
+    await _record(id, 'stock.produced', now, staffId, {
+      'variantId': variantId,
+      'quantity': quantity,
+      'producedOn': localDayOf(now),
+      'staffId': staffId,
+      if (unitName != null) ...{
+        'unitName': unitName,
+        'unitPieces': unitPieces,
+        'unitQty': unitQty,
+      },
+      if (n.isNotEmpty) 'note': n,
+    });
+    return id;
+  }
+
+  /// Takes an entry back (M20): its own within 5 minutes, or a manager's
+  /// correction with [reason]. The server checks both again.
+  Future<void> undoProduction({
+    required BakeEntry entry,
+    required String staffId,
+    String? reason,
+    required DateTime now,
+  }) => _record(_uuid.v7(), 'stock.production_undone', now, staffId, {
+    'entryId': entry.id,
+    'variantId': entry.variantId,
+    'pieces': entry.pieces,
     'staffId': staffId,
+    if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
   });
+
+  /// One day of production in this branch: the server's log when it can
+  /// be reached, with what this till has not sent yet on top (M20).
+  Future<BakeLog> productionLog(String day, DateTime now) async {
+    final entries = <String, BakeEntry>{};
+    final totals = <String, BakeTotal>{};
+    var online = false;
+    final api = _api;
+    if (api != null) {
+      try {
+        final log = await api.getProductionLog(date: day);
+        online = true;
+        for (final e in log.entries) {
+          entries[e.id] = BakeEntry(
+            id: e.id,
+            variantId: e.variantId,
+            productName: e.productName,
+            variantName: e.variantName,
+            staffId: e.staffId,
+            staffName: e.staffName,
+            pieces: e.pieces,
+            unitName: e.unitName,
+            unitPieces: e.unitPieces,
+            unitQty: e.unitQty?.toDouble(),
+            note: e.note,
+            occurredAt: e.occurredAt,
+            undoneAt: e.undoneAt,
+            undoneByName: e.undoneByName,
+            undoReason: e.undoReason,
+          );
+        }
+        for (final t in log.totals) {
+          totals[t.variantId] = BakeTotal(
+            variantId: t.variantId,
+            name: t.variantName == t.productName || t.variantName == 'Pieza'
+                ? t.productName
+                : '${t.productName} · ${t.variantName}',
+            produced: t.produced,
+            sold: t.sold,
+          );
+        }
+      } on Object {
+        online = false;
+      }
+    }
+    final staff = {
+      for (final s in await _db.select(_db.staffEntries).get())
+        s.id: s.displayName,
+    };
+    final names = <String, (String, String)>{};
+    final q = _db.select(_db.catalogVariants).join([
+      innerJoin(
+        _db.catalogProducts,
+        _db.catalogProducts.id.equalsExp(_db.catalogVariants.productId),
+      ),
+    ]);
+    for (final r in await q.get()) {
+      names[r.readTable(_db.catalogVariants).id] = (
+        r.readTable(_db.catalogProducts).name,
+        r.readTable(_db.catalogVariants).name,
+      );
+    }
+    for (final r in await _db.pendingOutbox(limit: 100000)) {
+      final p = jsonDecode(r.payload) as Map<String, dynamic>;
+      switch (r.type) {
+        case 'stock.produced':
+          if (localDayOf(r.occurredAt) != day) continue;
+          final v = p['variantId'] as String;
+          final (product, variant) = names[v] ?? ('', '');
+          final pieces = p['quantity'] as int;
+          entries[r.id] = BakeEntry(
+            id: r.id,
+            variantId: v,
+            productName: product,
+            variantName: variant,
+            staffId: p['staffId'] as String,
+            staffName: staff[p['staffId']] ?? '',
+            pieces: pieces,
+            unitName: p['unitName'] as String?,
+            unitPieces: p['unitPieces'] as int?,
+            unitQty: (p['unitQty'] as num?)?.toDouble(),
+            note: p['note'] as String?,
+            occurredAt: r.occurredAt,
+            pending: true,
+          );
+          final t = totals[v] ??= BakeTotal(
+            variantId: v,
+            name: variant == product || variant == 'Pieza'
+                ? product
+                : '$product · $variant',
+            produced: 0,
+            sold: 0,
+          );
+          t.produced += pieces;
+        case 'stock.production_undone':
+          final e = entries[p['entryId']];
+          if (e == null || e.undoneAt != null) continue;
+          e.undoneAt = r.occurredAt;
+          e.undoneByName = staff[p['staffId']] ?? '';
+          e.undoReason = p['reason'] as String?;
+          totals[e.variantId]?.produced -= e.pieces;
+      }
+    }
+    final list = entries.values.toList()
+      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    return BakeLog(
+      day: day,
+      entries: list,
+      totals: totals.values.toList()
+        ..sort((a, b) => b.produced.compareTo(a.produced)),
+      online: online,
+    );
+  }
 
   Future<void> waste({
     required String variantId,
@@ -209,6 +441,16 @@ class StockRepository {
               left: p['quantity'] as int,
             ),
           );
+        case 'stock.production_undone':
+          // Its own lot first, then the oldest, as the server does.
+          final v = p['variantId'] as String;
+          final pieces = p['pieces'] as int;
+          final own = (lots[v] ?? const <ViewLot>[])
+              .where((l) => l.id == p['entryId'])
+              .fold(0, (a, l) => a + l.left);
+          final first = own < pieces ? own : pieces;
+          if (first > 0) take(v, first, lotId: p['entryId'] as String);
+          if (pieces > first) take(v, pieces - first);
         case 'stock.wasted':
           take(
             p['variantId'] as String,

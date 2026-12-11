@@ -68,6 +68,28 @@ export function assertDayOldRule(d: DayOld): void {
   }
 }
 
+/** The units as stored: trimmed, named once, one default at most (M20). */
+export function cleanProductionUnits(
+  units: { name: string; pieces: number; isDefault?: boolean }[],
+): { name: string; pieces: number; isDefault: boolean }[] {
+  const seen = new Set<string>();
+  const out = units.map((u) => {
+    const name = u.name.trim().replace(/\s+/g, ' ');
+    const key = name.toLocaleLowerCase('es');
+    if (!name) throw invalid('A production unit needs a name');
+    if (key === 'pieza' || key === 'piezas') {
+      throw invalid('Pieza is always there; do not add it');
+    }
+    if (seen.has(key)) throw invalid(`Production unit ${name} is repeated`);
+    seen.add(key);
+    return { name, pieces: u.pieces, isDefault: u.isDefault === true };
+  });
+  if (out.filter((u) => u.isDefault).length > 1) {
+    throw invalid('Only one production unit can be the default');
+  }
+  return out;
+}
+
 @Injectable()
 export class CatalogService {
   constructor(
@@ -343,6 +365,7 @@ export class CatalogService {
             unit: dto.unit,
             photoId: dto.photoId ?? null,
             optionKind: dto.optionKind ?? null,
+            productionUnits: cleanProductionUnits(dto.productionUnits ?? []),
             ivaRateId: dto.ivaRateId,
             iepsRateId: dto.iepsRateId ?? null,
             ...dayOld,
@@ -379,7 +402,18 @@ export class CatalogService {
   ) {
     await this.prisma.$transaction(async (tx) => {
       const before = await lockProduct(tx, id);
-      const changes = changedFields(before, { ...dto });
+      const units =
+        dto.productionUnits === undefined
+          ? undefined
+          : cleanProductionUnits(dto.productionUnits);
+      const changes = changedFields(before, {
+        ...dto,
+        productionUnits:
+          units === undefined ||
+          JSON.stringify(units) === JSON.stringify(before.productionUnits)
+            ? undefined
+            : units,
+      });
       if (Object.keys(changes).length === 0) return;
       assertDayOldRule({
         dayOldDiscountAfterDays:
@@ -407,7 +441,10 @@ export class CatalogService {
         });
         if (active === 0) throw conflict('Product has no active variant');
       }
-      await tx.product.update({ where: { id }, data: { ...dto } });
+      await tx.product.update({
+        where: { id },
+        data: { ...dto, productionUnits: units },
+      });
       await this.audit(tx, user, 'catalog.product_updated', 'product', id, {
         changes,
       });

@@ -113,3 +113,10 @@ export class ReceiveTransferDto {
   @Type(() => ReceiveLineDto)
   lines!: ReceiveLineDto[];
 }
+
+/** `GET /v1/stock/production`: one local day of the device's branch. */
+export class ProductionLogQueryDto {
+  @IsOptional()
+  @Matches(LOCAL_DATE)
+  date?: string;
+}

@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'day_old_days.dart';
 import 'product_option_kind.dart';
 import 'product_unit.dart';
+import 'production_unit.dart';
 
 part 'catalog_product.g.dart';
 
@@ -26,6 +27,7 @@ class CatalogProduct {
     required this.dayOldWasteAfterDays,
     required this.sortOrder,
     required this.isActive,
+    this.productionUnits,
   });
 
   factory CatalogProduct.fromJson(Map<String, Object?> json) =>
@@ -39,6 +41,9 @@ class CatalogProduct {
 
   /// Null for plain variants
   final ProductOptionKind? optionKind;
+
+  /// How bakers count it out of the oven (M20); Pieza is implied
+  final List<ProductionUnit>? productionUnits;
   final String ivaRateId;
   final String? iepsRateId;
   final DayOldDays dayOldDiscountAfterDays;

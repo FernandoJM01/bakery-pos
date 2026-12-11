@@ -290,6 +290,54 @@ describe('Catalog API (e2e)', () => {
     expect(unknown.status).toBe(400);
   });
 
+  it('M20: production units are kept clean, and Pieza or two defaults are refused', async () => {
+    const res = await createProduct({
+      productionUnits: [
+        { name: '  Charola ', pieces: 20, isDefault: true },
+        { name: 'Media   charola', pieces: 10 },
+      ],
+      variants: [variant('Bolillo', 300)],
+    });
+    expect(res.status).toBe(201);
+    expectContract('/v1/products', 'POST', res);
+    const body = res.body as {
+      id: string;
+      productionUnits: { name: string; pieces: number; isDefault: boolean }[];
+    };
+    expect(body.productionUnits).toEqual([
+      { name: 'Charola', pieces: 20, isDefault: true },
+      { name: 'Media charola', pieces: 10, isDefault: false },
+    ]);
+    const patch = (productionUnits: unknown) =>
+      request(server)
+        .patch(`/v1/products/${body.id}`)
+        .set(asOwner())
+        .send({ productionUnits });
+    const rejilla = await patch([{ name: 'Rejilla', pieces: 60 }]);
+    expect(rejilla.status).toBe(200);
+    expect(
+      (rejilla.body as typeof body).productionUnits.map((u) => u.name),
+    ).toEqual(['Rejilla']);
+    expect((await patch([{ name: 'Pieza', pieces: 2 }])).status).toBe(400);
+    expect(
+      (
+        await patch([
+          { name: 'A', pieces: 2, isDefault: true },
+          { name: 'B', pieces: 3, isDefault: true },
+        ])
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await patch([
+          { name: 'Charola', pieces: 2 },
+          { name: 'charola', pieces: 3 },
+        ])
+      ).status,
+    ).toBe(400);
+    expect((await patch([{ name: 'X', pieces: 1 }])).status).toBe(400);
+  });
+
   it('C1: managers and cashiers get 403 on every catalog write', async () => {
     const id = uuidv7();
     const writes: [string, string, object][] = [

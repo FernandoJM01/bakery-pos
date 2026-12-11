@@ -5369,6 +5369,624 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{line}\nObs.: {notes}'**
   String ovenBoardLineNotes(String line, String notes);
+
+  /// No description provided for @catalogUntitledProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto sin nombre'**
+  String get catalogUntitledProduct;
+
+  /// No description provided for @catalogSoldAtTill.
+  ///
+  /// In es, this message translates to:
+  /// **'Se vende en caja'**
+  String get catalogSoldAtTill;
+
+  /// No description provided for @catalogPhotoChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get catalogPhotoChange;
+
+  /// No description provided for @catalogPhotoRemoveShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get catalogPhotoRemoveShort;
+
+  /// No description provided for @catalogPhotoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'JPG, PNG o WebP de hasta 5 MB. Se ve en la caja y en el catálogo.'**
+  String get catalogPhotoHint;
+
+  /// No description provided for @catalogTaxesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio de venta ya los incluye.'**
+  String get catalogTaxesHint;
+
+  /// No description provided for @catalogTillPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Así se ve en la caja'**
+  String get catalogTillPreview;
+
+  /// No description provided for @catalogGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Información general'**
+  String get catalogGeneral;
+
+  /// No description provided for @catalogPricesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Presentaciones y precios'**
+  String get catalogPricesTitle;
+
+  /// No description provided for @catalogPricesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada fila es lo que el cajero elige en la caja.'**
+  String get catalogPricesHint;
+
+  /// No description provided for @catalogCostShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo'**
+  String get catalogCostShort;
+
+  /// No description provided for @catalogMargin.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen'**
+  String get catalogMargin;
+
+  /// No description provided for @catalogMarginValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent}%'**
+  String catalogMarginValue(String percent);
+
+  /// No description provided for @catalogVariantDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles'**
+  String get catalogVariantDetails;
+
+  /// No description provided for @catalogVariantDetailsOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles de “{name}”'**
+  String catalogVariantDetailsOf(String name);
+
+  /// No description provided for @catalogVariantDetailsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles de la nueva fila'**
+  String get catalogVariantDetailsNew;
+
+  /// No description provided for @catalogDayOldHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Baja el precio solo y lo manda a merma. Déjalo vacío si no aplica.'**
+  String get catalogDayOldHint;
+
+  /// No description provided for @catalogDayOldAfter.
+  ///
+  /// In es, this message translates to:
+  /// **'Después de'**
+  String get catalogDayOldAfter;
+
+  /// No description provided for @catalogDayOldLower.
+  ///
+  /// In es, this message translates to:
+  /// **'días, bajar'**
+  String get catalogDayOldLower;
+
+  /// No description provided for @catalogDayOldThen.
+  ///
+  /// In es, this message translates to:
+  /// **'· A los'**
+  String get catalogDayOldThen;
+
+  /// No description provided for @catalogDayOldToWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'días, a merma.'**
+  String get catalogDayOldToWaste;
+
+  /// No description provided for @catalogDayOldClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar regla'**
+  String get catalogDayOldClear;
+
+  /// No description provided for @catalogDayOldToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get catalogDayOldToday;
+
+  /// No description provided for @catalogDayOldDiscountDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día {days} · −{percent}%'**
+  String catalogDayOldDiscountDay(int days, String percent);
+
+  /// No description provided for @catalogDayOldWasteDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día {days}'**
+  String catalogDayOldWasteDay(int days);
+
+  /// No description provided for @catalogDayOldWasteLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma'**
+  String get catalogDayOldWasteLabel;
+
+  /// No description provided for @catalogPercentSuffix.
+  ///
+  /// In es, this message translates to:
+  /// **'%'**
+  String get catalogPercentSuffix;
+
+  /// No description provided for @catalogUnsaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios sin guardar'**
+  String get catalogUnsaved;
+
+  /// No description provided for @catalogSaveChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get catalogSaveChanges;
+
+  /// No description provided for @catalogCreateProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear producto'**
+  String get catalogCreateProduct;
+
+  /// No description provided for @prodTabMake.
+  ///
+  /// In es, this message translates to:
+  /// **'Producir'**
+  String get prodTabMake;
+
+  /// No description provided for @prodTabHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get prodTabHistory;
+
+  /// No description provided for @prodBakedToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Horneado hoy'**
+  String get prodBakedToday;
+
+  /// No description provided for @prodBakedTodaySub.
+  ///
+  /// In es, this message translates to:
+  /// **'piezas · {count, plural, =1{1 registro} other{{count} registros}}'**
+  String prodBakedTodaySub(int count);
+
+  /// No description provided for @prodLow.
+  ///
+  /// In es, this message translates to:
+  /// **'Por agotarse'**
+  String get prodLow;
+
+  /// No description provided for @prodLowSub.
+  ///
+  /// In es, this message translates to:
+  /// **'productos con {count} o menos'**
+  String prodLowSub(int count);
+
+  /// No description provided for @prodOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos para hoy'**
+  String get prodOrders;
+
+  /// No description provided for @prodOrdersSub.
+  ///
+  /// In es, this message translates to:
+  /// **'piezas de {count, plural, =1{1 producto} other{{count} productos}}'**
+  String prodOrdersSub(int count);
+
+  /// No description provided for @prodSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar producto'**
+  String get prodSearch;
+
+  /// No description provided for @prodOnlyLow.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo por agotarse'**
+  String get prodOnlyLow;
+
+  /// No description provided for @prodInCase.
+  ///
+  /// In es, this message translates to:
+  /// **'Vitrina {count}'**
+  String prodInCase(int count);
+
+  /// No description provided for @prodLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {count}'**
+  String prodLeft(int count);
+
+  /// No description provided for @prodSoldOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get prodSoldOut;
+
+  /// No description provided for @prodOrderBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido {count}'**
+  String prodOrderBadge(int count);
+
+  /// No description provided for @prodTodayPlus.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy +{count}'**
+  String prodTodayPlus(int count);
+
+  /// No description provided for @prodLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último: {amount}'**
+  String prodLast(String amount);
+
+  /// No description provided for @prodLastNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Último: —'**
+  String get prodLastNone;
+
+  /// No description provided for @prodPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pieza} other{{count} piezas}}'**
+  String prodPieces(int count);
+
+  /// No description provided for @prodQtyUnit.
+  ///
+  /// In es, this message translates to:
+  /// **'{qty} {unit}'**
+  String prodQtyUnit(String qty, String unit);
+
+  /// No description provided for @prodInCaseLine.
+  ///
+  /// In es, this message translates to:
+  /// **'En vitrina {onHand} · hoy ya se hornearon {today}'**
+  String prodInCaseLine(int onHand, int today);
+
+  /// No description provided for @prodCountIn.
+  ///
+  /// In es, this message translates to:
+  /// **'¿En qué lo cuentas?'**
+  String get prodCountIn;
+
+  /// No description provided for @prodPieceUnit.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas'**
+  String get prodPieceUnit;
+
+  /// No description provided for @prodLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Uno menos'**
+  String get prodLess;
+
+  /// No description provided for @prodMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Uno más'**
+  String get prodMore;
+
+  /// No description provided for @prodErase.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get prodErase;
+
+  /// No description provided for @prodEquals.
+  ///
+  /// In es, this message translates to:
+  /// **'= {count, plural, =1{1 pieza} other{{count} piezas}}'**
+  String prodEquals(int count);
+
+  /// No description provided for @prodEqualsRest.
+  ///
+  /// In es, this message translates to:
+  /// **' entran a la vitrina con fecha de hoy.'**
+  String get prodEqualsRest;
+
+  /// No description provided for @prodNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota (opcional)'**
+  String get prodNote;
+
+  /// No description provided for @prodNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. salió quemada una orilla, se apartaron 2'**
+  String get prodNoteHint;
+
+  /// No description provided for @prodTypeNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'O teclea el número'**
+  String get prodTypeNumber;
+
+  /// No description provided for @prodTip.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Solo salieron 14? Elige Piezas y teclea 14. Las unidades (charola, rejilla…) se configuran en el catálogo de cada producto.'**
+  String get prodTip;
+
+  /// No description provided for @prodUndoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se puede deshacer durante 5 minutos desde Historial.'**
+  String get prodUndoHint;
+
+  /// No description provided for @prodRegister.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar {amount} · {pieces} piezas'**
+  String prodRegister(String amount, int pieces);
+
+  /// No description provided for @prodRegisterPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar {count, plural, =1{1 pieza} other{{count} piezas}}'**
+  String prodRegisterPieces(int count);
+
+  /// No description provided for @prodToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get prodToday;
+
+  /// No description provided for @prodYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get prodYesterday;
+
+  /// No description provided for @prodPickDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha'**
+  String get prodPickDate;
+
+  /// No description provided for @prodAllBakers.
+  ///
+  /// In es, this message translates to:
+  /// **'Panadero: todos'**
+  String get prodAllBakers;
+
+  /// No description provided for @prodAllProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto: todos'**
+  String get prodAllProducts;
+
+  /// No description provided for @prodLogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros del {date}'**
+  String prodLogTitle(String date);
+
+  /// No description provided for @prodLogCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 registro} other{{count} registros}} · {pieces} piezas'**
+  String prodLogCount(int count, int pieces);
+
+  /// No description provided for @prodEntryRest.
+  ///
+  /// In es, this message translates to:
+  /// **' · {amount} · {who}'**
+  String prodEntryRest(String amount, String who);
+
+  /// No description provided for @prodNoteLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota: {note}'**
+  String prodNoteLine(String note);
+
+  /// No description provided for @prodUndoneBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshecho por {name}'**
+  String prodUndoneBy(String name);
+
+  /// No description provided for @prodCorrectedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregido por {name}: «{reason}»'**
+  String prodCorrectedBy(String name, String reason);
+
+  /// No description provided for @prodPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin enviar al servidor'**
+  String get prodPending;
+
+  /// No description provided for @prodPiecesPlus.
+  ///
+  /// In es, this message translates to:
+  /// **'+{count} pzas'**
+  String prodPiecesPlus(int count);
+
+  /// No description provided for @prodUndo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer · {minutes} min'**
+  String prodUndo(int minutes);
+
+  /// No description provided for @prodCorrect.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir'**
+  String get prodCorrect;
+
+  /// No description provided for @prodByProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Por producto'**
+  String get prodByProduct;
+
+  /// No description provided for @prodProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get prodProduct;
+
+  /// No description provided for @prodBaked.
+  ///
+  /// In es, this message translates to:
+  /// **'Horneado'**
+  String get prodBaked;
+
+  /// No description provided for @prodSold.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendido'**
+  String get prodSold;
+
+  /// No description provided for @prodRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas'**
+  String get prodRules;
+
+  /// No description provided for @prodRule1.
+  ///
+  /// In es, this message translates to:
+  /// **'• Cada quien puede deshacer su registro durante 5 minutos.'**
+  String get prodRule1;
+
+  /// No description provided for @prodRule2.
+  ///
+  /// In es, this message translates to:
+  /// **'• Después, solo el gerente corrige, con motivo; el cambio queda marcado y en auditoría.'**
+  String get prodRule2;
+
+  /// No description provided for @prodOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: solo se ven los registros de esta caja que aún no se envían.'**
+  String get prodOffline;
+
+  /// No description provided for @prodNoEntries.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay registros este día'**
+  String get prodNoEntries;
+
+  /// No description provided for @prodCorrectTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir registro'**
+  String get prodCorrectTitle;
+
+  /// No description provided for @prodCorrectBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitarán {pieces} piezas de {name} del inventario. Si la cantidad era otra, regístrala de nuevo en Producir.'**
+  String prodCorrectBody(int pieces, String name);
+
+  /// No description provided for @prodReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo *'**
+  String get prodReason;
+
+  /// No description provided for @prodRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar registro'**
+  String get prodRemove;
+
+  /// No description provided for @catalogUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidades de producción'**
+  String get catalogUnits;
+
+  /// No description provided for @catalogUnitsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo cuentan los panaderos lo que sale del horno. Al registrar producción eligen una de estas o piezas sueltas.'**
+  String get catalogUnitsHint;
+
+  /// No description provided for @catalogBakeUnitPiece.
+  ///
+  /// In es, this message translates to:
+  /// **'Pieza · 1'**
+  String get catalogBakeUnitPiece;
+
+  /// No description provided for @catalogUnitAlways.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre disponible'**
+  String get catalogUnitAlways;
+
+  /// No description provided for @catalogUnitNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. Charola, Rejilla, Bolsa de 10'**
+  String get catalogUnitNameHint;
+
+  /// No description provided for @catalogUnitPiecesSuffix.
+  ///
+  /// In es, this message translates to:
+  /// **'pzas'**
+  String get catalogUnitPiecesSuffix;
+
+  /// No description provided for @catalogUnitDefault.
+  ///
+  /// In es, this message translates to:
+  /// **'La que aparece elegida'**
+  String get catalogUnitDefault;
+
+  /// No description provided for @catalogUnitRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar unidad'**
+  String get catalogUnitRemove;
+
+  /// No description provided for @catalogUnitAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar unidad'**
+  String get catalogUnitAdd;
+
+  /// No description provided for @catalogUnitsToCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar a toda la categoría'**
+  String get catalogUnitsToCategory;
+
+  /// No description provided for @catalogUnitsInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa las unidades: cada una lleva nombre, de 2 a 1000 piezas, sin repetir y sin llamarse Pieza'**
+  String get catalogUnitsInvalid;
 }
 
 class _AppLocalizationsDelegate

@@ -6,10 +6,14 @@ import {
   IsIn,
   IsInt,
   IsOptional,
+  IsNumber,
+  IsString,
   IsUUID,
   Matches,
   Max,
+  MaxLength,
   Min,
+  MinLength,
   ValidateNested,
 } from 'class-validator';
 
@@ -31,6 +35,55 @@ export class StockProducedPayloadDto {
 
   @IsUUID()
   staffId!: string;
+
+  /** The unit the baker counted in (M20); older tills send none. */
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(30)
+  unitName?: string | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  unitPieces?: number | null;
+
+  /** How many units; halves allowed (½ charola). */
+  @IsOptional()
+  @IsNumber()
+  @Min(0.5)
+  @Max(999)
+  unitQty?: number | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  note?: string | null;
+}
+
+/** `StockProductionUndonePayload` (M20). */
+export class StockProductionUndonePayloadDto {
+  /** The `stock.produced` record (and lot) id. */
+  @IsUUID()
+  entryId!: string;
+
+  /** The entry's variant and pieces, for the till's own view; checked. */
+  @IsUUID()
+  variantId!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(9999)
+  pieces!: number;
+
+  @IsUUID()
+  staffId!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  reason?: string | null;
 }
 
 /** `StockWastedPayload` */

@@ -23,6 +23,8 @@ import {
 import { daysBetween } from './fifo';
 import { dayOf, StockLedgerService } from './stock-ledger.service';
 
+const DAY_MS = 86_400_000;
+
 const HOUR_MS = 3_600_000;
 const CHECK_HOUR = 3;
 
@@ -124,6 +126,94 @@ export class StockService
   }
 
   /** The device's branch: open lots and what was sold with no lot. */
+  /**
+   * One local day of production in the device's branch (M20): every entry
+   * with its unit and undo, and per variant what was baked (net of undos)
+   * and sold.
+   */
+  async productionLog(device: Device, date?: string) {
+    const branch = await this.prisma.branch.findUniqueOrThrow({
+      where: { id: device.branchId },
+    });
+    const tz = branch.timezone;
+    const day = date ?? localDay(this.clock.now(), tz);
+    // A wide UTC window, then the exact local day.
+    const start = new Date(new Date(`${day}T00:00:00Z`).getTime() - DAY_MS);
+    const end = new Date(new Date(`${day}T00:00:00Z`).getTime() + 2 * DAY_MS);
+    const window = { gte: start, lt: end };
+    const [entries, sales] = await this.prisma.$transaction([
+      this.prisma.productionEntry.findMany({
+        where: { branchId: device.branchId, occurredAt: window },
+        include: {
+          staff: { select: { displayName: true } },
+          undoneBy: { select: { displayName: true } },
+          variant: {
+            select: { name: true, product: { select: { name: true } } },
+          },
+        },
+        orderBy: { occurredAt: 'desc' },
+      }),
+      this.prisma.stockEvent.findMany({
+        where: {
+          branchId: device.branchId,
+          kind: StockEventKind.SALE,
+          occurredAt: window,
+        },
+        select: { variantId: true, quantity: true, occurredAt: true },
+      }),
+    ]);
+    const onDay = <T extends { occurredAt: Date }>(rows: T[]) =>
+      rows.filter((r) => localDay(r.occurredAt, tz) === day);
+    const totals = new Map<
+      string,
+      {
+        variantId: string;
+        productName: string;
+        variantName: string;
+        produced: number;
+        sold: number;
+      }
+    >();
+    const items = onDay(entries);
+    for (const e of items) {
+      const t = totals.get(e.variantId) ?? {
+        variantId: e.variantId,
+        productName: e.variant.product.name,
+        variantName: e.variant.name,
+        produced: 0,
+        sold: 0,
+      };
+      if (!e.undoneAt) t.produced += e.pieces;
+      totals.set(e.variantId, t);
+    }
+    for (const s of onDay(sales)) {
+      const t = totals.get(s.variantId);
+      // Sales count down the ledger; a refund back is positive.
+      if (t) t.sold -= s.quantity;
+    }
+    return {
+      date: day,
+      entries: items.map((e) => ({
+        id: e.id,
+        variantId: e.variantId,
+        productName: e.variant.product.name,
+        variantName: e.variant.name,
+        staffId: e.staffId,
+        staffName: e.staff.displayName,
+        pieces: e.pieces,
+        unitName: e.unitName,
+        unitPieces: e.unitPieces,
+        unitQty: e.unitHalves === null ? null : e.unitHalves / 2,
+        note: e.note,
+        occurredAt: e.occurredAt.toISOString(),
+        undoneAt: e.undoneAt?.toISOString() ?? null,
+        undoneByName: e.undoneBy?.displayName ?? null,
+        undoReason: e.undoReason,
+      })),
+      totals: [...totals.values()].sort((a, b) => b.produced - a.produced),
+    };
+  }
+
   async branchStock(device: Device) {
     const [lots, shortages] = await this.prisma.$transaction(
       [

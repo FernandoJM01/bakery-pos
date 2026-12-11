@@ -24,6 +24,9 @@ CatalogProduct _$CatalogProductFromJson(Map<String, dynamic> json) =>
       dayOldWasteAfterDays: (json['dayOldWasteAfterDays'] as num?)?.toInt(),
       sortOrder: (json['sortOrder'] as num).toInt(),
       isActive: json['isActive'] as bool,
+      productionUnits: (json['productionUnits'] as List<dynamic>?)
+          ?.map((e) => ProductionUnit.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$CatalogProductToJson(CatalogProduct instance) =>
@@ -34,6 +37,7 @@ Map<String, dynamic> _$CatalogProductToJson(CatalogProduct instance) =>
       'unit': _$ProductUnitEnumMap[instance.unit]!,
       'photoId': ?instance.photoId,
       'optionKind': ?_$ProductOptionKindEnumMap[instance.optionKind],
+      'productionUnits': ?instance.productionUnits,
       'ivaRateId': instance.ivaRateId,
       'iepsRateId': ?instance.iepsRateId,
       'dayOldDiscountAfterDays': ?instance.dayOldDiscountAfterDays,

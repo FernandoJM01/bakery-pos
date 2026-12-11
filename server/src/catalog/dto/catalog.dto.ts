@@ -169,7 +169,32 @@ export class BranchPriceSetDto {
   priceCents!: number;
 }
 
+/** A way bakers count this product out of the oven (M20). */
+export class ProductionUnitDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(30)
+  name!: string;
+
+  @IsInt()
+  @Min(2)
+  @Max(1000)
+  pieces!: number;
+
+  @Optional()
+  @IsBoolean()
+  isDefault?: boolean;
+}
+
 class ProductFieldsDto {
+  /** Charola 20, Rejilla 60…; Pieza is implied. Replaces the whole list. */
+  @Optional()
+  @IsArray()
+  @ArrayMaxSize(8)
+  @ValidateNested({ each: true })
+  @Type(() => ProductionUnitDto)
+  productionUnits?: ProductionUnitDto[];
+
   @Nullable()
   @IsString()
   @MaxLength(500)

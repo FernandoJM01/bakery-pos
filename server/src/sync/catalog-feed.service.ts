@@ -63,6 +63,7 @@ export class CatalogFeedService {
           unit: p.unit,
           photoId: p.photoId,
           optionKind: p.optionKind,
+          productionUnits: p.productionUnits,
           ivaRateId: p.ivaRateId,
           iepsRateId: p.iepsRateId,
           dayOldDiscountAfterDays: p.dayOldDiscountAfterDays,

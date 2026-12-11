@@ -16,6 +16,9 @@ Product _$ProductFromJson(Map<String, dynamic> json) => Product(
   optionKind: json['optionKind'] == null
       ? null
       : ProductOptionKind.fromJson(json['optionKind'] as String),
+  productionUnits: (json['productionUnits'] as List<dynamic>)
+      .map((e) => ProductionUnit.fromJson(e as Map<String, dynamic>))
+      .toList(),
   ivaRateId: json['ivaRateId'] as String,
   iepsRateId: json['iepsRateId'] as String?,
   dayOldDiscountAfterDays: (json['dayOldDiscountAfterDays'] as num?)?.toInt(),
@@ -37,6 +40,7 @@ Map<String, dynamic> _$ProductToJson(Product instance) => <String, dynamic>{
   'unit': _$ProductUnitEnumMap[instance.unit]!,
   'photoId': ?instance.photoId,
   'optionKind': ?_$ProductOptionKindEnumMap[instance.optionKind],
+  'productionUnits': instance.productionUnits,
   'ivaRateId': instance.ivaRateId,
   'iepsRateId': ?instance.iepsRateId,
   'dayOldDiscountAfterDays': ?instance.dayOldDiscountAfterDays,

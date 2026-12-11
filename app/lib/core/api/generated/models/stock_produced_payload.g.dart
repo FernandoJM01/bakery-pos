@@ -13,6 +13,10 @@ StockProducedPayload _$StockProducedPayloadFromJson(
   quantity: (json['quantity'] as num).toInt(),
   producedOn: json['producedOn'] as LocalDate,
   staffId: json['staffId'] as String,
+  unitName: json['unitName'] as String?,
+  unitPieces: (json['unitPieces'] as num?)?.toInt(),
+  unitQty: json['unitQty'] as num?,
+  note: json['note'] as String?,
 );
 
 Map<String, dynamic> _$StockProducedPayloadToJson(
@@ -22,4 +26,8 @@ Map<String, dynamic> _$StockProducedPayloadToJson(
   'quantity': instance.quantity,
   'producedOn': instance.producedOn,
   'staffId': instance.staffId,
+  'unitName': ?instance.unitName,
+  'unitPieces': ?instance.unitPieces,
+  'unitQty': ?instance.unitQty,
+  'note': ?instance.note,
 };

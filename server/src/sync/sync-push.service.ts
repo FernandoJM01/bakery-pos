@@ -160,6 +160,8 @@ export class SyncPushService {
         return this.stock.planProduced(device, record);
       case 'stock.wasted':
         return this.stock.planWasted(device, record);
+      case 'stock.production_undone':
+        return this.stock.planProductionUndone(device, record);
       case 'stock.counted':
         return this.stock.planCounted(device, record);
       case 'shift.opened':

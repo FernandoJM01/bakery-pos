@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'day_old_days.dart';
 import 'product_option_kind.dart';
 import 'product_unit.dart';
+import 'production_unit.dart';
 import 'variant.dart';
 
 part 'product.g.dart';
@@ -22,6 +23,7 @@ class Product {
     required this.unit,
     required this.photoId,
     required this.optionKind,
+    required this.productionUnits,
     required this.ivaRateId,
     required this.iepsRateId,
     required this.dayOldDiscountAfterDays,
@@ -45,6 +47,9 @@ class Product {
 
   /// Null for plain variants
   final ProductOptionKind? optionKind;
+
+  /// How bakers count it out of the oven (M20); Pieza is implied
+  final List<ProductionUnit> productionUnits;
   final String ivaRateId;
   final String? iepsRateId;
   final DayOldDays dayOldDiscountAfterDays;
