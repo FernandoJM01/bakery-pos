@@ -135,7 +135,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   }
 }
 
-Color? _hex(String? hex) {
+Color? tillHexColor(String? hex) {
   final v = hex == null || hex.length != 7
       ? null
       : int.tryParse(hex.substring(1), radix: 16);
@@ -184,10 +184,10 @@ class ProductTile extends StatelessWidget {
           children: [
             if (showPhoto)
               Expanded(
-                child: _PhotoSlot(
+                child: TillPhotoSlot(
                   photoId: product.photoId,
                   name: product.name,
-                  color: _hex(color) ?? scheme.surfaceContainerHighest,
+                  color: tillHexColor(color) ?? scheme.surfaceContainerHighest,
                 ),
               ),
             Padding(
@@ -220,8 +220,9 @@ class ProductTile extends StatelessWidget {
 
 /// The product photo, or the category color with initials while it loads or
 /// when there is none. Never a broken image.
-class _PhotoSlot extends ConsumerWidget {
-  const _PhotoSlot({
+class TillPhotoSlot extends ConsumerWidget {
+  const TillPhotoSlot({
+    super.key,
     required this.photoId,
     required this.name,
     required this.color,

@@ -2850,4 +2850,76 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navGroupAdmin => 'Administración';
+
+  @override
+  String get catalogOptionKind => 'Las variantes son';
+
+  @override
+  String get catalogOptionFlavor => 'Sabor';
+
+  @override
+  String get catalogOptionSize => 'Tamaño';
+
+  @override
+  String get catalogOptionFilling => 'Relleno';
+
+  @override
+  String get catalogOptionPresentation => 'Presentación';
+
+  @override
+  String get catalogOptionOther => 'Otra opción';
+
+  @override
+  String get catalogOptionKindHint =>
+      'En caja se eligen varios a la vez: 3 de vainilla y 2 de chocolate en un solo paso.';
+
+  @override
+  String get catalogVariantPhoto =>
+      'Foto de esta variante (opcional; si no, se usa la del producto)';
+
+  @override
+  String get saleOptionQuestionFlavor => '¿Qué sabor?';
+
+  @override
+  String get saleOptionQuestionSize => '¿Qué tamaño?';
+
+  @override
+  String get saleOptionQuestionFilling => '¿Qué relleno?';
+
+  @override
+  String get saleOptionQuestionPresentation => '¿Qué presentación?';
+
+  @override
+  String get saleOptionQuestionOther => 'Elige una opción';
+
+  @override
+  String saleOptionQuestionSeveral(String question) {
+    return '$question Puedes elegir varios.';
+  }
+
+  @override
+  String get saleOptionNoneYet => 'Toca un sabor para sumarlo';
+
+  @override
+  String saleOptionSummary(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0 · $total';
+  }
+
+  @override
+  String saleOptionAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Agregar $count',
+      one: 'Agregar 1',
+      zero: 'Agregar',
+    );
+    return '$_temp0';
+  }
 }

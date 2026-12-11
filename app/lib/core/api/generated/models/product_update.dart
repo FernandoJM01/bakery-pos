@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'day_old_days.dart';
+import 'product_option_kind.dart';
 import 'product_unit.dart';
 
 part 'product_update.g.dart';
@@ -17,6 +18,7 @@ class ProductUpdate {
     this.description,
     this.unit,
     this.photoId,
+    this.optionKind,
     this.ivaRateId,
     this.iepsRateId,
     this.dayOldDiscountAfterDays,
@@ -34,6 +36,9 @@ class ProductUpdate {
   final String? description;
   final ProductUnit? unit;
   final String? photoId;
+
+  /// Null for plain variants
+  final ProductOptionKind? optionKind;
   final String? ivaRateId;
   final String? iepsRateId;
   final DayOldDays? dayOldDiscountAfterDays;

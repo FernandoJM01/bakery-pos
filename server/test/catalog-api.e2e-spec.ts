@@ -213,6 +213,83 @@ describe('Catalog API (e2e)', () => {
     expectContract('/v1/products/{productId}', 'GET', fetched);
   });
 
+  it('flavors: a product says its variants are flavors, each with its own photo', async () => {
+    const photo = async () =>
+      prisma.photo.create({
+        data: {
+          id: uuidv7(),
+          contentType: 'image/webp',
+          bytes: 1000,
+          width: 800,
+          height: 800,
+          sha256: 'b'.repeat(64),
+          createdBy: ownerId,
+        },
+      });
+    const [chocolate, fresa] = [await photo(), await photo()];
+    const res = await createProduct({
+      optionKind: 'FLAVOR',
+      variants: [
+        variant('Vainilla', 1200),
+        variant('Chocolate', 1200, { photoId: chocolate.id }),
+      ],
+    });
+    expect(res.status).toBe(201);
+    expectContract('/v1/products', 'POST', res);
+    const body = res.body as {
+      id: string;
+      optionKind: string | null;
+      variants: { id: string; photoId: string | null }[];
+    };
+    expect(body.optionKind).toBe('FLAVOR');
+    expect(body.variants.map((v) => v.photoId)).toEqual([null, chocolate.id]);
+
+    // A new flavor with its photo, then a photo for vanilla.
+    const added = await request(server)
+      .post(`/v1/products/${body.id}/variants`)
+      .set(asOwner())
+      .send(variant('Fresa', 1300, { photoId: fresa.id }));
+    expect(added.status).toBe(201);
+    expectContract('/v1/products/{productId}/variants', 'POST', added);
+    expect((added.body as { photoId: string }).photoId).toBe(fresa.id);
+    const patched = await request(server)
+      .patch(`/v1/variants/${body.variants[0].id}`)
+      .set(asOwner())
+      .send({ photoId: fresa.id });
+    expect(patched.status).toBe(200);
+    expect((patched.body as { photoId: string }).photoId).toBe(fresa.id);
+
+    // A photo that does not exist is refused, on create and on update.
+    const missing = uuidv7();
+    const bad = await request(server)
+      .post(`/v1/products/${body.id}/variants`)
+      .set(asOwner())
+      .send(variant('Nata', 1300, { photoId: missing }));
+    expect(bad.status).toBe(400);
+    const badPatch = await request(server)
+      .patch(`/v1/variants/${body.variants[0].id}`)
+      .set(asOwner())
+      .send({ photoId: missing });
+    expect(badPatch.status).toBe(400);
+    const badCreate = await createProduct({
+      variants: [variant('Vainilla', 1200, { photoId: missing })],
+    });
+    expect(badCreate.status).toBe(400);
+
+    // The kind can be changed or cleared; an unknown kind is refused.
+    const cleared = await request(server)
+      .patch(`/v1/products/${body.id}`)
+      .set(asOwner())
+      .send({ optionKind: null });
+    expect(cleared.status).toBe(200);
+    expect((cleared.body as { optionKind: null }).optionKind).toBeNull();
+    const unknown = await request(server)
+      .patch(`/v1/products/${body.id}`)
+      .set(asOwner())
+      .send({ optionKind: 'COLOR' });
+    expect(unknown.status).toBe(400);
+  });
+
   it('C1: managers and cashiers get 403 on every catalog write', async () => {
     const id = uuidv7();
     const writes: [string, string, object][] = [

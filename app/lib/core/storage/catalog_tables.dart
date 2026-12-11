@@ -31,6 +31,10 @@ class CatalogProducts extends Table {
   TextColumn get name => text()();
   TextColumn get unit => text()();
   TextColumn get photoId => text().nullable()();
+
+  /// `FLAVOR`, `SIZE`, `FILLING`, `PRESENTATION`, `OTHER`, or null for
+  /// plain variants.
+  TextColumn get optionKind => text().nullable()();
   TextColumn get ivaRateId => text()();
   TextColumn get iepsRateId => text().nullable()();
   IntColumn get dayOldDiscountAfterDays => integer().nullable()();
@@ -47,6 +51,9 @@ class CatalogVariants extends Table {
   TextColumn get id => text()();
   TextColumn get productId => text()();
   TextColumn get name => text()();
+
+  /// Own picture (the chocolate concha); null uses the product's.
+  TextColumn get photoId => text().nullable()();
   TextColumn get sku => text().nullable()();
   TextColumn get barcode => text().nullable()();
   IntColumn get priceCents => integer()();

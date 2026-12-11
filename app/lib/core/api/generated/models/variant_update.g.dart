@@ -9,6 +9,7 @@ part of 'variant_update.dart';
 VariantUpdate _$VariantUpdateFromJson(Map<String, dynamic> json) =>
     VariantUpdate(
       name: json['name'] as String?,
+      photoId: json['photoId'] as String?,
       sku: json['sku'] as String?,
       barcode: json['barcode'] as String?,
       priceCents: (json['priceCents'] as num?)?.toInt(),
@@ -21,6 +22,7 @@ VariantUpdate _$VariantUpdateFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$VariantUpdateToJson(VariantUpdate instance) =>
     <String, dynamic>{
       'name': ?instance.name,
+      'photoId': ?instance.photoId,
       'sku': ?instance.sku,
       'barcode': ?instance.barcode,
       'priceCents': ?instance.priceCents,

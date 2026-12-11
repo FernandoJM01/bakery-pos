@@ -4,6 +4,7 @@ import 'package:bakery_pos/core/api/generated/models/branch.dart';
 import 'package:bakery_pos/core/api/generated/models/branch_price_set.dart';
 import 'package:bakery_pos/core/api/generated/models/product.dart';
 import 'package:bakery_pos/core/api/generated/models/product_create.dart';
+import 'package:bakery_pos/core/api/generated/models/product_option_kind.dart';
 import 'package:bakery_pos/core/api/generated/models/product_unit.dart';
 import 'package:bakery_pos/core/api/generated/models/tax_kind.dart';
 import 'package:bakery_pos/core/api/generated/models/tax_rate.dart';
@@ -36,9 +37,14 @@ class _VariantRow {
             ? ''
             : centsToInput(original!.costCents!),
       ),
-      tray = TextEditingController(text: original?.unitsPerTray?.toString());
+      tray = TextEditingController(text: original?.unitsPerTray?.toString()),
+      photoId = original?.photoId;
 
   final Variant? original;
+
+  /// Own picture: the saved one, or [picked] to upload on save.
+  String? photoId;
+  PickedPhoto? picked;
   final TextEditingController name;
   final TextEditingController price;
   final TextEditingController sku;
@@ -107,6 +113,8 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
   late String? _iepsId = _p?.iepsRateId;
   late bool _active = _p?.isActive ?? true;
   late String? _photoId = _p?.photoId;
+  late ProductOptionKind? _optionKind =
+      _p?.optionKind == ProductOptionKind.$unknown ? null : _p?.optionKind;
   PickedPhoto? _picked;
   late final List<_VariantRow> _rows = _p == null
       ? [_VariantRow()]
@@ -200,12 +208,28 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
           return;
         }
       }
+      // Variant photos go up first; a failed one stops before any change.
+      for (final r in _rows) {
+        final picked = r.picked;
+        if (picked == null) continue;
+        try {
+          r.photoId = (await writes.uploadPhoto(picked.bytes, picked.name)).id;
+          r.picked = null;
+        } catch (_) {
+          setState(() {
+            _saving = false;
+            _error = l10n.catalogPhotoUploadFailed;
+          });
+          return;
+        }
+      }
       final fields = <String, Object?>{
         'categoryId': _categoryId,
         'name': _name.text.trim(),
         'description': _blankToNull(_description.text),
         'unit': _unit.json,
         'photoId': photoId,
+        'optionKind': _optionKind?.json,
         'ivaRateId': _ivaId,
         'iepsRateId': _iepsId,
         'dayOldDiscountAfterDays': dayOld.days,
@@ -223,6 +247,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
             description: _blankToNull(_description.text),
             unit: _unit,
             photoId: photoId,
+            optionKind: _optionKind,
             ivaRateId: _ivaId!,
             iepsRateId: _iepsId,
             dayOldDiscountAfterDays: dayOld.days,
@@ -232,6 +257,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
               for (final (i, r) in _rows.indexed)
                 VariantCreate(
                   name: r.name.text.trim(),
+                  photoId: r.photoId,
                   priceCents: parseCents(r.price.text)!,
                   sku: _blankToNull(r.sku.text),
                   barcode: _blankToNull(r.barcode.text),
@@ -248,6 +274,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
         for (final (i, r) in _rows.indexed) {
           final body = <String, Object?>{
             'name': r.name.text.trim(),
+            'photoId': r.photoId,
             'priceCents': parseCents(r.price.text),
             'sku': _blankToNull(r.sku.text),
             'barcode': _blankToNull(r.barcode.text),
@@ -259,6 +286,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
               productId: p.id,
               body: VariantCreate(
                 name: body['name']! as String,
+                photoId: r.photoId,
                 priceCents: body['priceCents']! as int,
                 sku: body['sku'] as String?,
                 barcode: body['barcode'] as String?,
@@ -372,6 +400,71 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     );
   }
 
+  /// A small picture for one variant (the chocolate concha). Tap to choose,
+  /// the cross to go back to the product photo.
+  Widget _variantPhoto(AppLocalizations l10n, _VariantRow r, int index) {
+    final baseUrl = ref.watch(serverBaseUrlProvider);
+    final picked = r.picked;
+    final id = r.photoId;
+    final Widget image = picked != null
+        ? Image.memory(picked.bytes, fit: BoxFit.cover)
+        : id != null
+        ? Image.network(
+            photoUrl(baseUrl, id),
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const Icon(Icons.image_not_supported),
+          )
+        : const Icon(Icons.add_a_photo_outlined, size: 20);
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: Tooltip(
+              message: l10n.catalogVariantPhoto,
+              child: Material(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: Key('variant-photo-$index'),
+                  onTap: () async {
+                    final photo = await ref.read(photoPickerProvider)();
+                    if (photo != null) setState(() => r.picked = photo);
+                  },
+                  child: image,
+                ),
+              ),
+            ),
+          ),
+          if (picked != null || id != null)
+            Positioned(
+              top: -8,
+              right: -8,
+              child: IconButton.filledTonal(
+                key: Key('variant-photo-remove-$index'),
+                tooltip: l10n.catalogPhotoRemove,
+                iconSize: 14,
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(
+                  width: 24,
+                  height: 24,
+                ),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(() {
+                  r.picked = null;
+                  r.photoId = null;
+                }),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _variantRow(
     AppLocalizations l10n,
     _VariantRow r,
@@ -413,9 +506,10 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
               spacing: AppDimensions.paddingSmall,
               crossAxisAlignment: WrapCrossAlignment.end,
               children: [
+                _variantPhoto(l10n, r, index),
                 field(
                   r.name,
-                  l10n.catalogVariantName,
+                  optionKindLabel(_optionKind, l10n),
                   'variant-name',
                   validator: (v) =>
                       (v ?? '').trim().isEmpty ? l10n.catalogRequired : null,
@@ -699,10 +793,53 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
                   ],
                 ),
                 const SizedBox(height: AppDimensions.paddingMedium),
-                Text(
-                  l10n.catalogVariants,
-                  style: Theme.of(context).textTheme.titleSmall,
+                Wrap(
+                  spacing: AppDimensions.paddingMedium,
+                  runSpacing: AppDimensions.paddingSmall,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      l10n.catalogVariants,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    SizedBox(
+                      width: 240,
+                      child: DropdownButtonFormField<ProductOptionKind?>(
+                        key: const Key('product-option-kind-field'),
+                        isExpanded: true,
+                        initialValue: _optionKind,
+                        decoration: InputDecoration(
+                          labelText: l10n.catalogOptionKind,
+                          isDense: true,
+                        ),
+                        items: [
+                          for (final k in <ProductOptionKind?>[
+                            null,
+                            ...ProductOptionKind.values.where(
+                              (k) => k != ProductOptionKind.$unknown,
+                            ),
+                          ])
+                            DropdownMenuItem(
+                              value: k,
+                              child: Text(optionKindLabel(k, l10n)),
+                            ),
+                        ],
+                        onChanged: (v) => setState(() => _optionKind = v),
+                      ),
+                    ),
+                  ],
                 ),
+                if (_optionKind == ProductOptionKind.flavor ||
+                    _optionKind == ProductOptionKind.filling)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      top: AppDimensions.paddingSmall,
+                    ),
+                    child: Text(
+                      l10n.catalogOptionKindHint,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
                 for (final r in _rows)
                   _variantRow(l10n, r, branches, bpOf(_ivaId), bpOf(_iepsId)),
                 TextButton.icon(
@@ -730,3 +867,14 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     );
   }
 }
+
+/// What a product's variants are called in the form and at the till.
+String optionKindLabel(ProductOptionKind? kind, AppLocalizations l10n) =>
+    switch (kind) {
+      ProductOptionKind.flavor => l10n.catalogOptionFlavor,
+      ProductOptionKind.size => l10n.catalogOptionSize,
+      ProductOptionKind.filling => l10n.catalogOptionFilling,
+      ProductOptionKind.presentation => l10n.catalogOptionPresentation,
+      ProductOptionKind.other => l10n.catalogOptionOther,
+      _ => l10n.catalogVariantName,
+    };

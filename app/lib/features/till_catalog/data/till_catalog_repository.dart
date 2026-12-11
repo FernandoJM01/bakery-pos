@@ -17,6 +17,7 @@ class GridProduct {
     required this.name,
     required this.photoId,
     required this.variants,
+    this.optionKind,
     this.ivaRateId = '',
     this.ivaBp = 0,
     this.iepsRateId,
@@ -30,6 +31,16 @@ class GridProduct {
   final String name;
   final String? photoId;
   final List<GridVariant> variants;
+
+  /// `FLAVOR`, `SIZE`, `FILLING`, `PRESENTATION`, `OTHER`, or null for
+  /// plain variants.
+  final String? optionKind;
+
+  /// Flavors and fillings can be mixed in one go ("3 de vainilla y 2 de
+  /// chocolate"); sizes and plain variants are picked one at a time.
+  bool get picksSeveral =>
+      variants.length > 1 &&
+      (optionKind == 'FLAVOR' || optionKind == 'FILLING');
 
   /// The product's tax rates as the till's copy has them; a sale line keeps
   /// the id and the rate (M3 brief 4.5).
@@ -56,10 +67,14 @@ class GridVariant {
     required this.barcode,
     required this.priceCents,
     this.unitsPerTray,
+    this.photoId,
   });
 
   final String id;
   final String name;
+
+  /// Own picture; null shows the product's.
+  final String? photoId;
   final String? sku;
   final String? barcode;
   final int priceCents;
@@ -154,6 +169,7 @@ class TillCatalogRepository {
             name: p.name,
             unit: p.unit.json ?? '',
             photoId: Value(p.photoId),
+            optionKind: Value(p.optionKind?.json),
             ivaRateId: p.ivaRateId,
             iepsRateId: Value(p.iepsRateId),
             dayOldDiscountAfterDays: Value(p.dayOldDiscountAfterDays),
@@ -172,6 +188,7 @@ class TillCatalogRepository {
             id: v.id,
             productId: v.productId,
             name: v.name,
+            photoId: Value(v.photoId),
             sku: Value(v.sku),
             barcode: Value(v.barcode),
             priceCents: v.priceCents,
@@ -252,6 +269,7 @@ class TillCatalogRepository {
               barcode: v.barcode,
               priceCents: prices[v.id] ?? v.priceCents,
               unitsPerTray: v.unitsPerTray,
+              photoId: v.photoId,
             ),
           );
     }
@@ -269,6 +287,7 @@ class TillCatalogRepository {
               name: p.name,
               photoId: p.photoId,
               variants: byProduct[p.id]!,
+              optionKind: p.optionKind,
               ivaRateId: p.ivaRateId,
               ivaBp: rates[p.ivaRateId] ?? 0,
               iepsRateId: p.iepsRateId,

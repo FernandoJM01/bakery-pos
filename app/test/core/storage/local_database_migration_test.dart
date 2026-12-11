@@ -69,7 +69,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVerAfter, 11);
+      expect(userVerAfter, 12);
 
       await appDb.close();
     });
@@ -123,7 +123,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVer, 11);
+      expect(userVer, 12);
 
       await appDb.close();
     });
@@ -201,11 +201,35 @@ void main() {
           reason: table,
         );
       }
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 11);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 12);
       await appDb.close();
     });
 
-    const salesV7 = '''
+    // The catalog tables as step 4 made them.
+    const catalogV4 = '''
+      CREATE TABLE catalog_products (
+        id TEXT NOT NULL PRIMARY KEY,
+        category_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        unit TEXT NOT NULL,
+        photo_id TEXT,
+        iva_rate_id TEXT NOT NULL,
+        ieps_rate_id TEXT,
+        day_old_discount_after_days INTEGER,
+        day_old_discount_bp INTEGER,
+        day_old_waste_after_days INTEGER,
+        sort_order INTEGER NOT NULL,
+        is_active INTEGER NOT NULL
+      );
+      CREATE TABLE sync_state_entries (
+        key TEXT NOT NULL PRIMARY KEY,
+        int_value INTEGER NOT NULL
+      );
+    ''';
+
+    const salesV7 =
+        '''
+      $catalogV4
       CREATE TABLE catalog_variants (
         id TEXT NOT NULL PRIMARY KEY,
         product_id TEXT NOT NULL,
@@ -280,6 +304,39 @@ void main() {
         isNull,
       );
       expect(await appDb.select(appDb.localRefunds).get(), isEmpty);
+      await appDb.close();
+    });
+
+    test('upgrades v11 to v12: catalog rows stay, gain flavor kind and variant photo, and the catalog is pulled again', () async {
+      final sqliteDb = sqlite3.openInMemory();
+      sqliteDb.execute('''
+        $catalogV4
+        CREATE TABLE catalog_variants (
+          id TEXT NOT NULL PRIMARY KEY,
+          product_id TEXT NOT NULL,
+          name TEXT NOT NULL,
+          sku TEXT,
+          barcode TEXT,
+          price_cents INTEGER NOT NULL,
+          units_per_tray INTEGER,
+          sort_order INTEGER NOT NULL,
+          is_active INTEGER NOT NULL
+        );
+        INSERT INTO catalog_products VALUES ('p1', 'c1', 'Concha', 'PIECE',
+          NULL, 'iva', NULL, NULL, NULL, NULL, 0, 1);
+        INSERT INTO catalog_variants VALUES ('v1', 'p1', 'Vainilla', NULL,
+          NULL, 1200, NULL, 0, 1);
+        INSERT INTO sync_state_entries VALUES ('lastCatalogSeq', 42);
+        PRAGMA user_version = 11;
+      ''');
+      final appDb = AppDatabase(NativeDatabase.opened(sqliteDb));
+      final product = (await appDb.select(appDb.catalogProducts).get()).single;
+      expect(product.name, 'Concha');
+      expect(product.optionKind, isNull);
+      final variant = (await appDb.select(appDb.catalogVariants).get()).single;
+      expect(variant.priceCents, 1200);
+      expect(variant.photoId, isNull);
+      expect(await appDb.select(appDb.syncStateEntries).get(), isEmpty);
       await appDb.close();
     });
   });

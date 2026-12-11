@@ -2777,6 +2777,12 @@ components:
     ProductUnit:
       type: string
       enum: [PIECE, KG, PACKAGE]
+    ProductOptionKind:
+      type: string
+      enum: [FLAVOR, SIZE, FILLING, PRESENTATION, OTHER]
+      description: |
+        What the variants of a product are, so the till can ask "¿Qué sabor?"
+        and let the cashier pick several at once.
     DayOldDays:
       type: [integer, 'null']
       minimum: 1
@@ -2784,7 +2790,7 @@ components:
     Product:
       type: object
       description: Back office view, with variants and their branch prices.
-      required: [id, categoryId, name, description, unit, photoId, ivaRateId, iepsRateId, dayOldDiscountAfterDays, dayOldDiscountBp, dayOldWasteAfterDays, sortOrder, isActive, updatedAt, variants]
+      required: [id, categoryId, name, description, unit, photoId, optionKind, ivaRateId, iepsRateId, dayOldDiscountAfterDays, dayOldDiscountBp, dayOldWasteAfterDays, sortOrder, isActive, updatedAt, variants]
       properties:
         id: { type: string, format: uuid }
         categoryId: { type: string, format: uuid }
@@ -2792,6 +2798,11 @@ components:
         description: { type: [string, 'null'] }
         unit: { $ref: '#/components/schemas/ProductUnit' }
         photoId: { type: [string, 'null'], format: uuid }
+        optionKind:
+          description: Null for plain variants
+          oneOf:
+            - { $ref: '#/components/schemas/ProductOptionKind' }
+            - { type: 'null' }
         ivaRateId: { type: string, format: uuid }
         iepsRateId: { type: [string, 'null'], format: uuid }
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
@@ -2814,6 +2825,11 @@ components:
         description: { type: [string, 'null'], maxLength: 500 }
         unit: { $ref: '#/components/schemas/ProductUnit' }
         photoId: { type: [string, 'null'], format: uuid }
+        optionKind:
+          description: Null for plain variants
+          oneOf:
+            - { $ref: '#/components/schemas/ProductOptionKind' }
+            - { type: 'null' }
         ivaRateId: { type: string, format: uuid }
         iepsRateId: { type: [string, 'null'], format: uuid }
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
@@ -2834,6 +2850,11 @@ components:
         description: { type: [string, 'null'], maxLength: 500 }
         unit: { $ref: '#/components/schemas/ProductUnit' }
         photoId: { type: [string, 'null'], format: uuid }
+        optionKind:
+          description: Null for plain variants
+          oneOf:
+            - { $ref: '#/components/schemas/ProductOptionKind' }
+            - { type: 'null' }
         ivaRateId: { type: string, format: uuid }
         iepsRateId: { type: [string, 'null'], format: uuid }
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
@@ -2852,11 +2873,12 @@ components:
 
     Variant:
       type: object
-      required: [id, productId, name, sku, barcode, priceCents, sortOrder, isActive, updatedAt, branchPrices]
+      required: [id, productId, name, sku, barcode, photoId, priceCents, sortOrder, isActive, updatedAt, branchPrices]
       properties:
         id: { type: string, format: uuid }
         productId: { type: string, format: uuid }
         name: { type: string }
+        photoId: { type: [string, 'null'], format: uuid, description: 'Own picture, such as the chocolate concha; null uses the product photo' }
         sku: { type: [string, 'null'] }
         barcode: { type: [string, 'null'] }
         priceCents: { $ref: '#/components/schemas/Cents' }
@@ -2877,6 +2899,7 @@ components:
       additionalProperties: false
       properties:
         name: { type: string, minLength: 1, maxLength: 60 }
+        photoId: { type: [string, 'null'], format: uuid }
         sku: { type: [string, 'null'], minLength: 1, maxLength: 40 }
         barcode: { type: [string, 'null'], pattern: '^[0-9A-Za-z-]{4,32}$' }
         priceCents: { $ref: '#/components/schemas/Cents' }
@@ -2886,6 +2909,7 @@ components:
       additionalProperties: false
       properties:
         name: { type: string, minLength: 1, maxLength: 60 }
+        photoId: { type: [string, 'null'], format: uuid }
         sku: { type: [string, 'null'], minLength: 1, maxLength: 40 }
         barcode: { type: [string, 'null'], pattern: '^[0-9A-Za-z-]{4,32}$' }
         priceCents: { $ref: '#/components/schemas/Cents' }
@@ -2949,13 +2973,18 @@ components:
           items: { $ref: '#/components/schemas/CatalogBranchPrice' }
     CatalogProduct:
       type: object
-      required: [id, categoryId, name, unit, photoId, ivaRateId, iepsRateId, dayOldDiscountAfterDays, dayOldDiscountBp, dayOldWasteAfterDays, sortOrder, isActive]
+      required: [id, categoryId, name, unit, photoId, optionKind, ivaRateId, iepsRateId, dayOldDiscountAfterDays, dayOldDiscountBp, dayOldWasteAfterDays, sortOrder, isActive]
       properties:
         id: { type: string, format: uuid }
         categoryId: { type: string, format: uuid }
         name: { type: string }
         unit: { $ref: '#/components/schemas/ProductUnit' }
         photoId: { type: [string, 'null'], format: uuid }
+        optionKind:
+          description: Null for plain variants
+          oneOf:
+            - { $ref: '#/components/schemas/ProductOptionKind' }
+            - { type: 'null' }
         ivaRateId: { type: string, format: uuid }
         iepsRateId: { type: [string, 'null'], format: uuid }
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
@@ -2965,11 +2994,12 @@ components:
         isActive: { type: boolean }
     CatalogVariant:
       type: object
-      required: [id, productId, name, sku, barcode, priceCents, unitsPerTray, sortOrder, isActive]
+      required: [id, productId, name, photoId, sku, barcode, priceCents, unitsPerTray, sortOrder, isActive]
       properties:
         id: { type: string, format: uuid }
         productId: { type: string, format: uuid }
         name: { type: string }
+        photoId: { type: [string, 'null'], format: uuid }
         sku: { type: [string, 'null'] }
         barcode: { type: [string, 'null'] }
         priceCents: { $ref: '#/components/schemas/Cents' }

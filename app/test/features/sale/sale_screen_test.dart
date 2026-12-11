@@ -410,6 +410,161 @@ void main() {
     },
   );
 
+  group('flavors', () {
+    /// A Concha whose four variants are flavors (or, for the size test,
+    /// whatever [kind] says).
+    Future<void> seedOptions(String kind) => db.batch((b) {
+      b.insert(
+        db.catalogProducts,
+        CatalogProductsCompanion.insert(
+          id: 'p-concha',
+          categoryId: 'cat',
+          name: 'Concha',
+          unit: 'PIECE',
+          optionKind: Value(kind),
+          ivaRateId: iva0,
+          sortOrder: 0,
+          isActive: true,
+        ),
+      );
+      for (final (i, (id, name, cents)) in [
+        ('v-vainilla', 'Vainilla', 1200),
+        ('v-chocolate', 'Chocolate', 1400),
+        ('v-fresa', 'Fresa', 1300),
+        ('v-nata', 'Nata', 1500),
+      ].indexed) {
+        b.insert(
+          db.catalogVariants,
+          CatalogVariantsCompanion.insert(
+            id: id,
+            productId: 'p-concha',
+            name: name,
+            photoId: Value(id == 'v-chocolate' ? 'photo-choco' : null),
+            priceCents: cents,
+            sortOrder: i,
+            isActive: true,
+          ),
+        );
+      }
+    });
+
+    testWidgets('picks 3 vanilla and 2 chocolate conchas in one go', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        await seedTill(db, items: const []);
+        await seedOptions('FLAVOR');
+      });
+      await pumpSale(
+        tester,
+        sessionOf(cashier, cashierPermissions),
+        seed: false,
+      );
+      await tester.tap(find.text('Concha'));
+      await settle(tester);
+      expect(find.byKey(const Key('option-picker')), findsOneWidget);
+      expect(find.text('¿Qué sabor? Puedes elegir varios.'), findsOneWidget);
+      expect(
+        tester
+            .widget<ButtonStyleButton>(
+              find.byKey(const Key('option-picker-add')),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      // Tapping a tile or its + adds one; − takes one off.
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.byKey(const Key('variant-v-vainilla')));
+        await tester.pump();
+      }
+      await tester.tap(
+        find.byKey(const Key('option-plus-variant-v-chocolate')),
+      );
+      await tester.tap(
+        find.byKey(const Key('option-plus-variant-v-chocolate')),
+      );
+      await tester.tap(
+        find.byKey(const Key('option-plus-variant-v-chocolate')),
+      );
+      await tester.pump();
+      await tester.tap(
+        find.byKey(const Key('option-minus-variant-v-chocolate')),
+      );
+      await tester.pump();
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const Key('option-count-variant-v-vainilla')),
+            )
+            .data,
+        '3',
+      );
+      expect(find.text(r'5 piezas · $64.00'), findsOneWidget);
+      expect(find.text('Agregar 5'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('option-picker-add')));
+      await settle(tester);
+      expect(find.byKey(const Key('option-picker')), findsNothing);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SaleScreen)),
+      );
+      final lines = container.read(ticketProvider).lines;
+      expect(
+        [for (final l in lines) (l.item.variantName, l.quantity)],
+        [('Vainilla', 3), ('Chocolate', 2)],
+      );
+      expect(lines.first.item.productName, 'Concha');
+    });
+
+    testWidgets('closing the picker adds nothing', (tester) async {
+      await tester.runAsync(() async {
+        await seedTill(db, items: const []);
+        await seedOptions('FLAVOR');
+      });
+      await pumpSale(
+        tester,
+        sessionOf(cashier, cashierPermissions),
+        seed: false,
+      );
+      await tester.tap(find.text('Concha'));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('variant-v-fresa')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('option-picker-close')));
+      await settle(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SaleScreen)),
+      );
+      expect(container.read(ticketProvider).lines, isEmpty);
+    });
+
+    testWidgets('sizes are one choice: a tap adds it straight away', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        await seedTill(db, items: const []);
+        await seedOptions('SIZE');
+      });
+      await pumpSale(
+        tester,
+        sessionOf(cashier, cashierPermissions),
+        seed: false,
+      );
+      await tester.tap(find.text('Concha'));
+      await settle(tester);
+      expect(find.text('¿Qué tamaño?'), findsOneWidget);
+      expect(find.byKey(const Key('option-picker-add')), findsNothing);
+      await tester.tap(find.byKey(const Key('variant-v-chocolate')));
+      await settle(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SaleScreen)),
+      );
+      final line = container.read(ticketProvider).lines.single;
+      expect((line.item.variantName, line.quantity), ('Chocolate', 1));
+    });
+  });
+
   group('discounts are checked again at payment', () {
     const fiveOff = TicketDiscount(
       kind: DiscountKind.amount,
