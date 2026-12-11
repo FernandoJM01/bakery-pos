@@ -2850,4 +2850,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navGroupAdmin => 'Administración';
+
+  @override
+  String get adminViewCards => 'Tarjetas';
+
+  @override
+  String get adminViewTable => 'Tabla';
+
+  @override
+  String get catalogColProduct => 'Producto';
+
+  @override
+  String get catalogColCategory => 'Categoría';
+
+  @override
+  String get catalogColVariants => 'Variantes';
+
+  @override
+  String get catalogColPrice => 'Precio';
+
+  @override
+  String staffOnTill(String name) {
+    return 'En caja: $name';
+  }
+
+  @override
+  String get adminEdit => 'Editar';
 }

@@ -1896,5 +1896,14 @@
   "navGroupGeneral": "General",
   "navGroupOperations": "Operación",
   "navGroupCatalog": "Catálogo",
-  "navGroupAdmin": "Administración"
+  "navGroupAdmin": "Administración",
+  "adminViewCards": "Tarjetas",
+  "adminViewTable": "Tabla",
+  "catalogColProduct": "Producto",
+  "catalogColCategory": "Categoría",
+  "catalogColVariants": "Variantes",
+  "catalogColPrice": "Precio",
+  "staffOnTill": "En caja: {name}",
+  "@staffOnTill": {"placeholders": {"name": {"type": "String"}}},
+  "adminEdit": "Editar"
 }

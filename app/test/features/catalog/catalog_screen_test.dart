@@ -7,6 +7,7 @@ import 'package:bakery_pos/features/catalog/data/catalog_admin_service.dart';
 import 'package:bakery_pos/features/catalog/presentation/catalog_screen.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -197,6 +198,20 @@ void main() {
       expect(bp['variantId'], variants[1]['id']);
       expect(bp['branchId'], fake.branchId1);
       expect(bp['priceCents'], 1300);
+      expect(find.text('Concha'), findsOneWidget);
+
+      // Shown first as a card; the table has it too.
+      final card = find.byKey(Key('product-row-${product['id']}'));
+      expect(
+        find.ancestor(
+          of: find.text('Concha'),
+          matching: find.byType(AdminCard),
+        ),
+        findsOneWidget,
+      );
+      expect(card, findsOneWidget);
+      await _tap(tester, find.byKey(const Key('view-toggle-table')));
+      expect(find.byKey(const Key('products-table')), findsOneWidget);
       expect(find.text('Concha'), findsOneWidget);
     },
   );
