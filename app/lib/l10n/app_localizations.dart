@@ -5183,6 +5183,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =0{Agregar} =1{Agregar 1} other{Agregar {count}}}'**
   String saleOptionAdd(int count);
+
+  /// No description provided for @loginWhoIsServing.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién atiende?'**
+  String get loginWhoIsServing;
+
+  /// No description provided for @loginTapNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca tu nombre y escribe tu PIN'**
+  String get loginTapNameHint;
+
+  /// No description provided for @loginPinFor.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN de'**
+  String get loginPinFor;
+
+  /// No description provided for @loginRefreshStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar personal'**
+  String get loginRefreshStaff;
+
+  /// No description provided for @loginFreshBaked.
+  ///
+  /// In es, this message translates to:
+  /// **'Recién horneado: {product}'**
+  String loginFreshBaked(String product);
+
+  /// No description provided for @gridFresh.
+  ///
+  /// In es, this message translates to:
+  /// **'Frescos'**
+  String get gridFresh;
+
+  /// No description provided for @gridDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'Día anterior'**
+  String get gridDayOld;
+
+  /// No description provided for @gridDayOldBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo productos con piezas del día anterior. El precio ya trae el descuento.'**
+  String get gridDayOldBanner;
+
+  /// No description provided for @gridDayOldLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {count}'**
+  String gridDayOldLeft(int count);
+
+  /// No description provided for @saleQtyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuántas piezas de {name}?'**
+  String saleQtyTitle(String name);
+
+  /// No description provided for @saleQtyTitleDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuántas piezas de {name} del día anterior?'**
+  String saleQtyTitleDayOld(String name);
+
+  /// No description provided for @saleQtyBackspace.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar último número'**
+  String get saleQtyBackspace;
 }
 
 class _AppLocalizationsDelegate

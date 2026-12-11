@@ -10,6 +10,7 @@ import '../../staff/data/staff_sync_service.dart';
 import '../data/till_auth_service.dart';
 import '../domain/session_lock_manager.dart';
 import '../domain/till_auth_state.dart';
+import 'till_brand_panel.dart';
 
 class TillLoginScreen extends ConsumerStatefulWidget {
   const TillLoginScreen({super.key});
@@ -168,339 +169,374 @@ class _TillLoginScreenState extends ConsumerState<TillLoginScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundDeep,
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        backgroundColor: AppColors.surfaceCard,
-        elevation: 0,
-        actions: [
-          IconButton(
-            key: const Key('login-sync-button'),
-            icon: const Icon(Icons.sync_rounded),
-            onPressed: _loadStaff,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          // The photo panel needs a landscape tablet; phones get the form.
+          final wide = constraints.maxWidth >= 1000;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (wide)
+                const SizedBox(
+                  key: Key('login-brand-panel'),
+                  width: _brandPanelWidth,
+                  child: TillBrandPanel(),
+                ),
+              Expanded(
+                child: SafeArea(
+                  left: !wide,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (ref.watch(tillSessionProvider)?.isOffline == true)
+                        _OfflineBanner(text: l10n.loginOfflineSession),
+                      Expanded(
+                        child: _staffList.isEmpty
+                            ? _NoStaff(onRetry: _loadStaff)
+                            : _buildForm(context, l10n, wide),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildForm(BuildContext context, AppLocalizations l10n, bool wide) {
+    final theme = Theme.of(context);
+    final pinBlock = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // One line, as in the approved layout: "PIN de Cajera".
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 5,
+          children: [
+            Text(
+              l10n.loginPinFor,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: AppColors.textMuted,
+              ),
+            ),
+            Text(
+              _selectedStaff?.displayName ?? l10n.loginSelectStaff,
+              key: const Key('login-selected-name'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        _PinDots(length: _pin.length),
+        if (_errorMessage != null) ...[
+          const SizedBox(height: 16),
+          Container(
+            key: const Key('login-error-banner'),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.alertRedBg,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+              border: Border.all(color: AppColors.alertRed),
+            ),
+            child: Text(
+              _errorMessage!,
+              style: const TextStyle(color: AppColors.alertRed),
+              textAlign: TextAlign.center,
+            ),
           ),
         ],
+      ],
+    );
+    final keypad = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 340),
+      child: _Keypad(
+        onDigit: _onDigitPressed,
+        onBackspace: _onBackspacePressed,
+        onConfirm: _onConfirmPressed,
+        isConfirmEnabled: _pin.length >= 4 && _pin.length <= 6,
+        isLoading: _isLoading,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (ref.watch(tillSessionProvider)?.isOffline == true)
-              Container(
-                key: const Key('login-offline-session-banner'),
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 8,
-                  horizontal: AppDimensions.paddingMedium,
-                ),
-                color: AppColors.surfaceHighlight,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+    );
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(wide ? 40 : AppDimensions.paddingLarge),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.cloud_off_rounded,
-                      color: AppColors.primaryAmber,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
                     Text(
-                      l10n.loginOfflineSession,
-                      style: const TextStyle(
-                        color: AppColors.primaryAmber,
-                        fontWeight: FontWeight.bold,
+                      l10n.loginWhoIsServing,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.loginTapNameHint,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textMuted,
                       ),
                     ),
                   ],
                 ),
               ),
-            Expanded(
-              child: _staffList.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.person_off_rounded,
-                            size: 64,
-                            color: AppColors.textMuted,
-                          ),
-                          const SizedBox(height: AppDimensions.paddingMedium),
-                          Text(
-                            l10n.loginNoStaff,
-                            style: const TextStyle(color: AppColors.textMuted),
-                          ),
-                          const SizedBox(height: AppDimensions.paddingMedium),
-                          ElevatedButton.icon(
-                            key: const Key('login-retry-sync-button'),
-                            onPressed: _loadStaff,
-                            icon: const Icon(Icons.refresh_rounded),
-                            label: Text(l10n.commonRetry),
-                          ),
-                        ],
-                      ),
-                    )
-                  : Row(
-                      children: [
-                        // Left column: Staff tiles
-                        Expanded(
-                          flex: 5,
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              border: Border(
-                                right: BorderSide(
-                                  color: AppColors.surfaceHighlight,
-                                  width: 1,
-                                ),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(
-                                    AppDimensions.paddingMedium,
-                                  ),
-                                  child: Text(
-                                    l10n.loginSelectStaff,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(color: AppColors.textMuted),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: ListView.separated(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: AppDimensions.paddingMedium,
-                                    ),
-                                    itemCount: _staffList.length,
-                                    separatorBuilder: (context, index) =>
-                                        const SizedBox(height: 8),
-                                    itemBuilder: (context, index) {
-                                      final staff = _staffList[index];
-                                      final isSelected =
-                                          _selectedStaff?.id == staff.id;
-                                      return _StaffTile(
-                                        key: Key('staff-tile-${staff.id}'),
-                                        name: staff.displayName,
-                                        initials: _getInitials(
-                                          staff.displayName,
-                                        ),
-                                        isSelected: isSelected,
-                                        onTap: () {
-                                          setState(() {
-                                            _selectedStaff = staff;
-                                            _pin = '';
-                                            _errorMessage = null;
-                                          });
-                                        },
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // Right column: Keypad and PIN Entry
-                        Expanded(
-                          flex: 6,
-                          child: Center(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.all(
-                                AppDimensions.paddingLarge,
-                              ),
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 380,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      _selectedStaff?.displayName ??
-                                          l10n.loginSelectStaff,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge
-                                          ?.copyWith(
-                                            color: AppColors.textPrimary,
-                                          ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      l10n.loginEnterPin,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            color: AppColors.textMuted,
-                                          ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    const SizedBox(
-                                      height: AppDimensions.paddingMedium,
-                                    ),
-
-                                    if (_errorMessage != null) ...[
-                                      Container(
-                                        key: const Key('login-error-banner'),
-                                        padding: const EdgeInsets.all(
-                                          AppDimensions.paddingMedium,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.alertRedBg,
-                                          borderRadius: BorderRadius.circular(
-                                            AppDimensions.radiusMedium,
-                                          ),
-                                          border: Border.all(
-                                            color: AppColors.alertRed,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          _errorMessage!,
-                                          style: const TextStyle(
-                                            color: AppColors.alertRed,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        height: AppDimensions.paddingMedium,
-                                      ),
-                                    ],
-
-                                    // PIN Dots: show only typed dots
-                                    Container(
-                                      key: const Key('pin-dots-container'),
-                                      height: 48,
-                                      alignment: Alignment.center,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: List.generate(_pin.length, (
-                                          index,
-                                        ) {
-                                          return Container(
-                                            margin: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                            ),
-                                            width: 16,
-                                            height: 16,
-                                            decoration: const BoxDecoration(
-                                              color: AppColors.primaryAmber,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          );
-                                        }),
-                                      ),
-                                    ),
-                                    const SizedBox(
-                                      height: AppDimensions.paddingMedium,
-                                    ),
-
-                                    // Keypad
-                                    _Keypad(
-                                      onDigit: _onDigitPressed,
-                                      onBackspace: _onBackspacePressed,
-                                      onConfirm: _onConfirmPressed,
-                                      isConfirmEnabled:
-                                          _pin.length >= 4 && _pin.length <= 6,
-                                      isLoading: _isLoading,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+              IconButton(
+                key: const Key('login-sync-button'),
+                tooltip: l10n.loginRefreshStaff,
+                icon: const Icon(Icons.sync_rounded),
+                onPressed: _loadStaff,
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 14,
+            runSpacing: 14,
+            children: [
+              for (final (i, staff) in _staffList.indexed)
+                _StaffCard(
+                  key: Key('staff-tile-${staff.id}'),
+                  name: staff.displayName,
+                  initials: _getInitials(staff.displayName),
+                  color: _avatarColors[i % _avatarColors.length],
+                  isSelected: _selectedStaff?.id == staff.id,
+                  onTap: () {
+                    setState(() {
+                      _selectedStaff = staff;
+                      _pin = '';
+                      _errorMessage = null;
+                    });
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          // A compact card: the PIN line and dots above the keypad.
+          Center(
+            child: Container(
+              key: const Key('login-pin-card'),
+              constraints: const BoxConstraints(maxWidth: 400),
+              padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceCard,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.surfaceHighlight),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x14000000),
+                    blurRadius: 24,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [pinBlock, const SizedBox(height: 22), keypad],
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _StaffTile extends StatelessWidget {
-  const _StaffTile({
+const _brandPanelWidth = 440.0;
+
+/// Avatar colors for the name cards; dark enough for white initials.
+const _avatarColors = [
+  Color(0xFFC2410C),
+  Color(0xFF0F766E),
+  Color(0xFF6D28D9),
+  Color(0xFFB45309),
+  Color(0xFF1D4ED8),
+  Color(0xFFBE185D),
+];
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('login-offline-session-banner'),
+      padding: const EdgeInsets.symmetric(
+        vertical: 8,
+        horizontal: AppDimensions.paddingMedium,
+      ),
+      color: AppColors.amberGlow,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.cloud_off_rounded,
+            color: AppColors.primaryAmberHover,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: const TextStyle(
+              color: AppColors.primaryAmberHover,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoStaff extends StatelessWidget {
+  const _NoStaff({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.person_off_rounded,
+            size: 64,
+            color: AppColors.textMuted,
+          ),
+          const SizedBox(height: AppDimensions.paddingMedium),
+          Text(
+            l10n.loginNoStaff,
+            style: const TextStyle(color: AppColors.textMuted),
+          ),
+          const SizedBox(height: AppDimensions.paddingMedium),
+          ElevatedButton.icon(
+            key: const Key('login-retry-sync-button'),
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text(l10n.commonRetry),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Typed digits fill in; four places always show, up to six as typed.
+class _PinDots extends StatelessWidget {
+  const _PinDots({required this.length});
+
+  final int length;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final places = length > 4 ? length : 4;
+    return SizedBox(
+      key: const Key('pin-dots-container'),
+      height: 24,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < places; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              margin: const EdgeInsets.symmetric(horizontal: 7),
+              width: 16,
+              height: 16,
+              decoration: BoxDecoration(
+                color: i < length ? accent : AppColors.surfaceHighlight,
+                shape: BoxShape.circle,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A person who can sign in: a large card with initials, as in design A.
+class _StaffCard extends StatelessWidget {
+  const _StaffCard({
     super.key,
     required this.name,
     required this.initials,
+    required this.color,
     required this.isSelected,
     required this.onTap,
   });
 
   final String name;
   final String initials;
+  final Color color;
   final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: AppDimensions.preferredTouchTarget,
-      ),
+    final accent = Theme.of(context).colorScheme.primary;
+    final radius = BorderRadius.circular(16);
+    return SizedBox(
+      width: 150,
+      height: 124,
       child: Material(
-        color: isSelected ? AppColors.surfaceHighlight : AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        color: isSelected ? AppColors.amberGlow : AppColors.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: isSelected ? accent : AppColors.surfaceHighlight,
+            width: 2,
+          ),
+        ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+          borderRadius: radius,
           onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimensions.paddingMedium,
-              vertical: 12,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-              border: Border.all(
-                color: isSelected
-                    ? AppColors.primaryAmber
-                    : AppColors.surfaceHighlight,
-                width: isSelected ? 2 : 1,
-              ),
-            ),
-            child: Row(
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CircleAvatar(
-                  radius: 20,
-                  backgroundColor: isSelected
-                      ? AppColors.primaryAmber
-                      : AppColors.surfaceElevated,
+                  radius: 26,
+                  backgroundColor: color,
                   child: Text(
                     initials,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: isSelected
-                          ? AppColors.backgroundDeep
-                          : AppColors.textPrimary,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
                     ),
                   ),
                 ),
-                const SizedBox(width: AppDimensions.paddingMedium),
-                Expanded(
-                  child: Text(
-                    name,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                    ),
+                const SizedBox(height: 10),
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                    height: 1.2,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),
-                if (isSelected)
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    color: AppColors.primaryAmber,
-                    size: 20,
-                  ),
               ],
             ),
           ),
@@ -509,6 +545,23 @@ class _StaffTile extends StatelessWidget {
     );
   }
 }
+
+/// Keys are 100 x 64 dp: larger than the 56 dp minimum for a busy counter.
+const _keyWidth = 100.0;
+const _keyHeight = 64.0;
+
+/// The soft fill of every key; no border, as in the approved layout.
+const _keyFill = Color(0xFFF2F0EC);
+
+ButtonStyle _keyStyle({Color background = _keyFill}) =>
+    ElevatedButton.styleFrom(
+      elevation: 0,
+      backgroundColor: background,
+      disabledBackgroundColor: _keyFill,
+      shadowColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      padding: EdgeInsets.zero,
+    );
 
 class _Keypad extends StatelessWidget {
   const _Keypad({
@@ -528,124 +581,82 @@ class _Keypad extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final accent = Theme.of(context).colorScheme.primary;
 
-    Widget buildDigitButton(String digit) {
-      return SizedBox(
-        width: AppDimensions.massiveTouchTarget,
-        height: AppDimensions.preferredTouchTarget,
-        child: OutlinedButton(
-          key: Key('keypad-$digit'),
-          style: OutlinedButton.styleFrom(
-            backgroundColor: AppColors.surfaceCard,
-            side: const BorderSide(color: AppColors.surfaceHighlight),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-            ),
-            padding: EdgeInsets.zero,
-          ),
-          onPressed: () => onDigit(digit),
-          child: Text(
-            digit,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
+    Widget key(Widget button) =>
+        SizedBox(width: _keyWidth, height: _keyHeight, child: button);
+
+    Widget digit(String d) => key(
+      ElevatedButton(
+        key: Key('keypad-$d'),
+        style: _keyStyle(),
+        onPressed: () => onDigit(d),
+        child: Text(
+          d,
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
           ),
         ),
-      );
-    }
+      ),
+    );
 
+    final ready = isConfirmEnabled && !isLoading;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _KeypadRow(
-          children: [
-            buildDigitButton('1'),
-            buildDigitButton('2'),
-            buildDigitButton('3'),
-          ],
-        ),
+        _KeypadRow(children: [digit('1'), digit('2'), digit('3')]),
+        const SizedBox(height: 12),
+        _KeypadRow(children: [digit('4'), digit('5'), digit('6')]),
+        const SizedBox(height: 12),
+        _KeypadRow(children: [digit('7'), digit('8'), digit('9')]),
         const SizedBox(height: 12),
         _KeypadRow(
           children: [
-            buildDigitButton('4'),
-            buildDigitButton('5'),
-            buildDigitButton('6'),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _KeypadRow(
-          children: [
-            buildDigitButton('7'),
-            buildDigitButton('8'),
-            buildDigitButton('9'),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _KeypadRow(
-          children: [
-            // Backspace button
-            SizedBox(
-              width: AppDimensions.massiveTouchTarget,
-              height: AppDimensions.preferredTouchTarget,
-              child: OutlinedButton(
+            key(
+              ElevatedButton(
                 key: const Key('keypad-backspace'),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceCard,
-                  side: const BorderSide(color: AppColors.surfaceHighlight),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppDimensions.radiusMedium,
-                    ),
-                  ),
-                  padding: EdgeInsets.zero,
-                ),
+                style: _keyStyle(),
                 onPressed: onBackspace,
                 child: const Icon(
                   Icons.backspace_outlined,
-                  color: AppColors.textMuted,
+                  size: 22,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
-            buildDigitButton('0'),
-            // Explicit confirm button
-            SizedBox(
-              width: AppDimensions.massiveTouchTarget,
-              height: AppDimensions.preferredTouchTarget,
-              child: ElevatedButton(
-                key: const Key('keypad-confirm'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isConfirmEnabled
-                      ? AppColors.primaryAmber
-                      : AppColors.surfaceHighlight,
-                  foregroundColor: isConfirmEnabled
-                      ? AppColors.backgroundDeep
-                      : AppColors.textDisabled,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppDimensions.radiusMedium,
-                    ),
+            digit('0'),
+            key(
+              Tooltip(
+                message: l10n.commonConfirm,
+                child: ElevatedButton(
+                  key: const Key('keypad-confirm'),
+                  // Turns orange once the PIN is long enough.
+                  style: _keyStyle(
+                    background: isConfirmEnabled
+                        ? AppColors.amberGlow
+                        : _keyFill,
                   ),
-                  padding: EdgeInsets.zero,
+                  onPressed: ready ? onConfirm : null,
+                  child: isLoading
+                      ? SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: accent,
+                          ),
+                        )
+                      : Icon(
+                          Icons.check_rounded,
+                          size: 28,
+                          semanticLabel: l10n.commonConfirm,
+                          color: isConfirmEnabled
+                              ? accent
+                              : AppColors.textDisabled,
+                        ),
                 ),
-                onPressed: (isConfirmEnabled && !isLoading) ? onConfirm : null,
-                child: isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.backgroundDeep,
-                        ),
-                      )
-                    : Text(
-                        l10n.commonConfirm,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
               ),
             ),
           ],
