@@ -749,13 +749,48 @@ class FakeCatalog {
         });
       case ('GET', ['shifts']):
         final flagged = query['flagged']?.toString() == 'true';
+        final status = query['status']?.toString();
+        final review = query['review']?.toString();
         return _ok({
           'items': [
             for (final s in shifts)
-              if (!flagged || s['flagged'] == true) s,
+              if ((!flagged || s['flagged'] == true) &&
+                  (status == null || s['status'] == status) &&
+                  (review == null ||
+                      (review == 'pending'
+                          ? s['needsReview'] == true
+                          : s['reviewedAt'] != null)))
+                s,
           ],
           'nextCursor': null,
         });
+      case ('POST', ['shifts', final id, 'review']):
+        final shift = shifts.where((s) => s['id'] == id).firstOrNull;
+        if (shift == null) return _err(404, 'NOT_FOUND', 'Shift not found');
+        if (shift['reviewedAt'] != null) {
+          return _err(409, 'ALREADY_REVIEWED', 'Already reviewed');
+        }
+        final b = body as Map;
+        final note = (b['note'] as String?)?.trim() ?? '';
+        final variance = (shift['varianceCents'] as int? ?? 0).abs();
+        if (variance > (shift['toleranceCents'] as int? ?? 5000) &&
+            note.isEmpty) {
+          return _err(400, 'VALIDATION_FAILED', 'A note is required');
+        }
+        shift
+          ..['reviewedAt'] = DateTime.now().toUtc().toIso8601String()
+          ..['reviewedByName'] = 'Gerente'
+          ..['reviewReason'] = b['reason']
+          ..['chargedToStaff'] = b['chargeToStaff'] ?? false
+          ..['needsReview'] = false;
+        if (note.isNotEmpty) {
+          (shift['notes'] as List).add({
+            'staffId': shift['openedByStaffId'],
+            'note': note,
+            'createdAt': DateTime.now().toUtc().toIso8601String(),
+          });
+        }
+        return _ok(shift);
       case ('GET', ['shifts', final id]):
         final shift = shifts.where((s) => s['id'] == id).firstOrNull;
         if (shift == null) return _err(404, 'NOT_FOUND', 'Shift not found');

@@ -7,6 +7,9 @@ import 'package:retrofit/retrofit.dart';
 
 import '../models/shift_detail.dart';
 import '../models/shift_page.dart';
+import '../models/shift_review.dart';
+import '../models/shift_review_filter.dart';
+import '../models/shift_status.dart';
 import '../models/v1_shifts_shift_id_notes_request_body.dart';
 
 part 'shifts_api_client.g.dart';
@@ -25,6 +28,10 @@ abstract class ShiftsApiClient {
   /// [to] - Shifts opened before this time.
   ///
   /// [flagged] - Only shifts with a flagged difference.
+  ///
+  /// [status] - M24 — open or closed shifts only.
+  ///
+  /// [review] - M24 — differences still to review (`pending`) or already reviewed (`done`).
   @GET('/v1/shifts')
   Future<ShiftPage> listShifts({
     @Query('limit') int? limit = 50,
@@ -33,6 +40,8 @@ abstract class ShiftsApiClient {
     @Query('branchId') String? branchId,
     @Query('deviceId') String? deviceId,
     @Query('flagged') bool? flagged,
+    @Query('status') ShiftStatus? status,
+    @Query('review') ShiftReviewFilter? review,
     @Query('cursor') String? cursor,
   });
 
@@ -41,6 +50,16 @@ abstract class ShiftsApiClient {
   /// A shift of a branch outside the caller's scope reads as 404.
   @GET('/v1/shifts/{shiftId}')
   Future<ShiftDetail> getShift({@Path('shiftId') required String shiftId});
+
+  /// A manager records what happened with a cash difference (M24).
+  ///
+  /// Once per shift, only for a closed shift with a difference. Over the tolerance a note is.
+  /// required. The note is added to the shift's notes. Writes `cash.shift_reviewed`.
+  @POST('/v1/shifts/{shiftId}/review')
+  Future<ShiftDetail> reviewShift({
+    @Path('shiftId') required String shiftId,
+    @Body() required ShiftReview body,
+  });
 
   /// Adds a manager's note to a closed shift.
   ///

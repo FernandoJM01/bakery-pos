@@ -3764,4 +3764,426 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get invCountsHint =>
       'Ajustes por conteo: cada diferencia que se confirmó al contar.';
+
+  @override
+  String get tuTitle => 'Turnos y cortes';
+
+  @override
+  String get tuSubtitle =>
+      'Cada apertura y cierre de caja, con su corte Z y su diferencia';
+
+  @override
+  String get tuTabShifts => 'Turnos';
+
+  @override
+  String get tuTabDifferences => 'Diferencias';
+
+  @override
+  String get tuToday => 'Hoy';
+
+  @override
+  String get tuYesterday => 'Ayer';
+
+  @override
+  String get tuWeek => '7 días';
+
+  @override
+  String get tuMonth => 'Este mes';
+
+  @override
+  String get tuRange => 'Rango';
+
+  @override
+  String get tuAll => 'Todos';
+
+  @override
+  String get tuOpen => 'Abiertos';
+
+  @override
+  String get tuToReview => 'Por revisar';
+
+  @override
+  String get tuSearch => 'Cajero(a) o corte Z';
+
+  @override
+  String get tuKpiOpen => 'Cajas abiertas ahora';
+
+  @override
+  String get tuKpiOpenNone => 'Ninguna caja abierta';
+
+  @override
+  String tuKpiOpenSub(String branch, String time) {
+    return '$branch · desde $time';
+  }
+
+  @override
+  String get tuKpiSold => 'Vendido en los turnos';
+
+  @override
+  String tuKpiSoldSub(String shifts, String sales) {
+    return '$shifts turnos · $sales ventas';
+  }
+
+  @override
+  String get tuKpiNet => 'Diferencia neta';
+
+  @override
+  String tuKpiNetSub(String short, String over) {
+    return 'faltantes $short · sobrantes $over';
+  }
+
+  @override
+  String get tuKpiExact => 'Cortes exactos';
+
+  @override
+  String tuKpiExactValue(String exact, String total) {
+    return '$exact de $total';
+  }
+
+  @override
+  String tuKpiExactSub(String pending) {
+    return '$pending por revisar';
+  }
+
+  @override
+  String get tuStatusOpen => 'Abierto';
+
+  @override
+  String get tuStatusClosed => 'Cerrado';
+
+  @override
+  String get tuStatusReview => 'Por revisar';
+
+  @override
+  String get tuStatusReviewed => 'Revisado';
+
+  @override
+  String get tuColStatus => 'Estado';
+
+  @override
+  String get tuColCorte => 'Corte';
+
+  @override
+  String get tuColOpened => 'Abrió';
+
+  @override
+  String get tuColCashier => 'Cajero(a)';
+
+  @override
+  String get tuColSold => 'Vendido';
+
+  @override
+  String get tuColExpected => 'Esperado';
+
+  @override
+  String get tuColCounted => 'Contado';
+
+  @override
+  String get tuColDiff => 'Diferencia';
+
+  @override
+  String tuInProgress(String duration) {
+    return 'en curso · $duration';
+  }
+
+  @override
+  String tuClosesAt(String time, String duration) {
+    return 'cierra $time · $duration';
+  }
+
+  @override
+  String tuSalesCount(String count) {
+    return '$count ventas';
+  }
+
+  @override
+  String get tuNow => 'ahora';
+
+  @override
+  String tuDuration(String h, String m) {
+    return '$h h $m m';
+  }
+
+  @override
+  String tuTill(String number) {
+    return 'Caja $number';
+  }
+
+  @override
+  String tuBranchTill(String branch, String till) {
+    return '$branch · $till';
+  }
+
+  @override
+  String get tuHint =>
+      'Toca un turno para ver su resumen. El turno abierto muestra lo que debería haber en caja en este momento.';
+
+  @override
+  String get tuPanelEmpty => 'Elige un turno para ver su resumen';
+
+  @override
+  String get tuShort => 'Faltan en caja';
+
+  @override
+  String get tuOver => 'Sobran en caja';
+
+  @override
+  String get tuExact => 'Cuadró exacto';
+
+  @override
+  String get tuShouldHave => 'Debería haber en caja ahora';
+
+  @override
+  String tuExpectedCounted(String expected, String counted) {
+    return 'Esperado $expected · contado $counted';
+  }
+
+  @override
+  String get tuFloat => 'Fondo inicial';
+
+  @override
+  String tuCashSales(String count) {
+    return '+ Ventas en efectivo ($count)';
+  }
+
+  @override
+  String get tuPrepaid => '+ Anticipos de pedidos';
+
+  @override
+  String get tuCashIn => '+ Entradas';
+
+  @override
+  String get tuCashOut => '− Salidas';
+
+  @override
+  String get tuCashRefunds => '− Devoluciones en efectivo';
+
+  @override
+  String get tuExpectedTotal => '= Esperado en caja';
+
+  @override
+  String get tuCounted => 'Contado';
+
+  @override
+  String get tuHintFloat =>
+      'Pista: lo contado es igual al fondo. ¿Se retiró el efectivo antes de contar?';
+
+  @override
+  String tuWithinTolerance(String amount) {
+    return 'Dentro de la tolerancia ($amount)';
+  }
+
+  @override
+  String tuOverTolerance(String amount) {
+    return 'Fuera de la tolerancia ($amount)';
+  }
+
+  @override
+  String get tuReview => 'Revisar diferencia';
+
+  @override
+  String get tuOpenCorte => 'Ver corte completo';
+
+  @override
+  String get tuZTicket => 'Ticket del corte Z';
+
+  @override
+  String get tuOpenedBy => 'Abrió';
+
+  @override
+  String get tuClosedBy => 'Cerró';
+
+  @override
+  String get tuNetSale => 'Venta neta';
+
+  @override
+  String get tuStillOpen => 'Todavía abierto';
+
+  @override
+  String tuWhoAt(String name, String time) {
+    return '$name · $time';
+  }
+
+  @override
+  String tuFolios(String first, String last) {
+    return 'Folios $first a $last';
+  }
+
+  @override
+  String tuFloatOf(String amount) {
+    return 'fondo $amount';
+  }
+
+  @override
+  String tuAvgTicket(String amount) {
+    return 'ticket promedio $amount';
+  }
+
+  @override
+  String get tuCashSection => 'Cuadre de efectivo';
+
+  @override
+  String get tuPaymentsSection => 'Ventas por forma de pago';
+
+  @override
+  String get tuPayCash => 'Efectivo';
+
+  @override
+  String get tuPayPrepaid => 'Saldo a favor (pedidos)';
+
+  @override
+  String tuPaySales(String method, String count) {
+    return '$method · $count ventas';
+  }
+
+  @override
+  String get tuCountClose => 'Conteo al cierre';
+
+  @override
+  String get tuCountOpen => 'Conteo al abrir';
+
+  @override
+  String get tuDenomination => 'Denominación';
+
+  @override
+  String get tuPieces => 'Piezas';
+
+  @override
+  String get tuAmount => 'Importe';
+
+  @override
+  String get tuTotal => 'Total';
+
+  @override
+  String get tuTaxes => 'Impuestos';
+
+  @override
+  String tuTaxLine(String kind, String rate) {
+    return '$kind $rate%';
+  }
+
+  @override
+  String get tuTimeline => 'Línea de tiempo';
+
+  @override
+  String tuEvOpened(String name, String amount) {
+    return 'Abrió $name · fondo $amount';
+  }
+
+  @override
+  String tuEvClosed(String name, String amount) {
+    return 'Cerró $name · contó $amount';
+  }
+
+  @override
+  String tuEvRefund(String folio) {
+    return 'Devolución · $folio';
+  }
+
+  @override
+  String tuEvPrepaid(String name) {
+    return 'Anticipo · $name';
+  }
+
+  @override
+  String tuDiscountsLine(String discounts, String voids, String refunds) {
+    return 'Descuentos $discounts · cancelaciones $voids · devoluciones $refunds';
+  }
+
+  @override
+  String tuReviewTitle(String label) {
+    return 'Revisar $label';
+  }
+
+  @override
+  String tuReviewDiff(String label, String amount, String name) {
+    return '$label · $amount · $name';
+  }
+
+  @override
+  String get tuReviewWhat => '¿Qué pasó?';
+
+  @override
+  String get tuReasonCountError => 'Error de conteo';
+
+  @override
+  String get tuReasonWrongChange => 'Cambio mal dado';
+
+  @override
+  String get tuReasonWithdrawal => 'Retiro sin registrar';
+
+  @override
+  String get tuReasonOther => 'Otro';
+
+  @override
+  String get tuReviewNote => 'Nota';
+
+  @override
+  String get tuReviewNoteRequired =>
+      'Escribe qué pasó: la diferencia pasa la tolerancia';
+
+  @override
+  String tuChargeStaff(String name) {
+    return 'Descontar a $name (queda en su historial)';
+  }
+
+  @override
+  String get tuMarkReviewed => 'Marcar como revisada';
+
+  @override
+  String get tuReviewAudit => 'Queda en Auditoría con tu nombre y la hora.';
+
+  @override
+  String tuReviewedBy(String name, String reason) {
+    return 'Revisada por $name · $reason';
+  }
+
+  @override
+  String get tuCharged => 'Descontada al cajero(a)';
+
+  @override
+  String get tuDiffByDay => 'Diferencia por día';
+
+  @override
+  String get tuShortLegend => 'faltante';
+
+  @override
+  String get tuOverLegend => 'sobrante';
+
+  @override
+  String tuQueue(String count) {
+    return 'Por revisar ($count)';
+  }
+
+  @override
+  String get tuReviewedList => 'Revisadas';
+
+  @override
+  String get tuByCashier => 'Por cajero(a)';
+
+  @override
+  String get tuShifts => 'Turnos';
+
+  @override
+  String get tuExactPct => 'Exactos';
+
+  @override
+  String get tuNet => 'Neto';
+
+  @override
+  String get tuNoPending => 'No hay diferencias por revisar';
+
+  @override
+  String get tuNoDifferences => 'Sin diferencias en este periodo';
+
+  @override
+  String get tuDay => 'Día';
+
+  @override
+  String get auditCashShiftReviewed => 'Diferencia de turno revisada';
+
+  @override
+  String tuDayDiff(String day, String amount) {
+    return '$day · $amount';
+  }
 }

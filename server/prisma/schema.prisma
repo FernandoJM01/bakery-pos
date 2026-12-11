@@ -96,6 +96,7 @@ model Staff {
   refunds            Refund[]         @relation("RefundStaff")
   openedShifts       CashShift[]      @relation("ShiftOpenedBy")
   closedShifts       CashShift[]      @relation("ShiftClosedBy")
+  reviewedShifts     CashShift[]      @relation("ShiftReviewedBy")
   cashMovements      CashMovement[]
   cashShiftNotes     CashShiftNote[]
 
@@ -638,33 +639,39 @@ enum CashCountStage {
 /// One drawer from opening float to Z report (M4). The id comes from the till.
 /// A partial unique index allows one OPEN shift per device.
 model CashShift {
-  id              String      @id @db.Uuid
-  deviceId        String      @map("device_id") @db.Uuid
-  branchId        String      @map("branch_id") @db.Uuid
-  status          ShiftStatus @default(OPEN)
-  zNumber         Int?        @map("z_number")
-  openedAt        DateTime    @map("opened_at") @db.Timestamptz(6)
-  openedByStaffId String      @map("opened_by_staff_id") @db.Uuid
-  floatCents      Int         @map("float_cents")
-  closedAt        DateTime?   @map("closed_at") @db.Timestamptz(6)
-  closedByStaffId String?     @map("closed_by_staff_id") @db.Uuid
-  expectedCents   Int?        @map("expected_cents")
-  countedCents    Int?        @map("counted_cents")
-  varianceCents   Int?        @map("variance_cents")
-  flagged         Boolean     @default(false)
-  note            String?     @db.VarChar(500)
-  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  id                String      @id @db.Uuid
+  deviceId          String      @map("device_id") @db.Uuid
+  branchId          String      @map("branch_id") @db.Uuid
+  status            ShiftStatus @default(OPEN)
+  zNumber           Int?        @map("z_number")
+  openedAt          DateTime    @map("opened_at") @db.Timestamptz(6)
+  openedByStaffId   String      @map("opened_by_staff_id") @db.Uuid
+  floatCents        Int         @map("float_cents")
+  closedAt          DateTime?   @map("closed_at") @db.Timestamptz(6)
+  closedByStaffId   String?     @map("closed_by_staff_id") @db.Uuid
+  expectedCents     Int?        @map("expected_cents")
+  countedCents      Int?        @map("counted_cents")
+  varianceCents     Int?        @map("variance_cents")
+  flagged           Boolean     @default(false)
+  note              String?     @db.VarChar(500)
+  /// M24: the review of a difference: when, by whom, what happened.
+  reviewedAt        DateTime?   @map("reviewed_at") @db.Timestamptz(6)
+  reviewedByStaffId String?     @map("reviewed_by_staff_id") @db.Uuid
+  reviewReason      String?     @map("review_reason") @db.VarChar(30)
+  chargedToStaff    Boolean     @default(false) @map("charged_to_staff")
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  device    Device          @relation(fields: [deviceId], references: [id], onDelete: Restrict)
-  branch    Branch          @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  openedBy  Staff           @relation("ShiftOpenedBy", fields: [openedByStaffId], references: [id], onDelete: Restrict)
-  closedBy  Staff?          @relation("ShiftClosedBy", fields: [closedByStaffId], references: [id], onDelete: Restrict)
-  movements CashMovement[]
-  counts    CashCount[]
-  notes     CashShiftNote[]
-  sales     Sale[]
-  refunds   Refund[]
-  prepaid   PrepaidEntry[]
+  device     Device          @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+  reviewedBy Staff?          @relation("ShiftReviewedBy", fields: [reviewedByStaffId], references: [id], onDelete: Restrict)
+  branch     Branch          @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  openedBy   Staff           @relation("ShiftOpenedBy", fields: [openedByStaffId], references: [id], onDelete: Restrict)
+  closedBy   Staff?          @relation("ShiftClosedBy", fields: [closedByStaffId], references: [id], onDelete: Restrict)
+  movements  CashMovement[]
+  counts     CashCount[]
+  notes      CashShiftNote[]
+  sales      Sale[]
+  refunds    Refund[]
+  prepaid    PrepaidEntry[]
 
   @@unique([deviceId, zNumber])
   @@index([branchId, openedAt])

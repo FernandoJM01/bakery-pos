@@ -11,7 +11,11 @@ import {
 import type { AuthenticatedUser } from '../auth/interfaces/auth.interface';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { RequirePermission } from '../common/decorators/require-permission.decorator';
-import { ShiftNoteDto, ShiftsQueryDto } from './dto/shifts-query.dto';
+import {
+  ShiftNoteDto,
+  ShiftReviewDto,
+  ShiftsQueryDto,
+} from './dto/shifts-query.dto';
 import { ShiftsService } from './shifts.service';
 
 @Controller('shifts')
@@ -42,5 +46,16 @@ export class ShiftsController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.shifts.addNote(user, id, body.note);
+  }
+
+  @Post(':shiftId/review')
+  @HttpCode(200)
+  @RequirePermission('reports.branch')
+  review(
+    @Param('shiftId', ParseUUIDPipe) id: string,
+    @Body() body: ShiftReviewDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.shifts.review(user, id, body);
   }
 }

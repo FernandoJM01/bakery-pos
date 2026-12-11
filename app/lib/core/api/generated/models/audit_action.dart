@@ -150,93 +150,97 @@ enum AuditAction {
   @JsonValue('cash.note_added')
   undefined35('cash.note_added'),
 
+  /// Incorrect name has been replaced. Original name: `cash.shift_reviewed`.
+  @JsonValue('cash.shift_reviewed')
+  undefined36('cash.shift_reviewed'),
+
   /// Incorrect name has been replaced. Original name: `catalog.cost_changed`.
   @JsonValue('catalog.cost_changed')
-  undefined36('catalog.cost_changed'),
+  undefined37('catalog.cost_changed'),
 
   /// Incorrect name has been replaced. Original name: `stock.production_entered`.
   @JsonValue('stock.production_entered')
-  undefined37('stock.production_entered'),
+  undefined38('stock.production_entered'),
 
   /// Incorrect name has been replaced. Original name: `stock.production_undone`.
   @JsonValue('stock.production_undone')
-  undefined38('stock.production_undone'),
+  undefined39('stock.production_undone'),
 
   /// Incorrect name has been replaced. Original name: `stock.waste_recorded`.
   @JsonValue('stock.waste_recorded')
-  undefined39('stock.waste_recorded'),
+  undefined40('stock.waste_recorded'),
 
   /// Incorrect name has been replaced. Original name: `stock.transfer_sent`.
   @JsonValue('stock.transfer_sent')
-  undefined40('stock.transfer_sent'),
+  undefined41('stock.transfer_sent'),
 
   /// Incorrect name has been replaced. Original name: `stock.transfer_received`.
   @JsonValue('stock.transfer_received')
-  undefined41('stock.transfer_received'),
+  undefined42('stock.transfer_received'),
 
   /// Incorrect name has been replaced. Original name: `stock.transfer_mismatch`.
   @JsonValue('stock.transfer_mismatch')
-  undefined42('stock.transfer_mismatch'),
+  undefined43('stock.transfer_mismatch'),
 
   /// Incorrect name has been replaced. Original name: `stock.count_adjusted`.
   @JsonValue('stock.count_adjusted')
-  undefined43('stock.count_adjusted'),
+  undefined44('stock.count_adjusted'),
 
   /// Incorrect name has been replaced. Original name: `stock.ledger_mismatch`.
   @JsonValue('stock.ledger_mismatch')
-  undefined44('stock.ledger_mismatch'),
+  undefined45('stock.ledger_mismatch'),
 
   /// Incorrect name has been replaced. Original name: `customer.created`.
   @JsonValue('customer.created')
-  undefined45('customer.created'),
+  undefined46('customer.created'),
 
   /// Incorrect name has been replaced. Original name: `customer.updated`.
   @JsonValue('customer.updated')
-  undefined46('customer.updated'),
+  undefined47('customer.updated'),
 
   /// Incorrect name has been replaced. Original name: `order.created`.
   @JsonValue('order.created')
-  undefined47('order.created'),
+  undefined48('order.created'),
 
   /// Incorrect name has been replaced. Original name: `order.updated`.
   @JsonValue('order.updated')
-  undefined48('order.updated'),
+  undefined49('order.updated'),
 
   /// Incorrect name has been replaced. Original name: `order.paused`.
   @JsonValue('order.paused')
-  undefined49('order.paused'),
+  undefined50('order.paused'),
 
   /// Incorrect name has been replaced. Original name: `order.skipped`.
   @JsonValue('order.skipped')
-  undefined50('order.skipped'),
+  undefined51('order.skipped'),
 
   /// Incorrect name has been replaced. Original name: `order.prepaid`.
   @JsonValue('order.prepaid')
-  undefined51('order.prepaid'),
+  undefined52('order.prepaid'),
 
   /// Incorrect name has been replaced. Original name: `order.picked_up`.
   @JsonValue('order.picked_up')
-  undefined52('order.picked_up'),
+  undefined53('order.picked_up'),
 
   /// Incorrect name has been replaced. Original name: `order.missed`.
   @JsonValue('order.missed')
-  undefined53('order.missed'),
+  undefined54('order.missed'),
 
   /// Incorrect name has been replaced. Original name: `oven.fee_changed`.
   @JsonValue('oven.fee_changed')
-  undefined54('oven.fee_changed'),
+  undefined55('oven.fee_changed'),
 
   /// Incorrect name has been replaced. Original name: `oven.branch_changed`.
   @JsonValue('oven.branch_changed')
-  undefined55('oven.branch_changed'),
+  undefined56('oven.branch_changed'),
 
   /// Incorrect name has been replaced. Original name: `oven.received`.
   @JsonValue('oven.received')
-  undefined56('oven.received'),
+  undefined57('oven.received'),
 
   /// Incorrect name has been replaced. Original name: `oven.picked_up`.
   @JsonValue('oven.picked_up')
-  undefined57('oven.picked_up'),
+  undefined58('oven.picked_up'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

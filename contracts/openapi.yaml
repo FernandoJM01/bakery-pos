@@ -549,6 +549,14 @@ paths:
           in: query
           description: Only shifts with a flagged difference
           schema: { type: boolean }
+        - name: status
+          in: query
+          description: M24 — open or closed shifts only
+          schema: { $ref: '#/components/schemas/ShiftStatus' }
+        - name: review
+          in: query
+          description: M24 — differences still to review (`pending`) or already reviewed (`done`)
+          schema: { $ref: '#/components/schemas/ShiftReviewFilter' }
         - name: cursor
           in: query
           schema: { type: string }
@@ -586,6 +594,41 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/shifts/{shiftId}/review:
+    post:
+      tags: [shifts]
+      operationId: reviewShift
+      summary: A manager records what happened with a cash difference (M24)
+      description: |
+        Once per shift, only for a closed shift with a difference. Over the tolerance a note is
+        required. The note is added to the shift's notes. Writes `cash.shift_reviewed`.
+      x-permission: reports.branch
+      parameters:
+        - name: shiftId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShiftReview' }
+      responses:
+        '200':
+          description: The shift, reviewed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShiftDetail' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Already reviewed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /v1/shifts/{shiftId}/notes:
     post:
@@ -2715,6 +2758,7 @@ components:
         - cash.variance_flagged
         - cash.drawer_opened
         - cash.note_added
+        - cash.shift_reviewed
         - catalog.cost_changed
         - stock.production_entered
         - stock.production_undone
@@ -3472,7 +3516,7 @@ components:
       enum: [OPEN, CLOSED]
     ShiftSummary:
       type: object
-      required: [id, branchId, deviceId, status, openedAt, openedByStaffId, openedByName, floatCents, flagged]
+      required: [id, branchId, deviceId, status, openedAt, openedByStaffId, openedByName, floatCents, flagged, branchName, deviceName, saleCount, salesCents, toleranceCents, needsReview, chargedToStaff]
       properties:
         id: { type: string, format: uuid }
         branchId: { type: string, format: uuid }
@@ -3491,6 +3535,69 @@ components:
         countedCents: { type: [integer, 'null'] }
         varianceCents: { type: [integer, 'null'] }
         flagged: { type: boolean }
+        branchName: { type: string, description: M24 }
+        deviceName: { type: string }
+        tillNumber: { type: [integer, 'null'] }
+        saleCount: { type: integer, description: Sales in the shift }
+        salesCents: { type: integer, description: What those sales added up to }
+        toleranceCents: { type: integer, description: A difference above this is flagged }
+        needsReview: { type: boolean, description: Flagged and not reviewed yet }
+        reviewedAt: { type: [string, 'null'], format: date-time }
+        reviewedByName: { type: [string, 'null'] }
+        reviewReason:
+          oneOf:
+            - { $ref: '#/components/schemas/ShiftReviewReason' }
+            - { type: 'null' }
+        chargedToStaff: { type: boolean }
+    ShiftReviewReason:
+      type: string
+      enum: [COUNT_ERROR, WRONG_CHANGE, UNRECORDED_WITHDRAWAL, OTHER]
+    ShiftReview:
+      type: object
+      required: [reason]
+      additionalProperties: false
+      properties:
+        reason: { $ref: '#/components/schemas/ShiftReviewReason' }
+        note: { type: string, maxLength: 500, description: Required when the difference is over the tolerance }
+        chargeToStaff: { type: boolean, default: false, description: The difference is charged to the cashier }
+    ShiftReviewFilter:
+      type: string
+      enum: [pending, done]
+    ShiftPaymentTotal:
+      type: object
+      required: [method, saleCount, amountCents]
+      properties:
+        method: { $ref: '#/components/schemas/PaymentMethod' }
+        saleCount: { type: integer }
+        amountCents: { type: integer }
+    ShiftRefund:
+      type: object
+      required: [id, occurredAt, totalCents, folio]
+      properties:
+        id: { type: string, format: uuid }
+        occurredAt: { type: string, format: date-time }
+        totalCents: { type: integer }
+        folio: { type: string }
+    ShiftPrepayment:
+      type: object
+      required: [occurredAt, amountCents, customerName]
+      properties:
+        occurredAt: { type: string, format: date-time }
+        amountCents: { type: integer }
+        customerName: { type: string }
+    ShiftCash:
+      type: object
+      description: M24 — how the drawer adds up; for an open shift, what should be in it now
+      required: [floatCents, cashSalesCents, cashSaleCount, prepaidCents, cashInCents, cashOutCents, cashRefundsCents, expectedCents]
+      properties:
+        floatCents: { type: integer }
+        cashSalesCents: { type: integer }
+        cashSaleCount: { type: integer }
+        prepaidCents: { type: integer }
+        cashInCents: { type: integer }
+        cashOutCents: { type: integer }
+        cashRefundsCents: { type: integer }
+        expectedCents: { type: integer }
     ShiftPage:
       type: object
       required: [items, nextCursor]
@@ -3551,8 +3658,21 @@ components:
       allOf:
         - { $ref: '#/components/schemas/ShiftSummary' }
         - type: object
-          required: [openCount, movements, notes]
+          required: [openCount, movements, notes, cash, payments, refunds, prepayments]
           properties:
+            cash: { $ref: '#/components/schemas/ShiftCash' }
+            payments:
+              type: array
+              description: M24 — sales by payment method
+              items: { $ref: '#/components/schemas/ShiftPaymentTotal' }
+            firstFolio: { type: [string, 'null'] }
+            lastFolio: { type: [string, 'null'] }
+            refunds:
+              type: array
+              items: { $ref: '#/components/schemas/ShiftRefund' }
+            prepayments:
+              type: array
+              items: { $ref: '#/components/schemas/ShiftPrepayment' }
             openCount: { $ref: '#/components/schemas/CashCount' }
             closeCount:
               oneOf:
