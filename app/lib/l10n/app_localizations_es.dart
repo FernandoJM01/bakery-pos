@@ -2939,4 +2939,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String loginFreshBaked(String product) {
     return 'Recién horneado: $product';
   }
+
+  @override
+  String get gridFresh => 'Frescos';
+
+  @override
+  String get gridDayOld => 'Día anterior';
+
+  @override
+  String get gridDayOldBanner =>
+      'Solo productos con piezas del día anterior. El precio ya trae el descuento.';
+
+  @override
+  String gridDayOldLeft(int count) {
+    return 'Quedan $count';
+  }
+
+  @override
+  String saleQtyTitle(String name) {
+    return '¿Cuántas piezas de $name?';
+  }
+
+  @override
+  String saleQtyTitleDayOld(String name) {
+    return '¿Cuántas piezas de $name del día anterior?';
+  }
+
+  @override
+  String get saleQtyBackspace => 'Borrar último número';
 }

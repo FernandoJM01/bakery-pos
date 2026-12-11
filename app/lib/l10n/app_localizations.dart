@@ -5213,6 +5213,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Recién horneado: {product}'**
   String loginFreshBaked(String product);
+
+  /// No description provided for @gridFresh.
+  ///
+  /// In es, this message translates to:
+  /// **'Frescos'**
+  String get gridFresh;
+
+  /// No description provided for @gridDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'Día anterior'**
+  String get gridDayOld;
+
+  /// No description provided for @gridDayOldBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo productos con piezas del día anterior. El precio ya trae el descuento.'**
+  String get gridDayOldBanner;
+
+  /// No description provided for @gridDayOldLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {count}'**
+  String gridDayOldLeft(int count);
+
+  /// No description provided for @saleQtyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuántas piezas de {name}?'**
+  String saleQtyTitle(String name);
+
+  /// No description provided for @saleQtyTitleDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuántas piezas de {name} del día anterior?'**
+  String saleQtyTitleDayOld(String name);
+
+  /// No description provided for @saleQtyBackspace.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar último número'**
+  String get saleQtyBackspace;
 }
 
 class _AppLocalizationsDelegate

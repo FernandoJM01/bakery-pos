@@ -86,27 +86,34 @@ Future<bool> confirmDiscardTicket(BuildContext context, WidgetRef ref) async {
 class SaleScreen extends ConsumerWidget {
   const SaleScreen({super.key});
 
+  /// Design option A: a tap adds one fresh piece (or one day-old on the
+  /// "Día anterior" tab) with no question; a product with several options
+  /// still asks which. [quantity] comes from a long press's keypad.
   Future<void> _onProduct(
     BuildContext context,
     WidgetRef ref,
-    GridProduct p,
-  ) async {
+    GridProduct p, {
+    required bool dayOld,
+    int quantity = 1,
+  }) async {
     final notifier = ref.read(ticketProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     // Read at once: a tap adds to the ticket with no wait.
     final stock = ref.read(stockViewProvider).value ?? const {};
 
-    // A button per variant, and a day-old one when aged stock exists (M6.2).
+    // Fresh on the grid's first tab; the variants with day-old pieces on
+    // the second (M6.2).
     final options = [
-      for (final v in p.variants) ...[
-        saleItemOf(p, v),
-        if (p.dayOldBp != null && (stock[v.id]?.dayOld ?? 0) > 0)
+      for (final v in p.variants)
+        if (!dayOld)
+          saleItemOf(p, v)
+        else if (p.dayOldBp != null && (stock[v.id]?.dayOld ?? 0) > 0)
           saleItemOf(p, v, dayOld: true),
-      ],
     ];
+    if (options.isEmpty) return;
     final OptionPick? picked = options.length == 1
-        ? [(options.single, 1)]
+        ? [(options.single, quantity)]
         : await showOptionPicker(
             context,
             product: p,
@@ -151,10 +158,11 @@ class SaleScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(stockViewProvider);
+    final stockView = ref.watch(stockViewProvider).value ?? const {};
     final onTicket = <String, int>{};
+    final onTicketDayOld = <String, int>{};
     for (final l in ref.watch(ticketProvider).lines) {
-      onTicket.update(
+      (l.item.dayOld ? onTicketDayOld : onTicket).update(
         l.item.variantId,
         (q) => q + l.quantity,
         ifAbsent: () => l.quantity,
@@ -165,8 +173,24 @@ class SaleScreen extends ConsumerWidget {
       children: [
         Expanded(
           child: ProductGridScreen(
-            onProductTap: (p) => _onProduct(context, ref, p),
+            onProductTap: (p, {required dayOld}) =>
+                _onProduct(context, ref, p, dayOld: dayOld),
+            onProductLongPress: (p, {required dayOld}) async {
+              final n = await showQuantityKeypad(
+                context,
+                productName: p.name,
+                dayOld: dayOld,
+              );
+              if (n != null && n > 0 && context.mounted) {
+                await _onProduct(context, ref, p, dayOld: dayOld, quantity: n);
+              }
+            },
             onTicket: onTicket,
+            onTicketDayOld: onTicketDayOld,
+            dayOldStock: {
+              for (final e in stockView.entries)
+                if (e.value.dayOld > 0) e.key: e.value.dayOld,
+            },
           ),
         ),
         const VerticalDivider(width: 1, color: AppColors.surfaceHighlight),
@@ -657,6 +681,161 @@ class LineDialog extends ConsumerWidget {
           child: Text(l10n.saleLineDone),
         ),
       ],
+    );
+  }
+}
+
+/// How many to add, typed on a big keypad (a long press on a card).
+Future<int?> showQuantityKeypad(
+  BuildContext context, {
+  required String productName,
+  required bool dayOld,
+}) => showDialog<int>(
+  context: context,
+  builder: (_) => _QuantityKeypad(productName: productName, dayOld: dayOld),
+);
+
+class _QuantityKeypad extends StatefulWidget {
+  const _QuantityKeypad({required this.productName, required this.dayOld});
+
+  final String productName;
+  final bool dayOld;
+
+  @override
+  State<_QuantityKeypad> createState() => _QuantityKeypadState();
+}
+
+class _QuantityKeypadState extends State<_QuantityKeypad> {
+  String _digits = '';
+
+  int get _value => int.tryParse(_digits) ?? 0;
+
+  void _press(String d) {
+    if (_digits.length >= 3) return;
+    setState(() => _digits = _digits == '0' ? d : _digits + d);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    Widget key(String label, VoidCallback? onTap, {Key? k, Widget? child}) =>
+        SizedBox(
+          width: 88,
+          height: 64,
+          child: ElevatedButton(
+            key: k,
+            onPressed: onTap,
+            style: ElevatedButton.styleFrom(
+              elevation: 0,
+              backgroundColor: const Color(0xFFF2F0EC),
+              foregroundColor: const Color(0xFF1D1B19),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child:
+                child ??
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+          ),
+        );
+    return Dialog(
+      key: const Key('qty-keypad'),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.dayOld
+                  ? l10n.saleQtyTitleDayOld(widget.productName)
+                  : l10n.saleQtyTitle(widget.productName),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              _value.toString(),
+              key: const Key('qty-value'),
+              style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            for (final row in const [
+              ['1', '2', '3'],
+              ['4', '5', '6'],
+              ['7', '8', '9'],
+            ]) ...[
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, d) in row.indexed) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    key(d, () => _press(d), k: Key('qty-$d')),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 10),
+            ],
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                key(
+                  '',
+                  _digits.isEmpty
+                      ? null
+                      : () => setState(
+                          () => _digits = _digits.substring(
+                            0,
+                            _digits.length - 1,
+                          ),
+                        ),
+                  k: const Key('qty-back'),
+                  child: Icon(
+                    Icons.backspace_outlined,
+                    semanticLabel: l10n.saleQtyBackspace,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                key('0', () => _press('0'), k: const Key('qty-0')),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 88,
+                  height: 64,
+                  child: FilledButton(
+                    key: const Key('qty-add'),
+                    onPressed: _value > 0
+                        ? () => Navigator.of(context).pop(_value)
+                        : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: scheme.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.check,
+                      size: 30,
+                      semanticLabel: l10n.commonConfirm,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.commonCancel),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
