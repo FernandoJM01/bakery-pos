@@ -679,7 +679,7 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
                     const SizedBox(height: 10),
                     SizedBox(
                       key: const Key('tu-chart'),
-                      height: 140,
+                      height: 160,
                       child: days.isEmpty
                           ? Center(child: Text(l10n.tuNoDifferences))
                           : Row(
@@ -852,6 +852,7 @@ class _Bar extends StatelessWidget {
             child: FractionallySizedBox(
               heightFactor: value > 0 ? value : 0,
               child: Container(
+                width: 40,
                 decoration: const BoxDecoration(
                   color: BoColors.successDot,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
@@ -867,6 +868,7 @@ class _Bar extends StatelessWidget {
             child: FractionallySizedBox(
               heightFactor: value < 0 ? -value : 0,
               child: Container(
+                width: 40,
                 decoration: const BoxDecoration(
                   color: BoColors.dangerDot,
                   borderRadius: BorderRadius.vertical(
@@ -875,6 +877,14 @@ class _Bar extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            label,
+            maxLines: 1,
+            style: const TextStyle(fontSize: 11, color: BoColors.muted),
           ),
         ),
       ],
@@ -1029,6 +1039,8 @@ class _ShiftTable extends StatelessWidget {
     return AdminTableScroll(
       child: DataTable(
         showCheckboxColumn: false,
+        columnSpacing: 22,
+        horizontalMargin: 16,
         headingRowColor: const WidgetStatePropertyAll(BoColors.header),
         dataRowMinHeight: 52,
         dataRowMaxHeight: 60,
