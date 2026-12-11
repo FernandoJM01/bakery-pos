@@ -39,8 +39,37 @@ export class StockEventsQueryDto extends PageDto {
   @IsUUID()
   branchId!: string;
 
+  /** Leave out for every product in the branch (M21). */
+  @IsOptional()
   @IsUUID()
-  variantId!: string;
+  variantId?: string;
+
+  @IsOptional()
+  @IsIn([
+    'PRODUCTION',
+    'SALE',
+    'REFUND_RETURN',
+    'WASTE',
+    'TRANSFER_OUT',
+    'TRANSFER_IN',
+    'COUNT_ADJUST',
+  ])
+  kind?: string;
+}
+
+/** Inventario Resumen (M21): a period, one branch or all the user's. */
+export class StockSummaryQueryDto {
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @IsOptional()
+  @IsISO8601({ strict: true })
+  from?: string;
+
+  @IsOptional()
+  @IsISO8601({ strict: true })
+  to?: string;
 }
 
 export class WasteQueryDto extends PageDto {
