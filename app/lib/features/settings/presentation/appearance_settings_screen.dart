@@ -31,17 +31,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Theme selection
-                Text(
-                  l10n.settingsTheme,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: AppDimensions.paddingSmall),
-                _buildThemeSelector(context, settings, notifier, l10n),
-                const SizedBox(height: AppDimensions.paddingLarge),
-
                 // 2. Accent color selection
                 Text(
                   l10n.settingsAccentColor,
@@ -110,123 +99,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildThemeSelector(
-    BuildContext context,
-    AppearanceSettings settings,
-    AppearanceSettingsNotifier notifier,
-    AppLocalizations l10n,
-  ) {
-    final theme = Theme.of(context);
-    final options = [
-      (
-        AppThemeMode.espresso,
-        l10n.settingsThemeEspresso,
-        l10n.settingsThemeEspressoDesc,
-        'theme-option-espresso',
-        Icons.dark_mode_rounded,
-      ),
-      (
-        AppThemeMode.crema,
-        l10n.settingsThemeCrema,
-        l10n.settingsThemeCremaDesc,
-        'theme-option-crema',
-        Icons.light_mode_rounded,
-      ),
-      (
-        AppThemeMode.highContrast,
-        l10n.settingsThemeHighContrast,
-        l10n.settingsThemeHighContrastDesc,
-        'theme-option-high-contrast',
-        Icons.contrast_rounded,
-      ),
-      (
-        AppThemeMode.system,
-        l10n.settingsThemeSystem,
-        l10n.settingsThemeSystemDesc,
-        'theme-option-system',
-        Icons.brightness_auto_rounded,
-      ),
-    ];
-
-    return Wrap(
-      spacing: AppDimensions.paddingMedium,
-      runSpacing: AppDimensions.paddingMedium,
-      children: [
-        for (final (mode, title, desc, key, icon) in options)
-          SizedBox(
-            width: 260,
-            child: InkWell(
-              key: Key(key),
-              onTap: () => notifier.setThemeMode(mode),
-              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-              child: Container(
-                constraints: const BoxConstraints(
-                  minHeight: AppDimensions.preferredTouchTarget,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.paddingMedium,
-                  vertical: AppDimensions.paddingSmall,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.cardTheme.color,
-                  borderRadius: BorderRadius.circular(
-                    AppDimensions.radiusMedium,
-                  ),
-                  border: Border.all(
-                    color: settings.themeMode == mode
-                        ? theme.colorScheme.primary
-                        : theme.dividerColor,
-                    width: settings.themeMode == mode ? 2.0 : 1.0,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      icon,
-                      color: settings.themeMode == mode
-                          ? theme.colorScheme.primary
-                          : theme.iconTheme.color,
-                      size: 24,
-                    ),
-                    const SizedBox(width: AppDimensions.paddingMedium),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: settings.themeMode == mode
-                                  ? theme.colorScheme.primary
-                                  : null,
-                            ),
-                          ),
-                          Text(
-                            desc,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.textTheme.bodySmall?.color,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (settings.themeMode == mode)
-                      Icon(
-                        Icons.check_circle_rounded,
-                        color: theme.colorScheme.primary,
-                        size: 20,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
   Widget _buildAccentSelector(
     BuildContext context,
     AppearanceSettings settings,
@@ -234,7 +106,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
     AppLocalizations l10n,
   ) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final options = [
       (AppAccentColor.amber, l10n.settingsAccentAmber, 'accent-option-amber'),
       (AppAccentColor.wheat, l10n.settingsAccentWheat, 'accent-option-wheat'),
@@ -282,10 +153,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                     width: 24,
                     height: 24,
                     decoration: BoxDecoration(
-                      color: accent.colorFor(
-                        settings.themeMode,
-                        isDark: isDark,
-                      ),
+                      color: accent.lightColor,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: settings.accentColor == accent
@@ -304,6 +172,14 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                           : FontWeight.normal,
                     ),
                   ),
+                  if (settings.accentColor == accent) ...[
+                    const SizedBox(width: AppDimensions.paddingSmall),
+                    Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ],
                 ],
               ),
             ),

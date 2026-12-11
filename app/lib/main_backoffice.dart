@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'core/api/api_client_provider.dart';
 import 'core/router/app_router.dart';
 import 'features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'features/backoffice/auth/presentation/backoffice_login_screen.dart';
@@ -20,7 +22,18 @@ import 'features/shifts_admin/presentation/shifts_admin_screen.dart';
 import 'features/stock_admin/presentation/stock_admin_screen.dart';
 import 'features/sync_admin/presentation/sync_admin_screen.dart';
 
-void main() => runApp(const ProviderScope(child: BackofficeAppRoot()));
+void main() => runApp(
+  ProviderScope(
+    overrides: [
+      serverBaseUrlProvider.overrideWith(
+        () => ServerBaseUrlNotifier(
+          backofficeApiBaseUrl(isWeb: kIsWeb, pageUri: Uri.base),
+        ),
+      ),
+    ],
+    child: const BackofficeAppRoot(),
+  ),
+);
 
 class BackofficeAppRoot extends ConsumerWidget {
   const BackofficeAppRoot({super.key});

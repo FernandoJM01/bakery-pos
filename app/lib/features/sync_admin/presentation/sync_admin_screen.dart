@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:bakery_pos/core/api/generated/models/device.dart';
 import 'package:bakery_pos/core/api/generated/models/quarantine_entry.dart';
 import 'package:bakery_pos/core/api/generated/models/status.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/sync_admin/data/sync_admin_service.dart';
@@ -197,10 +197,7 @@ class _QuarantineCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.warning_amber_rounded,
-                  color: AppColors.alertRed,
-                ),
+                const Icon(Icons.warning_amber_rounded, color: BoColors.danger),
                 const SizedBox(width: AppDimensions.paddingSmall),
                 Expanded(
                   child: Text(entry.type, style: theme.textTheme.titleMedium),
@@ -225,7 +222,7 @@ class _QuarantineCard extends StatelessWidget {
             Text(
               l10n.syncAdminErrorLine(entry.errorCode, entry.errorMessage),
               key: Key('quarantine-error-${entry.recordId}'),
-              style: const TextStyle(color: AppColors.alertRed),
+              style: const TextStyle(color: BoColors.danger),
             ),
             if (entry.resolvedAt != null)
               Padding(

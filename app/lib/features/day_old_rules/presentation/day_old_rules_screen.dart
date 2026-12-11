@@ -2,7 +2,7 @@ import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/api/catalog_writes.dart';
 import 'package:bakery_pos/core/api/generated/models/day_old_rule.dart';
 import 'package:bakery_pos/core/money/money.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
@@ -290,7 +290,7 @@ class _RuleDialogState extends ConsumerState<_RuleDialog> {
               Text(
                 _error!,
                 key: const Key('dayold-error'),
-                style: const TextStyle(color: AppColors.alertRed),
+                style: const TextStyle(color: BoColors.danger),
               ),
           ],
         ),

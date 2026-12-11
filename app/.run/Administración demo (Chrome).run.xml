@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Administración demo (Chrome)" type="FlutterRunConfigurationType" factoryName="Flutter">
+    <option name="additionalArgs" value="--dart-define=USE_FAKE_API=true -d chrome" />
+    <option name="filePath" value="$PROJECT_DIR$/lib/main_backoffice.dart" />
+    <method v="2" />
+  </configuration>
+</component>

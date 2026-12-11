@@ -6,6 +6,17 @@
   },
   "commonConfirm": "Confirmar",
   "commonCancel": "Cancelar",
+  "dateRangeQuick": "Rápido",
+  "dateRangeToday": "Hoy",
+  "dateRangeYesterday": "Ayer",
+  "dateRangeLast7": "Últimos 7 días",
+  "dateRangeLast30": "Últimos 30 días",
+  "dateRangeThisMonth": "Este mes",
+  "dateRangeLastMonth": "Mes pasado",
+  "dateRangePick": "Elige el día de inicio y el de fin",
+  "dateRangeApply": "Aplicar",
+  "dateRangeDays": "{count, plural, =1{1 día} other{{count} días}}",
+  "@dateRangeDays": {"placeholders": {"count": {"type": "int"}}},
   "commonAccept": "Aceptar",
   "commonSave": "Guardar",
   "commonClose": "Cerrar",
@@ -1478,6 +1489,7 @@
   "ordersHandedOver": "Entregado",
   "ordersPrepay": "Abonar",
   "ordersPrepayOther": "Abonar a un cliente",
+  "ordersTakeOrder": "Tomar pedido",
   "ordersLowBalance": "Saldo bajo",
   "ordersBalance": "Saldo {amount}",
   "@ordersBalance": {
@@ -1880,5 +1892,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "navGroupGeneral": "General",
+  "navGroupOperations": "Operación",
+  "navGroupCatalog": "Catálogo",
+  "navGroupAdmin": "Administración"
 }

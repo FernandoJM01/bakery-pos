@@ -1,7 +1,7 @@
 import 'package:bakery_pos/core/api/generated/models/branch.dart';
 import 'package:bakery_pos/core/api/generated/models/branch_create.dart';
 import 'package:bakery_pos/core/api/generated/models/branch_update.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/branches/domain/mexico_timezones.dart';
@@ -111,16 +111,16 @@ class _BranchCreateDialogState extends ConsumerState<BranchCreateDialog> {
                   Container(
                     padding: const EdgeInsets.all(AppDimensions.paddingSmall),
                     decoration: BoxDecoration(
-                      color: AppColors.alertRedBg,
+                      color: BoColors.dangerBg,
                       borderRadius: BorderRadius.circular(
                         AppDimensions.radiusSmall,
                       ),
-                      border: Border.all(color: AppColors.alertRed),
+                      border: Border.all(color: BoColors.danger),
                     ),
                     child: Text(
                       _errorMessage!,
                       key: const Key('branch-dialog-error'),
-                      style: const TextStyle(color: AppColors.alertRed),
+                      style: const TextStyle(color: BoColors.danger),
                     ),
                   ),
                   const SizedBox(height: AppDimensions.paddingMedium),
@@ -321,16 +321,16 @@ class _BranchEditDialogState extends ConsumerState<BranchEditDialog> {
                   Container(
                     padding: const EdgeInsets.all(AppDimensions.paddingSmall),
                     decoration: BoxDecoration(
-                      color: AppColors.alertRedBg,
+                      color: BoColors.dangerBg,
                       borderRadius: BorderRadius.circular(
                         AppDimensions.radiusSmall,
                       ),
-                      border: Border.all(color: AppColors.alertRed),
+                      border: Border.all(color: BoColors.danger),
                     ),
                     child: Text(
                       _errorMessage!,
                       key: const Key('branch-dialog-error'),
-                      style: const TextStyle(color: AppColors.alertRed),
+                      style: const TextStyle(color: BoColors.danger),
                     ),
                   ),
                   const SizedBox(height: AppDimensions.paddingMedium),

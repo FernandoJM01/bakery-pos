@@ -19,6 +19,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commonCancel => 'Cancelar';
 
   @override
+  String get dateRangeQuick => 'Rápido';
+
+  @override
+  String get dateRangeToday => 'Hoy';
+
+  @override
+  String get dateRangeYesterday => 'Ayer';
+
+  @override
+  String get dateRangeLast7 => 'Últimos 7 días';
+
+  @override
+  String get dateRangeLast30 => 'Últimos 30 días';
+
+  @override
+  String get dateRangeThisMonth => 'Este mes';
+
+  @override
+  String get dateRangeLastMonth => 'Mes pasado';
+
+  @override
+  String get dateRangePick => 'Elige el día de inicio y el de fin';
+
+  @override
+  String get dateRangeApply => 'Aplicar';
+
+  @override
+  String dateRangeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commonAccept => 'Aceptar';
 
   @override
@@ -2325,6 +2363,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ordersPrepayOther => 'Abonar a un cliente';
 
   @override
+  String get ordersTakeOrder => 'Tomar pedido';
+
+  @override
   String get ordersLowBalance => 'Saldo bajo';
 
   @override
@@ -2797,4 +2838,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String ovenFeeIvaOption(String name, String percent) {
     return '$name ($percent)';
   }
+
+  @override
+  String get navGroupGeneral => 'General';
+
+  @override
+  String get navGroupOperations => 'Operación';
+
+  @override
+  String get navGroupCatalog => 'Catálogo';
+
+  @override
+  String get navGroupAdmin => 'Administración';
 }

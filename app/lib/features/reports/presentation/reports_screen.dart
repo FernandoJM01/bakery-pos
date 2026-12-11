@@ -1,3 +1,5 @@
+import 'package:bakery_pos/features/backoffice/common/date_range_popover.dart';
+
 import 'dart:typed_data';
 
 import 'package:bakery_pos/core/api/api_client_provider.dart';
@@ -8,7 +10,7 @@ import 'package:bakery_pos/core/api/generated/models/sales_report.dart';
 import 'package:bakery_pos/core/api/generated/models/stock_report.dart';
 import 'package:bakery_pos/core/download/save_file.dart';
 import 'package:bakery_pos/core/money/money.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
@@ -103,22 +105,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 runSpacing: AppDimensions.paddingSmall,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  OutlinedButton.icon(
+                  BoDateRangeButton(
                     key: const Key('reports-range'),
-                    icon: const Icon(Icons.date_range),
-                    label: Text(
-                      l10n.reportsRange(_day(_range.start), _day(_range.end)),
+                    label: l10n.reportsRange(
+                      _day(_range.start),
+                      _day(_range.end),
                     ),
-                    onPressed: () async {
-                      final now = DateTime.now();
-                      final picked = await showDateRangePicker(
-                        context: context,
-                        firstDate: DateTime(now.year - 2),
-                        lastDate: now,
-                        initialDateRange: _range,
-                      );
-                      if (picked != null) setState(() => _range = picked);
-                    },
+                    range: _range,
+                    firstDate: DateTime(DateTime.now().year - 2),
+                    lastDate: DateTime.now(),
+                    onPicked: (r) => setState(() => _range = r),
                   ),
                   SizedBox(
                     width: 240,
@@ -221,7 +217,7 @@ class _Kpi extends StatelessWidget {
                 value,
                 key: k == null ? null : Key(k!),
                 style: theme.textTheme.headlineSmall?.copyWith(
-                  color: alert ? AppColors.alertRed : null,
+                  color: alert ? BoColors.danger : null,
                 ),
               ),
               if (note != null) Text(note!, style: theme.textTheme.bodySmall),
@@ -499,8 +495,7 @@ class _SalesTabState extends ConsumerState<_SalesTab> {
           final tax = r.groupBy == SalesGroup.taxRate;
           final rows = [...r.items, r.totals];
           return Card(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            child: AdminTableScroll(
               child: DataTable(
                 key: const Key('sales-table'),
                 columns: [
@@ -594,8 +589,7 @@ class _StockTabState extends ConsumerState<_StockTab> {
           l10n,
           _data,
           (StockReport r) => Card(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            child: AdminTableScroll(
               child: DataTable(
                 key: const Key('stock-table'),
                 columns: [
@@ -694,7 +688,7 @@ class _BalancesTabState extends ConsumerState<_BalancesTab> {
                   trailing: Text(
                     formatCents(b.balanceCents),
                     style: TextStyle(
-                      color: b.balanceCents < 0 ? AppColors.alertRed : null,
+                      color: b.balanceCents < 0 ? BoColors.danger : null,
                     ),
                   ),
                 ),

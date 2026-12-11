@@ -13,7 +13,7 @@ import 'package:bakery_pos/core/api/catalog_writes.dart';
 import 'package:bakery_pos/core/api/generated/models/variant_cost.dart';
 import 'package:bakery_pos/core/api/generated/models/waste_page.dart';
 import 'package:bakery_pos/core/money/money.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
@@ -134,7 +134,7 @@ class _LevelsTab extends ConsumerWidget {
                 : l10n.stockCheckBad(check.mismatches),
             key: const Key('stock-check'),
             style: TextStyle(
-              color: check.mismatches == 0 ? null : AppColors.alertRed,
+              color: check.mismatches == 0 ? null : BoColors.danger,
             ),
           ),
         const SizedBox(height: AppDimensions.paddingSmall),
@@ -146,8 +146,7 @@ class _LevelsTab extends ConsumerWidget {
                   child: Text(l10n.stockEmpty, key: const Key('stock-empty')),
                 )
               : Card(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
+                  child: AdminTableScroll(
                     child: DataTable(
                       showCheckboxColumn: false,
                       columns: [
@@ -189,9 +188,7 @@ class _LevelsTab extends ConsumerWidget {
                                 Text(
                                   s.onHand.toString(),
                                   style: s.onHand < 0
-                                      ? const TextStyle(
-                                          color: AppColors.alertRed,
-                                        )
+                                      ? const TextStyle(color: BoColors.danger)
                                       : null,
                                 ),
                               ),
@@ -307,7 +304,7 @@ class _TransfersTab extends ConsumerWidget {
                     leading: t.flagged
                         ? Icon(
                             Icons.flag,
-                            color: AppColors.alertRed,
+                            color: BoColors.danger,
                             semanticLabel: l10n.stockTransferFlagged,
                           )
                         : null,
@@ -460,7 +457,7 @@ class _SendDialogState extends ConsumerState<_SendDialog> {
                 Text(
                   _error!,
                   key: const Key('transfer-error'),
-                  style: const TextStyle(color: AppColors.alertRed),
+                  style: const TextStyle(color: BoColors.danger),
                 ),
             ],
           ),
@@ -557,10 +554,7 @@ class _ReceiveDialogState extends ConsumerState<_ReceiveDialog> {
                   ),
                 ),
               if (_error != null)
-                Text(
-                  _error!,
-                  style: const TextStyle(color: AppColors.alertRed),
-                ),
+                Text(_error!, style: const TextStyle(color: BoColors.danger)),
             ],
           ),
         ),

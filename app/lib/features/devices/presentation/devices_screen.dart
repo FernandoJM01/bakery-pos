@@ -3,7 +3,7 @@ import 'package:bakery_pos/core/api/generated/models/device_create.dart';
 import 'package:bakery_pos/core/api/generated/models/device_enrollment.dart';
 import 'package:bakery_pos/core/api/generated/models/device_status.dart';
 import 'package:bakery_pos/core/api/generated/models/device_type.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
@@ -150,7 +150,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   children: [
                     Text(
                       l10n.devicesErrorLoading,
-                      style: const TextStyle(color: AppColors.alertRed),
+                      style: const TextStyle(color: BoColors.danger),
                     ),
                     const SizedBox(height: AppDimensions.paddingMedium),
                     ElevatedButton(
@@ -179,8 +179,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                     horizontal: AppDimensions.paddingMedium,
                   ),
                   child: Card(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
+                    child: AdminTableScroll(
                       child: DataTable(
                         key: const Key('devices-table'),
                         columns: [
@@ -229,7 +228,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                                         TextButton(
                                           key: Key('revoke-${d.id}'),
                                           style: TextButton.styleFrom(
-                                            foregroundColor: AppColors.alertRed,
+                                            foregroundColor: BoColors.danger,
                                           ),
                                           onPressed: () => _revoke(d),
                                           child: Text(l10n.deviceRevoke),
@@ -257,17 +256,17 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       case DeviceStatus.active:
         return AdminStatusChip(
           label: l10n.deviceStatusActive,
-          color: AppColors.successGreenBg,
+          tone: BoTone.success,
         );
       case DeviceStatus.pending:
         return AdminStatusChip(
           label: l10n.deviceStatusPending,
-          color: AppColors.amberGlow,
+          tone: BoTone.warning,
         );
       default:
         return AdminStatusChip(
           label: l10n.deviceStatusRevoked,
-          color: AppColors.surfaceHighlight,
+          tone: BoTone.neutral,
         );
     }
   }
@@ -429,7 +428,7 @@ Future<void> showEnrollmentCode(
                 fontSize: 44,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 6,
-                color: AppColors.primaryAmber,
+                color: BoColors.accent,
               ),
             ),
             const SizedBox(height: AppDimensions.paddingMedium),

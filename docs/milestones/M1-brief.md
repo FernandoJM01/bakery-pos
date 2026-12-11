@@ -124,7 +124,7 @@ Seed (dev and staging only, never production): 2 branches (`SUC1`, `SUC2`), one 
 | `stock.waste` | ✓ | ✓ | | ✓ | |
 | `stock.count_adjust` | ✓ | ✓ | | | |
 | `stock.transfer` | ✓ | ✓ | | | |
-| `orders.manage` (standing and pre-orders) | ✓ | ✓ | | | |
+| `orders.manage` (standing and pre-orders; cashiers since 7 Dec 2026) | ✓ | ✓ | ✓ | | |
 | `orders.pickup` | ✓ | ✓ | ✓ | | |
 | `oven.intake_pickup` | ✓ | ✓ | ✓ | | |
 | `oven.board` | ✓ | ✓ | | ✓ | |

@@ -30,7 +30,7 @@ enum AppAccentColor {
   ),
   terracotta(
     darkColor: Color(0xFFE06A3B), // Terracotta / cinnamon
-    lightColor: Color(0xFFA83818), // Deep terracotta (WCAG AA)
+    lightColor: Color(0xFFC2410C), // Claro terracotta (WCAG AA on white)
     highContrastColor: Color(0xFFFF6F43),
   ),
   mint(
@@ -72,7 +72,7 @@ enum AppAccentColor {
   static AppAccentColor fromJson(String? val) {
     return AppAccentColor.values.firstWhere(
       (e) => e.name == val,
-      orElse: () => AppAccentColor.amber,
+      orElse: () => AppAccentColor.terracotta,
     );
   }
 }
@@ -112,7 +112,7 @@ enum ProductButtonStyle {
 class AppearanceSettings {
   const AppearanceSettings({
     this.themeMode = AppThemeMode.espresso,
-    this.accentColor = AppAccentColor.amber,
+    this.accentColor = AppAccentColor.terracotta,
     this.textScale = AppTextScale.normal,
     this.buttonStyle = ProductButtonStyle.photoAndName,
   });

@@ -433,6 +433,7 @@ class FakeApiInterceptor extends Interceptor {
                 'sale.discount_within_limit',
                 'cash.open_shift',
                 'cash.close_shift',
+                'orders.manage',
                 'orders.pickup',
                 'oven.intake_pickup',
               ],
@@ -536,6 +537,7 @@ class FakeApiInterceptor extends Interceptor {
               'sale.discount_within_limit',
               'cash.open_shift',
               'cash.close_shift',
+              'orders.manage',
               'orders.pickup',
               'oven.intake_pickup',
             ];
@@ -842,6 +844,7 @@ class FakeApiInterceptor extends Interceptor {
                   'sale.discount_within_limit',
                   'cash.open_shift',
                   'cash.close_shift',
+                  'orders.manage',
                   'orders.pickup',
                   'oven.intake_pickup',
                 ])

@@ -112,6 +112,66 @@ abstract class AppLocalizations {
   /// **'Cancelar'**
   String get commonCancel;
 
+  /// No description provided for @dateRangeQuick.
+  ///
+  /// In es, this message translates to:
+  /// **'Rápido'**
+  String get dateRangeQuick;
+
+  /// No description provided for @dateRangeToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get dateRangeToday;
+
+  /// No description provided for @dateRangeYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get dateRangeYesterday;
+
+  /// No description provided for @dateRangeLast7.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 7 días'**
+  String get dateRangeLast7;
+
+  /// No description provided for @dateRangeLast30.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 30 días'**
+  String get dateRangeLast30;
+
+  /// No description provided for @dateRangeThisMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get dateRangeThisMonth;
+
+  /// No description provided for @dateRangeLastMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes pasado'**
+  String get dateRangeLastMonth;
+
+  /// No description provided for @dateRangePick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el día de inicio y el de fin'**
+  String get dateRangePick;
+
+  /// No description provided for @dateRangeApply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get dateRangeApply;
+
+  /// No description provided for @dateRangeDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 día} other{{count} días}}'**
+  String dateRangeDays(int count);
+
   /// No description provided for @commonAccept.
   ///
   /// In es, this message translates to:
@@ -4176,6 +4236,12 @@ abstract class AppLocalizations {
   /// **'Abonar a un cliente'**
   String get ordersPrepayOther;
 
+  /// No description provided for @ordersTakeOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar pedido'**
+  String get ordersTakeOrder;
+
   /// No description provided for @ordersLowBalance.
   ///
   /// In es, this message translates to:
@@ -4991,6 +5057,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{name} ({percent})'**
   String ovenFeeIvaOption(String name, String percent);
+
+  /// No description provided for @navGroupGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'General'**
+  String get navGroupGeneral;
+
+  /// No description provided for @navGroupOperations.
+  ///
+  /// In es, this message translates to:
+  /// **'Operación'**
+  String get navGroupOperations;
+
+  /// No description provided for @navGroupCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo'**
+  String get navGroupCatalog;
+
+  /// No description provided for @navGroupAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Administración'**
+  String get navGroupAdmin;
 }
 
 class _AppLocalizationsDelegate

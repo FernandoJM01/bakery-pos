@@ -7,7 +7,7 @@ import 'package:bakery_pos/core/api/generated/models/tax_kind.dart';
 import 'package:bakery_pos/core/api/generated/models/tax_rate.dart';
 import 'package:bakery_pos/core/api/generated/models/v1_oven_branches_branch_id_request_body.dart';
 import 'package:bakery_pos/core/money/money.dart';
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
@@ -138,7 +138,7 @@ class OvenSettingsScreen extends ConsumerWidget {
                           ? const Icon(Icons.edit_outlined)
                           : AdminStatusChip(
                               label: l10n.ovenFeeOff,
-                              color: AppColors.textMuted,
+                              tone: BoTone.neutral,
                             ),
                       onTap: () => _edit(context, ref, r),
                     ),
@@ -307,7 +307,7 @@ class _FeeDialogState extends ConsumerState<_FeeDialog> {
               Text(
                 _error!,
                 key: const Key('oven-fee-error'),
-                style: const TextStyle(color: AppColors.alertRed),
+                style: const TextStyle(color: BoColors.danger),
               ),
           ],
         ),

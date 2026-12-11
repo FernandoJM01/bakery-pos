@@ -1,4 +1,4 @@
-import 'package:bakery_pos/core/theme/app_colors.dart';
+import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
@@ -40,19 +40,28 @@ class AdminErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Top-aligned, so a banner given the whole page does not fill it.
+    return Align(
+      alignment: Alignment.topLeft,
+      heightFactor: 1,
+      child: _banner(),
+    );
+  }
+
+  Widget _banner() {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: AppDimensions.paddingMedium),
       padding: const EdgeInsets.all(AppDimensions.paddingSmall),
       decoration: BoxDecoration(
-        color: AppColors.alertRedBg,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-        border: Border.all(color: AppColors.alertRed),
+        color: BoColors.dangerBg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFFECDCA)),
       ),
       child: Text(
         message,
         key: const Key('admin-dialog-error'),
-        style: const TextStyle(color: AppColors.alertRed),
+        style: const TextStyle(color: BoColors.danger),
       ),
     );
   }
@@ -83,8 +92,8 @@ Future<bool> confirmAdminAction(
         ElevatedButton(
           key: const Key('confirm-accept-button'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.alertRed,
-            foregroundColor: AppColors.textPrimary,
+            backgroundColor: BoColors.danger,
+            foregroundColor: Colors.white,
           ),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(confirmLabel),
@@ -95,15 +104,68 @@ Future<bool> confirmAdminAction(
   return result == true;
 }
 
+/// A status pill with a colored dot: Activo, Pendiente, Revocado…
 class AdminStatusChip extends StatelessWidget {
-  const AdminStatusChip({super.key, required this.label, required this.color});
+  const AdminStatusChip({
+    super.key,
+    required this.label,
+    this.tone = BoTone.neutral,
+  });
 
   final String label;
-  final Color color;
+  final BoTone tone;
 
   @override
   Widget build(BuildContext context) {
-    return Chip(label: Text(label), backgroundColor: color);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: tone.background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: tone.dot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: tone.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Puts a [DataTable] in a horizontal scroll that is at least as wide as the
+/// card, so a narrow table still fills it and a wide one scrolls.
+class AdminTableScroll extends StatelessWidget {
+  const AdminTableScroll({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: constraints.hasBoundedWidth ? constraints.maxWidth : 0,
+          ),
+          child: child,
+        ),
+      ),
+    );
   }
 }
 
