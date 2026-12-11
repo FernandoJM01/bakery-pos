@@ -16,7 +16,13 @@
   "dateRangePick": "Elige el día de inicio y el de fin",
   "dateRangeApply": "Aplicar",
   "dateRangeDays": "{count, plural, =1{1 día} other{{count} días}}",
-  "@dateRangeDays": {"placeholders": {"count": {"type": "int"}}},
+  "@dateRangeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "commonAccept": "Aceptar",
   "commonSave": "Guardar",
   "commonClose": "Cerrar",
@@ -1911,12 +1917,33 @@
   "saleOptionQuestionPresentation": "¿Qué presentación?",
   "saleOptionQuestionOther": "Elige una opción",
   "saleOptionQuestionSeveral": "{question} Puedes elegir varios.",
-  "@saleOptionQuestionSeveral": {"placeholders": {"question": {"type": "String"}}},
+  "@saleOptionQuestionSeveral": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
   "saleOptionNoneYet": "Toca un sabor para sumarlo",
   "saleOptionSummary": "{count, plural, =1{1 pieza} other{{count} piezas}} · {total}",
-  "@saleOptionSummary": {"placeholders": {"count": {"type": "int"}, "total": {"type": "String"}}},
+  "@saleOptionSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "saleOptionAdd": "{count, plural, =0{Agregar} =1{Agregar 1} other{Agregar {count}}}",
-  "@saleOptionAdd": {"placeholders": {"count": {"type": "int"}}},
+  "@saleOptionAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ovenContainerFoil": "Charola de aluminio",
   "ovenContainerGlass": "Refractario",
   "ovenContainerClay": "Cazuela de barro",
@@ -1927,9 +1954,21 @@
   "ovenLidShort": "trae tapa",
   "ovenTagNextFree": "Siguiente libre",
   "ovenTagNextFreeIn": "Siguiente libre en {branch}",
-  "@ovenTagNextFreeIn": {"placeholders": {"branch": {"type": "String"}}},
+  "@ovenTagNextFreeIn": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
   "ovenTagTaken": "La ficha {tag} ya está en el horno",
-  "@ovenTagTaken": {"placeholders": {"tag": {"type": "String"}}},
+  "@ovenTagTaken": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
   "ovenTagChange": "Cambiar",
   "ovenCustomerLabel": "Nombre del cliente *",
   "ovenPhoneLabel": "Teléfono (para avisarle)",
@@ -1940,7 +1979,16 @@
   "ovenOtherHint": "Escribe el platillo, p. ej. Lechón, Costillas",
   "ovenChargeAs": "Cobrar como",
   "ovenRuleRate": "{base} + {perKg}/kg",
-  "@ovenRuleRate": {"placeholders": {"base": {"type": "String"}, "perKg": {"type": "String"}}},
+  "@ovenRuleRate": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "perKg": {
+        "type": "String"
+      }
+    }
+  },
   "ovenNotesLabel": "Observaciones",
   "ovenNotesHint": "Indicaciones del cliente",
   "ovenNoteSeasoned": "Ya viene sazonado",
@@ -1948,10 +1996,92 @@
   "ovenNoteCover": "Tapar con aluminio",
   "ovenNoteFragile": "Recipiente frágil",
   "ovenNotesLine": "Obs.: {notes}",
-  "@ovenNotesLine": {"placeholders": {"notes": {"type": "String"}}},
+  "@ovenNotesLine": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
   "ovenFeePending": "Elige el platillo y escribe el peso para ver el cobro",
   "ovenReceiveAndPrint": "Recibir e imprimir ficha {tag}",
-  "@ovenReceiveAndPrint": {"placeholders": {"tag": {"type": "String"}}},
+  "@ovenReceiveAndPrint": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
   "ovenBoardLineNotes": "{line}\nObs.: {notes}",
-  "@ovenBoardLineNotes": {"placeholders": {"line": {"type": "String"}, "notes": {"type": "String"}}}
+  "@ovenBoardLineNotes": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogUntitledProduct": "Producto sin nombre",
+  "catalogSoldAtTill": "Se vende en caja",
+  "catalogPhotoChange": "Cambiar foto",
+  "catalogPhotoRemoveShort": "Quitar",
+  "catalogPhotoHint": "JPG, PNG o WebP de hasta 5 MB. Se ve en la caja y en el catálogo.",
+  "catalogTaxesHint": "El precio de venta ya los incluye.",
+  "catalogTillPreview": "Así se ve en la caja",
+  "catalogGeneral": "Información general",
+  "catalogPricesTitle": "Presentaciones y precios",
+  "catalogPricesHint": "Cada fila es lo que el cajero elige en la caja.",
+  "catalogCostShort": "Costo",
+  "catalogMargin": "Margen",
+  "catalogMarginValue": "{percent}%",
+  "@catalogMarginValue": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogVariantDetails": "Detalles",
+  "catalogVariantDetailsOf": "Detalles de “{name}”",
+  "@catalogVariantDetailsOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogVariantDetailsNew": "Detalles de la nueva fila",
+  "catalogDayOldHint": "Baja el precio solo y lo manda a merma. Déjalo vacío si no aplica.",
+  "catalogDayOldAfter": "Después de",
+  "catalogDayOldLower": "días, bajar",
+  "catalogDayOldThen": "· A los",
+  "catalogDayOldToWaste": "días, a merma.",
+  "catalogDayOldClear": "Quitar regla",
+  "catalogDayOldToday": "Hoy",
+  "catalogDayOldDiscountDay": "Día {days} · −{percent}%",
+  "@catalogDayOldDiscountDay": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogDayOldWasteDay": "Día {days}",
+  "@catalogDayOldWasteDay": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogDayOldWasteLabel": "Merma",
+  "catalogPercentSuffix": "%",
+  "catalogUnsaved": "Cambios sin guardar",
+  "catalogSaveChanges": "Guardar cambios",
+  "catalogCreateProduct": "Crear producto"
 }

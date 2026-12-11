@@ -3028,4 +3028,105 @@ class AppLocalizationsEs extends AppLocalizations {
   String ovenBoardLineNotes(String line, String notes) {
     return '$line\nObs.: $notes';
   }
+
+  @override
+  String get catalogUntitledProduct => 'Producto sin nombre';
+
+  @override
+  String get catalogSoldAtTill => 'Se vende en caja';
+
+  @override
+  String get catalogPhotoChange => 'Cambiar foto';
+
+  @override
+  String get catalogPhotoRemoveShort => 'Quitar';
+
+  @override
+  String get catalogPhotoHint =>
+      'JPG, PNG o WebP de hasta 5 MB. Se ve en la caja y en el catálogo.';
+
+  @override
+  String get catalogTaxesHint => 'El precio de venta ya los incluye.';
+
+  @override
+  String get catalogTillPreview => 'Así se ve en la caja';
+
+  @override
+  String get catalogGeneral => 'Información general';
+
+  @override
+  String get catalogPricesTitle => 'Presentaciones y precios';
+
+  @override
+  String get catalogPricesHint =>
+      'Cada fila es lo que el cajero elige en la caja.';
+
+  @override
+  String get catalogCostShort => 'Costo';
+
+  @override
+  String get catalogMargin => 'Margen';
+
+  @override
+  String catalogMarginValue(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get catalogVariantDetails => 'Detalles';
+
+  @override
+  String catalogVariantDetailsOf(String name) {
+    return 'Detalles de “$name”';
+  }
+
+  @override
+  String get catalogVariantDetailsNew => 'Detalles de la nueva fila';
+
+  @override
+  String get catalogDayOldHint =>
+      'Baja el precio solo y lo manda a merma. Déjalo vacío si no aplica.';
+
+  @override
+  String get catalogDayOldAfter => 'Después de';
+
+  @override
+  String get catalogDayOldLower => 'días, bajar';
+
+  @override
+  String get catalogDayOldThen => '· A los';
+
+  @override
+  String get catalogDayOldToWaste => 'días, a merma.';
+
+  @override
+  String get catalogDayOldClear => 'Quitar regla';
+
+  @override
+  String get catalogDayOldToday => 'Hoy';
+
+  @override
+  String catalogDayOldDiscountDay(int days, String percent) {
+    return 'Día $days · −$percent%';
+  }
+
+  @override
+  String catalogDayOldWasteDay(int days) {
+    return 'Día $days';
+  }
+
+  @override
+  String get catalogDayOldWasteLabel => 'Merma';
+
+  @override
+  String get catalogPercentSuffix => '%';
+
+  @override
+  String get catalogUnsaved => 'Cambios sin guardar';
+
+  @override
+  String get catalogSaveChanges => 'Guardar cambios';
+
+  @override
+  String get catalogCreateProduct => 'Crear producto';
 }
