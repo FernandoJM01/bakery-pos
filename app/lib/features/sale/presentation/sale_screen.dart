@@ -227,7 +227,12 @@ class TicketPanel extends ConsumerWidget {
     ref.read(ticketProvider.notifier).clear();
     ref.invalidate(stockViewProvider);
     final branch = ref.read(enrolledBranchNameProvider).value;
-    final doc = receiptDocument(l10n, receipt, branch);
+    final doc = receiptDocument(
+      l10n,
+      receipt,
+      branch,
+      business: ref.read(businessInfoProvider),
+    );
     final printer = ref.read(printerServiceProvider);
     // A cash sale opens the drawer with its ticket. Printing never holds up
     // the sale: the receipt stays on screen with a button to try again.
