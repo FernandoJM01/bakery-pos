@@ -68,6 +68,15 @@ export class StockProductionUndonePayloadDto {
   @IsUUID()
   entryId!: string;
 
+  /** The entry's variant and pieces, for the till's own view; checked. */
+  @IsUUID()
+  variantId!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(9999)
+  pieces!: number;
+
   @IsUUID()
   staffId!: string;
 

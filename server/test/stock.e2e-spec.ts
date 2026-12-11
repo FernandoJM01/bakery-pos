@@ -679,6 +679,8 @@ describe('Stock (e2e)', () => {
     const undo = (staffId: string, reason?: string, at = new Date()) => ({
       ...record('stock.production_undone', {
         entryId: entry.id,
+        variantId: v,
+        pieces: 50,
         staffId,
         ...(reason ? { reason } : {}),
       }),
@@ -693,6 +695,13 @@ describe('Stock (e2e)', () => {
     expect((await pushOne(till, undo(bakerId))).message).toContain(
       'already undone',
     );
+    const mismatch = record('stock.production_undone', {
+      entryId: entry.id,
+      variantId: v,
+      pieces: 49,
+      staffId: bakerId,
+    });
+    expect((await pushOne(till, mismatch)).message).toContain('must match');
 
     // Ten minutes later the baker cannot; a manager needs a reason.
     const late = produced(v, 12, today());
@@ -701,6 +710,8 @@ describe('Stock (e2e)', () => {
     const lateUndo = (staffId: string, reason?: string) => ({
       ...record('stock.production_undone', {
         entryId: late.id,
+        variantId: v,
+        pieces: 12,
         staffId,
         ...(reason ? { reason } : {}),
       }),

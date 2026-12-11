@@ -2688,6 +2688,7 @@ components:
         - cash.note_added
         - catalog.cost_changed
         - stock.production_entered
+        - stock.production_undone
         - stock.waste_recorded
         - stock.transfer_sent
         - stock.transfer_received
@@ -3562,10 +3563,12 @@ components:
       description: |
         Payload of `stock.production_undone` (M20). The baker who made the entry may undo it within 5 minutes;
         later only staff with `stock.count_adjust`, with a reason. The pieces leave the entry's lot first, then the oldest.
-      required: [entryId, staffId]
+      required: [entryId, variantId, pieces, staffId]
       additionalProperties: false
       properties:
         entryId: { type: string, format: uuid, description: 'The stock.produced record (lot) id' }
+        variantId: { type: string, format: uuid, description: "The entry's variant; must match" }
+        pieces: { type: integer, minimum: 1, maximum: 9999, description: "The entry's pieces; must match" }
         staffId: { type: string, format: uuid }
         reason: { type: [string, 'null'], maxLength: 200 }
     ProductionLog:

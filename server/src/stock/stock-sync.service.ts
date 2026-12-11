@@ -192,6 +192,9 @@ export class StockSyncService {
     if (!entry || entry.branchId !== device.branchId) {
       return rejected('Unknown production entry');
     }
+    if (entry.variantId !== p.variantId || entry.pieces !== p.pieces) {
+      return rejected('variantId and pieces must match the entry');
+    }
     if (entry.undoneAt) return rejected('Production entry already undone');
     const occurredAt = new Date(record.occurredAt);
     const own =
