@@ -7151,6 +7151,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{day} · {amount}'**
   String tuDayDiff(String day, String amount);
+
+  /// No description provided for @ordersNewCustomerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para apartados, pedidos y saldo a favor.'**
+  String get ordersNewCustomerHint;
+
+  /// No description provided for @ordersCustomerNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre *'**
+  String get ordersCustomerNameLabel;
+
+  /// No description provided for @ordersCustomerNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre o negocio, por ejemplo Fonda Mary'**
+  String get ordersCustomerNameHint;
+
+  /// No description provided for @ordersCustomerPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get ordersCustomerPhoneLabel;
+
+  /// No description provided for @ordersCustomerPhoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'55 1234 5678'**
+  String get ordersCustomerPhoneHint;
+
+  /// No description provided for @ordersCustomerRfcLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'RFC (para factura)'**
+  String get ordersCustomerRfcLabel;
+
+  /// No description provided for @ordersCustomerRfcHint.
+  ///
+  /// In es, this message translates to:
+  /// **'XAXX010101000'**
+  String get ordersCustomerRfcHint;
+
+  /// No description provided for @ordersCustomerNotesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas'**
+  String get ordersCustomerNotesLabel;
+
+  /// No description provided for @ordersCustomerNotesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: recoge los sábados, sin azúcar'**
+  String get ordersCustomerNotesHint;
+
+  /// No description provided for @ordersPhoneInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El teléfono debe tener de 7 a 20 dígitos'**
+  String get ordersPhoneInvalid;
+
+  /// No description provided for @ordersRfcInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el RFC: 12 o 13 caracteres, por ejemplo XAXX010101000'**
+  String get ordersRfcInvalid;
+
+  /// No description provided for @ordersCreateCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cliente'**
+  String get ordersCreateCustomer;
 }
 
 class _AppLocalizationsDelegate

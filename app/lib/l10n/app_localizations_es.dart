@@ -4186,4 +4186,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String tuDayDiff(String day, String amount) {
     return '$day · $amount';
   }
+
+  @override
+  String get ordersNewCustomerHint =>
+      'Para apartados, pedidos y saldo a favor.';
+
+  @override
+  String get ordersCustomerNameLabel => 'Nombre *';
+
+  @override
+  String get ordersCustomerNameHint =>
+      'Nombre o negocio, por ejemplo Fonda Mary';
+
+  @override
+  String get ordersCustomerPhoneLabel => 'Teléfono';
+
+  @override
+  String get ordersCustomerPhoneHint => '55 1234 5678';
+
+  @override
+  String get ordersCustomerRfcLabel => 'RFC (para factura)';
+
+  @override
+  String get ordersCustomerRfcHint => 'XAXX010101000';
+
+  @override
+  String get ordersCustomerNotesLabel => 'Notas';
+
+  @override
+  String get ordersCustomerNotesHint =>
+      'Por ejemplo: recoge los sábados, sin azúcar';
+
+  @override
+  String get ordersPhoneInvalid => 'El teléfono debe tener de 7 a 20 dígitos';
+
+  @override
+  String get ordersRfcInvalid =>
+      'Revisa el RFC: 12 o 13 caracteres, por ejemplo XAXX010101000';
+
+  @override
+  String get ordersCreateCustomer => 'Crear cliente';
 }

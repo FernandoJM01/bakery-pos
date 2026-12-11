@@ -50,6 +50,32 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets('the new customer form checks the RFC and keeps notes', (
+    t,
+  ) async {
+    await pump(t);
+    await t.tap(find.byKey(const Key('customer-new')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('customer-name')), 'Cafetería Sol');
+    await t.enterText(find.byKey(const Key('customer-rfc')), 'nope');
+    await t.tap(find.byKey(const Key('customer-save')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('customer-error')), findsOneWidget);
+    expect(fake.catalog.customers, isEmpty);
+
+    await t.enterText(find.byKey(const Key('customer-rfc')), 'cso010101ab1');
+    await t.enterText(
+      find.byKey(const Key('customer-notes')),
+      'Recoge los sábados',
+    );
+    await t.tap(find.byKey(const Key('customer-save')));
+    await t.pumpAndSettle();
+    final c = fake.catalog.customers.single;
+    expect(c['rfc'], 'CSO010101AB1');
+    expect(c['notes'], 'Recoge los sábados');
+    expect(find.byKey(const Key('customer-dialog')), findsNothing);
+  });
+
   testWidgets('a manager adds a customer and 30 bolillos Monday to Friday', (
     t,
   ) async {

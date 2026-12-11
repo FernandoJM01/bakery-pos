@@ -596,8 +596,8 @@ class FakeCatalog {
           'id': _id('c0'),
           'name': (body as Map)['name'],
           'phone': body['phone'],
-          'rfc': null,
-          'notes': null,
+          'rfc': body['rfc'],
+          'notes': body['notes'],
           'isActive': true,
           'balanceCents': 0,
         };

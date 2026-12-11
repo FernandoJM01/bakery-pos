@@ -207,21 +207,44 @@ class _CustomerDialog extends ConsumerStatefulWidget {
 class _CustomerDialogState extends ConsumerState<_CustomerDialog> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  final _rfc = TextEditingController();
+  final _notes = TextEditingController();
   String? _error;
+  bool _saving = false;
+
+  static final _phonePattern = RegExp(r'^[0-9+ ]{7,20}$');
+  static final _rfcPattern = RegExp(r'^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$');
 
   @override
   void dispose() {
-    _name.dispose();
-    _phone.dispose();
+    for (final c in [_name, _phone, _rfc, _notes]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
+  String? _orNull(TextEditingController c) =>
+      c.text.trim().isEmpty ? null : c.text.trim();
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
-    if (_name.text.trim().isEmpty) {
-      setState(() => _error = l10n.ordersNameRequired);
+    final phone = _orNull(_phone);
+    final rfc = _orNull(_rfc)?.toUpperCase();
+    final error = _name.text.trim().isEmpty
+        ? l10n.ordersNameRequired
+        : phone != null && !_phonePattern.hasMatch(phone)
+        ? l10n.ordersPhoneInvalid
+        : rfc != null && !_rfcPattern.hasMatch(rfc)
+        ? l10n.ordersRfcInvalid
+        : null;
+    if (error != null) {
+      setState(() => _error = error);
       return;
     }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     try {
       await ref
           .read(restClientProvider)
@@ -229,65 +252,227 @@ class _CustomerDialogState extends ConsumerState<_CustomerDialog> {
           .createCustomer(
             body: CustomerCreate(
               name: _name.text.trim(),
-              phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
+              phone: phone,
+              rfc: rfc,
+              notes: _orNull(_notes),
             ),
           );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
-        setState(
-          () => _error = apiErrorCode(e) == 'CONFLICT'
+        setState(() {
+          _saving = false;
+          _error = apiErrorCode(e) == 'CONFLICT'
               ? l10n.ordersPhoneInUse
-              : commonAdminError(l10n, e),
-        );
+              : commonAdminError(l10n, e);
+        });
       }
     }
   }
 
+  /// A label above its field, as in the product form.
+  Widget _field({required String label, String? hint, required Widget child}) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: BoColors.body,
+            ),
+          ),
+          const SizedBox(height: 6),
+          child,
+          if (hint != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              hint,
+              style: const TextStyle(fontSize: 12, color: BoColors.muted),
+            ),
+          ],
+        ],
+      );
+
+  InputDecoration _input(String hint, {IconData? icon}) => InputDecoration(
+    hintText: hint,
+    isDense: true,
+    filled: true,
+    fillColor: BoColors.surface,
+    prefixIcon: icon == null ? null : Icon(icon, size: 18),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: BoColors.border),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: BoColors.border),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(l10n.ordersNewCustomer),
-      content: SizedBox(
-        width: 380,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              key: const Key('customer-name'),
-              controller: _name,
-              decoration: InputDecoration(labelText: l10n.ordersCustomerName),
-            ),
-            TextField(
-              key: const Key('customer-phone'),
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(labelText: l10n.ordersCustomerPhone),
-            ),
-            if (_error != null)
-              Text(
-                _error!,
-                key: const Key('customer-error'),
-                style: const TextStyle(color: BoColors.danger),
+    return Dialog(
+      key: const Key('customer-dialog'),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(28, 24, 28, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.ordersNewCustomer,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: BoColors.ink,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.commonClose,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
               ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                l10n.ordersNewCustomerHint,
+                style: const TextStyle(fontSize: 13.5, color: BoColors.muted),
+              ),
+              const SizedBox(height: 22),
+              _field(
+                label: l10n.ordersCustomerNameLabel,
+                child: TextField(
+                  key: const Key('customer-name'),
+                  controller: _name,
+                  autofocus: true,
+                  maxLength: 120,
+                  textCapitalization: TextCapitalization.words,
+                  buildCounter: _noCounter,
+                  decoration: _input(
+                    l10n.ordersCustomerNameHint,
+                    icon: Icons.person_outline,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              LayoutBuilder(
+                builder: (context, c) {
+                  final phone = _field(
+                    label: l10n.ordersCustomerPhoneLabel,
+                    child: TextField(
+                      key: const Key('customer-phone'),
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      decoration: _input(
+                        l10n.ordersCustomerPhoneHint,
+                        icon: Icons.phone_outlined,
+                      ),
+                    ),
+                  );
+                  final rfc = _field(
+                    label: l10n.ordersCustomerRfcLabel,
+                    child: TextField(
+                      key: const Key('customer-rfc'),
+                      controller: _rfc,
+                      maxLength: 13,
+                      buildCounter: _noCounter,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: _input(l10n.ordersCustomerRfcHint),
+                    ),
+                  );
+                  if (c.maxWidth < 420) {
+                    return Column(
+                      children: [phone, const SizedBox(height: 18), rfc],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: phone),
+                      const SizedBox(width: 14),
+                      Expanded(child: rfc),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 18),
+              _field(
+                label: l10n.ordersCustomerNotesLabel,
+                child: TextField(
+                  key: const Key('customer-notes'),
+                  controller: _notes,
+                  minLines: 3,
+                  maxLines: 5,
+                  maxLength: 500,
+                  buildCounter: _noCounter,
+                  decoration: _input(l10n.ordersCustomerNotesHint),
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: BoColors.dangerBg,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    _error!,
+                    key: const Key('customer-error'),
+                    style: const TextStyle(color: BoColors.danger),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: _saving
+                        ? null
+                        : () => Navigator.of(context).pop(),
+                    child: Text(l10n.commonCancel),
+                  ),
+                  const SizedBox(width: 10),
+                  FilledButton(
+                    key: const Key('customer-save'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(140, 48),
+                    ),
+                    onPressed: _saving ? null : _save,
+                    child: Text(l10n.ordersCreateCustomer),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          key: const Key('customer-save'),
-          onPressed: _save,
-          child: Text(l10n.commonSave),
-        ),
-      ],
     );
   }
 }
+
+Widget? _noCounter(
+  BuildContext context, {
+  required int currentLength,
+  required bool isFocused,
+  required int? maxLength,
+}) => null;
 
 /// A customer: balance, history and orders, with what can change on each.
 class CustomerDialog extends ConsumerStatefulWidget {
