@@ -23,13 +23,21 @@ class BusinessInfo {
   /// The last line of the ticket.
   final String footer;
 
-  // Demo data, not a real business (Fernando, 11 Dec 2026).
+  /// Lines left empty are not printed (no RFC or phone yet).
+  bool get showLegalName => legalName.isNotEmpty && legalName != tradeName;
+  bool get showRfc => rfc.isNotEmpty;
+  bool get showPhone => branchPhone.isNotEmpty;
+
+  // The bakery's details for the demo (Fernando, 11 Dec 2026). RFC, legal
+  // name and phone are not known yet, so they stay off the ticket.
   static const demo = BusinessInfo(
-    tradeName: 'Panadería Demo',
-    legalName: 'Panadería Demo S.A. de C.V.',
-    rfc: 'PDE240101AB1',
-    branchAddress: 'Av. Principal 123, Col. Centro, C.P. 00000',
-    branchPhone: '55 0000 0000',
+    tradeName: 'Panadería Los Hermanos',
+    legalName: '',
+    rfc: '',
+    branchAddress:
+        'Av. Alfredo del Mazo y Norte 4, Niños Héroes I, C.P. 56610, '
+        'Valle de Chalco, Estado de México',
+    branchPhone: '',
     footer: 'Conserve su ticket para cualquier aclaración',
   );
 }

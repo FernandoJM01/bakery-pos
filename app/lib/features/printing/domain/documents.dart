@@ -31,11 +31,13 @@ List<PrintLine> receiptDocument(
   final pieces = r.ticket.lines.fold(0, (a, l) => a + l.quantity);
   return [
     PrintLine(business.tradeName, bold: true, center: true, large: true),
-    PrintLine(business.legalName, center: true),
-    PrintLine(l10n.receiptRfc(business.rfc), center: true),
+    if (business.showLegalName) PrintLine(business.legalName, center: true),
+    if (business.showRfc)
+      PrintLine(l10n.receiptRfc(business.rfc), center: true),
     if (branch != null) PrintLine(branch, bold: true, center: true),
     PrintLine(business.branchAddress, center: true),
-    PrintLine(l10n.receiptPhone(business.branchPhone), center: true),
+    if (business.showPhone)
+      PrintLine(l10n.receiptPhone(business.branchPhone), center: true),
     const PrintLine.rule(),
     PrintLine(l10n.receiptFolio(r.folio), bold: true, center: true),
     PrintLine(formatPrintDate(r.occurredAt), center: true),

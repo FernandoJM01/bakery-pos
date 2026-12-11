@@ -547,19 +547,22 @@ class ReceiptPaper extends ConsumerWidget {
             business.tradeName,
             style: base.copyWith(fontSize: 18, fontWeight: FontWeight.w800),
           ),
-          center(business.legalName, style: base.copyWith(color: soft)),
-          center(
-            l10n.receiptRfc(business.rfc),
-            style: base.copyWith(color: soft),
-          ),
+          if (business.showLegalName)
+            center(business.legalName, style: base.copyWith(color: soft)),
+          if (business.showRfc)
+            center(
+              l10n.receiptRfc(business.rfc),
+              style: base.copyWith(color: soft),
+            ),
           const SizedBox(height: 6),
           if (branch != null)
             center(branch, style: base.copyWith(fontWeight: FontWeight.w700)),
           center(business.branchAddress, style: base.copyWith(color: soft)),
-          center(
-            l10n.receiptPhone(business.branchPhone),
-            style: base.copyWith(color: soft),
-          ),
+          if (business.showPhone)
+            center(
+              l10n.receiptPhone(business.branchPhone),
+              style: base.copyWith(color: soft),
+            ),
           rule(),
           center(
             l10n.receiptFolio(receipt.folio),

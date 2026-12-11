@@ -60,7 +60,24 @@ void main() {
     final doc = receiptDocument(l10n, _receipt(), 'Sucursal Centro');
     final text = [for (final l in doc) '${l.left} ${l.right ?? ''}'].join('\n');
     expect(doc.first.left, BusinessInfo.demo.tradeName);
-    expect(text, contains('RFC: ${BusinessInfo.demo.rfc}'));
+    // No RFC or phone yet: those lines are left off, not printed empty.
+    expect(text, isNot(contains('RFC')));
+    final full = receiptDocument(
+      l10n,
+      _receipt(),
+      null,
+      business: const BusinessInfo(
+        tradeName: 'Panadería',
+        legalName: 'Panadería S.A. de C.V.',
+        rfc: 'PAN240101AB1',
+        branchAddress: 'Calle 1',
+        branchPhone: '55 1234 5678',
+        footer: 'Gracias',
+      ),
+    ).map((l) => l.left).join('\n');
+    expect(full, contains('RFC: PAN240101AB1'));
+    expect(full, contains('Panadería S.A. de C.V.'));
+    expect(full, contains('55 1234 5678'));
     expect(text, contains('Sucursal Centro'));
     expect(text, contains(BusinessInfo.demo.branchAddress));
     expect(text, contains(r'2 x Concha · Vainilla $30.00'));
