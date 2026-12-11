@@ -109,12 +109,64 @@ void main() {
     await pump(t);
     expect(find.byKey(const Key('stock-check')), findsOneWidget);
     expect(find.textContaining('2 diferencias'), findsOneWidget);
-    expect(find.text('-3'), findsOneWidget);
-    await t.tap(find.text('-3'));
+    expect(
+      find.descendant(of: find.byType(DataTable), matching: find.text('-3')),
+      findsOneWidget,
+    );
+    await t.tap(
+      find.descendant(of: find.byType(DataTable), matching: find.text('-3')),
+    );
+
     await t.pumpAndSettle();
     expect(find.byKey(const Key('ledger')), findsOneWidget);
-    expect(find.text('Venta'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('ledger')),
+        matching: find.text('Venta'),
+      ),
+      findsOneWidget,
+    );
   });
+
+  testWidgets(
+    'M21: Resumen shows waste cost and reasons; Movimientos filters by kind',
+    (t) async {
+      fake.catalog.stockEvents.add({
+        'id': '0192e2b0-7800-7000-8000-000000000002',
+        'kind': 'COUNT_ADJUST',
+        'quantity': -1,
+        'lotId': null,
+        'referenceType': 'count',
+        'referenceId': null,
+        'staffId': _staff,
+        'occurredAt': '2026-11-01T15:00:00.000Z',
+        'variantId': _variant,
+        'productName': 'Concha',
+        'variantName': 'Pieza',
+        'staffName': 'Ana',
+      });
+      await pump(t);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('kpi-waste')),
+          matching: find.text(r'$8.00'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('waste-reasons')),
+          matching: find.text('Quemado'),
+        ),
+        findsOneWidget,
+      );
+
+      await t.tap(find.byKey(const Key('tab-counts')));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Concha · Pieza · Ana'), findsOneWidget);
+      expect(find.text('Venta'), findsNothing);
+    },
+  );
 
   testWidgets('F5: waste shows its cost, and a dash with none', (t) async {
     await pump(t);

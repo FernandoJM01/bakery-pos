@@ -19,6 +19,10 @@ class StockEvent {
     this.referenceType,
     this.referenceId,
     this.staffId,
+    this.variantId,
+    this.productName,
+    this.variantName,
+    this.staffName,
   });
 
   factory StockEvent.fromJson(Map<String, Object?> json) =>
@@ -34,6 +38,10 @@ class StockEvent {
   final String? referenceId;
   final String? staffId;
   final DateTime occurredAt;
+  final String? variantId;
+  final String? productName;
+  final String? variantName;
+  final String? staffName;
 
   Map<String, Object?> toJson() => _$StockEventToJson(this);
 }

@@ -17,6 +17,7 @@ import {
   CreateTransferDto,
   ReceiveTransferDto,
   StockEventsQueryDto,
+  StockSummaryQueryDto,
   TransfersQueryDto,
   WasteQueryDto,
 } from './dto/stock-query.dto';
@@ -315,13 +316,34 @@ export class StockService
     const limit = q.limit ?? 50;
     const at = offset(q.cursor);
     const rows = await this.prisma.stockEvent.findMany({
-      where: { branchId: q.branchId, variantId: q.variantId },
+      where: {
+        branchId: q.branchId,
+        ...(q.variantId ? { variantId: q.variantId } : {}),
+        ...(q.kind ? { kind: q.kind as StockEventKind } : {}),
+      },
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
       skip: at,
       take: limit + 1,
+      include: {
+        variant: {
+          select: { name: true, product: { select: { name: true } } },
+        },
+      },
     });
+    const page = rows.slice(0, limit);
+    const staffIds = [
+      ...new Set(page.map((e) => e.staffId).filter((x): x is string => !!x)),
+    ];
+    const staff = new Map(
+      (
+        await this.prisma.staff.findMany({
+          where: { id: { in: staffIds } },
+          select: { id: true, displayName: true },
+        })
+      ).map((s) => [s.id, s.displayName]),
+    );
     return {
-      items: rows.slice(0, limit).map((e) => ({
+      items: page.map((e) => ({
         id: e.id,
         kind: e.kind,
         quantity: e.quantity,
@@ -330,8 +352,125 @@ export class StockService
         referenceId: e.referenceId,
         staffId: e.staffId,
         occurredAt: e.occurredAt.toISOString(),
+        variantId: e.variantId,
+        productName: e.variant.product.name,
+        variantName: e.variant.name,
+        staffName: e.staffId ? (staff.get(e.staffId) ?? null) : null,
       })),
       nextCursor: nextCursor(rows.length, limit, at),
+    };
+  }
+
+  /**
+   * Inventario Resumen (M21): stock value at cost now, and for the period
+   * (default the last 7 days) what was baked, sold and wasted, waste by
+   * reason and the products with the most waste.
+   */
+  async summary(user: AuthenticatedUser, q: StockSummaryQueryDto) {
+    if (q.branchId) this.assertBranch(user, q.branchId);
+    const scope = this.scope(user);
+    const branchWhere = q.branchId
+      ? { branchId: q.branchId }
+      : scope
+        ? { branchId: { in: scope } }
+        : {};
+    const to = q.to ? new Date(q.to) : this.clock.now();
+    const from = q.from
+      ? new Date(q.from)
+      : new Date(to.getTime() - 7 * DAY_MS);
+    const period = { occurredAt: { gte: from, lt: to } };
+
+    const kinds = await this.prisma.stockEvent.groupBy({
+      by: ['kind'],
+      where: {
+        ...branchWhere,
+        ...period,
+        kind: { in: ['PRODUCTION', 'SALE', 'REFUND_RETURN'] },
+      },
+      _sum: { quantity: true },
+    });
+    const sumOf = (k: StockEventKind) =>
+      kinds.find((r) => r.kind === k)?._sum.quantity ?? 0;
+
+    const waste = await this.prisma.stockWaste.findMany({
+      where: { ...branchWhere, ...period },
+      select: {
+        variantId: true,
+        quantity: true,
+        reason: true,
+        costCents: true,
+        variant: {
+          select: { name: true, product: { select: { name: true } } },
+        },
+      },
+    });
+    const byReason = new Map<string, { units: number; costCents: number }>();
+    const byVariant = new Map<
+      string,
+      {
+        productName: string;
+        variantName: string;
+        units: number;
+        costCents: number;
+      }
+    >();
+    for (const w of waste) {
+      const cost = w.quantity * (w.costCents ?? 0);
+      const r = byReason.get(w.reason) ?? { units: 0, costCents: 0 };
+      r.units += w.quantity;
+      r.costCents += cost;
+      byReason.set(w.reason, r);
+      const v = byVariant.get(w.variantId) ?? {
+        productName: w.variant.product.name,
+        variantName: w.variant.name,
+        units: 0,
+        costCents: 0,
+      };
+      v.units += w.quantity;
+      v.costCents += cost;
+      byVariant.set(w.variantId, v);
+    }
+
+    const lots = await this.prisma.stockLot.groupBy({
+      by: ['variantId'],
+      where: { ...branchWhere, quantityLeft: { gt: 0 } },
+      _sum: { quantityLeft: true },
+    });
+    const costs = new Map(
+      (
+        await this.prisma.productVariant.findMany({
+          where: { id: { in: lots.map((l) => l.variantId) } },
+          select: { id: true, costCents: true },
+        })
+      ).map((v) => [v.id, v.costCents]),
+    );
+    let stockValueCents = 0;
+    let uncosted = 0;
+    for (const l of lots) {
+      const c = costs.get(l.variantId);
+      if (c == null) uncosted++;
+      else stockValueCents += c * (l._sum.quantityLeft ?? 0);
+    }
+
+    return {
+      from: from.toISOString(),
+      to: to.toISOString(),
+      producedUnits: sumOf('PRODUCTION'),
+      soldUnits: -(sumOf('SALE') + sumOf('REFUND_RETURN')),
+      wastedUnits: waste.reduce((a, w) => a + w.quantity, 0),
+      wasteCostCents: [...byReason.values()].reduce(
+        (a, r) => a + r.costCents,
+        0,
+      ),
+      wasteByReason: [...byReason.entries()]
+        .map(([reason, r]) => ({ reason, ...r }))
+        .sort((a, b) => b.units - a.units),
+      topWaste: [...byVariant.entries()]
+        .map(([variantId, v]) => ({ variantId, ...v }))
+        .sort((a, b) => b.costCents - a.costCents || b.units - a.units)
+        .slice(0, 5),
+      stockValueCents,
+      uncostedVariants: uncosted,
     };
   }
 

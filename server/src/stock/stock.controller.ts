@@ -21,6 +21,7 @@ import {
   ReceiveTransferDto,
   StockEventsQueryDto,
   StockLevelsQueryDto,
+  StockSummaryQueryDto,
   TransfersQueryDto,
   WasteQueryDto,
 } from './dto/stock-query.dto';
@@ -64,6 +65,15 @@ export class StockController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.stock.events(user, q);
+  }
+
+  @Get('summary')
+  @RequirePermission('reports.branch')
+  summary(
+    @Query() q: StockSummaryQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.stock.summary(user, q);
   }
 
   @Get('waste')

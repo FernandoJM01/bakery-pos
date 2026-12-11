@@ -291,16 +291,117 @@ void main() {
     );
     await t.tap(find.byKey(const Key('tab-inventory')));
     await settle(t);
-    expect(find.byKey(const Key('due-old')), findsOneWidget);
-    await t.runAsync(() => t.tap(find.byKey(const Key('due-confirm-old'))));
+    expect(find.byKey(Key('due-${concha.variantId}')), findsOneWidget);
+    await t.runAsync(
+      () => t.tap(find.byKey(Key('due-confirm-${concha.variantId}'))),
+    );
     await settle(t);
     final row = await t.runAsync(() => db.select(db.outboxEntries).getSingle());
     final p = jsonDecode(row!.payload) as Map<String, dynamic>;
     expect(p['reason'], 'EXPIRED');
     expect(p['lotId'], 'old');
     expect(p['quantity'], 5);
-    expect(find.byKey(const Key('due-old')), findsNothing);
+    expect(find.byKey(Key('due-${concha.variantId}')), findsNothing);
+    expect(find.byKey(const Key('due-none')), findsOneWidget);
   });
+  testWidgets(
+    'M21: Registrar merma picks product, reason and pieces on one screen; '
+    'over 20 needs a manager',
+    (t) async {
+      await t.runAsync(() async {
+        await seedTill(db);
+        await db
+            .into(db.localLots)
+            .insert(
+              LocalLotsCompanion.insert(
+                id: 'today',
+                variantId: concha.variantId,
+                producedOn: localDayOf(now),
+                quantityLeft: 30,
+              ),
+            );
+      });
+      await pump2(
+        t,
+        db,
+        now,
+        permissions: const ['stock.production_entry', 'stock.waste'],
+      );
+      await tap(t, 'tab-inventory');
+      await tap(t, 'waste-open');
+      expect(
+        t.widget<FilledButton>(find.byKey(const Key('waste-save'))).onPressed,
+        isNull,
+      );
+      await tap(t, 'waste-variant-${concha.variantId}');
+      await tap(t, 'waste-reason-BURNT');
+      await tap(t, 'waste-key-2');
+      await tap(t, 'waste-key-5');
+      expect(
+        find.text('Más de 20 piezas: pide al gerente que la registre.'),
+        findsOneWidget,
+      );
+      expect(
+        t.widget<FilledButton>(find.byKey(const Key('waste-save'))).onPressed,
+        isNull,
+      );
+      await tap(t, 'waste-key-back');
+      await tap(t, 'waste-minus');
+      expect(t.widget<Text>(find.byKey(const Key('waste-qty'))).data, '1');
+      await tap(t, 'waste-key-6');
+      await tap(t, 'waste-save');
+      final p = await lastPayload(t);
+      expect(p['quantity'], 6);
+      expect(p['reason'], 'BURNT');
+      expect(p['variantId'], concha.variantId);
+    },
+  );
+
+  testWidgets(
+    'M21: counting shows the expected, "= N" takes it, and the summary '
+    'lists the differences before saving',
+    (t) async {
+      await t.runAsync(() async {
+        await seedTill(db);
+        await db
+            .into(db.localLots)
+            .insert(
+              LocalLotsCompanion.insert(
+                id: 'today',
+                variantId: concha.variantId,
+                producedOn: localDayOf(now),
+                quantityLeft: 12,
+              ),
+            );
+      });
+      await pump2(
+        t,
+        db,
+        now,
+        permissions: const ['stock.production_entry', 'stock.count_adjust'],
+      );
+      await tap(t, 'tab-inventory');
+      await tap(t, 'count-open');
+      await tap(t, 'count-row-${concha.variantId}');
+      expect(find.text('= 12'), findsOneWidget);
+      await tap(t, 'count-key-extra');
+      expect(
+        t.widget<Text>(find.byKey(Key('count-value-${concha.variantId}'))).data,
+        '12',
+      );
+      await tap(t, 'count-key-1');
+      await tap(t, 'count-key-0');
+      expect(find.text('Faltan 2'), findsOneWidget);
+      await tap(t, 'count-review');
+      expect(find.byKey(const Key('count-summary')), findsOneWidget);
+      expect(find.text('esperado 12 · contado 10'), findsOneWidget);
+      await tap(t, 'count-save');
+      final p = await lastPayload(t);
+      expect(p['lines'], [
+        {'variantId': concha.variantId, 'counted': 10},
+      ]);
+    },
+  );
 }
 
 /// Mounts the screen on a database that is already seeded.

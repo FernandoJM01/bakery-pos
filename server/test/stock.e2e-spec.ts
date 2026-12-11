@@ -594,6 +594,86 @@ describe('Stock (e2e)', () => {
     expect(otherTill.prefix).toBeDefined();
   });
 
+  it('M21: the summary adds baked, wasted by reason and stock value; events list the whole branch', async () => {
+    type Summary = {
+      producedUnits: number;
+      wastedUnits: number;
+      wasteCostCents: number;
+      stockValueCents: number;
+      wasteByReason: { reason: string; units: number; costCents: number }[];
+      topWaste: { variantId: string; units: number; costCents: number }[];
+    };
+    const summary = async () => {
+      const res = await request(server)
+        .get('/v1/stock/summary')
+        .query({ branchId })
+        .set('Authorization', `Bearer ${ownerToken}`);
+      expect(res.status).toBe(200);
+      expect(
+        validateResponseAgainstContract({
+          path: '/v1/stock/summary',
+          method: 'GET',
+          status: 200,
+          body: res.body,
+        }).errors ?? [],
+      ).toEqual([]);
+      return res.body as Summary;
+    };
+    const before = await summary();
+    const v = await variant({}, 250);
+    await push(till, [produced(v, 10, today())]);
+    await push(till, [
+      record('stock.wasted', {
+        variantId: v,
+        quantity: 3,
+        reason: 'DAMAGED',
+        lotId: null,
+        staffId: bakerId,
+      }),
+    ]);
+    const after = await summary();
+    expect(after.producedUnits - before.producedUnits).toBe(10);
+    expect(after.wastedUnits - before.wastedUnits).toBe(3);
+    expect(after.wasteCostCents - before.wasteCostCents).toBe(750);
+    expect(after.stockValueCents - before.stockValueCents).toBe(7 * 250);
+    const damaged = (s: Summary) =>
+      s.wasteByReason.find((r) => r.reason === 'DAMAGED')?.units ?? 0;
+    expect(damaged(after) - damaged(before)).toBe(3);
+
+    const events = await request(server)
+      .get('/v1/stock/events')
+      .query({ branchId, kind: 'WASTE', limit: 5 })
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(events.status).toBe(200);
+    expect(
+      validateResponseAgainstContract({
+        path: '/v1/stock/events',
+        method: 'GET',
+        status: 200,
+        body: events.body,
+      }).errors ?? [],
+    ).toEqual([]);
+    const first = (
+      events.body as {
+        items: {
+          variantId: string;
+          kind: string;
+          quantity: number;
+          productName: string;
+          staffName: string | null;
+        }[];
+      }
+    ).items[0];
+    expect(first).toMatchObject({ variantId: v, kind: 'WASTE', quantity: -3 });
+    expect(first.productName.length).toBeGreaterThan(0);
+
+    const other = await request(server)
+      .get('/v1/stock/summary')
+      .query({ branchId })
+      .set('Authorization', `Bearer ${otherManagerToken}`);
+    expect(other.status).toBe(403);
+  });
+
   it('F9: the nightly check finds an altered lot, reports it and changes nothing', async () => {
     const v = await variant();
     const r = produced(v, 5, today());

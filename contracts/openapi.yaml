@@ -693,7 +693,7 @@ paths:
     get:
       tags: [stock]
       operationId: listStockEvents
-      summary: The ledger of a variant in a branch, newest first
+      summary: The ledger of a branch, or of one variant in it, newest first
       x-permission: reports.branch
       parameters:
         - name: branchId
@@ -702,8 +702,11 @@ paths:
           schema: { type: string, format: uuid }
         - name: variantId
           in: query
-          required: true
+          description: Leave out for every product in the branch (M21)
           schema: { type: string, format: uuid }
+        - name: kind
+          in: query
+          schema: { $ref: '#/components/schemas/StockEventKind' }
         - name: cursor
           in: query
           schema: { type: string }
@@ -716,6 +719,32 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StockEventPage' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/stock/summary:
+    get:
+      tags: [stock]
+      operationId: getStockSummary
+      summary: Inventario Resumen (M21) for a period, default the last 7 days
+      x-permission: reports.branch
+      parameters:
+        - name: branchId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Totals for the period and stock value now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockSummary' }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -3695,6 +3724,43 @@ components:
         referenceId: { type: [string, 'null'], format: uuid }
         staffId: { type: [string, 'null'], format: uuid }
         occurredAt: { type: string, format: date-time }
+        variantId: { type: string, format: uuid }
+        productName: { type: string }
+        variantName: { type: string }
+        staffName: { type: [string, 'null'] }
+    StockSummary:
+      type: object
+      required: [from, to, producedUnits, soldUnits, wastedUnits, wasteCostCents, wasteByReason, topWaste, stockValueCents, uncostedVariants]
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        producedUnits: { type: integer, description: 'Net of undone entries' }
+        soldUnits: { type: integer, description: 'Net of refunds' }
+        wastedUnits: { type: integer }
+        wasteCostCents: { type: integer, description: 'Only waste whose cost was known' }
+        wasteByReason:
+          type: array
+          items:
+            type: object
+            required: [reason, units, costCents]
+            properties:
+              reason: { $ref: '#/components/schemas/WasteReason' }
+              units: { type: integer }
+              costCents: { type: integer }
+        topWaste:
+          type: array
+          description: Up to 5, by cost then units
+          items:
+            type: object
+            required: [variantId, productName, variantName, units, costCents]
+            properties:
+              variantId: { type: string, format: uuid }
+              productName: { type: string }
+              variantName: { type: string }
+              units: { type: integer }
+              costCents: { type: integer }
+        stockValueCents: { type: integer, description: 'On hand now at the variants’ cost' }
+        uncostedVariants: { type: integer, description: 'Variants on hand with no cost, left out of the value' }
     StockEventPage:
       type: object
       required: [items, nextCursor]

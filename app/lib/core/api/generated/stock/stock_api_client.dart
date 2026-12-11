@@ -10,7 +10,9 @@ import '../models/get_v1_stock_levels_response.dart';
 import '../models/local_date.dart';
 import '../models/production_log.dart';
 import '../models/stock_check.dart';
+import '../models/stock_event_kind.dart';
 import '../models/stock_event_page.dart';
+import '../models/stock_summary.dart';
 import '../models/transfer.dart';
 import '../models/transfer_create.dart';
 import '../models/transfer_page.dart';
@@ -44,13 +46,24 @@ abstract class StockApiClient {
     @Query('branchId') String? branchId,
   });
 
-  /// The ledger of a variant in a branch, newest first
+  /// The ledger of a branch, or of one variant in it, newest first.
+  ///
+  /// [variantId] - Leave out for every product in the branch (M21).
   @GET('/v1/stock/events')
   Future<StockEventPage> listStockEvents({
     @Query('branchId') required String branchId,
-    @Query('variantId') required String variantId,
     @Query('limit') int? limit = 50,
+    @Query('variantId') String? variantId,
+    @Query('kind') StockEventKind? kind,
     @Query('cursor') String? cursor,
+  });
+
+  /// Inventario Resumen (M21) for a period, default the last 7 days
+  @GET('/v1/stock/summary')
+  Future<StockSummary> getStockSummary({
+    @Query('branchId') String? branchId,
+    @Query('from') DateTime? from,
+    @Query('to') DateTime? to,
   });
 
   /// Waste by date, with its cost
