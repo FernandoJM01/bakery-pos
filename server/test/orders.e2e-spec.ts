@@ -340,6 +340,18 @@ describe('Orders (e2e)', () => {
         (c) => c.phone,
       ),
     ).toContain(phone);
+    // M25: accents and case don't matter, either way round.
+    const t = tag();
+    await customer(`Juan Peréz ${t}`);
+    for (const q of [`juan perez ${t}`, `JUAN PERÉZ ${t}`]) {
+      const plain = await request(server)
+        .get('/v1/customers')
+        .query({ q })
+        .set(as(cashierToken));
+      expect(
+        (plain.body as { items: { name: string }[] }).items.map((c) => c.name),
+      ).toContain(`Juan Peréz ${t}`);
+    }
     // Cashiers take orders at the till (7 Dec 2026); bakers do not.
     const cashierCreates = await request(server)
       .post('/v1/customers')
