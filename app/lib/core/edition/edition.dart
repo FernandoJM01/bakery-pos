@@ -105,8 +105,19 @@ final capabilitiesProvider = Provider<EditionCapabilities>(
 /// run as they do without internet, and the outbox is kept for a later
 /// upgrade.
 class StandaloneInterceptor extends Interceptor {
+  StandaloneInterceptor([this.isActive = _always]);
+
+  /// Whether this tablet is Light right now.
+  final bool Function() isActive;
+
+  static bool _always() => true;
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (!isActive()) {
+      handler.next(options);
+      return;
+    }
     handler.reject(
       DioException(
         requestOptions: options,

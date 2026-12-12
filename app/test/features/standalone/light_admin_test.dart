@@ -1,3 +1,4 @@
+import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/edition/edition.dart';
 import 'package:bakery_pos/core/router/app_router.dart';
 import 'package:bakery_pos/core/storage/local_database.dart';
@@ -17,6 +18,7 @@ import 'package:bakery_pos/features/standalone/domain/pin_hasher.dart';
 import 'package:bakery_pos/features/standalone/presentation/standalone_setup_screen.dart';
 import 'package:bakery_pos/features/standalone/domain/role_permissions.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -298,6 +300,37 @@ void main() {
     await service.saveConfig('192.168.1.50', 9100);
     expect(await service.print([const PrintLine('Hola')]), isTrue);
     expect(tcp, 1);
+  });
+
+  test('M27: finishing setup does not rebuild the HTTP client or the '
+      'sign-in service, so the router keeps the session', () async {
+    final container = ProviderContainer(
+      overrides: [
+        secureStorageProvider.overrideWithValue(
+          SecureStorageService(MemorySecureStorage()),
+        ),
+        tillDatabaseProvider.overrideWithValue(
+          AppDatabase(NativeDatabase.memory()),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final dio = container.read(dioProvider);
+    final auth = container.read(tillAuthServiceProvider);
+    container.read(editionProvider.notifier).set(Edition.standalone);
+    expect(container.read(dioProvider), same(dio));
+    expect(container.read(tillAuthServiceProvider), same(auth));
+    // And from now on nothing leaves the tablet.
+    await expectLater(
+      dio.get<dynamic>('/health'),
+      throwsA(
+        isA<DioException>().having(
+          (e) => e.type,
+          'type',
+          DioExceptionType.connectionError,
+        ),
+      ),
+    );
   });
 
   testWidgets('M27: the Light home shows Administrar and the Light pill, '

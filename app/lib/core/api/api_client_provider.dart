@@ -78,11 +78,14 @@ final dioProvider = Provider<Dio>((ref) {
     ),
   );
 
-  // Light: nothing leaves the tablet (M27).
-  if (ref.watch(editionProvider) == Edition.standalone) {
-    dio.interceptors.add(StandaloneInterceptor());
-    return dio;
-  }
+  // Light: nothing leaves the tablet (M27). Read when each request is
+  // made, not watched: switching edition at setup must not rebuild the
+  // HTTP client and, with it, the signed-in session's services.
+  dio.interceptors.add(
+    StandaloneInterceptor(
+      () => ref.read(editionProvider) == Edition.standalone,
+    ),
+  );
 
   dio.interceptors.add(
     TillDeviceInterceptor(

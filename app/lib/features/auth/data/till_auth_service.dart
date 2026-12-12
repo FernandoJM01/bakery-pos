@@ -10,6 +10,7 @@ import '../../../core/api/generated/models/pin_login_request.dart';
 import '../../../core/api/generated/models/refresh_request.dart';
 import '../../../core/api/generated/rest_client.dart';
 import '../../../core/api/till_auth_interceptor.dart';
+import '../../../core/edition/edition.dart';
 import '../../../core/storage/local_database.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../domain/offline_pin_verifier.dart';
@@ -95,7 +96,11 @@ class TillAuthService extends ChangeNotifier {
         isSessionOffline: () => _currentSession?.isOffline ?? false,
         refreshAccessToken: silentRefresh,
       );
-      dio!.interceptors.insert(0, _authInterceptor!);
+      // Light (M27) turns requests away before anything else touches them.
+      final light = dio!.interceptors.indexWhere(
+        (i) => i is StandaloneInterceptor,
+      );
+      dio!.interceptors.insert(light + 1, _authInterceptor!);
     }
   }
 
