@@ -14,8 +14,9 @@ import '../models/customer_update.dart';
 import '../models/get_v1_customers_response.dart';
 import '../models/get_v1_orders_response.dart';
 import '../models/local_date.dart';
+import '../models/order_change.dart';
 import '../models/order_create.dart';
-import '../models/order_update.dart';
+import '../models/order_end.dart';
 import '../models/pick_list.dart';
 import '../models/v1_orders_order_id_pause_request_body.dart';
 import '../models/v1_orders_order_id_skips_request_body.dart';
@@ -77,7 +78,7 @@ abstract class OrdersApiClient {
   @PUT('/v1/orders/{orderId}')
   Future<CustomerOrder> updateOrder({
     @Path('orderId') required String orderId,
-    @Body() required OrderUpdate body,
+    @Body() required OrderChange body,
   });
 
   /// Skips one date; its ticket, if pending, is skipped
@@ -107,5 +108,8 @@ abstract class OrdersApiClient {
 
   /// Ends an order; no more tickets are made
   @POST('/v1/orders/{orderId}/end')
-  Future<CustomerOrder> endOrder({@Path('orderId') required String orderId});
+  Future<CustomerOrder> endOrder({
+    @Path('orderId') required String orderId,
+    @Body() OrderEnd? body,
+  });
 }

@@ -8,7 +8,7 @@ import '../../../core/api/generated/models/missed_rule.dart';
 import '../../../core/api/generated/models/order_create.dart';
 import '../../../core/api/generated/models/order_kind.dart';
 import '../../../core/api/generated/models/order_line_input.dart';
-import '../../../core/api/generated/models/order_update.dart';
+import '../../../core/api/generated/models/order_change.dart';
 import '../../../core/money/money.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../../../core/theme/app_colors.dart';
@@ -113,6 +113,8 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
   String? _error;
 
   bool get _editing => widget.order != null;
+  bool get _changingStanding =>
+      widget.order != null && widget.order!.kind == OrderKind.standing;
 
   @override
   void initState() {
@@ -122,6 +124,11 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
     _date = start == null || start.isBefore(_dayOnly(now))
         ? _dayOnly(now)
         : start;
+    // A weekly order changes from a day on (M26): tomorrow by default, so
+    // today's pedido, maybe already baked, stays as it is.
+    if (_changingStanding && !_dayOnly(now).isBefore(_date)) {
+      _date = _dayOnly(now).add(const Duration(days: 1));
+    }
     final o = widget.order;
     if (o != null) {
       for (final l in o.lines) {
@@ -258,14 +265,17 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
       if (_editing) {
         await api.updateOrder(
           orderId: widget.order!.id,
-          body: OrderUpdate(
+          body: OrderChange(
             weekdays: weekdays,
-            startDate: _iso(_date),
+            startDate: _changingStanding
+                ? widget.order!.startDate
+                : _iso(_date),
             endDate: widget.order!.endDate,
             pickupTime: time,
             missedRule: missed,
             note: note,
             lines: lines,
+            effectiveFrom: _iso(_date),
           ),
         );
       } else {
@@ -814,7 +824,11 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _label(
-                    _kind == OrderKind.standing ? l10n.pdStartsDay : l10n.pdDay,
+                    _changingStanding
+                        ? l10n.pdApplyFrom
+                        : _kind == OrderKind.standing
+                        ? l10n.pdStartsDay
+                        : l10n.pdDay,
                   ),
                   Expanded(
                     child: Wrap(
@@ -852,6 +866,18 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
                   ),
                 ],
               ),
+              if (_changingStanding)
+                Padding(
+                  padding: const EdgeInsets.only(left: 140, top: 6),
+                  child: Text(
+                    l10n.pdApplyHint,
+                    key: const Key('apply-hint'),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 14),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

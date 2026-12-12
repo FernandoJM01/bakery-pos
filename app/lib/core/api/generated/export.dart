@@ -166,6 +166,8 @@ export 'models/order_status.dart';
 export 'models/missed_rule.dart';
 export 'models/order_line_input.dart';
 export 'models/order_update.dart';
+export 'models/order_change.dart';
+export 'models/order_end.dart';
 export 'models/order_create.dart';
 export 'models/customer_order.dart';
 export 'models/ticket_status.dart';

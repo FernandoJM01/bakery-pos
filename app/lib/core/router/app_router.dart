@@ -81,7 +81,8 @@ List<String> getPermittedTillRoutes(List<String> permissions) {
       permissions.contains('oven.board')) {
     permitted.add(AppRoutes.tillOven);
   }
-  if (permissions.contains('reports.branch')) {
+  if (permissions.contains('sale.create') ||
+      permissions.contains('reports.branch')) {
     permitted.add(AppRoutes.tillReports);
   }
   return permitted;

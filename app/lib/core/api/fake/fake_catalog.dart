@@ -633,6 +633,48 @@ class FakeCatalog {
         final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
         if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');
         return _ok(o);
+      case ('POST', ['orders', final id, 'skips']):
+        final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
+        if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');
+        final skips = [
+          ...(o['skips'] as List? ?? const []),
+          (body as Map)['date'],
+        ];
+        o['skips'] = skips;
+        return _ok(o);
+      case ('DELETE', ['orders', final id, 'skips', final date]):
+        final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
+        if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');
+        o['skips'] = [
+          for (final d in (o['skips'] as List? ?? const []))
+            if (d != date) d,
+        ];
+        return _ok(o);
+      case ('POST', ['orders', final id, 'pause']):
+        final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
+        if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');
+        final b = Map<String, dynamic>.from(body as Map);
+        o.addAll({
+          'status': 'PAUSED',
+          'pausedFrom': b['from'],
+          'pausedUntil': b['until'],
+        });
+        return _ok(o);
+      case ('POST', ['orders', final id, 'resume']):
+        final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
+        if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');
+        o.addAll({'status': 'ACTIVE', 'pausedFrom': null, 'pausedUntil': null});
+        return _ok(o);
+      case ('POST', ['orders', final id, 'end']):
+        final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
+        if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');
+        o['status'] = 'ENDED';
+        final reason = body['reason'];
+        if (reason != null) {
+          o['endReason'] = reason;
+        }
+        o['endReason'] = body['reason'];
+        return _ok(o);
       case ('PUT', ['orders', final id]):
         final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
         if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');

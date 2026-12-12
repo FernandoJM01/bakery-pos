@@ -7931,6 +7931,654 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'lun,mar,mié,jue,vie,sáb,dom'**
   String get pdWeekdayShort;
+
+  /// No description provided for @ocTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar pedido'**
+  String get ocTitle;
+
+  /// No description provided for @ocWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres hacer?'**
+  String get ocWhat;
+
+  /// No description provided for @ocIsPaused.
+  ///
+  /// In es, this message translates to:
+  /// **'En pausa'**
+  String get ocIsPaused;
+
+  /// No description provided for @ocEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar piezas u horario'**
+  String get ocEdit;
+
+  /// No description provided for @ocEditSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos, días y hora, desde una fecha.'**
+  String get ocEditSub;
+
+  /// No description provided for @ocEditSubOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos, día y hora.'**
+  String get ocEditSubOnce;
+
+  /// No description provided for @ocEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que lleva ahora'**
+  String get ocEditTitle;
+
+  /// No description provided for @ocEditHintStanding.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre el pedido para cambiarlo. Eliges desde qué día aplica; los pedidos de días anteriores no cambian.'**
+  String get ocEditHintStanding;
+
+  /// No description provided for @ocEditHintOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre el pedido para cambiar productos, día u hora.'**
+  String get ocEditHintOnce;
+
+  /// No description provided for @ocEditOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir para cambiar'**
+  String get ocEditOpen;
+
+  /// No description provided for @ocSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Saltar un día'**
+  String get ocSkip;
+
+  /// No description provided for @ocSkipSub.
+  ///
+  /// In es, this message translates to:
+  /// **'“Ese día no vengo”. No se cobra.'**
+  String get ocSkipSub;
+
+  /// No description provided for @ocSkipTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué días no viene?'**
+  String get ocSkipTitle;
+
+  /// No description provided for @ocSkipHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca los días que se saltan. Toca otra vez para que vuelva.'**
+  String get ocSkipHint;
+
+  /// No description provided for @ocSkipNoCharge.
+  ///
+  /// In es, this message translates to:
+  /// **'Esos días no se hace el pedido ni se cobra.'**
+  String get ocSkipNoCharge;
+
+  /// No description provided for @ocSkipSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar días'**
+  String get ocSkipSave;
+
+  /// No description provided for @ocPickDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos un día.'**
+  String get ocPickDays;
+
+  /// No description provided for @ocPause.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausar'**
+  String get ocPause;
+
+  /// No description provided for @ocPauseSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacaciones: del … al …, y vuelve solo.'**
+  String get ocPauseSub;
+
+  /// No description provided for @ocPauseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausar el pedido'**
+  String get ocPauseTitle;
+
+  /// No description provided for @ocPauseFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get ocPauseFrom;
+
+  /// No description provided for @ocPauseUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta'**
+  String get ocPauseUntil;
+
+  /// No description provided for @ocPauseOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta que avise'**
+  String get ocPauseOpen;
+
+  /// No description provided for @ocPauseSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'No se hace desde el {from}. Vuelve solo el {back}.'**
+  String ocPauseSummary(String from, String back);
+
+  /// No description provided for @ocPauseSummaryOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'No se hace desde el {from} hasta que lo reanuden.'**
+  String ocPauseSummaryOpen(String from);
+
+  /// No description provided for @ocPauseSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausar pedido'**
+  String get ocPauseSave;
+
+  /// No description provided for @ocPausedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Este pedido está en pausa'**
+  String get ocPausedTitle;
+
+  /// No description provided for @ocPausedOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'En pausa desde el {from}, sin fecha de regreso.'**
+  String ocPausedOpen(String from);
+
+  /// No description provided for @ocPausedRange.
+  ///
+  /// In es, this message translates to:
+  /// **'En pausa del {from} al {until}.'**
+  String ocPausedRange(String from, String until);
+
+  /// No description provided for @ocResume.
+  ///
+  /// In es, this message translates to:
+  /// **'Reanudar pedido'**
+  String get ocResume;
+
+  /// No description provided for @ocCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar pedido'**
+  String get ocCancel;
+
+  /// No description provided for @ocCancelSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Termina para siempre. Queda en auditoría.'**
+  String get ocCancelSub;
+
+  /// No description provided for @ocCancelTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar el pedido'**
+  String get ocCancelTitle;
+
+  /// No description provided for @ocCancelHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no se harán más pedidos. Los ya entregados no cambian.'**
+  String get ocCancelHint;
+
+  /// No description provided for @ocReasonNoLonger.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no lo necesita'**
+  String get ocReasonNoLonger;
+
+  /// No description provided for @ocReasonClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerró el negocio'**
+  String get ocReasonClosed;
+
+  /// No description provided for @ocReasonMistake.
+  ///
+  /// In es, this message translates to:
+  /// **'Se capturó mal'**
+  String get ocReasonMistake;
+
+  /// No description provided for @ocReasonOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro motivo'**
+  String get ocReasonOther;
+
+  /// No description provided for @ocReasonHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle (opcional; obligatorio en “Otro motivo”)'**
+  String get ocReasonHint;
+
+  /// No description provided for @ocReasonNeeded.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el motivo de la cancelación.'**
+  String get ocReasonNeeded;
+
+  /// No description provided for @ocCancelBalance.
+  ///
+  /// In es, this message translates to:
+  /// **'El cliente tiene {amount} a favor. Ese saldo se queda para sus siguientes compras o pedidos.'**
+  String ocCancelBalance(String amount);
+
+  /// No description provided for @ocCancelSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar pedido'**
+  String get ocCancelSave;
+
+  /// No description provided for @pdApplyFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'A partir de'**
+  String get pdApplyFrom;
+
+  /// No description provided for @pdApplyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los pedidos antes de ese día se quedan como estaban.'**
+  String get pdApplyHint;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get navHistory;
+
+  /// No description provided for @hiTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de ventas'**
+  String get hiTitle;
+
+  /// No description provided for @hiScopeShift.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis ventas de este turno'**
+  String get hiScopeShift;
+
+  /// No description provided for @hiScopeBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Toda la sucursal'**
+  String get hiScopeBranch;
+
+  /// No description provided for @hiThisBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta sucursal'**
+  String get hiThisBranch;
+
+  /// No description provided for @hiRefresh.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get hiRefresh;
+
+  /// No description provided for @hiToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get hiToday;
+
+  /// No description provided for @hiYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get hiYesterday;
+
+  /// No description provided for @hiWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'7 días'**
+  String get hiWeek;
+
+  /// No description provided for @hiSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Folio, producto, cajero o total'**
+  String get hiSearch;
+
+  /// No description provided for @hiAllCashiers.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los cajeros'**
+  String get hiAllCashiers;
+
+  /// No description provided for @hiWithRefund.
+  ///
+  /// In es, this message translates to:
+  /// **'Con devolución'**
+  String get hiWithRefund;
+
+  /// No description provided for @hiVoided.
+  ///
+  /// In es, this message translates to:
+  /// **'Canceladas'**
+  String get hiVoided;
+
+  /// No description provided for @hiPrepaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagadas con saldo'**
+  String get hiPrepaid;
+
+  /// No description provided for @hiOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: solo se ven las ventas de esta caja.'**
+  String get hiOffline;
+
+  /// No description provided for @hiSold.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendido'**
+  String get hiSold;
+
+  /// No description provided for @hiTickets.
+  ///
+  /// In es, this message translates to:
+  /// **'Tickets'**
+  String get hiTickets;
+
+  /// No description provided for @hiAverage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket promedio'**
+  String get hiAverage;
+
+  /// No description provided for @hiReturned.
+  ///
+  /// In es, this message translates to:
+  /// **'Devuelto'**
+  String get hiReturned;
+
+  /// No description provided for @hiNoShift.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay turno abierto. Abre la caja para ver tus ventas.'**
+  String get hiNoShift;
+
+  /// No description provided for @hiEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay ventas.'**
+  String get hiEmpty;
+
+  /// No description provided for @hiPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un ticket para ver el detalle.'**
+  String get hiPick;
+
+  /// No description provided for @hiStatusPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagada'**
+  String get hiStatusPaid;
+
+  /// No description provided for @hiStatusVoided.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelada'**
+  String get hiStatusVoided;
+
+  /// No description provided for @hiStatusRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Devuelta'**
+  String get hiStatusRefunded;
+
+  /// No description provided for @hiStatusPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Devuelta parcial'**
+  String get hiStatusPartial;
+
+  /// No description provided for @hiColTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora'**
+  String get hiColTime;
+
+  /// No description provided for @hiColFolio.
+  ///
+  /// In es, this message translates to:
+  /// **'Folio'**
+  String get hiColFolio;
+
+  /// No description provided for @hiColCashier.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajero'**
+  String get hiColCashier;
+
+  /// No description provided for @hiColProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get hiColProducts;
+
+  /// No description provided for @hiColTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get hiColTotal;
+
+  /// No description provided for @hiColState.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get hiColState;
+
+  /// No description provided for @hiItems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto} other{{count} productos}}'**
+  String hiItems(int count);
+
+  /// No description provided for @hiWhenWho.
+  ///
+  /// In es, this message translates to:
+  /// **'{when} · {cashier}'**
+  String hiWhenWho(String when, String cashier);
+
+  /// No description provided for @hiDetailFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el detalle. Revisa la conexión.'**
+  String get hiDetailFailed;
+
+  /// No description provided for @hiLineReturned.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 devuelta} other{{count} devueltas}}'**
+  String hiLineReturned(int count);
+
+  /// No description provided for @hiDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento'**
+  String get hiDiscount;
+
+  /// No description provided for @hiPaidWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago'**
+  String get hiPaidWith;
+
+  /// No description provided for @hiCashGiven.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get hiCashGiven;
+
+  /// No description provided for @hiCashChange.
+  ///
+  /// In es, this message translates to:
+  /// **'{given} · cambio {change}'**
+  String hiCashChange(String given, String change);
+
+  /// No description provided for @hiRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Devuelto'**
+  String get hiRefunded;
+
+  /// No description provided for @hiReprint.
+  ///
+  /// In es, this message translates to:
+  /// **'Reimprimir ticket'**
+  String get hiReprint;
+
+  /// No description provided for @hiRefund.
+  ///
+  /// In es, this message translates to:
+  /// **'Devolver'**
+  String get hiRefund;
+
+  /// No description provided for @hiRefundHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Devolver pide la aprobación del gerente si no tienes el permiso.'**
+  String get hiRefundHint;
+
+  /// No description provided for @hiReprinted.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket reimpreso.'**
+  String get hiReprinted;
+
+  /// No description provided for @hiPrintFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo imprimir. Revisa la impresora.'**
+  String get hiPrintFailed;
+
+  /// No description provided for @hiCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'*** COPIA ***'**
+  String get hiCopy;
+
+  /// No description provided for @hiReprintedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Reimpreso {at}'**
+  String hiReprintedAt(String at);
+
+  /// No description provided for @invViewCards.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas'**
+  String get invViewCards;
+
+  /// No description provided for @invViewTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Tabla'**
+  String get invViewTable;
+
+  /// No description provided for @invDayOldShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Día ant.'**
+  String get invDayOldShort;
+
+  /// No description provided for @invColProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get invColProduct;
+
+  /// No description provided for @invColCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get invColCategory;
+
+  /// No description provided for @invColTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get invColTotal;
+
+  /// No description provided for @invColDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Para merma'**
+  String get invColDue;
+
+  /// No description provided for @invColState.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get invColState;
+
+  /// No description provided for @invFreshSub.
+  ///
+  /// In es, this message translates to:
+  /// **'a precio normal'**
+  String get invFreshSub;
+
+  /// No description provided for @invLots.
+  ///
+  /// In es, this message translates to:
+  /// **'Lotes'**
+  String get invLots;
+
+  /// No description provided for @invNoLots.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay lotes de este producto.'**
+  String get invNoLots;
+
+  /// No description provided for @invLotBaked.
+  ///
+  /// In es, this message translates to:
+  /// **'Horneado'**
+  String get invLotBaked;
+
+  /// No description provided for @invLotLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan'**
+  String get invLotLeft;
+
+  /// No description provided for @invLotSold.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendido'**
+  String get invLotSold;
+
+  /// No description provided for @invLotDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Para merma'**
+  String get invLotDue;
+
+  /// No description provided for @invShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pieza vendida sin lote registrado} other{{count} piezas vendidas sin lote registrado}}'**
+  String invShort(int count);
 }
 
 class _AppLocalizationsDelegate

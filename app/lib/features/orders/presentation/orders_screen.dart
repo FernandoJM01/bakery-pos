@@ -14,6 +14,7 @@ import '../../sale/domain/ticket.dart';
 import '../data/orders_repository.dart';
 import 'customer_picker.dart';
 import 'order_actions.dart';
+import 'order_change.dart';
 import 'order_wizard.dart';
 
 enum _Day { today, tomorrow, later }
@@ -225,7 +226,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       return;
     }
     if (!mounted) return;
-    if (await startOrder(context, order: order)) refreshTickets(ref);
+    if (await showOrderChange(context, order)) refreshTickets(ref);
   }
 
   Future<void> _editCustomerOf(TillTicket t) async {
@@ -916,12 +917,12 @@ class _TicketPanelState extends ConsumerState<_TicketPanel> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
-                    key: Key('edit-order-${t.row.id}'),
+                    key: Key('change-order-${t.row.id}'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(46),
                     ),
                     onPressed: widget.onEditOrder,
-                    child: Text(l10n.pdEditOrder),
+                    child: Text(l10n.ocTitle),
                   ),
                 ),
               ],

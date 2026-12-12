@@ -14,6 +14,7 @@ import '../domain/session_lock_manager.dart';
 import '../domain/till_auth_state.dart';
 import '../../cash/presentation/cash_screen.dart';
 import '../../orders/presentation/orders_screen.dart';
+import '../../sales_history/presentation/sales_history_screen.dart';
 import '../../oven/presentation/oven_screen.dart';
 import '../../stock/presentation/production_screen.dart';
 import '../../sync/data/sync_worker.dart';
@@ -92,11 +93,14 @@ final tillSectionsConfig = [
     getLabel: (l10n) => l10n.navOven,
     icon: Icons.local_fire_department_rounded,
   ),
+  // Historial de ventas (M26): the cashier sees their shift, the manager
+  // the branch. Replaces the empty Reportes placeholder.
   TillSectionConfig(
     section: TillSection.reports,
-    primaryPermission: 'reports.branch',
-    getLabel: (l10n) => l10n.navReports,
-    icon: Icons.bar_chart_rounded,
+    primaryPermission: 'sale.create',
+    secondaryPermission: 'reports.branch',
+    getLabel: (l10n) => l10n.navHistory,
+    icon: Icons.receipt_long_outlined,
   ),
 ];
 
@@ -606,10 +610,7 @@ class TillSectionPlaceholder extends ConsumerWidget {
       case AppRoutes.tillOven:
         return const OvenScreen(key: Key('section-oven'));
       case AppRoutes.tillReports:
-        return const TillSectionPlaceholder(
-          key: Key('section-reports'),
-          section: TillSection.reports,
-        );
+        return const SalesHistoryScreen(key: Key('section-reports'));
       default:
         return const SizedBox.shrink();
     }

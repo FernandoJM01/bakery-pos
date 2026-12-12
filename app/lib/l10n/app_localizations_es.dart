@@ -4654,4 +4654,376 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pdWeekdayShort => 'lun,mar,mié,jue,vie,sáb,dom';
+
+  @override
+  String get ocTitle => 'Cambiar pedido';
+
+  @override
+  String get ocWhat => '¿Qué quieres hacer?';
+
+  @override
+  String get ocIsPaused => 'En pausa';
+
+  @override
+  String get ocEdit => 'Cambiar piezas u horario';
+
+  @override
+  String get ocEditSub => 'Productos, días y hora, desde una fecha.';
+
+  @override
+  String get ocEditSubOnce => 'Productos, día y hora.';
+
+  @override
+  String get ocEditTitle => 'Lo que lleva ahora';
+
+  @override
+  String get ocEditHintStanding =>
+      'Abre el pedido para cambiarlo. Eliges desde qué día aplica; los pedidos de días anteriores no cambian.';
+
+  @override
+  String get ocEditHintOnce =>
+      'Abre el pedido para cambiar productos, día u hora.';
+
+  @override
+  String get ocEditOpen => 'Abrir para cambiar';
+
+  @override
+  String get ocSkip => 'Saltar un día';
+
+  @override
+  String get ocSkipSub => '“Ese día no vengo”. No se cobra.';
+
+  @override
+  String get ocSkipTitle => '¿Qué días no viene?';
+
+  @override
+  String get ocSkipHint =>
+      'Toca los días que se saltan. Toca otra vez para que vuelva.';
+
+  @override
+  String get ocSkipNoCharge => 'Esos días no se hace el pedido ni se cobra.';
+
+  @override
+  String get ocSkipSave => 'Guardar días';
+
+  @override
+  String get ocPickDays => 'Elige al menos un día.';
+
+  @override
+  String get ocPause => 'Pausar';
+
+  @override
+  String get ocPauseSub => 'Vacaciones: del … al …, y vuelve solo.';
+
+  @override
+  String get ocPauseTitle => 'Pausar el pedido';
+
+  @override
+  String get ocPauseFrom => 'Desde';
+
+  @override
+  String get ocPauseUntil => 'Hasta';
+
+  @override
+  String get ocPauseOpen => 'Hasta que avise';
+
+  @override
+  String ocPauseSummary(String from, String back) {
+    return 'No se hace desde el $from. Vuelve solo el $back.';
+  }
+
+  @override
+  String ocPauseSummaryOpen(String from) {
+    return 'No se hace desde el $from hasta que lo reanuden.';
+  }
+
+  @override
+  String get ocPauseSave => 'Pausar pedido';
+
+  @override
+  String get ocPausedTitle => 'Este pedido está en pausa';
+
+  @override
+  String ocPausedOpen(String from) {
+    return 'En pausa desde el $from, sin fecha de regreso.';
+  }
+
+  @override
+  String ocPausedRange(String from, String until) {
+    return 'En pausa del $from al $until.';
+  }
+
+  @override
+  String get ocResume => 'Reanudar pedido';
+
+  @override
+  String get ocCancel => 'Cancelar pedido';
+
+  @override
+  String get ocCancelSub => 'Termina para siempre. Queda en auditoría.';
+
+  @override
+  String get ocCancelTitle => 'Cancelar el pedido';
+
+  @override
+  String get ocCancelHint =>
+      'Ya no se harán más pedidos. Los ya entregados no cambian.';
+
+  @override
+  String get ocReasonNoLonger => 'Ya no lo necesita';
+
+  @override
+  String get ocReasonClosed => 'Cerró el negocio';
+
+  @override
+  String get ocReasonMistake => 'Se capturó mal';
+
+  @override
+  String get ocReasonOther => 'Otro motivo';
+
+  @override
+  String get ocReasonHint => 'Detalle (opcional; obligatorio en “Otro motivo”)';
+
+  @override
+  String get ocReasonNeeded => 'Elige el motivo de la cancelación.';
+
+  @override
+  String ocCancelBalance(String amount) {
+    return 'El cliente tiene $amount a favor. Ese saldo se queda para sus siguientes compras o pedidos.';
+  }
+
+  @override
+  String get ocCancelSave => 'Cancelar pedido';
+
+  @override
+  String get pdApplyFrom => 'A partir de';
+
+  @override
+  String get pdApplyHint =>
+      'Los pedidos antes de ese día se quedan como estaban.';
+
+  @override
+  String get navHistory => 'Historial';
+
+  @override
+  String get hiTitle => 'Historial de ventas';
+
+  @override
+  String get hiScopeShift => 'Mis ventas de este turno';
+
+  @override
+  String get hiScopeBranch => 'Toda la sucursal';
+
+  @override
+  String get hiThisBranch => 'Esta sucursal';
+
+  @override
+  String get hiRefresh => 'Actualizar';
+
+  @override
+  String get hiToday => 'Hoy';
+
+  @override
+  String get hiYesterday => 'Ayer';
+
+  @override
+  String get hiWeek => '7 días';
+
+  @override
+  String get hiSearch => 'Folio, producto, cajero o total';
+
+  @override
+  String get hiAllCashiers => 'Todos los cajeros';
+
+  @override
+  String get hiWithRefund => 'Con devolución';
+
+  @override
+  String get hiVoided => 'Canceladas';
+
+  @override
+  String get hiPrepaid => 'Pagadas con saldo';
+
+  @override
+  String get hiOffline => 'Sin conexión: solo se ven las ventas de esta caja.';
+
+  @override
+  String get hiSold => 'Vendido';
+
+  @override
+  String get hiTickets => 'Tickets';
+
+  @override
+  String get hiAverage => 'Ticket promedio';
+
+  @override
+  String get hiReturned => 'Devuelto';
+
+  @override
+  String get hiNoShift =>
+      'No hay turno abierto. Abre la caja para ver tus ventas.';
+
+  @override
+  String get hiEmpty => 'Todavía no hay ventas.';
+
+  @override
+  String get hiPick => 'Elige un ticket para ver el detalle.';
+
+  @override
+  String get hiStatusPaid => 'Pagada';
+
+  @override
+  String get hiStatusVoided => 'Cancelada';
+
+  @override
+  String get hiStatusRefunded => 'Devuelta';
+
+  @override
+  String get hiStatusPartial => 'Devuelta parcial';
+
+  @override
+  String get hiColTime => 'Hora';
+
+  @override
+  String get hiColFolio => 'Folio';
+
+  @override
+  String get hiColCashier => 'Cajero';
+
+  @override
+  String get hiColProducts => 'Productos';
+
+  @override
+  String get hiColTotal => 'Total';
+
+  @override
+  String get hiColState => 'Estado';
+
+  @override
+  String hiItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hiWhenWho(String when, String cashier) {
+    return '$when · $cashier';
+  }
+
+  @override
+  String get hiDetailFailed =>
+      'No se pudo abrir el detalle. Revisa la conexión.';
+
+  @override
+  String hiLineReturned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devueltas',
+      one: '1 devuelta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hiDiscount => 'Descuento';
+
+  @override
+  String get hiPaidWith => 'Pago';
+
+  @override
+  String get hiCashGiven => 'Efectivo';
+
+  @override
+  String hiCashChange(String given, String change) {
+    return '$given · cambio $change';
+  }
+
+  @override
+  String get hiRefunded => 'Devuelto';
+
+  @override
+  String get hiReprint => 'Reimprimir ticket';
+
+  @override
+  String get hiRefund => 'Devolver';
+
+  @override
+  String get hiRefundHint =>
+      'Devolver pide la aprobación del gerente si no tienes el permiso.';
+
+  @override
+  String get hiReprinted => 'Ticket reimpreso.';
+
+  @override
+  String get hiPrintFailed => 'No se pudo imprimir. Revisa la impresora.';
+
+  @override
+  String get hiCopy => '*** COPIA ***';
+
+  @override
+  String hiReprintedAt(String at) {
+    return 'Reimpreso $at';
+  }
+
+  @override
+  String get invViewCards => 'Tarjetas';
+
+  @override
+  String get invViewTable => 'Tabla';
+
+  @override
+  String get invDayOldShort => 'Día ant.';
+
+  @override
+  String get invColProduct => 'Producto';
+
+  @override
+  String get invColCategory => 'Categoría';
+
+  @override
+  String get invColTotal => 'Total';
+
+  @override
+  String get invColDue => 'Para merma';
+
+  @override
+  String get invColState => 'Estado';
+
+  @override
+  String get invFreshSub => 'a precio normal';
+
+  @override
+  String get invLots => 'Lotes';
+
+  @override
+  String get invNoLots => 'No hay lotes de este producto.';
+
+  @override
+  String get invLotBaked => 'Horneado';
+
+  @override
+  String get invLotLeft => 'Quedan';
+
+  @override
+  String get invLotSold => 'Vendido';
+
+  @override
+  String get invLotDue => 'Para merma';
+
+  @override
+  String invShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas vendidas sin lote registrado',
+      one: '1 pieza vendida sin lote registrado',
+    );
+    return '$_temp0';
+  }
 }
