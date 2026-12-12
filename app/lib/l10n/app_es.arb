@@ -3856,5 +3856,40 @@
       }
     }
   },
-  "ltDemoGo": "Ir a entrar"
+  "ltDemoGo": "Ir a entrar",
+  "drPick": "Fechas…",
+  "drQuick": "Rápido",
+  "drLast7": "Últimos 7 días",
+  "drThisWeek": "Esta semana",
+  "drLastWeek": "Semana pasada",
+  "drThisMonth": "Este mes",
+  "drLastMonth": "Mes pasado",
+  "drLast30": "Últimos 30 días",
+  "drFrom": "Desde",
+  "drTo": "Hasta",
+  "drPrevMonth": "Mes anterior",
+  "drNextMonth": "Mes siguiente",
+  "drHint": "Toca un día para empezar y otro para terminar. Los días futuros no se pueden elegir.",
+  "drApply": "{count, plural, =0{Elige un día} =1{Ver 1 día} other{Ver {count} días}}",
+  "@drApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ltSuggestions": "Sugerencias:",
+  "ltSugSmall": "Chico",
+  "ltSugLarge": "Grande",
+  "ltSugSlice": "Rebanada",
+  "ltIvaHint": "Pan y pasteles: 0 %. Café y refrescos: 16 %.",
+  "ltIepsTitle": "IEPS",
+  "ltIepsNo": "No lleva",
+  "ltIepsHint": "Botanas, galletas y bebidas azucaradas.",
+  "ltPriceLater": "Puedes cambiar precios después; las ventas pasadas no cambian.",
+  "ltSaveNext": "Guardar y agregar otro",
+  "ltPreview": "Así se verá en Ventas",
+  "ltPreviewTap": "Al tocarla",
+  "ltPreviewHint": "El color viene de la categoría. Al tocarla en Ventas se elige la presentación.",
+  "ltPreviewOne": "El color viene de la categoría. Con una sola presentación se agrega directo al ticket."
 }

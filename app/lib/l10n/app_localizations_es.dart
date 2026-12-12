@@ -5519,4 +5519,101 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ltDemoGo => 'Ir a entrar';
+
+  @override
+  String get drPick => 'Fechas…';
+
+  @override
+  String get drQuick => 'Rápido';
+
+  @override
+  String get drLast7 => 'Últimos 7 días';
+
+  @override
+  String get drThisWeek => 'Esta semana';
+
+  @override
+  String get drLastWeek => 'Semana pasada';
+
+  @override
+  String get drThisMonth => 'Este mes';
+
+  @override
+  String get drLastMonth => 'Mes pasado';
+
+  @override
+  String get drLast30 => 'Últimos 30 días';
+
+  @override
+  String get drFrom => 'Desde';
+
+  @override
+  String get drTo => 'Hasta';
+
+  @override
+  String get drPrevMonth => 'Mes anterior';
+
+  @override
+  String get drNextMonth => 'Mes siguiente';
+
+  @override
+  String get drHint =>
+      'Toca un día para empezar y otro para terminar. Los días futuros no se pueden elegir.';
+
+  @override
+  String drApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count días',
+      one: 'Ver 1 día',
+      zero: 'Elige un día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ltSuggestions => 'Sugerencias:';
+
+  @override
+  String get ltSugSmall => 'Chico';
+
+  @override
+  String get ltSugLarge => 'Grande';
+
+  @override
+  String get ltSugSlice => 'Rebanada';
+
+  @override
+  String get ltIvaHint => 'Pan y pasteles: 0 %. Café y refrescos: 16 %.';
+
+  @override
+  String get ltIepsTitle => 'IEPS';
+
+  @override
+  String get ltIepsNo => 'No lleva';
+
+  @override
+  String get ltIepsHint => 'Botanas, galletas y bebidas azucaradas.';
+
+  @override
+  String get ltPriceLater =>
+      'Puedes cambiar precios después; las ventas pasadas no cambian.';
+
+  @override
+  String get ltSaveNext => 'Guardar y agregar otro';
+
+  @override
+  String get ltPreview => 'Así se verá en Ventas';
+
+  @override
+  String get ltPreviewTap => 'Al tocarla';
+
+  @override
+  String get ltPreviewHint =>
+      'El color viene de la categoría. Al tocarla en Ventas se elige la presentación.';
+
+  @override
+  String get ltPreviewOne =>
+      'El color viene de la categoría. Con una sola presentación se agrega directo al ticket.';
 }

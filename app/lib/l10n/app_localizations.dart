@@ -9425,6 +9425,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ir a entrar'**
   String get ltDemoGo;
+
+  /// No description provided for @drPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Fechas…'**
+  String get drPick;
+
+  /// No description provided for @drQuick.
+  ///
+  /// In es, this message translates to:
+  /// **'Rápido'**
+  String get drQuick;
+
+  /// No description provided for @drLast7.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 7 días'**
+  String get drLast7;
+
+  /// No description provided for @drThisWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get drThisWeek;
+
+  /// No description provided for @drLastWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana pasada'**
+  String get drLastWeek;
+
+  /// No description provided for @drThisMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get drThisMonth;
+
+  /// No description provided for @drLastMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes pasado'**
+  String get drLastMonth;
+
+  /// No description provided for @drLast30.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 30 días'**
+  String get drLast30;
+
+  /// No description provided for @drFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get drFrom;
+
+  /// No description provided for @drTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta'**
+  String get drTo;
+
+  /// No description provided for @drPrevMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes anterior'**
+  String get drPrevMonth;
+
+  /// No description provided for @drNextMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes siguiente'**
+  String get drNextMonth;
+
+  /// No description provided for @drHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un día para empezar y otro para terminar. Los días futuros no se pueden elegir.'**
+  String get drHint;
+
+  /// No description provided for @drApply.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Elige un día} =1{Ver 1 día} other{Ver {count} días}}'**
+  String drApply(int count);
+
+  /// No description provided for @ltSuggestions.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencias:'**
+  String get ltSuggestions;
+
+  /// No description provided for @ltSugSmall.
+  ///
+  /// In es, this message translates to:
+  /// **'Chico'**
+  String get ltSugSmall;
+
+  /// No description provided for @ltSugLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'Grande'**
+  String get ltSugLarge;
+
+  /// No description provided for @ltSugSlice.
+  ///
+  /// In es, this message translates to:
+  /// **'Rebanada'**
+  String get ltSugSlice;
+
+  /// No description provided for @ltIvaHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan y pasteles: 0 %. Café y refrescos: 16 %.'**
+  String get ltIvaHint;
+
+  /// No description provided for @ltIepsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'IEPS'**
+  String get ltIepsTitle;
+
+  /// No description provided for @ltIepsNo.
+  ///
+  /// In es, this message translates to:
+  /// **'No lleva'**
+  String get ltIepsNo;
+
+  /// No description provided for @ltIepsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Botanas, galletas y bebidas azucaradas.'**
+  String get ltIepsHint;
+
+  /// No description provided for @ltPriceLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes cambiar precios después; las ventas pasadas no cambian.'**
+  String get ltPriceLater;
+
+  /// No description provided for @ltSaveNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y agregar otro'**
+  String get ltSaveNext;
+
+  /// No description provided for @ltPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Así se verá en Ventas'**
+  String get ltPreview;
+
+  /// No description provided for @ltPreviewTap.
+  ///
+  /// In es, this message translates to:
+  /// **'Al tocarla'**
+  String get ltPreviewTap;
+
+  /// No description provided for @ltPreviewHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El color viene de la categoría. Al tocarla en Ventas se elige la presentación.'**
+  String get ltPreviewHint;
+
+  /// No description provided for @ltPreviewOne.
+  ///
+  /// In es, this message translates to:
+  /// **'El color viene de la categoría. Con una sola presentación se agrega directo al ticket.'**
+  String get ltPreviewOne;
 }
 
 class _AppLocalizationsDelegate
