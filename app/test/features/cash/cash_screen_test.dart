@@ -187,6 +187,70 @@ void main() {
     await finish(t);
   });
 
+  testWidgets('M27: a salida says what was bought and who was paid, '
+      'typed on the keypad', (t) async {
+    await t.runAsync(openShift);
+    await pumpCash(t, sessionOf(manager, [...cashierPerms, 'cash.movement']));
+    await tapKey(t, 'cash-out');
+    for (final k in ['1', '5', '0']) {
+      await tapKey(t, 'movement-key-$k');
+    }
+    await tapKey(t, 'movement-reason-PURCHASE');
+    await tapKey(t, 'movement-save');
+    expect(find.text('Escribe qué se compró'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('movement-note')), 'Vasos y tapas');
+    await t.enterText(
+      find.byKey(const Key('movement-payee')),
+      'Abarrotes Mary',
+    );
+    await t.pump();
+    expect(find.text(r'Sacar $150.00'), findsOneWidget);
+    await tapKey(t, 'movement-save');
+    final m = await t.runAsync(
+      () => db.select(db.localCashMovements).getSingle(),
+    );
+    expect(m!.kind, 'OUT');
+    expect(m.reason, 'PURCHASE');
+    expect(m.amountCents, 15000);
+    expect(m.note, 'Vasos y tapas');
+    expect(m.payee, 'Abarrotes Mary');
+    final out = await t.runAsync(
+      () => (db.select(
+        db.outboxEntries,
+      )..where((e) => e.type.equals('cash.movement'))).getSingle(),
+    );
+    expect((jsonDecode(out!.payload) as Map)['payee'], 'Abarrotes Mary');
+
+    // The next one offers who was paid before; a person needs a name.
+    await tapKey(t, 'cash-out');
+    await t.enterText(find.byKey(const Key('movement-amount')), '50');
+    await tapKey(t, 'movement-reason-PERSON_PAYMENT');
+    await tapKey(t, 'movement-save');
+    expect(find.text('Escribe a quién se le pagó'), findsOneWidget);
+    expect(find.byKey(const Key('movement-payee-suggest-0')), findsOneWidget);
+    await tapKey(t, 'movement-payee-suggest-0');
+    await tapKey(t, 'movement-save');
+    final both = await t.runAsync(() => db.select(db.localCashMovements).get());
+    expect(both!.map((m) => m.payee), everyElement('Abarrotes Mary'));
+    await finish(t);
+  });
+
+  testWidgets('M27: meter efectivo offers only the reasons for putting in', (
+    t,
+  ) async {
+    await t.runAsync(openShift);
+    await pumpCash(t, sessionOf(manager, [...cashierPerms, 'cash.movement']));
+    await tapKey(t, 'cash-in');
+    expect(
+      find.byKey(const Key('movement-reason-CHANGE_FUND')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('movement-reason-PURCHASE')), findsNothing);
+    await tapKey(t, 'movement-kind-OUT');
+    expect(find.byKey(const Key('movement-reason-PURCHASE')), findsOneWidget);
+    await finish(t);
+  });
+
   testWidgets(
     'E5: nothing shows the expected amount before the count is confirmed',
     (t) async {

@@ -108,7 +108,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -202,6 +202,10 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           "DELETE FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
         );
+      }
+      // Made by step 8 with the column when coming from before it (M27).
+      if (from < 15 && from >= 8) {
+        await m.addColumn(localCashMovements, localCashMovements.payee);
       }
     },
   );

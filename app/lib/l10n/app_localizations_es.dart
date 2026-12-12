@@ -5616,4 +5616,98 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ltPreviewOne =>
       'El color viene de la categoría. Con una sola presentación se agrega directo al ticket.';
+
+  @override
+  String get cashReasonPurchase => 'Compra de insumos';
+
+  @override
+  String get cashReasonPerson => 'Pago a una persona';
+
+  @override
+  String get cashReasonSafeDrop => 'Retiro a caja fuerte';
+
+  @override
+  String get cashReasonChangeReturn => 'Regreso de cambio';
+
+  @override
+  String get cashWhyOut => '¿Para qué sale el dinero?';
+
+  @override
+  String get cashWhyIn => '¿Para qué entra el dinero?';
+
+  @override
+  String get cashHintPurchase => 'Vasos, bolsas, gas, limpieza';
+
+  @override
+  String get cashHintPerson => 'Ayudante, reparto, propina';
+
+  @override
+  String get cashHintSupplier => 'Harina, huevo, leche';
+
+  @override
+  String get cashHintSafeDrop => 'Bajar el efectivo del cajón';
+
+  @override
+  String get cashHintBankDrop => 'Lo lleva el encargado';
+
+  @override
+  String get cashHintChangeFund => 'Monedas y billetes para cambio';
+
+  @override
+  String get cashHintChangeReturn => 'Regresa cambio que se prestó';
+
+  @override
+  String get cashHintOther => 'Hay que escribir qué pasó';
+
+  @override
+  String get cashWhatBought => '¿Qué se compró?';
+
+  @override
+  String get cashWhatHappened => '¿Qué pasó?';
+
+  @override
+  String get cashDetailOptional => 'Detalle (opcional)';
+
+  @override
+  String get cashWhatBoughtHint => 'Por ejemplo: vasos y tapas, 2 paquetes';
+
+  @override
+  String get cashPersonHint => 'Por ejemplo: reparto de pedidos';
+
+  @override
+  String get cashWhoPaid => '¿A quién se le pagó?';
+
+  @override
+  String get cashWhoPaidOptional => '¿A quién se le pagó? (opcional)';
+
+  @override
+  String get cashWhoHint => 'Nombre de la persona o del negocio';
+
+  @override
+  String get cashUsedBefore => 'Usados antes:';
+
+  @override
+  String get cashWhatRequired => 'Escribe qué se compró';
+
+  @override
+  String get cashWhoRequired => 'Escribe a quién se le pagó';
+
+  @override
+  String get cashKeyBack => 'Borrar';
+
+  @override
+  String cashOutAmount(String amount) {
+    return 'Sacar $amount';
+  }
+
+  @override
+  String cashInAmount(String amount) {
+    return 'Meter $amount';
+  }
+
+  @override
+  String get cashPutIn => 'Meter efectivo';
+
+  @override
+  String get cashTakeOut => 'Sacar efectivo';
 }

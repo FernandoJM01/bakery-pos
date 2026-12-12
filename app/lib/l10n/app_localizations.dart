@@ -9593,6 +9593,186 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El color viene de la categoría. Con una sola presentación se agrega directo al ticket.'**
   String get ltPreviewOne;
+
+  /// No description provided for @cashReasonPurchase.
+  ///
+  /// In es, this message translates to:
+  /// **'Compra de insumos'**
+  String get cashReasonPurchase;
+
+  /// No description provided for @cashReasonPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago a una persona'**
+  String get cashReasonPerson;
+
+  /// No description provided for @cashReasonSafeDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiro a caja fuerte'**
+  String get cashReasonSafeDrop;
+
+  /// No description provided for @cashReasonChangeReturn.
+  ///
+  /// In es, this message translates to:
+  /// **'Regreso de cambio'**
+  String get cashReasonChangeReturn;
+
+  /// No description provided for @cashWhyOut.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Para qué sale el dinero?'**
+  String get cashWhyOut;
+
+  /// No description provided for @cashWhyIn.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Para qué entra el dinero?'**
+  String get cashWhyIn;
+
+  /// No description provided for @cashHintPurchase.
+  ///
+  /// In es, this message translates to:
+  /// **'Vasos, bolsas, gas, limpieza'**
+  String get cashHintPurchase;
+
+  /// No description provided for @cashHintPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayudante, reparto, propina'**
+  String get cashHintPerson;
+
+  /// No description provided for @cashHintSupplier.
+  ///
+  /// In es, this message translates to:
+  /// **'Harina, huevo, leche'**
+  String get cashHintSupplier;
+
+  /// No description provided for @cashHintSafeDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar el efectivo del cajón'**
+  String get cashHintSafeDrop;
+
+  /// No description provided for @cashHintBankDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo lleva el encargado'**
+  String get cashHintBankDrop;
+
+  /// No description provided for @cashHintChangeFund.
+  ///
+  /// In es, this message translates to:
+  /// **'Monedas y billetes para cambio'**
+  String get cashHintChangeFund;
+
+  /// No description provided for @cashHintChangeReturn.
+  ///
+  /// In es, this message translates to:
+  /// **'Regresa cambio que se prestó'**
+  String get cashHintChangeReturn;
+
+  /// No description provided for @cashHintOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay que escribir qué pasó'**
+  String get cashHintOther;
+
+  /// No description provided for @cashWhatBought.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué se compró?'**
+  String get cashWhatBought;
+
+  /// No description provided for @cashWhatHappened.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué pasó?'**
+  String get cashWhatHappened;
+
+  /// No description provided for @cashDetailOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle (opcional)'**
+  String get cashDetailOptional;
+
+  /// No description provided for @cashWhatBoughtHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: vasos y tapas, 2 paquetes'**
+  String get cashWhatBoughtHint;
+
+  /// No description provided for @cashPersonHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: reparto de pedidos'**
+  String get cashPersonHint;
+
+  /// No description provided for @cashWhoPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'¿A quién se le pagó?'**
+  String get cashWhoPaid;
+
+  /// No description provided for @cashWhoPaidOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'¿A quién se le pagó? (opcional)'**
+  String get cashWhoPaidOptional;
+
+  /// No description provided for @cashWhoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la persona o del negocio'**
+  String get cashWhoHint;
+
+  /// No description provided for @cashUsedBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'Usados antes:'**
+  String get cashUsedBefore;
+
+  /// No description provided for @cashWhatRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe qué se compró'**
+  String get cashWhatRequired;
+
+  /// No description provided for @cashWhoRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe a quién se le pagó'**
+  String get cashWhoRequired;
+
+  /// No description provided for @cashKeyBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get cashKeyBack;
+
+  /// No description provided for @cashOutAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Sacar {amount}'**
+  String cashOutAmount(String amount);
+
+  /// No description provided for @cashInAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Meter {amount}'**
+  String cashInAmount(String amount);
+
+  /// No description provided for @cashPutIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Meter efectivo'**
+  String get cashPutIn;
+
+  /// No description provided for @cashTakeOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Sacar efectivo'**
+  String get cashTakeOut;
 }
 
 class _AppLocalizationsDelegate

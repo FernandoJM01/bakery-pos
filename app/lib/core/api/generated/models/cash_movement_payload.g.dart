@@ -14,6 +14,7 @@ CashMovementPayload _$CashMovementPayloadFromJson(Map<String, dynamic> json) =>
       reason: CashMovementReason.fromJson(json['reason'] as String),
       staffId: json['staffId'] as String,
       note: json['note'] as String?,
+      payee: json['payee'] as String?,
       approverStaffId: json['approverStaffId'] as String?,
     );
 
@@ -25,6 +26,7 @@ Map<String, dynamic> _$CashMovementPayloadToJson(
   'amountCents': instance.amountCents,
   'reason': _$CashMovementReasonEnumMap[instance.reason]!,
   'note': ?instance.note,
+  'payee': ?instance.payee,
   'staffId': instance.staffId,
   'approverStaffId': ?instance.approverStaffId,
 };
@@ -40,5 +42,9 @@ const _$CashMovementReasonEnumMap = {
   CashMovementReason.supplierPayment: 'SUPPLIER_PAYMENT',
   CashMovementReason.bankDrop: 'BANK_DROP',
   CashMovementReason.other: 'OTHER',
+  CashMovementReason.purchase: 'PURCHASE',
+  CashMovementReason.personPayment: 'PERSON_PAYMENT',
+  CashMovementReason.safeDrop: 'SAFE_DROP',
+  CashMovementReason.changeReturn: 'CHANGE_RETURN',
   CashMovementReason.$unknown: r'$unknown',
 };

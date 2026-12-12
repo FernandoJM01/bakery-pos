@@ -3891,5 +3891,49 @@
   "ltPreview": "Así se verá en Ventas",
   "ltPreviewTap": "Al tocarla",
   "ltPreviewHint": "El color viene de la categoría. Al tocarla en Ventas se elige la presentación.",
-  "ltPreviewOne": "El color viene de la categoría. Con una sola presentación se agrega directo al ticket."
+  "ltPreviewOne": "El color viene de la categoría. Con una sola presentación se agrega directo al ticket.",
+  "cashReasonPurchase": "Compra de insumos",
+  "cashReasonPerson": "Pago a una persona",
+  "cashReasonSafeDrop": "Retiro a caja fuerte",
+  "cashReasonChangeReturn": "Regreso de cambio",
+  "cashWhyOut": "¿Para qué sale el dinero?",
+  "cashWhyIn": "¿Para qué entra el dinero?",
+  "cashHintPurchase": "Vasos, bolsas, gas, limpieza",
+  "cashHintPerson": "Ayudante, reparto, propina",
+  "cashHintSupplier": "Harina, huevo, leche",
+  "cashHintSafeDrop": "Bajar el efectivo del cajón",
+  "cashHintBankDrop": "Lo lleva el encargado",
+  "cashHintChangeFund": "Monedas y billetes para cambio",
+  "cashHintChangeReturn": "Regresa cambio que se prestó",
+  "cashHintOther": "Hay que escribir qué pasó",
+  "cashWhatBought": "¿Qué se compró?",
+  "cashWhatHappened": "¿Qué pasó?",
+  "cashDetailOptional": "Detalle (opcional)",
+  "cashWhatBoughtHint": "Por ejemplo: vasos y tapas, 2 paquetes",
+  "cashPersonHint": "Por ejemplo: reparto de pedidos",
+  "cashWhoPaid": "¿A quién se le pagó?",
+  "cashWhoPaidOptional": "¿A quién se le pagó? (opcional)",
+  "cashWhoHint": "Nombre de la persona o del negocio",
+  "cashUsedBefore": "Usados antes:",
+  "cashWhatRequired": "Escribe qué se compró",
+  "cashWhoRequired": "Escribe a quién se le pagó",
+  "cashKeyBack": "Borrar",
+  "cashOutAmount": "Sacar {amount}",
+  "cashInAmount": "Meter {amount}",
+  "@cashOutAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@cashInAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPutIn": "Meter efectivo",
+  "cashTakeOut": "Sacar efectivo"
 }

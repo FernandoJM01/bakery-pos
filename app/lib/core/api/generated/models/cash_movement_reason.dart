@@ -14,6 +14,14 @@ enum CashMovementReason {
   bankDrop('BANK_DROP'),
   @JsonValue('OTHER')
   other('OTHER'),
+  @JsonValue('PURCHASE')
+  purchase('PURCHASE'),
+  @JsonValue('PERSON_PAYMENT')
+  personPayment('PERSON_PAYMENT'),
+  @JsonValue('SAFE_DROP')
+  safeDrop('SAFE_DROP'),
+  @JsonValue('CHANGE_RETURN')
+  changeReturn('CHANGE_RETURN'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
