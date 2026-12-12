@@ -205,7 +205,14 @@ class AppDatabase extends _$AppDatabase {
       }
       // Made by step 8 with the column when coming from before it (M27).
       if (from < 15 && from >= 8) {
-        await m.addColumn(localCashMovements, localCashMovements.payee);
+        final cols = await customSelect(
+          "SELECT name FROM pragma_table_info('local_cash_movements')",
+        ).get();
+        // Only a table without the column; a partial copy may lack both.
+        if (cols.isNotEmpty &&
+            !cols.any((c) => c.read<String>('name') == 'payee')) {
+          await m.addColumn(localCashMovements, localCashMovements.payee);
+        }
       }
     },
   );
