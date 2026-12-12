@@ -125,7 +125,19 @@ export class OrderCreateDto extends OrderFieldsDto {
   kind!: 'STANDING' | 'ONE_OFF';
 }
 
-export class OrderUpdateDto extends OrderFieldsDto {}
+export class OrderUpdateDto extends OrderFieldsDto {
+  /** First day the change applies to (M26); earlier tickets keep theirs. */
+  @IsOptional()
+  @Matches(LOCAL_DATE)
+  effectiveFrom?: string;
+}
+
+export class OrderEndDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  reason?: string;
+}
 
 export class OrderPauseDto {
   @Matches(LOCAL_DATE)

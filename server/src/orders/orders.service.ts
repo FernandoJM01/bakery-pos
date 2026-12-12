@@ -25,6 +25,7 @@ import {
   CustomerDto,
   CustomerUpdateDto,
   OrderCreateDto,
+  OrderEndDto,
   OrderPauseDto,
   OrderUpdateDto,
 } from './dto/orders.dto';
@@ -480,6 +481,7 @@ export class OrdersService
       tx: Tx,
       order: Prisma.CustomerOrderGetPayload<object>,
     ) => Promise<void>,
+    from?: string,
   ) {
     await this.prisma.$transaction(async (tx) => {
       const order = await tx.customerOrder.findUnique({ where: { id } });
@@ -492,7 +494,7 @@ export class OrdersService
         });
       }
       await change(tx, order);
-      await this.tickets.rebuild(tx, id, this.clock.now());
+      await this.tickets.rebuild(tx, id, this.clock.now(), from);
       await this.audit(
         tx,
         user,
@@ -511,7 +513,10 @@ export class OrdersService
       user,
       id,
       'order.updated',
-      { lines: dto.lines.length },
+      {
+        lines: dto.lines.length,
+        ...(dto.effectiveFrom ? { effectiveFrom: dto.effectiveFrom } : {}),
+      },
       async (tx, order) => {
         await this.checkFields(tx, order.kind, dto);
         await tx.customerOrder.update({
@@ -527,6 +532,7 @@ export class OrdersService
           })),
         });
       },
+      dto.effectiveFrom,
     );
   }
 
@@ -579,8 +585,11 @@ export class OrdersService
     );
   }
 
-  end(user: AuthenticatedUser, id: string) {
-    return this.mutate(user, id, 'order.updated', { ended: true }, (tx) =>
+  end(user: AuthenticatedUser, id: string, dto: OrderEndDto = {}) {
+    const data = dto.reason
+      ? { ended: true, reason: dto.reason }
+      : { ended: true };
+    return this.mutate(user, id, 'order.updated', data, (tx) =>
       tx.customerOrder
         .update({ where: { id }, data: { status: OrderStatus.ENDED } })
         .then(() => undefined),
