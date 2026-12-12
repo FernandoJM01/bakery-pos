@@ -26,7 +26,15 @@ export const MOVEMENT_REASONS = [
   'SUPPLIER_PAYMENT',
   'BANK_DROP',
   'OTHER',
+  // M27: what the cash went on, so a salida says more than "Otro".
+  'PURCHASE',
+  'PERSON_PAYMENT',
+  'SAFE_DROP',
+  'CHANGE_RETURN',
 ] as const;
+
+/** Reasons that need the note: what was bought, or what happened. */
+export const NOTE_REQUIRED_REASONS = ['OTHER', 'PURCHASE'] as const;
 
 /** `CashCountRow` */
 export class CashCountRowDto {
@@ -83,6 +91,12 @@ export class CashMovementPayloadDto {
   @IsString()
   @MaxLength(120)
   note?: string | null;
+
+  /** Who was paid (M27); required with `PERSON_PAYMENT`. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  payee?: string | null;
 
   @IsUUID()
   staffId!: string;

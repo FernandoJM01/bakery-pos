@@ -686,6 +686,7 @@ model CashMovement {
   amountCents     Int              @map("amount_cents")
   reason          String           @db.VarChar(30)
   note            String?          @db.VarChar(120)
+  payee           String?          @db.VarChar(80)
   staffId         String           @map("staff_id") @db.Uuid
   approverStaffId String?          @map("approver_staff_id") @db.Uuid
   occurredAt      DateTime         @map("occurred_at") @db.Timestamptz(6)

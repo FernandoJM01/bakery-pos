@@ -187,6 +187,7 @@ export class ShiftsService {
         amountCents: m.amountCents,
         reason: m.reason,
         note: m.note,
+        payee: m.payee,
         staffId: m.staffId,
         approverStaffId: m.approverStaffId,
         occurredAt: m.occurredAt.toISOString(),

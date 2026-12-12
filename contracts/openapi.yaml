@@ -3479,10 +3479,11 @@ components:
       enum: [IN, OUT]
     CashMovementReason:
       type: string
-      enum: [CHANGE_FUND, SUPPLIER_PAYMENT, BANK_DROP, OTHER]
+      description: M27 adds PURCHASE (note says what was bought), PERSON_PAYMENT (payee required), SAFE_DROP and CHANGE_RETURN.
+      enum: [CHANGE_FUND, SUPPLIER_PAYMENT, BANK_DROP, OTHER, PURCHASE, PERSON_PAYMENT, SAFE_DROP, CHANGE_RETURN]
     CashMovementPayload:
       type: object
-      description: Payload of `cash.movement`. The record `id` is the movement ID. A note is required with `OTHER`.
+      description: Payload of `cash.movement`. The record `id` is the movement ID. A note is required with `OTHER` and `PURCHASE`; `payee` with `PERSON_PAYMENT`.
       required: [shiftId, kind, amountCents, reason, staffId]
       additionalProperties: false
       properties:
@@ -3493,6 +3494,7 @@ components:
           minimum: 1
         reason: { $ref: '#/components/schemas/CashMovementReason' }
         note: { type: [string, 'null'], maxLength: 120 }
+        payee: { type: [string, 'null'], maxLength: 80, description: Who was paid (M27) }
         staffId: { type: string, format: uuid }
         approverStaffId:
           type: [string, 'null']
@@ -3620,6 +3622,7 @@ components:
         amountCents: { $ref: '#/components/schemas/AnyCents' }
         reason: { $ref: '#/components/schemas/CashMovementReason' }
         note: { type: [string, 'null'] }
+        payee: { type: [string, 'null'] }
         staffId: { type: string, format: uuid }
         approverStaffId: { type: [string, 'null'], format: uuid }
         occurredAt: { type: string, format: date-time }
