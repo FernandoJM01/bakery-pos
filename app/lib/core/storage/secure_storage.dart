@@ -12,6 +12,7 @@ class SecureStorageKeys {
   static const deviceData = 'bakery_pos_device_data';
   static const branchData = 'bakery_pos_branch_data';
   static const branchName = 'bakery_pos_branch_name';
+  static const edition = 'bakery_pos_edition';
 }
 
 class SecureStorageService {
@@ -105,6 +106,12 @@ class SecureStorageService {
 
   Future<void> saveBranchName(String name) =>
       _storage.write(key: SecureStorageKeys.branchName, value: name);
+
+  /// `connected` or `standalone` (M27); missing means connected.
+  Future<String?> getEdition() => _storage.read(key: SecureStorageKeys.edition);
+
+  Future<void> saveEdition(String edition) =>
+      _storage.write(key: SecureStorageKeys.edition, value: edition);
 
   Future<void> clearAll() => _storage.deleteAll();
 }

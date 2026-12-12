@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/edition/edition.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/secure_storage.dart';
 import 'core/theme/app_theme.dart';
@@ -19,6 +20,7 @@ class BakeryPosApp extends ConsumerStatefulWidget {
     this.refreshListenable,
     this.hasSession,
     this.getPermissions,
+    this.getCapabilities,
     this.tillLoginBuilder,
     this.tillHomeBuilder,
     this.tillShellBuilder,
@@ -33,6 +35,7 @@ class BakeryPosApp extends ConsumerStatefulWidget {
   final Listenable? refreshListenable;
   final bool Function()? hasSession;
   final List<String> Function()? getPermissions;
+  final EditionCapabilities Function()? getCapabilities;
   final WidgetBuilder? tillLoginBuilder;
   final WidgetBuilder? tillHomeBuilder;
   final TillShellBuilder? tillShellBuilder;
@@ -54,6 +57,7 @@ class _BakeryPosAppState extends ConsumerState<BakeryPosApp> {
     refreshListenable: widget.refreshListenable,
     hasSession: widget.hasSession,
     getPermissions: widget.getPermissions,
+    getCapabilities: widget.getCapabilities,
     tillLoginBuilder: widget.tillLoginBuilder,
     tillHomeBuilder: widget.tillHomeBuilder,
     tillShellBuilder: widget.tillShellBuilder,

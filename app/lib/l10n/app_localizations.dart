@@ -8579,6 +8579,798 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 pieza vendida sin lote registrado} other{{count} piezas vendidas sin lote registrado}}'**
   String invShort(int count);
+
+  /// No description provided for @ltSetupTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar sin servidor'**
+  String get ltSetupTitle;
+
+  /// No description provided for @ltBusinessSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Los datos del negocio que salen en el ticket. Puedes cambiarlos después.'**
+  String get ltBusinessSub;
+
+  /// No description provided for @ltOwnerSub.
+  ///
+  /// In es, this message translates to:
+  /// **'El dueño entra con este PIN y da de alta a los demás.'**
+  String get ltOwnerSub;
+
+  /// No description provided for @ltStepOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {step} de {total}'**
+  String ltStepOf(int step, int total);
+
+  /// No description provided for @ltTradeName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del negocio'**
+  String get ltTradeName;
+
+  /// No description provided for @ltTradeNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Panadería …'**
+  String get ltTradeNameHint;
+
+  /// No description provided for @ltBranchName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la sucursal'**
+  String get ltBranchName;
+
+  /// No description provided for @ltBranchNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Centro'**
+  String get ltBranchNameHint;
+
+  /// No description provided for @ltAddress.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección (opcional)'**
+  String get ltAddress;
+
+  /// No description provided for @ltPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono (opcional)'**
+  String get ltPhone;
+
+  /// No description provided for @ltFooter.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje al pie del ticket (opcional)'**
+  String get ltFooter;
+
+  /// No description provided for @ltOwnerName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del dueño'**
+  String get ltOwnerName;
+
+  /// No description provided for @ltPin.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN (4 a 6 números)'**
+  String get ltPin;
+
+  /// No description provided for @ltPinAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite el PIN'**
+  String get ltPinAgain;
+
+  /// No description provided for @ltPinRule.
+  ///
+  /// In es, this message translates to:
+  /// **'El PIN es de 4 a 6 números.'**
+  String get ltPinRule;
+
+  /// No description provided for @ltPinMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Los PIN no coinciden.'**
+  String get ltPinMismatch;
+
+  /// No description provided for @ltOwnerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda bien este PIN: sin servidor no hay forma de recuperarlo desde otro lugar.'**
+  String get ltOwnerHint;
+
+  /// No description provided for @ltRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Obligatorio'**
+  String get ltRequired;
+
+  /// No description provided for @ltNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get ltNext;
+
+  /// No description provided for @ltFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar a vender'**
+  String get ltFinish;
+
+  /// No description provided for @ltBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrás'**
+  String get ltBack;
+
+  /// No description provided for @ltUseServer.
+  ///
+  /// In es, this message translates to:
+  /// **'Tengo servidor'**
+  String get ltUseServer;
+
+  /// No description provided for @ltSetupFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar. Intenta otra vez.'**
+  String get ltSetupFailed;
+
+  /// No description provided for @ltNoServerOption.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Sin servidor? Usar solo en esta tableta'**
+  String get ltNoServerOption;
+
+  /// No description provided for @ltNoServerOptionSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Edición Light: una tableta, los datos se guardan aquí.'**
+  String get ltNoServerOptionSub;
+
+  /// No description provided for @navAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Administrar'**
+  String get navAdmin;
+
+  /// No description provided for @ltPill.
+  ///
+  /// In es, this message translates to:
+  /// **'Light · en esta tableta'**
+  String get ltPill;
+
+  /// No description provided for @ltTabStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Empleados'**
+  String get ltTabStaff;
+
+  /// No description provided for @ltTabBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Negocio'**
+  String get ltTabBusiness;
+
+  /// No description provided for @rpMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get rpMonth;
+
+  /// No description provided for @rpSold.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendido'**
+  String get rpSold;
+
+  /// No description provided for @rpDiscounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuentos {amount}'**
+  String rpDiscounts(String amount);
+
+  /// No description provided for @rpVoided.
+  ///
+  /// In es, this message translates to:
+  /// **'Canceladas'**
+  String get rpVoided;
+
+  /// No description provided for @rpByProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Por producto'**
+  String get rpByProduct;
+
+  /// No description provided for @rpByCashier.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cajero'**
+  String get rpByCashier;
+
+  /// No description provided for @rpByHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Por hora'**
+  String get rpByHour;
+
+  /// No description provided for @rpShifts.
+  ///
+  /// In es, this message translates to:
+  /// **'Cortes de caja'**
+  String get rpShifts;
+
+  /// No description provided for @rpNoSales.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ventas en estas fechas.'**
+  String get rpNoSales;
+
+  /// No description provided for @rpNoShifts.
+  ///
+  /// In es, this message translates to:
+  /// **'No se cerró ningún turno en estas fechas.'**
+  String get rpNoShifts;
+
+  /// No description provided for @rpPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pza} other{{count} pzas}}'**
+  String rpPieces(int count);
+
+  /// No description provided for @rpHour.
+  ///
+  /// In es, this message translates to:
+  /// **'{hour}:00'**
+  String rpHour(String hour);
+
+  /// No description provided for @rpShiftZ.
+  ///
+  /// In es, this message translates to:
+  /// **'Corte Z {number}'**
+  String rpShiftZ(int number);
+
+  /// No description provided for @rpShiftNoZ.
+  ///
+  /// In es, this message translates to:
+  /// **'Corte'**
+  String get rpShiftNoZ;
+
+  /// No description provided for @rpExact.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadró'**
+  String get rpExact;
+
+  /// No description provided for @rpVariance.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia {amount}'**
+  String rpVariance(String amount);
+
+  /// No description provided for @ltRoleOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Dueño'**
+  String get ltRoleOwner;
+
+  /// No description provided for @ltRoleManager.
+  ///
+  /// In es, this message translates to:
+  /// **'Gerente'**
+  String get ltRoleManager;
+
+  /// No description provided for @ltRoleCashier.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajero'**
+  String get ltRoleCashier;
+
+  /// No description provided for @ltRoleBaker.
+  ///
+  /// In es, this message translates to:
+  /// **'Panadero'**
+  String get ltRoleBaker;
+
+  /// No description provided for @ltRoleOwnerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo: ventas, caja, empleados, productos y reportes'**
+  String get ltRoleOwnerHint;
+
+  /// No description provided for @ltRoleManagerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas, caja, devoluciones, descuentos y reportes'**
+  String get ltRoleManagerHint;
+
+  /// No description provided for @ltRoleCashierHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Vende y abre o cierra su turno'**
+  String get ltRoleCashierHint;
+
+  /// No description provided for @ltStaffHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Quien trabaja en esta tableta. Cada quien entra con su propio PIN.'**
+  String get ltStaffHint;
+
+  /// No description provided for @ltStaffAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar empleado'**
+  String get ltStaffAdd;
+
+  /// No description provided for @ltStaffEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar empleado'**
+  String get ltStaffEdit;
+
+  /// No description provided for @ltStaffCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 persona} other{{count} personas}}'**
+  String ltStaffCount(int count);
+
+  /// No description provided for @ltStaffYou.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} (tú)'**
+  String ltStaffYou(String name);
+
+  /// No description provided for @ltStaffName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get ltStaffName;
+
+  /// No description provided for @ltStaffRole.
+  ///
+  /// In es, this message translates to:
+  /// **'Puesto'**
+  String get ltStaffRole;
+
+  /// No description provided for @ltStaffChangePin.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar PIN'**
+  String get ltStaffChangePin;
+
+  /// No description provided for @ltStaffRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get ltStaffRemove;
+
+  /// No description provided for @ltStaffRemoveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar a {name}?'**
+  String ltStaffRemoveTitle(String name);
+
+  /// No description provided for @ltStaffRemoveBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no podrá entrar. Sus ventas pasadas se quedan con su nombre.'**
+  String get ltStaffRemoveBody;
+
+  /// No description provided for @ltStaffLastOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe quedar al menos un dueño.'**
+  String get ltStaffLastOwner;
+
+  /// No description provided for @ltStaffSelf.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes quitarte a ti mismo.'**
+  String get ltStaffSelf;
+
+  /// No description provided for @ltBusinessTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del negocio'**
+  String get ltBusinessTitle;
+
+  /// No description provided for @ltBusinessHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Así salen en el ticket. Lo que dejes vacío no se imprime.'**
+  String get ltBusinessHint;
+
+  /// No description provided for @ltLegalName.
+  ///
+  /// In es, this message translates to:
+  /// **'Razón social (opcional)'**
+  String get ltLegalName;
+
+  /// No description provided for @ltRfc.
+  ///
+  /// In es, this message translates to:
+  /// **'RFC (opcional)'**
+  String get ltRfc;
+
+  /// No description provided for @ltBusinessSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos guardados. El próximo ticket ya los usa.'**
+  String get ltBusinessSaved;
+
+  /// No description provided for @ltTabProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get ltTabProducts;
+
+  /// No description provided for @ltCategoryAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría'**
+  String get ltCategoryAdd;
+
+  /// No description provided for @ltCategoryEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar categoría'**
+  String get ltCategoryEdit;
+
+  /// No description provided for @ltCategoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la categoría'**
+  String get ltCategoryName;
+
+  /// No description provided for @ltCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get ltCategory;
+
+  /// No description provided for @ltProductAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo producto'**
+  String get ltProductAdd;
+
+  /// No description provided for @ltProductEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar producto'**
+  String get ltProductEdit;
+
+  /// No description provided for @ltProductName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del producto'**
+  String get ltProductName;
+
+  /// No description provided for @ltProductCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto} other{{count} productos}}'**
+  String ltProductCount(int count);
+
+  /// No description provided for @ltNoProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay productos. Crea una categoría y agrega el primero.'**
+  String get ltNoProducts;
+
+  /// No description provided for @ltHiddenName.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} (oculta)'**
+  String ltHiddenName(String name);
+
+  /// No description provided for @ltOnSale.
+  ///
+  /// In es, this message translates to:
+  /// **'A la venta'**
+  String get ltOnSale;
+
+  /// No description provided for @ltHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculto en Ventas'**
+  String get ltHidden;
+
+  /// No description provided for @ltShowInSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar en Ventas'**
+  String get ltShowInSales;
+
+  /// No description provided for @ltTax.
+  ///
+  /// In es, this message translates to:
+  /// **'Impuesto'**
+  String get ltTax;
+
+  /// No description provided for @ltIeps.
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva IEPS'**
+  String get ltIeps;
+
+  /// No description provided for @ltPresentations.
+  ///
+  /// In es, this message translates to:
+  /// **'Presentaciones y precios'**
+  String get ltPresentations;
+
+  /// No description provided for @ltPresentationsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Una sola si se vende igual; varias si cambia el sabor o el tamaño.'**
+  String get ltPresentationsHint;
+
+  /// No description provided for @ltPresentationName.
+  ///
+  /// In es, this message translates to:
+  /// **'Presentación'**
+  String get ltPresentationName;
+
+  /// No description provided for @ltPresentationAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar presentación'**
+  String get ltPresentationAdd;
+
+  /// No description provided for @ltPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get ltPrice;
+
+  /// No description provided for @ltPriceRule.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio mayor a 0'**
+  String get ltPriceRule;
+
+  /// No description provided for @ltTabBackup.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo'**
+  String get ltTabBackup;
+
+  /// No description provided for @bkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo de la tableta'**
+  String get bkTitle;
+
+  /// No description provided for @bkHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin servidor, los datos viven solo en esta tableta. Guarda un respaldo al cerrar cada día en Google Drive, una memoria USB o tu correo. Se guarda cifrado con una contraseña.'**
+  String get bkHint;
+
+  /// No description provided for @bkSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar respaldo'**
+  String get bkSave;
+
+  /// No description provided for @bkRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar un respaldo'**
+  String get bkRestore;
+
+  /// No description provided for @bkNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay ningún respaldo. Guarda uno hoy.'**
+  String get bkNever;
+
+  /// No description provided for @bkLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último respaldo: {when}'**
+  String bkLast(String when);
+
+  /// No description provided for @bkSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo guardado.'**
+  String get bkSaved;
+
+  /// No description provided for @bkNotSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'No se guardó el respaldo.'**
+  String get bkNotSaved;
+
+  /// No description provided for @bkPasswordNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña del respaldo'**
+  String get bkPasswordNewTitle;
+
+  /// No description provided for @bkPasswordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña del respaldo'**
+  String get bkPasswordTitle;
+
+  /// No description provided for @bkPasswordHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin esta contraseña nadie puede abrir el respaldo, ni nosotros. Anótala en un lugar seguro.'**
+  String get bkPasswordHint;
+
+  /// No description provided for @bkPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get bkPassword;
+
+  /// No description provided for @bkPasswordAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite la contraseña'**
+  String get bkPasswordAgain;
+
+  /// No description provided for @bkPasswordRule.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos {count} caracteres.'**
+  String bkPasswordRule(int count);
+
+  /// No description provided for @bkPasswordMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden.'**
+  String get bkPasswordMismatch;
+
+  /// No description provided for @bkRestoreTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Restaurar un respaldo?'**
+  String get bkRestoreTitle;
+
+  /// No description provided for @bkRestoreWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo que hay en esta tableta se reemplaza por el respaldo: ventas, empleados y productos. Después todos vuelven a entrar con su PIN.'**
+  String get bkRestoreWarning;
+
+  /// No description provided for @bkErrorPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña no es correcta o el archivo no es un respaldo.'**
+  String get bkErrorPassword;
+
+  /// No description provided for @bkErrorVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'El respaldo es de una versión más nueva de la app. Actualiza la app primero.'**
+  String get bkErrorVersion;
+
+  /// No description provided for @bkErrorGeneric.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar. Intenta otra vez.'**
+  String get bkErrorGeneric;
+
+  /// No description provided for @bkRestoredSetup.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo restaurado. Entra con tu PIN.'**
+  String get bkRestoredSetup;
+
+  /// No description provided for @printerNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'Red (Wi-Fi o cable)'**
+  String get printerNetwork;
+
+  /// No description provided for @printerBluetooth.
+  ///
+  /// In es, this message translates to:
+  /// **'Bluetooth'**
+  String get printerBluetooth;
+
+  /// No description provided for @printerSending.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando prueba…'**
+  String get printerSending;
+
+  /// No description provided for @printerTestAccents.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ñandú? ¡Sí! Á É Í Ó Ú Ñ ü'**
+  String get printerTestAccents;
+
+  /// No description provided for @printerTestCut.
+  ///
+  /// In es, this message translates to:
+  /// **'Si lees bien los acentos, todo está listo.'**
+  String get printerTestCut;
+
+  /// No description provided for @printerCodePage.
+  ///
+  /// In es, this message translates to:
+  /// **'Acentos y ñ'**
+  String get printerCodePage;
+
+  /// No description provided for @printerCodePageHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Si la prueba sale con símbolos raros, prueba otra opción.'**
+  String get printerCodePageHint;
+
+  /// No description provided for @printerCodePage1252.
+  ///
+  /// In es, this message translates to:
+  /// **'Opción 1 (WPC1252, la más común)'**
+  String get printerCodePage1252;
+
+  /// No description provided for @printerCodePage850.
+  ///
+  /// In es, this message translates to:
+  /// **'Opción 2 (PC850)'**
+  String get printerCodePage850;
+
+  /// No description provided for @printerCodePage858.
+  ///
+  /// In es, this message translates to:
+  /// **'Opción 3 (PC858)'**
+  String get printerCodePage858;
+
+  /// No description provided for @btHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero empareja la impresora en Ajustes de Android › Bluetooth (PIN común: 0000 o 1234). Después elígela aquí.'**
+  String get btHint;
+
+  /// No description provided for @btNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay impresoras emparejadas en esta tableta.'**
+  String get btNone;
+
+  /// No description provided for @btRefresh.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar otra vez'**
+  String get btRefresh;
+
+  /// No description provided for @btOff.
+  ///
+  /// In es, this message translates to:
+  /// **'El Bluetooth está apagado. Enciéndelo y busca otra vez.'**
+  String get btOff;
+
+  /// No description provided for @btPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'La app necesita permiso de Bluetooth. Acéptalo y busca otra vez.'**
+  String get btPermission;
+
+  /// No description provided for @btConnect.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar con la impresora. ¿Está encendida y cerca?'**
+  String get btConnect;
+
+  /// No description provided for @btUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Este equipo no tiene Bluetooth disponible.'**
+  String get btUnavailable;
+
+  /// No description provided for @btPickFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una impresora primero.'**
+  String get btPickFirst;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,175 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/storage/local_database.dart';
+import '../../../core/storage/secure_storage.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../printing/domain/business_info.dart';
+import '../data/local_backup_service.dart';
+import 'admin_widgets.dart';
+
+/// Datos del negocio (M27): what the ticket prints.
+class LocalBusinessTab extends ConsumerStatefulWidget {
+  const LocalBusinessTab({super.key});
+
+  @override
+  ConsumerState<LocalBusinessTab> createState() => _LocalBusinessTabState();
+}
+
+class _LocalBusinessTabState extends ConsumerState<LocalBusinessTab> {
+  final _form = GlobalKey<FormState>();
+  late final BusinessInfo _start = ref.read(businessInfoProvider);
+  late final _trade = TextEditingController(text: _start.tradeName);
+  late final _legal = TextEditingController(text: _start.legalName);
+  late final _rfc = TextEditingController(text: _start.rfc);
+  late final _address = TextEditingController(text: _start.branchAddress);
+  late final _phone = TextEditingController(text: _start.branchPhone);
+  late final _footer = TextEditingController(text: _start.footer);
+  final _branch = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(secureStorageProvider).getEnrolledBranchName().then((n) {
+      if (mounted && n != null) _branch.text = n;
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _trade,
+      _legal,
+      _rfc,
+      _address,
+      _phone,
+      _footer,
+      _branch,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
+    if (!_form.currentState!.validate()) return;
+    setState(() => _saving = true);
+    final info = BusinessInfo(
+      tradeName: _trade.text.trim(),
+      legalName: _legal.text.trim(),
+      rfc: _rfc.text.trim().toUpperCase(),
+      branchAddress: _address.text.trim(),
+      branchPhone: _phone.text.trim(),
+      footer: _footer.text.trim().isEmpty
+          ? BusinessInfo.demo.footer
+          : _footer.text.trim(),
+    );
+    await ref
+        .read(tillDatabaseProvider)
+        .setSessionValue(businessInfoKey, jsonEncode(info.toJson()));
+    ref.read(businessInfoProvider.notifier).set(info);
+    if (_branch.text.trim().isNotEmpty) {
+      final db = ref.read(tillDatabaseProvider);
+      final raw = await db.getSessionValue(standaloneBranchKey);
+      if (raw != null) {
+        final branch = jsonDecode(raw) as Map<String, dynamic>
+          ..['name'] = _branch.text.trim();
+        await db.setSessionValue(standaloneBranchKey, jsonEncode(branch));
+      }
+      await ref.read(secureStorageProvider).saveBranchName(_branch.text.trim());
+      ref.invalidate(enrolledBranchNameProvider);
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.ltBusinessSaved)));
+  }
+
+  Widget _field(
+    String key,
+    TextEditingController c,
+    String label, {
+    bool required = false,
+    int max = 80,
+    TextInputType? keyboard,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: TextFormField(
+      key: Key(key),
+      controller: c,
+      maxLength: max,
+      keyboardType: keyboard,
+      decoration: InputDecoration(labelText: label),
+      validator: required
+          ? (v) => (v == null || v.trim().isEmpty)
+                ? AppLocalizations.of(context)!.ltRequired
+                : null
+          : null,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListView(
+      key: const Key('admin-business'),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: AdminPanel(
+              title: l10n.ltBusinessTitle,
+              child: Form(
+                key: _form,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.ltBusinessHint,
+                      style: const TextStyle(color: AppColors.textMuted),
+                    ),
+                    const SizedBox(height: 12),
+                    _field(
+                      'biz-trade',
+                      _trade,
+                      l10n.ltTradeName,
+                      required: true,
+                      max: 60,
+                    ),
+                    _field('biz-branch', _branch, l10n.ltBranchName, max: 40),
+                    _field('biz-legal', _legal, l10n.ltLegalName),
+                    _field('biz-rfc', _rfc, l10n.ltRfc, max: 13),
+                    _field('biz-address', _address, l10n.ltAddress, max: 160),
+                    _field(
+                      'biz-phone',
+                      _phone,
+                      l10n.ltPhone,
+                      max: 20,
+                      keyboard: TextInputType.phone,
+                    ),
+                    _field('biz-footer', _footer, l10n.ltFooter),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton(
+                        key: const Key('biz-save'),
+                        onPressed: _saving ? null : _save,
+                        child: Text(l10n.commonSave),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

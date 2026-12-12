@@ -3614,5 +3614,231 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ltSetupTitle": "Usar sin servidor",
+  "ltBusinessSub": "Los datos del negocio que salen en el ticket. Puedes cambiarlos después.",
+  "ltOwnerSub": "El dueño entra con este PIN y da de alta a los demás.",
+  "ltStepOf": "Paso {step} de {total}",
+  "@ltStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ltTradeName": "Nombre del negocio",
+  "ltTradeNameHint": "Panadería …",
+  "ltBranchName": "Nombre de la sucursal",
+  "ltBranchNameHint": "Centro",
+  "ltAddress": "Dirección (opcional)",
+  "ltPhone": "Teléfono (opcional)",
+  "ltFooter": "Mensaje al pie del ticket (opcional)",
+  "ltOwnerName": "Nombre del dueño",
+  "ltPin": "PIN (4 a 6 números)",
+  "ltPinAgain": "Repite el PIN",
+  "ltPinRule": "El PIN es de 4 a 6 números.",
+  "ltPinMismatch": "Los PIN no coinciden.",
+  "ltOwnerHint": "Guarda bien este PIN: sin servidor no hay forma de recuperarlo desde otro lugar.",
+  "ltRequired": "Obligatorio",
+  "ltNext": "Siguiente",
+  "ltFinish": "Empezar a vender",
+  "ltBack": "Atrás",
+  "ltUseServer": "Tengo servidor",
+  "ltSetupFailed": "No se pudo guardar. Intenta otra vez.",
+  "ltNoServerOption": "¿Sin servidor? Usar solo en esta tableta",
+  "ltNoServerOptionSub": "Edición Light: una tableta, los datos se guardan aquí.",
+  "navAdmin": "Administrar",
+  "ltPill": "Light · en esta tableta",
+  "ltTabStaff": "Empleados",
+  "ltTabBusiness": "Negocio",
+  "rpMonth": "Mes",
+  "rpSold": "Vendido",
+  "rpDiscounts": "Descuentos {amount}",
+  "@rpDiscounts": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpVoided": "Canceladas",
+  "rpByProduct": "Por producto",
+  "rpByCashier": "Por cajero",
+  "rpByHour": "Por hora",
+  "rpShifts": "Cortes de caja",
+  "rpNoSales": "No hay ventas en estas fechas.",
+  "rpNoShifts": "No se cerró ningún turno en estas fechas.",
+  "rpPieces": "{count, plural, =1{1 pza} other{{count} pzas}}",
+  "@rpPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpHour": "{hour}:00",
+  "@rpHour": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "rpShiftZ": "Corte Z {number}",
+  "@rpShiftZ": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "rpShiftNoZ": "Corte",
+  "rpExact": "Cuadró",
+  "rpVariance": "Diferencia {amount}",
+  "@rpVariance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ltRoleOwner": "Dueño",
+  "ltRoleManager": "Gerente",
+  "ltRoleCashier": "Cajero",
+  "ltRoleBaker": "Panadero",
+  "ltRoleOwnerHint": "Todo: ventas, caja, empleados, productos y reportes",
+  "ltRoleManagerHint": "Ventas, caja, devoluciones, descuentos y reportes",
+  "ltRoleCashierHint": "Vende y abre o cierra su turno",
+  "ltStaffHint": "Quien trabaja en esta tableta. Cada quien entra con su propio PIN.",
+  "ltStaffAdd": "Agregar empleado",
+  "ltStaffEdit": "Editar empleado",
+  "ltStaffCount": "{count, plural, =1{1 persona} other{{count} personas}}",
+  "@ltStaffCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ltStaffYou": "{name} (tú)",
+  "@ltStaffYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ltStaffName": "Nombre",
+  "ltStaffRole": "Puesto",
+  "ltStaffChangePin": "Cambiar PIN",
+  "ltStaffRemove": "Quitar",
+  "ltStaffRemoveTitle": "¿Quitar a {name}?",
+  "@ltStaffRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ltStaffRemoveBody": "Ya no podrá entrar. Sus ventas pasadas se quedan con su nombre.",
+  "ltStaffLastOwner": "Debe quedar al menos un dueño.",
+  "ltStaffSelf": "No puedes quitarte a ti mismo.",
+  "ltBusinessTitle": "Datos del negocio",
+  "ltBusinessHint": "Así salen en el ticket. Lo que dejes vacío no se imprime.",
+  "ltLegalName": "Razón social (opcional)",
+  "ltRfc": "RFC (opcional)",
+  "ltBusinessSaved": "Datos guardados. El próximo ticket ya los usa.",
+  "ltTabProducts": "Productos",
+  "ltCategoryAdd": "Nueva categoría",
+  "ltCategoryEdit": "Editar categoría",
+  "ltCategoryName": "Nombre de la categoría",
+  "ltCategory": "Categoría",
+  "ltProductAdd": "Nuevo producto",
+  "ltProductEdit": "Editar producto",
+  "ltProductName": "Nombre del producto",
+  "ltProductCount": "{count, plural, =1{1 producto} other{{count} productos}}",
+  "@ltProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ltNoProducts": "Todavía no hay productos. Crea una categoría y agrega el primero.",
+  "ltHiddenName": "{name} (oculta)",
+  "@ltHiddenName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ltOnSale": "A la venta",
+  "ltHidden": "Oculto en Ventas",
+  "ltShowInSales": "Mostrar en Ventas",
+  "ltTax": "Impuesto",
+  "ltIeps": "Lleva IEPS",
+  "ltPresentations": "Presentaciones y precios",
+  "ltPresentationsHint": "Una sola si se vende igual; varias si cambia el sabor o el tamaño.",
+  "ltPresentationName": "Presentación",
+  "ltPresentationAdd": "Agregar presentación",
+  "ltPrice": "Precio",
+  "ltPriceRule": "Precio mayor a 0",
+  "ltTabBackup": "Respaldo",
+  "bkTitle": "Respaldo de la tableta",
+  "bkHint": "Sin servidor, los datos viven solo en esta tableta. Guarda un respaldo al cerrar cada día en Google Drive, una memoria USB o tu correo. Se guarda cifrado con una contraseña.",
+  "bkSave": "Guardar respaldo",
+  "bkRestore": "Restaurar un respaldo",
+  "bkNever": "Todavía no hay ningún respaldo. Guarda uno hoy.",
+  "bkLast": "Último respaldo: {when}",
+  "@bkLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "bkSaved": "Respaldo guardado.",
+  "bkNotSaved": "No se guardó el respaldo.",
+  "bkPasswordNewTitle": "Contraseña del respaldo",
+  "bkPasswordTitle": "Contraseña del respaldo",
+  "bkPasswordHint": "Sin esta contraseña nadie puede abrir el respaldo, ni nosotros. Anótala en un lugar seguro.",
+  "bkPassword": "Contraseña",
+  "bkPasswordAgain": "Repite la contraseña",
+  "bkPasswordRule": "Al menos {count} caracteres.",
+  "@bkPasswordRule": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bkPasswordMismatch": "Las contraseñas no coinciden.",
+  "bkRestoreTitle": "¿Restaurar un respaldo?",
+  "bkRestoreWarning": "Todo lo que hay en esta tableta se reemplaza por el respaldo: ventas, empleados y productos. Después todos vuelven a entrar con su PIN.",
+  "bkErrorPassword": "La contraseña no es correcta o el archivo no es un respaldo.",
+  "bkErrorVersion": "El respaldo es de una versión más nueva de la app. Actualiza la app primero.",
+  "bkErrorGeneric": "No se pudo completar. Intenta otra vez.",
+  "bkRestoredSetup": "Respaldo restaurado. Entra con tu PIN.",
+  "printerNetwork": "Red (Wi-Fi o cable)",
+  "printerBluetooth": "Bluetooth",
+  "printerSending": "Enviando prueba…",
+  "printerTestAccents": "¿Ñandú? ¡Sí! Á É Í Ó Ú Ñ ü",
+  "printerTestCut": "Si lees bien los acentos, todo está listo.",
+  "printerCodePage": "Acentos y ñ",
+  "printerCodePageHint": "Si la prueba sale con símbolos raros, prueba otra opción.",
+  "printerCodePage1252": "Opción 1 (WPC1252, la más común)",
+  "printerCodePage850": "Opción 2 (PC850)",
+  "printerCodePage858": "Opción 3 (PC858)",
+  "btHint": "Primero empareja la impresora en Ajustes de Android › Bluetooth (PIN común: 0000 o 1234). Después elígela aquí.",
+  "btNone": "No hay impresoras emparejadas en esta tableta.",
+  "btRefresh": "Buscar otra vez",
+  "btOff": "El Bluetooth está apagado. Enciéndelo y busca otra vez.",
+  "btPermission": "La app necesita permiso de Bluetooth. Acéptalo y busca otra vez.",
+  "btConnect": "No se pudo conectar con la impresora. ¿Está encendida y cerca?",
+  "btUnavailable": "Este equipo no tiene Bluetooth disponible.",
+  "btPickFirst": "Elige una impresora primero."
 }

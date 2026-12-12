@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client_provider.dart';
+import '../../../core/edition/edition.dart';
 import '../../../core/api/generated/models/sync_push_request.dart';
 import '../../../core/api/generated/models/sync_record.dart';
 import '../../../core/api/generated/models/sync_result_status.dart';
@@ -215,7 +216,11 @@ final syncWorkerProvider = Provider<SyncWorker>((ref) {
 
 /// Whether the till home starts the worker. Widget tests of the shell turn
 /// it off: a background cycle there would race the scenario being tested.
-final syncAutoStartProvider = Provider<bool>((ref) => true);
+/// Light (M27) has no server, so the worker never starts and the outbox is
+/// kept for a later upgrade.
+final syncAutoStartProvider = Provider<bool>(
+  (ref) => ref.watch(capabilitiesProvider).usesServer,
+);
 
 /// Waiting and quarantined counts from the outbox, live.
 final outboxCountsProvider = StreamProvider<({int pending, int quarantined})>(

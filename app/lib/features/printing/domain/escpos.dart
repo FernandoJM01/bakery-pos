@@ -57,6 +57,10 @@ class EscPos {
   /// Code page WPC1252, for the Spanish letters.
   static const codePage = [0x1B, 0x74, 16];
 
+  /// WPC1252 on most printers; some number it differently, so the till
+  /// lets the owner pick (M27): 16 WPC1252, 2 PC850, 19 PC858.
+  static const defaultCodePage = 16;
+
   /// Pulse on the cash drawer's pin 2.
   static const drawerKick = [0x1B, 0x70, 0, 25, 250];
 
@@ -108,10 +112,14 @@ class EscPos {
   }
 
   /// The bytes of a document; [openDrawer] kicks the drawer before printing.
-  static Uint8List document(List<PrintLine> lines, {bool openDrawer = false}) {
+  static Uint8List document(
+    List<PrintLine> lines, {
+    bool openDrawer = false,
+    int codePageNumber = defaultCodePage,
+  }) {
     final b = BytesBuilder()
       ..add(init)
-      ..add(codePage);
+      ..add([0x1B, 0x74, codePageNumber]);
     if (openDrawer) b.add(drawerKick);
     for (final l in lines) {
       b

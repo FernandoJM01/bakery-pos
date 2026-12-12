@@ -5026,4 +5026,465 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get ltSetupTitle => 'Usar sin servidor';
+
+  @override
+  String get ltBusinessSub =>
+      'Los datos del negocio que salen en el ticket. Puedes cambiarlos después.';
+
+  @override
+  String get ltOwnerSub =>
+      'El dueño entra con este PIN y da de alta a los demás.';
+
+  @override
+  String ltStepOf(int step, int total) {
+    return 'Paso $step de $total';
+  }
+
+  @override
+  String get ltTradeName => 'Nombre del negocio';
+
+  @override
+  String get ltTradeNameHint => 'Panadería …';
+
+  @override
+  String get ltBranchName => 'Nombre de la sucursal';
+
+  @override
+  String get ltBranchNameHint => 'Centro';
+
+  @override
+  String get ltAddress => 'Dirección (opcional)';
+
+  @override
+  String get ltPhone => 'Teléfono (opcional)';
+
+  @override
+  String get ltFooter => 'Mensaje al pie del ticket (opcional)';
+
+  @override
+  String get ltOwnerName => 'Nombre del dueño';
+
+  @override
+  String get ltPin => 'PIN (4 a 6 números)';
+
+  @override
+  String get ltPinAgain => 'Repite el PIN';
+
+  @override
+  String get ltPinRule => 'El PIN es de 4 a 6 números.';
+
+  @override
+  String get ltPinMismatch => 'Los PIN no coinciden.';
+
+  @override
+  String get ltOwnerHint =>
+      'Guarda bien este PIN: sin servidor no hay forma de recuperarlo desde otro lugar.';
+
+  @override
+  String get ltRequired => 'Obligatorio';
+
+  @override
+  String get ltNext => 'Siguiente';
+
+  @override
+  String get ltFinish => 'Empezar a vender';
+
+  @override
+  String get ltBack => 'Atrás';
+
+  @override
+  String get ltUseServer => 'Tengo servidor';
+
+  @override
+  String get ltSetupFailed => 'No se pudo guardar. Intenta otra vez.';
+
+  @override
+  String get ltNoServerOption => '¿Sin servidor? Usar solo en esta tableta';
+
+  @override
+  String get ltNoServerOptionSub =>
+      'Edición Light: una tableta, los datos se guardan aquí.';
+
+  @override
+  String get navAdmin => 'Administrar';
+
+  @override
+  String get ltPill => 'Light · en esta tableta';
+
+  @override
+  String get ltTabStaff => 'Empleados';
+
+  @override
+  String get ltTabBusiness => 'Negocio';
+
+  @override
+  String get rpMonth => 'Mes';
+
+  @override
+  String get rpSold => 'Vendido';
+
+  @override
+  String rpDiscounts(String amount) {
+    return 'Descuentos $amount';
+  }
+
+  @override
+  String get rpVoided => 'Canceladas';
+
+  @override
+  String get rpByProduct => 'Por producto';
+
+  @override
+  String get rpByCashier => 'Por cajero';
+
+  @override
+  String get rpByHour => 'Por hora';
+
+  @override
+  String get rpShifts => 'Cortes de caja';
+
+  @override
+  String get rpNoSales => 'No hay ventas en estas fechas.';
+
+  @override
+  String get rpNoShifts => 'No se cerró ningún turno en estas fechas.';
+
+  @override
+  String rpPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pzas',
+      one: '1 pza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rpHour(String hour) {
+    return '$hour:00';
+  }
+
+  @override
+  String rpShiftZ(int number) {
+    return 'Corte Z $number';
+  }
+
+  @override
+  String get rpShiftNoZ => 'Corte';
+
+  @override
+  String get rpExact => 'Cuadró';
+
+  @override
+  String rpVariance(String amount) {
+    return 'Diferencia $amount';
+  }
+
+  @override
+  String get ltRoleOwner => 'Dueño';
+
+  @override
+  String get ltRoleManager => 'Gerente';
+
+  @override
+  String get ltRoleCashier => 'Cajero';
+
+  @override
+  String get ltRoleBaker => 'Panadero';
+
+  @override
+  String get ltRoleOwnerHint =>
+      'Todo: ventas, caja, empleados, productos y reportes';
+
+  @override
+  String get ltRoleManagerHint =>
+      'Ventas, caja, devoluciones, descuentos y reportes';
+
+  @override
+  String get ltRoleCashierHint => 'Vende y abre o cierra su turno';
+
+  @override
+  String get ltStaffHint =>
+      'Quien trabaja en esta tableta. Cada quien entra con su propio PIN.';
+
+  @override
+  String get ltStaffAdd => 'Agregar empleado';
+
+  @override
+  String get ltStaffEdit => 'Editar empleado';
+
+  @override
+  String ltStaffCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ltStaffYou(String name) {
+    return '$name (tú)';
+  }
+
+  @override
+  String get ltStaffName => 'Nombre';
+
+  @override
+  String get ltStaffRole => 'Puesto';
+
+  @override
+  String get ltStaffChangePin => 'Cambiar PIN';
+
+  @override
+  String get ltStaffRemove => 'Quitar';
+
+  @override
+  String ltStaffRemoveTitle(String name) {
+    return '¿Quitar a $name?';
+  }
+
+  @override
+  String get ltStaffRemoveBody =>
+      'Ya no podrá entrar. Sus ventas pasadas se quedan con su nombre.';
+
+  @override
+  String get ltStaffLastOwner => 'Debe quedar al menos un dueño.';
+
+  @override
+  String get ltStaffSelf => 'No puedes quitarte a ti mismo.';
+
+  @override
+  String get ltBusinessTitle => 'Datos del negocio';
+
+  @override
+  String get ltBusinessHint =>
+      'Así salen en el ticket. Lo que dejes vacío no se imprime.';
+
+  @override
+  String get ltLegalName => 'Razón social (opcional)';
+
+  @override
+  String get ltRfc => 'RFC (opcional)';
+
+  @override
+  String get ltBusinessSaved =>
+      'Datos guardados. El próximo ticket ya los usa.';
+
+  @override
+  String get ltTabProducts => 'Productos';
+
+  @override
+  String get ltCategoryAdd => 'Nueva categoría';
+
+  @override
+  String get ltCategoryEdit => 'Editar categoría';
+
+  @override
+  String get ltCategoryName => 'Nombre de la categoría';
+
+  @override
+  String get ltCategory => 'Categoría';
+
+  @override
+  String get ltProductAdd => 'Nuevo producto';
+
+  @override
+  String get ltProductEdit => 'Editar producto';
+
+  @override
+  String get ltProductName => 'Nombre del producto';
+
+  @override
+  String ltProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ltNoProducts =>
+      'Todavía no hay productos. Crea una categoría y agrega el primero.';
+
+  @override
+  String ltHiddenName(String name) {
+    return '$name (oculta)';
+  }
+
+  @override
+  String get ltOnSale => 'A la venta';
+
+  @override
+  String get ltHidden => 'Oculto en Ventas';
+
+  @override
+  String get ltShowInSales => 'Mostrar en Ventas';
+
+  @override
+  String get ltTax => 'Impuesto';
+
+  @override
+  String get ltIeps => 'Lleva IEPS';
+
+  @override
+  String get ltPresentations => 'Presentaciones y precios';
+
+  @override
+  String get ltPresentationsHint =>
+      'Una sola si se vende igual; varias si cambia el sabor o el tamaño.';
+
+  @override
+  String get ltPresentationName => 'Presentación';
+
+  @override
+  String get ltPresentationAdd => 'Agregar presentación';
+
+  @override
+  String get ltPrice => 'Precio';
+
+  @override
+  String get ltPriceRule => 'Precio mayor a 0';
+
+  @override
+  String get ltTabBackup => 'Respaldo';
+
+  @override
+  String get bkTitle => 'Respaldo de la tableta';
+
+  @override
+  String get bkHint =>
+      'Sin servidor, los datos viven solo en esta tableta. Guarda un respaldo al cerrar cada día en Google Drive, una memoria USB o tu correo. Se guarda cifrado con una contraseña.';
+
+  @override
+  String get bkSave => 'Guardar respaldo';
+
+  @override
+  String get bkRestore => 'Restaurar un respaldo';
+
+  @override
+  String get bkNever => 'Todavía no hay ningún respaldo. Guarda uno hoy.';
+
+  @override
+  String bkLast(String when) {
+    return 'Último respaldo: $when';
+  }
+
+  @override
+  String get bkSaved => 'Respaldo guardado.';
+
+  @override
+  String get bkNotSaved => 'No se guardó el respaldo.';
+
+  @override
+  String get bkPasswordNewTitle => 'Contraseña del respaldo';
+
+  @override
+  String get bkPasswordTitle => 'Contraseña del respaldo';
+
+  @override
+  String get bkPasswordHint =>
+      'Sin esta contraseña nadie puede abrir el respaldo, ni nosotros. Anótala en un lugar seguro.';
+
+  @override
+  String get bkPassword => 'Contraseña';
+
+  @override
+  String get bkPasswordAgain => 'Repite la contraseña';
+
+  @override
+  String bkPasswordRule(int count) {
+    return 'Al menos $count caracteres.';
+  }
+
+  @override
+  String get bkPasswordMismatch => 'Las contraseñas no coinciden.';
+
+  @override
+  String get bkRestoreTitle => '¿Restaurar un respaldo?';
+
+  @override
+  String get bkRestoreWarning =>
+      'Todo lo que hay en esta tableta se reemplaza por el respaldo: ventas, empleados y productos. Después todos vuelven a entrar con su PIN.';
+
+  @override
+  String get bkErrorPassword =>
+      'La contraseña no es correcta o el archivo no es un respaldo.';
+
+  @override
+  String get bkErrorVersion =>
+      'El respaldo es de una versión más nueva de la app. Actualiza la app primero.';
+
+  @override
+  String get bkErrorGeneric => 'No se pudo completar. Intenta otra vez.';
+
+  @override
+  String get bkRestoredSetup => 'Respaldo restaurado. Entra con tu PIN.';
+
+  @override
+  String get printerNetwork => 'Red (Wi-Fi o cable)';
+
+  @override
+  String get printerBluetooth => 'Bluetooth';
+
+  @override
+  String get printerSending => 'Enviando prueba…';
+
+  @override
+  String get printerTestAccents => '¿Ñandú? ¡Sí! Á É Í Ó Ú Ñ ü';
+
+  @override
+  String get printerTestCut => 'Si lees bien los acentos, todo está listo.';
+
+  @override
+  String get printerCodePage => 'Acentos y ñ';
+
+  @override
+  String get printerCodePageHint =>
+      'Si la prueba sale con símbolos raros, prueba otra opción.';
+
+  @override
+  String get printerCodePage1252 => 'Opción 1 (WPC1252, la más común)';
+
+  @override
+  String get printerCodePage850 => 'Opción 2 (PC850)';
+
+  @override
+  String get printerCodePage858 => 'Opción 3 (PC858)';
+
+  @override
+  String get btHint =>
+      'Primero empareja la impresora en Ajustes de Android › Bluetooth (PIN común: 0000 o 1234). Después elígela aquí.';
+
+  @override
+  String get btNone => 'No hay impresoras emparejadas en esta tableta.';
+
+  @override
+  String get btRefresh => 'Buscar otra vez';
+
+  @override
+  String get btOff => 'El Bluetooth está apagado. Enciéndelo y busca otra vez.';
+
+  @override
+  String get btPermission =>
+      'La app necesita permiso de Bluetooth. Acéptalo y busca otra vez.';
+
+  @override
+  String get btConnect =>
+      'No se pudo conectar con la impresora. ¿Está encendida y cerca?';
+
+  @override
+  String get btUnavailable => 'Este equipo no tiene Bluetooth disponible.';
+
+  @override
+  String get btPickFirst => 'Elige una impresora primero.';
 }

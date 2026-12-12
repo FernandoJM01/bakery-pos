@@ -48,6 +48,7 @@ dependencies:
   argon2: ^1.0.1
   file_picker: ^13.3.0
   web: ^1.1.1
+  print_bluetooth_thermal: ^1.2.5
 
 hooks:
   user_defines:

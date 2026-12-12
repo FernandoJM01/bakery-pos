@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../edition/edition.dart';
 import '../router/app_router.dart';
 import '../storage/secure_storage.dart';
 import 'fake/fake_api_interceptor.dart';
@@ -76,6 +77,12 @@ final dioProvider = Provider<Dio>((ref) {
       },
     ),
   );
+
+  // Light: nothing leaves the tablet (M27).
+  if (ref.watch(editionProvider) == Edition.standalone) {
+    dio.interceptors.add(StandaloneInterceptor());
+    return dio;
+  }
 
   dio.interceptors.add(
     TillDeviceInterceptor(
