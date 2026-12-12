@@ -53,11 +53,7 @@ class StandaloneSetup {
           pinUpdatedAt: at,
         ),
       ],
-      permissions: [
-        for (final e in rolePermissions.entries)
-          for (final p in EditionCapabilities.standalone.grantable(e.value))
-            RolePermissionsCompanion.insert(role: e.key, permissionKey: p),
-      ],
+      permissions: lightRolePermissions(EditionCapabilities.standalone),
     );
     await _db.batch((b) {
       for (final (id, kind, name, bp) in standaloneTaxRates) {
@@ -95,6 +91,23 @@ class StandaloneSetup {
     await _storage.saveEdition(Edition.standalone.name);
   }
 }
+
+/// Every role's permissions on a Light tablet with [caps] (M27).
+List<RolePermissionsCompanion> lightRolePermissions(EditionCapabilities caps) =>
+    [
+      for (final e in rolePermissions.entries)
+        for (final p in caps.grantable(e.value))
+          RolePermissionsCompanion.insert(role: e.key, permissionKey: p),
+    ];
+
+/// Rewrites the roles after a Light feature is turned on or off.
+Future<void> applyLightRoles(AppDatabase db, EditionCapabilities caps) =>
+    db.transaction(() async {
+      await db.delete(db.rolePermissions).go();
+      await db.batch(
+        (b) => b.insertAll(db.rolePermissions, lightRolePermissions(caps)),
+      );
+    });
 
 final standaloneSetupProvider = Provider<StandaloneSetup>(
   (ref) => StandaloneSetup(

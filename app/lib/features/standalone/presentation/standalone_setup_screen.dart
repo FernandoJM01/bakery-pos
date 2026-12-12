@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +13,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../printing/domain/business_info.dart';
 import '../../../core/storage/local_database.dart';
 import '../data/standalone_setup.dart';
+import '../data/light_demo_seed.dart';
 import 'backup_flow.dart';
+import 'local_staff_tab.dart';
 import '../domain/pin_hasher.dart';
 
 /// First start of a Light tablet (M27): the business, then the owner and
@@ -90,6 +93,70 @@ class _StandaloneSetupScreenState extends ConsumerState<StandaloneSetupScreen> {
       ref
         ..invalidate(enrolledBranchIdProvider)
         ..invalidate(enrolledBranchNameProvider);
+      if (mounted) context.go(AppRoutes.tillLogin);
+    } catch (_) {
+      if (mounted) setState(() => _error = l10n.ltSetupFailed);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  /// Debug builds: loads the demo bakery and shows who can sign in.
+  Future<void> _demo() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(lightDemoSeedProvider).run();
+      ref.read(businessInfoProvider.notifier).set(demoBusiness);
+      ref.read(editionProvider.notifier).set(Edition.standalone);
+      ref.read(lightProductionProvider.notifier).set(true);
+      ref
+        ..invalidate(enrolledBranchIdProvider)
+        ..invalidate(enrolledBranchNameProvider);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (c) => AlertDialog(
+          key: const Key('demo-people'),
+          title: Text(l10n.ltDemoTitle),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.ltDemoBody),
+                const SizedBox(height: 8),
+                for (final p in demoPeople)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(p.name),
+                    subtitle: Text(roleLabel(l10n, p.role)),
+                    trailing: Text(
+                      l10n.ltDemoPin(p.pin),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            FilledButton(
+              key: const Key('demo-go'),
+              onPressed: () => Navigator.pop(c),
+              child: Text(l10n.ltDemoGo),
+            ),
+          ],
+        ),
+      );
       if (mounted) context.go(AppRoutes.tillLogin);
     } catch (_) {
       if (mounted) setState(() => _error = l10n.ltSetupFailed);
@@ -289,6 +356,14 @@ class _StandaloneSetupScreenState extends ConsumerState<StandaloneSetupScreen> {
                           key: const Key('setup-error'),
                           style: const TextStyle(color: AppColors.alertRed),
                         ),
+                      ),
+                    // Debug builds only: a bakery to try every screen.
+                    if (_step == 0 && kDebugMode)
+                      TextButton.icon(
+                        key: const Key('setup-demo'),
+                        onPressed: _saving ? null : _demo,
+                        icon: const Icon(Icons.science_outlined),
+                        label: Text(l10n.ltDemoLoad),
                       ),
                     if (_step == 0)
                       Padding(

@@ -49,8 +49,8 @@ class EditionCapabilities {
     oven: true,
   );
 
-  // Producción, Pedidos and Horno are off in Light for now: one tablet at
-  // the counter, and they need the server today (M27 brief).
+  // Pedidos and Horno are off in Light for now; Producción is off unless
+  // the owner turns it on (M27 brief).
   static const standalone = EditionCapabilities(
     usesServer: false,
     localAdmin: true,
@@ -76,6 +76,14 @@ class EditionCapabilities {
     'stock.transfer',
   };
 
+  EditionCapabilities copyWith({bool? production}) => EditionCapabilities(
+    usesServer: usesServer,
+    localAdmin: localAdmin,
+    production: production ?? this.production,
+    orders: orders,
+    oven: oven,
+  );
+
   static EditionCapabilities of(Edition e) =>
       e == Edition.standalone ? standalone : connected;
 }
@@ -96,9 +104,32 @@ class EditionNotifier extends Notifier<Edition> {
   void set(Edition e) => state = e;
 }
 
-final capabilitiesProvider = Provider<EditionCapabilities>(
-  (ref) => EditionCapabilities.of(ref.watch(editionProvider)),
+/// Light: whether this tablet also records production (M27). Off by
+/// default; the owner turns it on in Administrar › Negocio. Stored in the
+/// tablet's database under [lightProductionKey].
+const lightProductionKey = 'light.production';
+
+final lightProductionProvider = NotifierProvider<LightProductionNotifier, bool>(
+  LightProductionNotifier.new,
 );
+
+class LightProductionNotifier extends Notifier<bool> {
+  LightProductionNotifier([this.saved = false]);
+  final bool saved;
+
+  @override
+  bool build() => saved;
+
+  void set(bool on) => state = on;
+}
+
+final capabilitiesProvider = Provider<EditionCapabilities>((ref) {
+  final edition = ref.watch(editionProvider);
+  if (edition == Edition.connected) return EditionCapabilities.connected;
+  return EditionCapabilities.standalone.copyWith(
+    production: ref.watch(lightProductionProvider),
+  );
+});
 
 /// In Light no request leaves the tablet: every call ends as "no
 /// connection", so the till's offline paths (PIN login, sales, cortes)

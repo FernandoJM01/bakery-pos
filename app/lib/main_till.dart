@@ -78,6 +78,10 @@ class _TillAppRootState extends ConsumerState<TillAppRoot> {
           .getSessionValue(businessInfoKey);
       final info = BusinessInfo.decode(raw);
       if (info != null) ref.read(businessInfoProvider.notifier).set(info);
+      final production = await ref
+          .read(tillDatabaseProvider)
+          .getSessionValue(lightProductionKey);
+      ref.read(lightProductionProvider.notifier).set(production == 'true');
     } catch (_) {}
   }
 

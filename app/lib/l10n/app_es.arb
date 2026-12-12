@@ -3840,5 +3840,21 @@
   "btPermission": "La app necesita permiso de Bluetooth. Acéptalo y busca otra vez.",
   "btConnect": "No se pudo conectar con la impresora. ¿Está encendida y cerca?",
   "btUnavailable": "Este equipo no tiene Bluetooth disponible.",
-  "btPickFirst": "Elige una impresora primero."
+  "btPickFirst": "Elige una impresora primero.",
+  "ltRoleBakerHint": "Registra lo que sale del horno y las mermas. Necesita Producción encendida en Negocio.",
+  "ltProductionTitle": "Registrar producción en esta tableta",
+  "ltProductionHint": "Muestra Producción e Inventario al dueño, al gerente y al panadero. Apágalo si con una sola tableta no da tiempo de registrar todo.",
+  "ltDemoLoad": "Cargar datos de prueba",
+  "ltDemoLoading": "Cargando datos de prueba…",
+  "ltDemoTitle": "Datos de prueba listos",
+  "ltDemoBody": "Se cargó una panadería de ejemplo con productos y una semana de ventas. Entra con cualquiera de estas personas:",
+  "ltDemoPin": "PIN {pin}",
+  "@ltDemoPin": {
+    "placeholders": {
+      "pin": {
+        "type": "String"
+      }
+    }
+  },
+  "ltDemoGo": "Ir a entrar"
 }

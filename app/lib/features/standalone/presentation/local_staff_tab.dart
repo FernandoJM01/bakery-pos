@@ -21,6 +21,7 @@ String roleLabel(AppLocalizations l10n, String role) => switch (role) {
 String roleHint(AppLocalizations l10n, String role) => switch (role) {
   'OWNER' => l10n.ltRoleOwnerHint,
   'BRANCH_MANAGER' => l10n.ltRoleManagerHint,
+  'BAKER' => l10n.ltRoleBakerHint,
   _ => l10n.ltRoleCashierHint,
 };
 

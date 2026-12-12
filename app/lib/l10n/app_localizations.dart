@@ -9371,6 +9371,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Elige una impresora primero.'**
   String get btPickFirst;
+
+  /// No description provided for @ltRoleBakerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra lo que sale del horno y las mermas. Necesita Producción encendida en Negocio.'**
+  String get ltRoleBakerHint;
+
+  /// No description provided for @ltProductionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar producción en esta tableta'**
+  String get ltProductionTitle;
+
+  /// No description provided for @ltProductionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra Producción e Inventario al dueño, al gerente y al panadero. Apágalo si con una sola tableta no da tiempo de registrar todo.'**
+  String get ltProductionHint;
+
+  /// No description provided for @ltDemoLoad.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar datos de prueba'**
+  String get ltDemoLoad;
+
+  /// No description provided for @ltDemoLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando datos de prueba…'**
+  String get ltDemoLoading;
+
+  /// No description provided for @ltDemoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de prueba listos'**
+  String get ltDemoTitle;
+
+  /// No description provided for @ltDemoBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cargó una panadería de ejemplo con productos y una semana de ventas. Entra con cualquiera de estas personas:'**
+  String get ltDemoBody;
+
+  /// No description provided for @ltDemoPin.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN {pin}'**
+  String ltDemoPin(String pin);
+
+  /// No description provided for @ltDemoGo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a entrar'**
+  String get ltDemoGo;
 }
 
 class _AppLocalizationsDelegate

@@ -59,6 +59,12 @@ class TillSessionNotifier extends Notifier<TillSession?> {
     return session;
   }
 
+  /// Light (M27): the roles changed on the tablet; take them again.
+  Future<void> reloadLocalPermissions() async {
+    await ref.read(tillAuthServiceProvider).reloadLocalPermissions();
+    state = ref.read(tillAuthServiceProvider).currentSession;
+  }
+
   Future<void> logout() async {
     final service = ref.read(tillAuthServiceProvider);
     await service.logout();
@@ -217,6 +223,18 @@ class TillAuthService extends ChangeNotifier {
       e.response == null &&
       (_unreachableTypes.contains(e.type) ||
           (e.type == DioExceptionType.unknown && e.error is SocketException));
+
+  /// Re-reads an offline session's permissions from the tablet, after a
+  /// Light feature changed the roles (M27).
+  Future<void> reloadLocalPermissions() async {
+    final current = _currentSession;
+    if (current == null || !current.isOffline) return;
+    final permissions = await database.getPermissionsForRole(
+      current.staff.role,
+    );
+    _currentSession = current.copyWith(permissions: permissions);
+    notifyListeners();
+  }
 
   Future<TillSession> _loginOffline(
     StaffEntry staff,

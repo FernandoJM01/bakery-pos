@@ -3,12 +3,16 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/edition/edition.dart';
 import '../../../core/storage/local_database.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../printing/domain/business_info.dart';
+import '../../auth/data/till_auth_service.dart';
+import '../../stock/data/stock_repository.dart';
 import '../data/local_backup_service.dart';
+import '../data/standalone_setup.dart';
 import 'admin_widgets.dart';
 
 /// Datos del negocio (M27): what the ticket prints.
@@ -120,6 +124,8 @@ class _LocalBusinessTabState extends ConsumerState<LocalBusinessTab> {
       key: const Key('admin-business'),
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       children: [
+        const _ProductionSwitch(),
+        const SizedBox(height: 12),
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
@@ -172,4 +178,46 @@ class _LocalBusinessTabState extends ConsumerState<LocalBusinessTab> {
       ],
     );
   }
+}
+
+/// Producción on a Light tablet (M27): off by default, since one tablet at
+/// the counter rarely has time to record every batch.
+class _ProductionSwitch extends ConsumerWidget {
+  const _ProductionSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final on = ref.watch(lightProductionProvider);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: AdminPanel(
+          title: l10n.navProduction,
+          child: SwitchListTile(
+            key: const Key('light-production'),
+            contentPadding: EdgeInsets.zero,
+            value: on,
+            title: Text(l10n.ltProductionTitle),
+            subtitle: Text(
+              l10n.ltProductionHint,
+              style: const TextStyle(color: AppColors.textMuted),
+            ),
+            onChanged: (v) => setLightProduction(ref, v),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Turns Producción on or off on a Light tablet and rewrites the roles so
+/// the change shows at once.
+Future<void> setLightProduction(WidgetRef ref, bool on) async {
+  final db = ref.read(tillDatabaseProvider);
+  await db.setSessionValue(lightProductionKey, on ? 'true' : 'false');
+  ref.read(lightProductionProvider.notifier).set(on);
+  await applyLightRoles(db, ref.read(capabilitiesProvider));
+  await ref.read(tillSessionProvider.notifier).reloadLocalPermissions();
+  ref.invalidate(stockViewProvider);
 }

@@ -10,6 +10,8 @@ import 'package:bakery_pos/features/printing/data/bluetooth_printer.dart';
 import 'package:bakery_pos/features/printing/data/printer_service.dart';
 import 'package:bakery_pos/features/printing/domain/business_info.dart';
 import 'package:bakery_pos/features/printing/domain/escpos.dart';
+import 'package:bakery_pos/features/sale/data/sale_repository.dart';
+import 'package:bakery_pos/features/standalone/data/light_demo_seed.dart';
 import 'package:bakery_pos/features/standalone/data/local_catalog_repository.dart';
 import 'package:bakery_pos/features/standalone/data/local_reports_repository.dart';
 import 'package:bakery_pos/features/standalone/data/local_staff_repository.dart';
@@ -330,6 +332,46 @@ void main() {
           DioExceptionType.connectionError,
         ),
       ),
+    );
+  });
+
+  test('M27: demo data — four roles, a catalog, a week of sales and '
+      'Producción on for the Panadero', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final now = DateTime(2026, 12, 12, 10);
+    await LightDemoSeed(
+      db,
+      SecureStorageService(MemorySecureStorage()),
+      const _FakeHasher(),
+    ).run(now: now);
+    final staff = await db.getAllStaff();
+    expect(staff.map((s) => s.role).toSet(), {
+      'OWNER',
+      'BRANCH_MANAGER',
+      'CASHIER',
+      'BAKER',
+    });
+    expect((await LocalCatalogRepository(db).load()).products, hasLength(21));
+    final week = await LocalReportsRepository(db)
+        .report(DateTime(2026, 12, 5), DateTime(2026, 12, 12));
+    expect(week.tickets, greaterThan(150));
+    expect(week.shifts, hasLength(7));
+    expect(week.netCents, greaterThan(0));
+    expect(await db.getPermissionsForRole('BAKER'), [
+      'stock.production_entry',
+      'stock.waste',
+    ]);
+    // The next real sale continues the folio count.
+    final last = await SaleRepository(db).lastFolioNumber();
+    expect(last, greaterThan(150));
+
+    // Turning Producción off takes it away from every role.
+    await applyLightRoles(db, EditionCapabilities.standalone);
+    expect(await db.getPermissionsForRole('BAKER'), isEmpty);
+    expect(
+      await db.getPermissionsForRole('OWNER'),
+      isNot(contains('stock.production_entry')),
     );
   });
 

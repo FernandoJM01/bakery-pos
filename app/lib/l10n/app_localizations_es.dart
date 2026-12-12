@@ -5487,4 +5487,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get btPickFirst => 'Elige una impresora primero.';
+
+  @override
+  String get ltRoleBakerHint =>
+      'Registra lo que sale del horno y las mermas. Necesita Producción encendida en Negocio.';
+
+  @override
+  String get ltProductionTitle => 'Registrar producción en esta tableta';
+
+  @override
+  String get ltProductionHint =>
+      'Muestra Producción e Inventario al dueño, al gerente y al panadero. Apágalo si con una sola tableta no da tiempo de registrar todo.';
+
+  @override
+  String get ltDemoLoad => 'Cargar datos de prueba';
+
+  @override
+  String get ltDemoLoading => 'Cargando datos de prueba…';
+
+  @override
+  String get ltDemoTitle => 'Datos de prueba listos';
+
+  @override
+  String get ltDemoBody =>
+      'Se cargó una panadería de ejemplo con productos y una semana de ventas. Entra con cualquiera de estas personas:';
+
+  @override
+  String ltDemoPin(String pin) {
+    return 'PIN $pin';
+  }
+
+  @override
+  String get ltDemoGo => 'Ir a entrar';
 }

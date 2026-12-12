@@ -5,9 +5,9 @@ import 'package:uuid/uuid.dart';
 import '../../../core/storage/local_database.dart';
 import '../domain/pin_hasher.dart';
 
-/// The roles a Light tablet hands out (M27). Panadero comes back with
-/// Producción.
-const localRoles = ['OWNER', 'BRANCH_MANAGER', 'CASHIER'];
+/// The roles a Light tablet hands out (M27). Panadero works when
+/// Producción is on (Administrar › Negocio).
+const localRoles = ['OWNER', 'BRANCH_MANAGER', 'CASHIER', 'BAKER'];
 
 class LocalStaffException implements Exception {
   const LocalStaffException(this.code);
