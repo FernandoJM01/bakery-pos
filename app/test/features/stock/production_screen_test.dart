@@ -402,6 +402,69 @@ void main() {
       ]);
     },
   );
+
+  testWidgets(
+    'M26: Frescos is a big number on the card, a tap opens the detail with '
+    'the lots, and the table view is remembered',
+    (t) async {
+      await t.runAsync(() async {
+        await seedTill(db);
+        await db
+            .into(db.localLots)
+            .insert(
+              LocalLotsCompanion.insert(
+                id: 'today',
+                variantId: concha.variantId,
+                producedOn: localDayOf(now),
+                quantityLeft: 12,
+              ),
+            );
+      });
+      await pump2(
+        t,
+        db,
+        now,
+        permissions: const ['stock.production_entry', 'stock.waste'],
+      );
+      await tap(t, 'tab-inventory');
+      expect(
+        find.descendant(
+          of: find.byKey(Key('fresh-${concha.variantId}')),
+          matching: find.text('12'),
+        ),
+        findsOneWidget,
+      );
+
+      await tap(t, 'stock-${concha.variantId}');
+      expect(find.byKey(const Key('stock-detail')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('detail-fresh')),
+          matching: find.text('12'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('lot-today')), findsOneWidget);
+      await tap(t, 'detail-waste');
+      // Merma opens with this product already picked.
+      expect(find.byKey(const Key('waste-reason-BURNT')), findsOneWidget);
+      await t.tapAt(const Offset(5, 5));
+      await settle(t);
+      await t.pump(const Duration(seconds: 1));
+
+      await t.tap(find.text('Tabla'));
+      await settle(t);
+      expect(find.byKey(const Key('inv-table')), findsOneWidget);
+      expect(
+        t.widget<Text>(find.byKey(Key('row-fresh-${concha.variantId}'))).data,
+        '12',
+      );
+      final saved = await t.runAsync(
+        () => db.getSessionValue('inventory.view'),
+      );
+      expect(saved, 'table');
+    },
+  );
 }
 
 /// Mounts the screen on a database that is already seeded.

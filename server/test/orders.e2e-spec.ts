@@ -33,6 +33,7 @@ interface PushResult {
 interface Ticket {
   id: string;
   dueDate: string;
+  pickupTime: string;
   status: string;
   totalCents: number;
   customerId: string;
@@ -546,6 +547,56 @@ describe('Orders (e2e)', () => {
       .send({ from: '2026-11-11', until: null });
     expect(paused.status).toBe(200);
     expect((await mine()).map((t) => t.dueDate)).toEqual(['2026-11-09']);
+  });
+
+  it('M26: a change from tomorrow leaves today alone, and ending keeps the reason', async () => {
+    const c = await customer(`Fonda ${tag()}`);
+    const id = await order({
+      customerId: c,
+      weekdays: 127,
+      lines: [{ variantId: bolillo, quantity: 10 }],
+    });
+    const mine = async () =>
+      (await tickets()).filter((t) => t.customerId === c);
+    const changed = await request(server)
+      .put(`/v1/orders/${id}`)
+      .set(as(managerToken))
+      .send({
+        weekdays: 127,
+        startDate: '2026-11-09',
+        pickupTime: '09:00',
+        missedRule: 'CHARGE',
+        lines: [{ variantId: bolillo, quantity: 40 }],
+        effectiveFrom: '2026-11-10',
+      });
+    expect(changed.status).toBe(200);
+    valid('/v1/orders/{orderId}', 'PUT', changed);
+    const after = await mine();
+    const today = after.find((t) => t.dueDate === '2026-11-09')!;
+    expect(today.totalCents).toBe(2500);
+    expect(today.pickupTime).not.toBe('09:00');
+    const tomorrow = after.find((t) => t.dueDate === '2026-11-10')!;
+    expect(tomorrow.totalCents).toBe(10000);
+    expect(tomorrow.pickupTime).toBe('09:00');
+
+    const ended = await request(server)
+      .post(`/v1/orders/${id}/end`)
+      .set(as(managerToken))
+      .send({ reason: 'Cerró el restaurante' });
+    expect(ended.status).toBe(200);
+    valid('/v1/orders/{orderId}/end', 'POST', ended);
+    expect((ended.body as { status: string }).status).toBe('ENDED');
+    // The test clock is frozen, so both rows share a time: look at all.
+    const audit = await prisma.auditLog.findMany({
+      where: { entityId: id, action: 'order.updated' },
+    });
+    expect(JSON.stringify(audit)).toContain('Cerró el restaurante');
+    expect(JSON.stringify(audit)).toContain('"effectiveFrom":"2026-11-10"');
+    const tooLong = await request(server)
+      .post(`/v1/orders/${id}/end`)
+      .set(as(managerToken))
+      .send({ reason: 'x'.repeat(201) });
+    expect(tooLong.status).toBe(400);
   });
 
   it('G10: a cake for Wednesday with a deposit makes one ticket', async () => {

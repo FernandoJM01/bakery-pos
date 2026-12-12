@@ -1225,7 +1225,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/OrderUpdate' }
+            schema: { $ref: '#/components/schemas/OrderChange' }
       responses:
         '200':
           description: OK
@@ -1355,6 +1355,11 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OrderEnd' }
       responses:
         '200':
           description: OK
@@ -4125,6 +4130,21 @@ components:
           minItems: 1
           maxItems: 50
           items: { $ref: '#/components/schemas/OrderLineInput' }
+    OrderChange:
+      description: >-
+        OrderUpdate plus the first day the change applies to (M26). Tickets
+        due before effectiveFrom keep their products and time, so a change
+        made today does not touch today's pedido. Missing: from today.
+      allOf:
+        - { $ref: '#/components/schemas/OrderUpdate' }
+        - type: object
+          properties:
+            effectiveFrom: { $ref: '#/components/schemas/LocalDate' }
+    OrderEnd:
+      type: object
+      additionalProperties: false
+      properties:
+        reason: { type: string, maxLength: 200 }
     OrderCreate:
       allOf:
         - { $ref: '#/components/schemas/OrderUpdate' }

@@ -133,7 +133,7 @@ void main() {
     );
 
     testWidgets(
-      'Cashier sees Ventas, Caja, Pedidos, Horno; no Producción or Reportes',
+      'Cashier sees Ventas, Caja, Pedidos, Horno and Historial; no Producción',
       (tester) async {
         tester.view.physicalSize = const Size(1280, 800);
         tester.view.devicePixelRatio = 1.0;
@@ -167,10 +167,11 @@ void main() {
         expect(find.text(l10n.navCash), findsWidgets);
         expect(find.text(l10n.navOrders), findsWidgets);
         expect(find.text(l10n.navOven), findsWidgets);
+        // M26: every role that sells sees its own sales history.
+        expect(find.text(l10n.navHistory), findsWidgets);
 
         // Not permitted
         expect(find.text(l10n.navProduction), findsNothing);
-        expect(find.text(l10n.navReports), findsNothing);
       },
     );
 
@@ -204,7 +205,7 @@ void main() {
       expect(find.text(l10n.navSales), findsNothing);
       expect(find.text(l10n.navCash), findsNothing);
       expect(find.text(l10n.navOrders), findsNothing);
-      expect(find.text(l10n.navReports), findsNothing);
+      expect(find.text(l10n.navHistory), findsNothing);
     });
 
     testWidgets('Manager sees all till sections, but no owner-only sections', (
@@ -255,7 +256,7 @@ void main() {
       expect(find.text(l10n.navProduction), findsWidgets);
       expect(find.text(l10n.navOrders), findsWidgets);
       expect(find.text(l10n.navOven), findsWidgets);
-      expect(find.text(l10n.navReports), findsWidgets);
+      expect(find.text(l10n.navHistory), findsWidgets);
 
       // Owner-only backoffice navigation sections not present in till
       expect(find.text(l10n.navStaff), findsNothing);

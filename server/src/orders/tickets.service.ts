@@ -34,7 +34,12 @@ export function scheduleOf(o: CustomerOrder & { skips: OrderSkip[] }) {
  */
 @Injectable()
 export class TicketsService {
-  async rebuild(tx: Tx, orderId: string, now: Date): Promise<void> {
+  async rebuild(
+    tx: Tx,
+    orderId: string,
+    now: Date,
+    from?: string,
+  ): Promise<void> {
     await tx.$queryRaw`SELECT 1 FROM "customer_order" WHERE "id" = ${orderId}::uuid FOR UPDATE`;
     const order = await tx.customerOrder.findUniqueOrThrow({
       where: { id: orderId },
@@ -78,6 +83,8 @@ export class TicketsService {
 
     for (let ahead = 0; ahead <= TICKET_DAYS_AHEAD; ahead++) {
       const day = daysBefore(today, -ahead);
+      // A change from a later day leaves the earlier tickets as they were.
+      if (from && day < from) continue;
       const existing = await tx.orderTicket.findUnique({
         where: { orderId_dueDate: { orderId, dueDate: asDate(day) } },
       });

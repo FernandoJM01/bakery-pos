@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/storage/local_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/till_auth_service.dart';
 import '../../sale/domain/ticket.dart';
 import '../../till_catalog/data/till_catalog_repository.dart';
 import '../../till_catalog/presentation/product_grid_screen.dart';
 import '../data/stock_repository.dart';
+import '../domain/stock_math.dart';
 
 final wasteListProvider = FutureProvider<List<WasteDue>>(
   (ref) => ref.watch(stockRepositoryProvider).wasteList(DateTime.now()),
@@ -137,6 +139,74 @@ class _InventoryPanelState extends ConsumerState<InventoryPanel> {
   String? _categoryId;
   bool _onlyLow = false;
 
+  /// Tarjetas or Tabla (M26), remembered on this till.
+  bool _table = false;
+  _Sort _sort = _Sort.name;
+  bool _desc = false;
+
+  static const _viewKey = 'inventory.view';
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(tillDatabaseProvider).getSessionValue(_viewKey).then((v) {
+      if (mounted && v == 'table') setState(() => _table = true);
+    });
+  }
+
+  void _setView(bool table) {
+    setState(() => _table = table);
+    ref
+        .read(tillDatabaseProvider)
+        .setSessionValue(_viewKey, table ? 'table' : 'cards');
+  }
+
+  void _sortBy(_Sort s) => setState(() {
+    if (_sort == s) {
+      _desc = !_desc;
+    } else {
+      _sort = s;
+      _desc = s != _Sort.name;
+    }
+  });
+
+  Future<void> _openDetail(
+    _Item it,
+    VariantStock? stock,
+    List<WasteDue> due,
+  ) async {
+    final session = ref.read(tillSessionProvider);
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black38,
+      transitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (_, _, _) => Align(
+        alignment: Alignment.centerRight,
+        child: _StockDetail(
+          item: it,
+          stock: stock,
+          dueLotIds: {
+            for (final w in due)
+              if (w.lot.variantId == it.variant.id) w.lot.id,
+          },
+          today: localDayOf(ref.read(saleClockProvider)()),
+          mayWaste: session?.hasPermission('stock.waste') == true,
+          mayCount: session?.hasPermission('stock.count_adjust') == true,
+        ),
+      ),
+      transitionBuilder: (_, a, _, child) => SlideTransition(
+        position: Tween(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: a, curve: Curves.easeOut)),
+        child: child,
+      ),
+    );
+    _refresh();
+  }
+
   void _refresh() {
     ref
       ..invalidate(stockViewProvider)
@@ -167,6 +237,30 @@ class _InventoryPanelState extends ConsumerState<InventoryPanel> {
       builder: (_) => _DueLotsDialog(group: g),
     );
     if (picked != null && picked.isNotEmpty) await _confirm(picked);
+  }
+
+  List<_Item> _sorted(
+    List<_Item> items,
+    Map<String, VariantStock> stock,
+    TillCatalog? catalog,
+  ) {
+    int n(_Item i, int Function(VariantStock) f) {
+      final s = stock[i.variant.id];
+      return s == null ? 0 : f(s);
+    }
+
+    final out = [...items];
+    out.sort((a, b) {
+      final c = switch (_sort) {
+        _Sort.name => foldForSearch(a.name).compareTo(foldForSearch(b.name)),
+        _Sort.fresh => n(a, (s) => s.fresh).compareTo(n(b, (s) => s.fresh)),
+        _Sort.dayOld => n(a, (s) => s.dayOld).compareTo(n(b, (s) => s.dayOld)),
+        _Sort.total => n(a, (s) => s.onHand).compareTo(n(b, (s) => s.onHand)),
+        _Sort.due => n(a, (s) => s.wasteDue).compareTo(n(b, (s) => s.wasteDue)),
+      };
+      return _desc ? -c : c;
+    });
+    return out;
   }
 
   @override
@@ -382,6 +476,24 @@ class _InventoryPanelState extends ConsumerState<InventoryPanel> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            SegmentedButton<bool>(
+              key: const Key('inv-view'),
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  icon: const Icon(Icons.grid_view_rounded, size: 18),
+                  label: Text(l10n.invViewCards),
+                ),
+                ButtonSegment(
+                  value: true,
+                  icon: const Icon(Icons.table_rows_outlined, size: 18),
+                  label: Text(l10n.invViewTable),
+                ),
+              ],
+              selected: {_table},
+              onSelectionChanged: (v) => _setView(v.first),
+            ),
             SizedBox(
               width: 220,
               child: TextField(
@@ -439,15 +551,28 @@ class _InventoryPanelState extends ConsumerState<InventoryPanel> {
             padding: const EdgeInsets.all(32),
             child: Center(child: Text(l10n.gridNoMatches)),
           )
+        else if (_table)
+          _StockTable(
+            items: _sorted(shown, stock, catalog),
+            stock: stock,
+            categoryName: {
+              for (final c in catalog?.categories ?? const <GridCategory>[])
+                c.id: c.name,
+            },
+            sort: _sort,
+            desc: _desc,
+            onSort: _sortBy,
+            onTap: (it) => _openDetail(it, stock[it.variant.id], due),
+          )
         else
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 210,
+              maxCrossAxisExtent: 220,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              mainAxisExtent: 196,
+              mainAxisExtent: 228,
             ),
             itemCount: shown.length,
             itemBuilder: (context, i) {
@@ -457,6 +582,7 @@ class _InventoryPanelState extends ConsumerState<InventoryPanel> {
                 item: it,
                 color: tillHexColor(colors[it.product.categoryId]),
                 stock: stock[it.variant.id],
+                onTap: () => _openDetail(it, stock[it.variant.id], due),
               );
             },
           ),
@@ -696,17 +822,96 @@ class _Tag extends StatelessWidget {
   );
 }
 
+enum _Sort { name, fresh, dayOld, total, due }
+
+const _freshInk = Color(0xFF3F6B28);
+const _freshBg = Color(0xFFEEF5E9);
+const _oldInk = Color(0xFF8A6416);
+const _oldBg = Color(0xFFFCF3DF);
+
+/// The stock tag under a card or in a table row.
+Widget _stockTag(AppLocalizations l10n, int onHand) {
+  if (onHand <= 0) {
+    return _Tag(l10n.prodSoldOut, color: _red, background: _redBg);
+  }
+  if (onHand <= _lowAt) {
+    return _Tag(l10n.prodLeft(onHand), color: _red, background: _redBg);
+  }
+  return _Tag(l10n.prodInCase(onHand), color: _green, background: _greenBg);
+}
+
+/// Frescos or Día anterior as a big number (M26): the baker reads it from
+/// across the counter.
+class _BigCount extends StatelessWidget {
+  const _BigCount({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.ink,
+    required this.background,
+    this.size = 24,
+    this.sub,
+  });
+
+  final String label;
+  final int value;
+  final Color ink;
+  final Color background;
+  final double size;
+  final String? sub;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.symmetric(
+      horizontal: size > 30 ? 14 : 8,
+      vertical: size > 30 ? 12 : 4,
+    ),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(size > 30 ? 14 : 10),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: size > 30 ? 13 : 10.5,
+            fontWeight: FontWeight.w700,
+            color: ink,
+          ),
+        ),
+        Text(
+          value.toString(),
+          style: TextStyle(
+            fontSize: size,
+            height: 1.15,
+            fontWeight: FontWeight.w700,
+            color: ink,
+          ),
+        ),
+        if (sub != null)
+          Text(sub!, style: TextStyle(fontSize: 12.5, color: ink)),
+      ],
+    ),
+  );
+}
+
 class _StockCard extends StatelessWidget {
   const _StockCard({
     super.key,
     required this.item,
     required this.color,
     required this.stock,
+    required this.onTap,
   });
 
   final _Item item;
   final Color? color;
   final VariantStock? stock;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -715,88 +920,603 @@ class _StockCard extends StatelessWidget {
     final fresh = s?.fresh ?? 0;
     final dayOld = s?.dayOld ?? 0;
     final onHand = s?.onHand ?? 0;
-    final total = fresh + dayOld;
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: _line),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: TillPhotoSlot(
+                    photoId: item.variant.photoId ?? item.product.photoId,
+                    name: item.product.name,
+                    color: color ?? const Color(0xFFF3E1C7),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                item.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: _BigCount(
+                      key: Key('fresh-${item.variant.id}'),
+                      label: l10n.stockFresh,
+                      value: fresh,
+                      ink: _freshInk,
+                      background: _freshBg,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _BigCount(
+                      key: Key('dayold-${item.variant.id}'),
+                      label: l10n.invDayOldShort,
+                      value: dayOld,
+                      ink: _oldInk,
+                      background: _oldBg,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  _stockTag(l10n, onHand),
+                  if ((s?.wasteDue ?? 0) > 0)
+                    _Tag(
+                      l10n.invDueTag(s!.wasteDue),
+                      color: const Color(0xFF4A4540),
+                      background: const Color(0xFFF1EFEC),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Inventario as a table (M26): one row per product with the numbers big
+/// enough to read from the oven; tap a header to sort.
+class _StockTable extends StatelessWidget {
+  const _StockTable({
+    required this.items,
+    required this.stock,
+    required this.categoryName,
+    required this.sort,
+    required this.desc,
+    required this.onSort,
+    required this.onTap,
+  });
+
+  final List<_Item> items;
+  final Map<String, VariantStock> stock;
+  final Map<String, String> categoryName;
+  final _Sort sort;
+  final bool desc;
+  final ValueChanged<_Sort> onSort;
+  final ValueChanged<_Item> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    Widget head(String label, _Sort? by, {int flex = 1, bool end = false}) {
+      final on = by != null && sort == by;
+      final text = Row(
+        mainAxisAlignment: end
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              textAlign: end ? TextAlign.end : TextAlign.start,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: on ? _ink : _soft,
+              ),
+            ),
+          ),
+          if (on)
+            Icon(
+              desc ? Icons.arrow_downward : Icons.arrow_upward,
+              size: 14,
+              color: _ink,
+            ),
+        ],
+      );
+      return Expanded(
+        flex: flex,
+        child: by == null
+            ? text
+            : InkWell(
+                key: Key('inv-sort-${by.name}'),
+                onTap: () => onSort(by),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: text,
+                ),
+              ),
+      );
+    }
+
+    Widget num(int v, Color c, {Key? key}) => Expanded(
+      child: Text(
+        v.toString(),
+        key: key,
+        textAlign: TextAlign.end,
+        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: c),
+      ),
+    );
+
     return Container(
-      padding: const EdgeInsets.all(10),
+      key: const Key('inv-table'),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _line),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: TillPhotoSlot(
-                photoId: item.variant.photoId ?? item.product.photoId,
-                name: item.product.name,
-                color: color ?? const Color(0xFFF3E1C7),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            item.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              if (onHand <= 0)
-                _Tag(l10n.prodSoldOut, color: _red, background: _redBg)
-              else if (onHand <= _lowAt)
-                _Tag(l10n.prodLeft(onHand), color: _red, background: _redBg)
-              else
-                _Tag(
-                  l10n.prodInCase(onHand),
-                  color: _green,
-                  background: _greenBg,
-                ),
-              if ((s?.wasteDue ?? 0) > 0)
-                _Tag(
-                  l10n.invDueTag(s!.wasteDue),
-                  color: const Color(0xFF4A4540),
-                  background: const Color(0xFFF1EFEC),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: SizedBox(
-              height: 8,
-              child: total == 0
-                  ? const ColoredBox(color: Color(0xFFF0EDE8))
-                  : Row(
-                      children: [
-                        if (fresh > 0)
-                          Expanded(
-                            flex: fresh,
-                            child: const ColoredBox(color: _fresh),
-                          ),
-                        if (dayOld > 0)
-                          Expanded(
-                            flex: dayOld,
-                            child: const ColoredBox(color: _old),
-                          ),
-                      ],
+          Container(
+            color: const Color(0xFFFAFAF9),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                head(l10n.invColProduct, _Sort.name, flex: 3),
+                head(l10n.invColCategory, null, flex: 2),
+                head(l10n.stockFresh, _Sort.fresh, end: true),
+                head(l10n.stockDayOld, _Sort.dayOld, end: true),
+                head(l10n.invColTotal, _Sort.total, end: true),
+                head(l10n.invColDue, _Sort.due, end: true),
+                const SizedBox(width: 16),
+                SizedBox(
+                  width: 120,
+                  child: Text(
+                    l10n.invColState,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: _soft,
                     ),
+                  ),
+                ),
+                const SizedBox(width: 20),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.stockAges(fresh, dayOld),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: _soft),
-          ),
+          for (final it in items)
+            () {
+              final s = stock[it.variant.id];
+              return InkWell(
+                key: Key('inv-row-${it.variant.id}'),
+                onTap: () => onTap(it),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  decoration: const BoxDecoration(
+                    border: Border(top: BorderSide(color: Color(0xFFF0EDE8))),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Text(
+                          it.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: Text(
+                          categoryName[it.product.categoryId] ?? '',
+                          style: const TextStyle(color: _soft),
+                        ),
+                      ),
+                      num(
+                        s?.fresh ?? 0,
+                        _freshInk,
+                        key: Key('row-fresh-${it.variant.id}'),
+                      ),
+                      num(
+                        s?.dayOld ?? 0,
+                        _oldInk,
+                        key: Key('row-dayold-${it.variant.id}'),
+                      ),
+                      num(s?.onHand ?? 0, _ink),
+                      Expanded(
+                        child: Text(
+                          (s?.wasteDue ?? 0) == 0 ? '—' : '${s!.wasteDue}',
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: (s?.wasteDue ?? 0) > 0 ? _red : _soft,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      SizedBox(
+                        width: 120,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: _stockTag(l10n, s?.onHand ?? 0),
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: _soft, size: 20),
+                    ],
+                  ),
+                ),
+              );
+            }(),
         ],
+      ),
+    );
+  }
+}
+
+/// One product's stock, big (M26): Frescos, Día anterior, its lots and
+/// what to do with them.
+class _StockDetail extends StatelessWidget {
+  const _StockDetail({
+    required this.item,
+    required this.stock,
+    required this.dueLotIds,
+    required this.today,
+    required this.mayWaste,
+    required this.mayCount,
+  });
+
+  final _Item item;
+  final VariantStock? stock;
+  final Set<String> dueLotIds;
+  final String today;
+  final bool mayWaste;
+  final bool mayCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final s = stock;
+    final fresh = s?.fresh ?? 0;
+    final dayOld = s?.dayOld ?? 0;
+    final total = fresh + dayOld;
+    final lots = [...?s?.lots]
+      ..sort((a, b) => b.producedOn.compareTo(a.producedOn));
+    String when(String day) {
+      final d = DateTime.parse(day);
+      final t = DateTime.parse(today);
+      final diff = t.difference(d).inDays;
+      return switch (diff) {
+        0 => l10n.pdDayToday,
+        1 => l10n.pdDayYesterday,
+        _ => '${d.day}/${d.month.toString().padLeft(2, '0')}',
+      };
+    }
+
+    return Material(
+      key: const Key('stock-detail'),
+      color: Colors.white,
+      child: SizedBox(
+        width: 440,
+        height: double.infinity,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 64,
+                      height: 64,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: TillPhotoSlot(
+                          photoId: item.variant.photoId ?? item.product.photoId,
+                          name: item.product.name,
+                          color: const Color(0xFFF3E1C7),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        item.name,
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('stock-detail-close'),
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _BigCount(
+                        key: const Key('detail-fresh'),
+                        label: l10n.stockFresh,
+                        value: fresh,
+                        ink: _freshInk,
+                        background: _freshBg,
+                        size: 44,
+                        sub: l10n.invFreshSub,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _BigCount(
+                        key: const Key('detail-dayold'),
+                        label: l10n.stockDayOld,
+                        value: dayOld,
+                        ink: _oldInk,
+                        background: _oldBg,
+                        size: 44,
+                        sub: l10n.invDayOldSub,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.invInCase,
+                        style: const TextStyle(fontSize: 15),
+                      ),
+                    ),
+                    Text(
+                      total.toString(),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: SizedBox(
+                    height: 12,
+                    child: total == 0
+                        ? const ColoredBox(color: Color(0xFFF0EDE8))
+                        : Row(
+                            children: [
+                              if (fresh > 0)
+                                Expanded(
+                                  flex: fresh,
+                                  child: const ColoredBox(color: _fresh),
+                                ),
+                              if (dayOld > 0)
+                                Expanded(
+                                  flex: dayOld,
+                                  child: const ColoredBox(color: _old),
+                                ),
+                            ],
+                          ),
+                  ),
+                ),
+                if ((s?.short ?? 0) > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      l10n.invShort(s!.short),
+                      style: const TextStyle(color: _red, fontSize: 13),
+                    ),
+                  ),
+                const SizedBox(height: 18),
+                Text(
+                  l10n.invLots.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: .4,
+                    color: _soft,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Expanded(
+                  child: lots.isEmpty
+                      ? Text(
+                          l10n.invNoLots,
+                          style: const TextStyle(color: _soft),
+                        )
+                      : Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: _line),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListView(
+                            children: [
+                              Container(
+                                color: const Color(0xFFFAFAF9),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        l10n.invLotBaked,
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          color: _soft,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 70,
+                                      child: Text(
+                                        l10n.invLotLeft,
+                                        textAlign: TextAlign.end,
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          color: _soft,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 120),
+                                  ],
+                                ),
+                              ),
+                              for (final lot in lots)
+                                Container(
+                                  key: Key('lot-${lot.id}'),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  decoration: const BoxDecoration(
+                                    border: Border(
+                                      top: BorderSide(color: Color(0xFFF0EDE8)),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(when(lot.producedOn)),
+                                      ),
+                                      SizedBox(
+                                        width: 70,
+                                        child: Text(
+                                          lot.left.toString(),
+                                          textAlign: TextAlign.end,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: 120,
+                                        child: Align(
+                                          alignment: Alignment.centerRight,
+                                          child: lot.left <= 0
+                                              ? _Tag(
+                                                  l10n.invLotSold,
+                                                  color: _soft,
+                                                  background: const Color(
+                                                    0xFFF1EFEC,
+                                                  ),
+                                                )
+                                              : dueLotIds.contains(lot.id)
+                                              ? _Tag(
+                                                  l10n.invLotDue,
+                                                  color: _red,
+                                                  background: _redBg,
+                                                )
+                                              : s!.dayOldLotIds.contains(lot.id)
+                                              ? _Tag(
+                                                  l10n.stockDayOld,
+                                                  color: _oldInk,
+                                                  background: _oldBg,
+                                                )
+                                              : _Tag(
+                                                  l10n.stockFresh,
+                                                  color: _green,
+                                                  background: _greenBg,
+                                                ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                ),
+                const SizedBox(height: 12),
+                if (mayWaste || mayCount)
+                  Row(
+                    children: [
+                      if (mayWaste)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            key: const Key('detail-waste'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(50),
+                            ),
+                            icon: const Icon(Icons.delete_outline),
+                            label: Text(l10n.stockRecordWaste),
+                            onPressed: () async {
+                              await showDialog<void>(
+                                context: context,
+                                builder: (_) =>
+                                    WasteDialog(variantId: item.variant.id),
+                              );
+                              if (context.mounted) Navigator.of(context).pop();
+                            },
+                          ),
+                        ),
+                      if (mayWaste && mayCount) const SizedBox(width: 10),
+                      if (mayCount)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            key: const Key('detail-count'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(50),
+                            ),
+                            icon: const Icon(Icons.fact_check_outlined),
+                            label: Text(l10n.stockCount),
+                            onPressed: () async {
+                              await showDialog<void>(
+                                context: context,
+                                builder: (_) => const StockCountDialog(),
+                              );
+                              if (context.mounted) Navigator.of(context).pop();
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -924,14 +1644,17 @@ String formatCount(int n) => n.toString();
 /// Registrar merma (M21 design): product, reason, how many, in one screen.
 /// It takes the oldest pieces first; over [bigWaste] needs a manager.
 class WasteDialog extends ConsumerStatefulWidget {
-  const WasteDialog({super.key});
+  const WasteDialog({super.key, this.variantId});
+
+  /// Opened from a product's detail (M26): that product is already picked.
+  final String? variantId;
 
   @override
   ConsumerState<WasteDialog> createState() => _WasteDialogState();
 }
 
 class _WasteDialogState extends ConsumerState<WasteDialog> {
-  String? _variantId;
+  late String? _variantId = widget.variantId;
   String? _reason;
   int _qty = 0;
   String _query = '';

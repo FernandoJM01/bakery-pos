@@ -15,17 +15,23 @@ import 'discount_dialog.dart';
 /// folio, pick units (a cancel takes every unit left), a reason, then a
 /// manager's PIN when the person lacks the permission. Closes with the
 /// amount to give back.
-Future<RefundResult?> showRefundFlow(BuildContext context, RefundKind kind) =>
-    showDialog<RefundResult>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => RefundFlowDialog(kind: kind),
-    );
+Future<RefundResult?> showRefundFlow(
+  BuildContext context,
+  RefundKind kind, {
+  String? folio,
+}) => showDialog<RefundResult>(
+  context: context,
+  barrierDismissible: false,
+  builder: (_) => RefundFlowDialog(kind: kind, initialFolio: folio),
+);
 
 class RefundFlowDialog extends ConsumerStatefulWidget {
-  const RefundFlowDialog({super.key, required this.kind});
+  const RefundFlowDialog({super.key, required this.kind, this.initialFolio});
 
   final RefundKind kind;
+
+  /// From the sales history (M26): the folio is filled in and looked up.
+  final String? initialFolio;
 
   @override
   ConsumerState<RefundFlowDialog> createState() => _RefundFlowDialogState();
@@ -42,6 +48,18 @@ class _RefundFlowDialogState extends ConsumerState<RefundFlowDialog> {
   bool _busy = false;
 
   bool get _isVoid => widget.kind == RefundKind.voidSale;
+
+  @override
+  void initState() {
+    super.initState();
+    final folio = widget.initialFolio;
+    if (folio != null) {
+      _folio.text = folio;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _search();
+      });
+    }
+  }
 
   @override
   void dispose() {

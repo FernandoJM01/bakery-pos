@@ -329,6 +329,94 @@ void main() {
     await finish(t);
   });
 
+  Map<String, dynamic> standingOrder() => {
+    'id': 'o1',
+    'customerId': 'c1',
+    'customerName': 'Fonda Doña Mary',
+    'branchId': 'branch-1',
+    'kind': 'STANDING',
+    'weekdays': 127,
+    'startDate': '2026-12-01',
+    'endDate': null,
+    'pickupTime': '07:30',
+    'missedRule': 'CHARGE',
+    'status': 'ACTIVE',
+    'pausedFrom': null,
+    'pausedUntil': null,
+    'note': null,
+    'lines': [
+      {
+        'variantId': concha.variantId,
+        'productName': 'Concha',
+        'variantName': 'Pieza',
+        'quantity': 3,
+      },
+    ],
+    'skips': <Object>[],
+  };
+  const manage = ['sale.create', 'orders.pickup', 'orders.manage'];
+
+  testWidgets('M26: Cambiar pedido skips tomorrow', (t) async {
+    final o = standingOrder();
+    fake.catalog.customerOrders.add(o);
+    await pump(t, balance: 10000, permissions: manage);
+    await t.tap(find.byKey(const Key('change-order-t1')));
+    await settle(t);
+    expect(find.byKey(const Key('order-change')), findsOneWidget);
+    await t.tap(find.byKey(const Key('change-skip')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('skip-2026-12-12')));
+    await t.pump();
+    await t.runAsync(() => t.tap(find.byKey(const Key('change-confirm'))));
+    await settle(t);
+    expect(o['skips'], ['2026-12-12']);
+    expect(find.byKey(const Key('order-change')), findsNothing);
+    await finish(t);
+  });
+
+  testWidgets('M26: canceling a pedido asks for the reason', (t) async {
+    final o = standingOrder();
+    fake.catalog.customerOrders.add(o);
+    await pump(t, balance: 10000, permissions: manage);
+    await t.tap(find.byKey(const Key('change-order-t1')));
+    await settle(t);
+    await t.tap(find.byKey(const Key('change-cancel')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('change-confirm')));
+    await t.pump();
+    expect(find.text('Elige el motivo de la cancelación.'), findsOneWidget);
+    expect(o['status'], 'ACTIVE');
+    await t.tap(find.byKey(const Key('cancel-reason-1')));
+    await t.pump();
+    await t.runAsync(() => t.tap(find.byKey(const Key('change-confirm'))));
+    await settle(t);
+    expect(o['status'], 'ENDED');
+    expect(o['endReason'], 'Cerró el negocio');
+    await finish(t);
+  });
+
+  testWidgets('M26: changing the pieces of a weekly pedido applies from '
+      'tomorrow, so today stays as it is', (t) async {
+    final o = standingOrder();
+    fake.catalog.customerOrders.add(o);
+    await pump(t, balance: 10000, permissions: manage);
+    await t.tap(find.byKey(const Key('change-order-t1')));
+    await settle(t);
+    await t.tap(find.byKey(const Key('change-confirm')));
+    await settle(t);
+    await t.tap(find.byKey(Key('wizard-plus-${concha.variantId}')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('wizard-next')));
+    await settle(t);
+    expect(find.byKey(const Key('apply-hint')), findsOneWidget);
+    await t.runAsync(() => t.tap(find.byKey(const Key('order-save'))));
+    await settle(t);
+    expect(o['effectiveFrom'], '2026-12-12');
+    expect(o['startDate'], '2026-12-01');
+    expect((o['lines'] as List).single['quantity'], 4);
+    await finish(t);
+  });
+
   testWidgets('M25: Otra hora sets a time with the clock', (t) async {
     await t.pumpWidget(
       MaterialApp(

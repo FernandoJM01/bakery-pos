@@ -3417,5 +3417,202 @@
   "pdWeekdayShort": "lun,mar,mié,jue,vie,sáb,dom",
   "@pdWeekdayShort": {
     "description": "Short weekday names, Monday first, comma separated (M25 day buttons)."
+  },
+  "ocTitle": "Cambiar pedido",
+  "ocWhat": "¿Qué quieres hacer?",
+  "ocIsPaused": "En pausa",
+  "ocEdit": "Cambiar piezas u horario",
+  "ocEditSub": "Productos, días y hora, desde una fecha.",
+  "ocEditSubOnce": "Productos, día y hora.",
+  "ocEditTitle": "Lo que lleva ahora",
+  "ocEditHintStanding": "Abre el pedido para cambiarlo. Eliges desde qué día aplica; los pedidos de días anteriores no cambian.",
+  "ocEditHintOnce": "Abre el pedido para cambiar productos, día u hora.",
+  "ocEditOpen": "Abrir para cambiar",
+  "ocSkip": "Saltar un día",
+  "ocSkipSub": "“Ese día no vengo”. No se cobra.",
+  "ocSkipTitle": "¿Qué días no viene?",
+  "ocSkipHint": "Toca los días que se saltan. Toca otra vez para que vuelva.",
+  "ocSkipNoCharge": "Esos días no se hace el pedido ni se cobra.",
+  "ocSkipSave": "Guardar días",
+  "ocPickDays": "Elige al menos un día.",
+  "ocPause": "Pausar",
+  "ocPauseSub": "Vacaciones: del … al …, y vuelve solo.",
+  "ocPauseTitle": "Pausar el pedido",
+  "ocPauseFrom": "Desde",
+  "ocPauseUntil": "Hasta",
+  "ocPauseOpen": "Hasta que avise",
+  "ocPauseSummary": "No se hace desde el {from}. Vuelve solo el {back}.",
+  "@ocPauseSummary": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "back": {
+        "type": "String"
+      }
+    }
+  },
+  "ocPauseSummaryOpen": "No se hace desde el {from} hasta que lo reanuden.",
+  "@ocPauseSummaryOpen": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "ocPauseSave": "Pausar pedido",
+  "ocPausedTitle": "Este pedido está en pausa",
+  "ocPausedOpen": "En pausa desde el {from}, sin fecha de regreso.",
+  "@ocPausedOpen": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "ocPausedRange": "En pausa del {from} al {until}.",
+  "@ocPausedRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "ocResume": "Reanudar pedido",
+  "ocCancel": "Cancelar pedido",
+  "ocCancelSub": "Termina para siempre. Queda en auditoría.",
+  "ocCancelTitle": "Cancelar el pedido",
+  "ocCancelHint": "Ya no se harán más pedidos. Los ya entregados no cambian.",
+  "ocReasonNoLonger": "Ya no lo necesita",
+  "ocReasonClosed": "Cerró el negocio",
+  "ocReasonMistake": "Se capturó mal",
+  "ocReasonOther": "Otro motivo",
+  "ocReasonHint": "Detalle (opcional; obligatorio en “Otro motivo”)",
+  "ocReasonNeeded": "Elige el motivo de la cancelación.",
+  "ocCancelBalance": "El cliente tiene {amount} a favor. Ese saldo se queda para sus siguientes compras o pedidos.",
+  "@ocCancelBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ocCancelSave": "Cancelar pedido",
+  "pdApplyFrom": "A partir de",
+  "pdApplyHint": "Los pedidos antes de ese día se quedan como estaban.",
+  "navHistory": "Historial",
+  "hiTitle": "Historial de ventas",
+  "hiScopeShift": "Mis ventas de este turno",
+  "hiScopeBranch": "Toda la sucursal",
+  "hiThisBranch": "Esta sucursal",
+  "hiRefresh": "Actualizar",
+  "hiToday": "Hoy",
+  "hiYesterday": "Ayer",
+  "hiWeek": "7 días",
+  "hiSearch": "Folio, producto, cajero o total",
+  "hiAllCashiers": "Todos los cajeros",
+  "hiWithRefund": "Con devolución",
+  "hiVoided": "Canceladas",
+  "hiPrepaid": "Pagadas con saldo",
+  "hiOffline": "Sin conexión: solo se ven las ventas de esta caja.",
+  "hiSold": "Vendido",
+  "hiTickets": "Tickets",
+  "hiAverage": "Ticket promedio",
+  "hiReturned": "Devuelto",
+  "hiNoShift": "No hay turno abierto. Abre la caja para ver tus ventas.",
+  "hiEmpty": "Todavía no hay ventas.",
+  "hiPick": "Elige un ticket para ver el detalle.",
+  "hiStatusPaid": "Pagada",
+  "hiStatusVoided": "Cancelada",
+  "hiStatusRefunded": "Devuelta",
+  "hiStatusPartial": "Devuelta parcial",
+  "hiColTime": "Hora",
+  "hiColFolio": "Folio",
+  "hiColCashier": "Cajero",
+  "hiColProducts": "Productos",
+  "hiColTotal": "Total",
+  "hiColState": "Estado",
+  "hiItems": "{count, plural, =1{1 producto} other{{count} productos}}",
+  "@hiItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiWhenWho": "{when} · {cashier}",
+  "@hiWhenWho": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "cashier": {
+        "type": "String"
+      }
+    }
+  },
+  "hiDetailFailed": "No se pudo abrir el detalle. Revisa la conexión.",
+  "hiLineReturned": "{count, plural, =1{1 devuelta} other{{count} devueltas}}",
+  "@hiLineReturned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiDiscount": "Descuento",
+  "hiPaidWith": "Pago",
+  "hiCashGiven": "Efectivo",
+  "hiCashChange": "{given} · cambio {change}",
+  "@hiCashChange": {
+    "placeholders": {
+      "given": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "hiRefunded": "Devuelto",
+  "hiReprint": "Reimprimir ticket",
+  "hiRefund": "Devolver",
+  "hiRefundHint": "Devolver pide la aprobación del gerente si no tienes el permiso.",
+  "hiReprinted": "Ticket reimpreso.",
+  "hiPrintFailed": "No se pudo imprimir. Revisa la impresora.",
+  "hiCopy": "*** COPIA ***",
+  "hiReprintedAt": "Reimpreso {at}",
+  "@hiReprintedAt": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "invViewCards": "Tarjetas",
+  "invViewTable": "Tabla",
+  "invDayOldShort": "Día ant.",
+  "invColProduct": "Producto",
+  "invColCategory": "Categoría",
+  "invColTotal": "Total",
+  "invColDue": "Para merma",
+  "invColState": "Estado",
+  "invFreshSub": "a precio normal",
+  "invLots": "Lotes",
+  "invNoLots": "No hay lotes de este producto.",
+  "invLotBaked": "Horneado",
+  "invLotLeft": "Quedan",
+  "invLotSold": "Vendido",
+  "invLotDue": "Para merma",
+  "invShort": "{count, plural, =1{1 pieza vendida sin lote registrado} other{{count} piezas vendidas sin lote registrado}}",
+  "@invShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

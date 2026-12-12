@@ -23,6 +23,7 @@ import {
   CustomersQueryDto,
   CustomerUpdateDto,
   OrderCreateDto,
+  OrderEndDto,
   OrderPauseDto,
   OrderSkipDto,
   OrdersQueryDto,
@@ -167,7 +168,8 @@ export class OrdersController {
   end(
     @Param('orderId', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: OrderEndDto,
   ) {
-    return this.orders.end(user, id);
+    return this.orders.end(user, id, dto ?? {});
   }
 }

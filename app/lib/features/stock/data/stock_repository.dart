@@ -32,6 +32,7 @@ class VariantStock {
     required this.wasteDue,
     required this.short,
     required this.lots,
+    this.dayOldLotIds = const {},
   });
 
   final int fresh;
@@ -41,6 +42,9 @@ class VariantStock {
   /// Units sold with no lot to take from.
   final int short;
   final List<ViewLot> lots;
+
+  /// The lots counted as Día anterior by the product's rule (M26).
+  final Set<String> dayOldLotIds;
 
   int get onHand => fresh + dayOld - short;
 }
@@ -485,11 +489,13 @@ class StockRepository {
     var fresh = 0;
     var dayOld = 0;
     var wasteDue = 0;
+    final oldIds = <String>{};
     final open = lots.where((l) => l.left > 0).toList();
     for (final l in open) {
       final age = daysBetween(l.producedOn, today);
       if (isDayOld(age, rule?.dayOldDiscountAfterDays)) {
         dayOld += l.left;
+        oldIds.add(l.id);
       } else {
         fresh += l.left;
       }
@@ -502,6 +508,7 @@ class StockRepository {
       wasteDue: wasteDue,
       short: short,
       lots: open,
+      dayOldLotIds: oldIds,
     );
   }
 
