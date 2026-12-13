@@ -5710,4 +5710,191 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cashTakeOut => 'Sacar efectivo';
+
+  @override
+  String cashShiftOf(String name) {
+    return 'Turno de $name';
+  }
+
+  @override
+  String cashOpenFor(int hours, int minutes) {
+    return 'Abierto hace $hours h $minutes min';
+  }
+
+  @override
+  String get cashDayTitle => 'El día de la caja';
+
+  @override
+  String get cashStepOpen => 'Abrir con fondo';
+
+  @override
+  String cashStepOpenDetail(String time, String amount) {
+    return '$time · contó $amount';
+  }
+
+  @override
+  String get cashStepSell => 'Vender';
+
+  @override
+  String get cashStepSellNone => 'Todavía sin ventas';
+
+  @override
+  String cashStepSellDetail(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tickets',
+      one: '1 ticket',
+    );
+    return '$_temp0 · última $time';
+  }
+
+  @override
+  String get cashStepDrop => 'Retiro a caja fuerte';
+
+  @override
+  String get cashStepDropDone => 'Hecho en este turno';
+
+  @override
+  String cashStepDropLater(String amount) {
+    return 'Cuando pase de $amount';
+  }
+
+  @override
+  String cashStepDropNow(String amount) {
+    return 'Sugerido: hay más de $amount';
+  }
+
+  @override
+  String get cashStepDropTell => 'Avisa al encargado para hacer un retiro';
+
+  @override
+  String get cashStepClose => 'Contar y cerrar';
+
+  @override
+  String get cashStepCloseDetail => 'Conteo a ciegas y corte Z';
+
+  @override
+  String get cashStepBackup => 'Respaldo del día';
+
+  @override
+  String get cashStepBackupDetail => 'Guárdalo en Administrar al cerrar';
+
+  @override
+  String get cashPutInHint => 'Cambio, fondo extra';
+
+  @override
+  String get cashTakeOutHint => 'Compra, pago a alguien, retiro';
+
+  @override
+  String get cashOpenDrawerHint => 'Sin venta · queda registrado';
+
+  @override
+  String get cashCloseHint => 'Contar y sacar el corte Z';
+
+  @override
+  String get cashShouldHave => 'En el cajón debe haber';
+
+  @override
+  String get cashBlindTitle => 'Conteo a ciegas';
+
+  @override
+  String get cashBlindHint2 => 'Lo que debe haber se ve al cerrar el turno.';
+
+  @override
+  String cashDropSuggested(String amount) {
+    return 'Retirar $amount sugerido';
+  }
+
+  @override
+  String get cashSalesCash => 'Ventas efectivo';
+
+  @override
+  String get cashIns => 'Entradas';
+
+  @override
+  String get cashOuts => 'Salidas';
+
+  @override
+  String get cashMovementsTitle => 'Movimientos del turno';
+
+  @override
+  String get cashColTime => 'Hora';
+
+  @override
+  String get cashColKind => 'Tipo';
+
+  @override
+  String get cashColWhat => 'Para qué · a quién';
+
+  @override
+  String get cashColWho => 'Quién';
+
+  @override
+  String get cashColAmount => 'Monto';
+
+  @override
+  String get cashNoMovements => 'Todavía no hay entradas ni salidas.';
+
+  @override
+  String get cashKindIn => 'Entrada';
+
+  @override
+  String get cashKindOut => 'Salida';
+
+  @override
+  String get cashKindDrawer => 'Cajón';
+
+  @override
+  String get cashDrawerNoSale => 'Abierto sin venta';
+
+  @override
+  String cashApprovedBy(String name) {
+    return 'aprobó $name';
+  }
+
+  @override
+  String get cashCorteX => 'CORTE X';
+
+  @override
+  String get cashCorteXLive => 'Corte X en vivo';
+
+  @override
+  String get cashPrint => 'Imprimir';
+
+  @override
+  String get cashXCash => 'Efectivo';
+
+  @override
+  String get cashXPrepaid => 'Saldo cliente';
+
+  @override
+  String get cashXDeposits => 'Anticipos';
+
+  @override
+  String get cashXTotal => 'VENTA TOTAL';
+
+  @override
+  String get cashPastHint => 'Toca para ver o reimprimir';
+
+  @override
+  String get cashNoPastShifts => 'Todavía no hay cortes en esta caja.';
+
+  @override
+  String get cashBalanced => 'Cuadró';
+
+  @override
+  String cashShort(String amount) {
+    return 'Faltó $amount';
+  }
+
+  @override
+  String cashOver(String amount) {
+    return 'Sobró $amount';
+  }
+
+  @override
+  String cashPastWhen(String when, String name) {
+    return '$when · $name';
+  }
 }

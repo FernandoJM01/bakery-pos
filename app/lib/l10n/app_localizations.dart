@@ -9773,6 +9773,324 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sacar efectivo'**
   String get cashTakeOut;
+
+  /// No description provided for @cashShiftOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Turno de {name}'**
+  String cashShiftOf(String name);
+
+  /// No description provided for @cashOpenFor.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto hace {hours} h {minutes} min'**
+  String cashOpenFor(int hours, int minutes);
+
+  /// No description provided for @cashDayTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El día de la caja'**
+  String get cashDayTitle;
+
+  /// No description provided for @cashStepOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir con fondo'**
+  String get cashStepOpen;
+
+  /// No description provided for @cashStepOpenDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'{time} · contó {amount}'**
+  String cashStepOpenDetail(String time, String amount);
+
+  /// No description provided for @cashStepSell.
+  ///
+  /// In es, this message translates to:
+  /// **'Vender'**
+  String get cashStepSell;
+
+  /// No description provided for @cashStepSellNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía sin ventas'**
+  String get cashStepSellNone;
+
+  /// No description provided for @cashStepSellDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 ticket} other{{count} tickets}} · última {time}'**
+  String cashStepSellDetail(int count, String time);
+
+  /// No description provided for @cashStepDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiro a caja fuerte'**
+  String get cashStepDrop;
+
+  /// No description provided for @cashStepDropDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecho en este turno'**
+  String get cashStepDropDone;
+
+  /// No description provided for @cashStepDropLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando pase de {amount}'**
+  String cashStepDropLater(String amount);
+
+  /// No description provided for @cashStepDropNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerido: hay más de {amount}'**
+  String cashStepDropNow(String amount);
+
+  /// No description provided for @cashStepDropTell.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisa al encargado para hacer un retiro'**
+  String get cashStepDropTell;
+
+  /// No description provided for @cashStepClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Contar y cerrar'**
+  String get cashStepClose;
+
+  /// No description provided for @cashStepCloseDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Conteo a ciegas y corte Z'**
+  String get cashStepCloseDetail;
+
+  /// No description provided for @cashStepBackup.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo del día'**
+  String get cashStepBackup;
+
+  /// No description provided for @cashStepBackupDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Guárdalo en Administrar al cerrar'**
+  String get cashStepBackupDetail;
+
+  /// No description provided for @cashPutInHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio, fondo extra'**
+  String get cashPutInHint;
+
+  /// No description provided for @cashTakeOutHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Compra, pago a alguien, retiro'**
+  String get cashTakeOutHint;
+
+  /// No description provided for @cashOpenDrawerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin venta · queda registrado'**
+  String get cashOpenDrawerHint;
+
+  /// No description provided for @cashCloseHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Contar y sacar el corte Z'**
+  String get cashCloseHint;
+
+  /// No description provided for @cashShouldHave.
+  ///
+  /// In es, this message translates to:
+  /// **'En el cajón debe haber'**
+  String get cashShouldHave;
+
+  /// No description provided for @cashBlindTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Conteo a ciegas'**
+  String get cashBlindTitle;
+
+  /// No description provided for @cashBlindHint2.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que debe haber se ve al cerrar el turno.'**
+  String get cashBlindHint2;
+
+  /// No description provided for @cashDropSuggested.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar {amount} sugerido'**
+  String cashDropSuggested(String amount);
+
+  /// No description provided for @cashSalesCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas efectivo'**
+  String get cashSalesCash;
+
+  /// No description provided for @cashIns.
+  ///
+  /// In es, this message translates to:
+  /// **'Entradas'**
+  String get cashIns;
+
+  /// No description provided for @cashOuts.
+  ///
+  /// In es, this message translates to:
+  /// **'Salidas'**
+  String get cashOuts;
+
+  /// No description provided for @cashMovementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos del turno'**
+  String get cashMovementsTitle;
+
+  /// No description provided for @cashColTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora'**
+  String get cashColTime;
+
+  /// No description provided for @cashColKind.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get cashColKind;
+
+  /// No description provided for @cashColWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'Para qué · a quién'**
+  String get cashColWhat;
+
+  /// No description provided for @cashColWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién'**
+  String get cashColWho;
+
+  /// No description provided for @cashColAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get cashColAmount;
+
+  /// No description provided for @cashNoMovements.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay entradas ni salidas.'**
+  String get cashNoMovements;
+
+  /// No description provided for @cashKindIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrada'**
+  String get cashKindIn;
+
+  /// No description provided for @cashKindOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida'**
+  String get cashKindOut;
+
+  /// No description provided for @cashKindDrawer.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajón'**
+  String get cashKindDrawer;
+
+  /// No description provided for @cashDrawerNoSale.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto sin venta'**
+  String get cashDrawerNoSale;
+
+  /// No description provided for @cashApprovedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'aprobó {name}'**
+  String cashApprovedBy(String name);
+
+  /// No description provided for @cashCorteX.
+  ///
+  /// In es, this message translates to:
+  /// **'CORTE X'**
+  String get cashCorteX;
+
+  /// No description provided for @cashCorteXLive.
+  ///
+  /// In es, this message translates to:
+  /// **'Corte X en vivo'**
+  String get cashCorteXLive;
+
+  /// No description provided for @cashPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir'**
+  String get cashPrint;
+
+  /// No description provided for @cashXCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get cashXCash;
+
+  /// No description provided for @cashXPrepaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo cliente'**
+  String get cashXPrepaid;
+
+  /// No description provided for @cashXDeposits.
+  ///
+  /// In es, this message translates to:
+  /// **'Anticipos'**
+  String get cashXDeposits;
+
+  /// No description provided for @cashXTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'VENTA TOTAL'**
+  String get cashXTotal;
+
+  /// No description provided for @cashPastHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para ver o reimprimir'**
+  String get cashPastHint;
+
+  /// No description provided for @cashNoPastShifts.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay cortes en esta caja.'**
+  String get cashNoPastShifts;
+
+  /// No description provided for @cashBalanced.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadró'**
+  String get cashBalanced;
+
+  /// No description provided for @cashShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltó {amount}'**
+  String cashShort(String amount);
+
+  /// No description provided for @cashOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobró {amount}'**
+  String cashOver(String amount);
+
+  /// No description provided for @cashPastWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'{when} · {name}'**
+  String cashPastWhen(String when, String name);
 }
 
 class _AppLocalizationsDelegate

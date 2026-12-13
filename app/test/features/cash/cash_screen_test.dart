@@ -6,6 +6,7 @@ import 'package:bakery_pos/features/auth/data/till_auth_service.dart';
 import 'package:bakery_pos/features/auth/domain/approval_models.dart';
 import 'package:bakery_pos/features/auth/domain/till_auth_state.dart';
 import 'package:bakery_pos/features/cash/data/shift_repository.dart';
+import 'package:bakery_pos/features/cash/domain/cash_totals.dart';
 import 'package:bakery_pos/features/cash/presentation/cash_screen.dart';
 import 'package:bakery_pos/features/sale/domain/ticket.dart';
 import 'package:bakery_pos/features/sale/presentation/discount_dialog.dart';
@@ -251,12 +252,75 @@ void main() {
     await finish(t);
   });
 
+  testWidgets('M27: a manager sees what the drawer should hold, the corte X '
+      'and a suggested safe drop; the movement shows who was paid', (t) async {
+    await t.runAsync(openShift);
+    await t.runAsync(
+      () => ShiftRepository(db).addMovement(
+        shiftId: 'x',
+        kind: CashKind.cashIn,
+        amountCents: 300000,
+        reason: CashReason.changeFund,
+        staffId: manager.id,
+        now: DateTime.utc(2026, 11, 2, 10),
+      ),
+    );
+    // The movement belongs to the open shift.
+    await t.runAsync(() async {
+      final shift = await db.select(db.localShifts).getSingle();
+      await db.customStatement(
+        "UPDATE local_cash_movements SET shift_id = '${shift.id}'",
+      );
+    });
+    await pumpCash(
+      t,
+      sessionOf(manager, [...cashierPerms, 'cash.movement', 'reports.branch']),
+    );
+    expect(
+      t.widget<Text>(find.byKey(const Key('live-expected'))).data,
+      r'$3,600.00',
+    );
+    expect(find.byKey(const Key('corte-x')), findsOneWidget);
+    expect(find.text(r'Retirar $3,000.00 sugerido'), findsOneWidget);
+    expect(find.text('Fondo de cambio'), findsWidgets);
+
+    await tapKey(t, 'cash-suggest-drop');
+    expect(
+      t
+          .widget<TextField>(find.byKey(const Key('movement-amount')))
+          .controller!
+          .text,
+      '3000.00',
+    );
+    await tapKey(t, 'movement-save');
+    await settle(t);
+    expect(
+      t.widget<Text>(find.byKey(const Key('live-expected'))).data,
+      r'$600.00',
+    );
+    expect(find.text('Retiro a caja fuerte'), findsWidgets);
+    expect(find.text('Hecho en este turno'), findsOneWidget);
+    await finish(t);
+  });
+
+  testWidgets('M27: a cashier counts blind: no expected amount, no corte X', (
+    t,
+  ) async {
+    await t.runAsync(openShift);
+    await pumpCash(t, sessionOf(cashier, cashierPerms));
+    expect(find.byKey(const Key('live-expected')), findsNothing);
+    expect(find.byKey(const Key('corte-x')), findsNothing);
+    expect(find.byKey(const Key('cash-suggest-drop')), findsNothing);
+    expect(find.text('Conteo a ciegas'), findsOneWidget);
+    await finish(t);
+  });
+
   testWidgets(
     'E5: nothing shows the expected amount before the count is confirmed',
     (t) async {
       await t.runAsync(openShift);
       await pumpCash(t, sessionOf(cashier, cashierPerms));
-      expect(find.text(r'$600.00'), findsNothing);
+      expect(find.byKey(const Key('live-expected')), findsNothing);
       await tapKey(t, 'cash-close');
 
       // The float itself shows on the panel behind; the dialog shows no amount.

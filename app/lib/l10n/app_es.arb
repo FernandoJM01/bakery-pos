@@ -3935,5 +3935,147 @@
     }
   },
   "cashPutIn": "Meter efectivo",
-  "cashTakeOut": "Sacar efectivo"
+  "cashTakeOut": "Sacar efectivo",
+  "cashShiftOf": "Turno de {name}",
+  "@cashShiftOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashOpenFor": "Abierto hace {hours} h {minutes} min",
+  "@cashOpenFor": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "cashDayTitle": "El día de la caja",
+  "cashStepOpen": "Abrir con fondo",
+  "cashStepOpenDetail": "{time} · contó {amount}",
+  "@cashStepOpenDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashStepSell": "Vender",
+  "cashStepSellNone": "Todavía sin ventas",
+  "cashStepSellDetail": "{count, plural, =1{1 ticket} other{{count} tickets}} · última {time}",
+  "@cashStepSellDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cashStepDrop": "Retiro a caja fuerte",
+  "cashStepDropDone": "Hecho en este turno",
+  "cashStepDropLater": "Cuando pase de {amount}",
+  "@cashStepDropLater": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashStepDropNow": "Sugerido: hay más de {amount}",
+  "@cashStepDropNow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashStepDropTell": "Avisa al encargado para hacer un retiro",
+  "cashStepClose": "Contar y cerrar",
+  "cashStepCloseDetail": "Conteo a ciegas y corte Z",
+  "cashStepBackup": "Respaldo del día",
+  "cashStepBackupDetail": "Guárdalo en Administrar al cerrar",
+  "cashPutInHint": "Cambio, fondo extra",
+  "cashTakeOutHint": "Compra, pago a alguien, retiro",
+  "cashOpenDrawerHint": "Sin venta · queda registrado",
+  "cashCloseHint": "Contar y sacar el corte Z",
+  "cashShouldHave": "En el cajón debe haber",
+  "cashBlindTitle": "Conteo a ciegas",
+  "cashBlindHint2": "Lo que debe haber se ve al cerrar el turno.",
+  "cashDropSuggested": "Retirar {amount} sugerido",
+  "@cashDropSuggested": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashSalesCash": "Ventas efectivo",
+  "cashIns": "Entradas",
+  "cashOuts": "Salidas",
+  "cashMovementsTitle": "Movimientos del turno",
+  "cashColTime": "Hora",
+  "cashColKind": "Tipo",
+  "cashColWhat": "Para qué · a quién",
+  "cashColWho": "Quién",
+  "cashColAmount": "Monto",
+  "cashNoMovements": "Todavía no hay entradas ni salidas.",
+  "cashKindIn": "Entrada",
+  "cashKindOut": "Salida",
+  "cashKindDrawer": "Cajón",
+  "cashDrawerNoSale": "Abierto sin venta",
+  "cashApprovedBy": "aprobó {name}",
+  "@cashApprovedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashCorteX": "CORTE X",
+  "cashCorteXLive": "Corte X en vivo",
+  "cashPrint": "Imprimir",
+  "cashXCash": "Efectivo",
+  "cashXPrepaid": "Saldo cliente",
+  "cashXDeposits": "Anticipos",
+  "cashXTotal": "VENTA TOTAL",
+  "cashPastHint": "Toca para ver o reimprimir",
+  "cashNoPastShifts": "Todavía no hay cortes en esta caja.",
+  "cashBalanced": "Cuadró",
+  "cashShort": "Faltó {amount}",
+  "@cashShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashOver": "Sobró {amount}",
+  "@cashOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPastWhen": "{when} · {name}",
+  "@cashPastWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -7,19 +7,15 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/till_auth_service.dart';
-import '../../printing/data/printer_service.dart';
-import '../../printing/domain/documents.dart';
 import '../../sale/domain/ticket.dart';
-import '../../sale/presentation/discount_dialog.dart';
 import '../data/shift_repository.dart';
 import '../domain/cash_totals.dart';
 import 'count_form.dart';
-import 'movement_dialog.dart';
-import 'printer_dialog.dart';
+import 'cash_panels.dart';
 import 'z_report_dialog.dart';
 
-/// Caja (M4 brief 5): opens the shift, moves cash, closes blind, and keeps
-/// the Z reports of the shifts this till holds.
+/// Caja (M4 brief 5, redone in M27): opens the shift, moves cash, closes
+/// blind, and keeps the Z reports of the shifts this till holds.
 class CashScreen extends ConsumerWidget {
   const CashScreen({super.key});
 
@@ -27,41 +23,19 @@ class CashScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final shift = ref.watch(currentShiftProvider);
-    return ListView(
-      padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.navCash,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-            ),
-            TextButton.icon(
-              key: const Key('printer-open'),
-              icon: const Icon(Icons.print_outlined),
-              label: Text(l10n.printerTitle),
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => const PrinterDialog(),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppDimensions.paddingMedium),
-        shift.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => Text(l10n.cashLoadFailed),
-          data: (s) {
-            if (s == null) return const _OpenShift();
-            if (s.status == 'COUNTED') return _NoteNeeded(shift: s);
-            return _OpenPanel(shift: s);
-          },
-        ),
-        const SizedBox(height: AppDimensions.paddingLarge),
-        const _PastShifts(),
-      ],
+    return ColoredBox(
+      color: const Color(0xFFFBF7F2),
+      child: shift.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(child: Text(l10n.cashLoadFailed)),
+        data: (s) {
+          if (s == null) return const ClosedShiftView(child: _OpenShift());
+          if (s.status == 'COUNTED') {
+            return ClosedShiftView(child: _NoteNeeded(shift: s));
+          }
+          return OpenShiftView(shift: s);
+        },
+      ),
     );
   }
 }
@@ -118,103 +92,6 @@ class _OpenShiftState extends ConsumerState<_OpenShift> {
               submitLabel: l10n.cashOpen,
               busy: _busy,
               onSubmit: _open,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OpenPanel extends ConsumerWidget {
-  const _OpenPanel({required this.shift});
-
-  final LocalShift shift;
-
-  Future<void> _move(BuildContext context, CashKind kind) => showDialog<void>(
-    context: context,
-    builder: (_) => MovementDialog(shift: shift, kind: kind),
-  );
-
-  Future<void> _drawer(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final session = ref.read(tillSessionProvider);
-    if (session == null) return;
-    String? approver;
-    if (!session.hasPermission('cash.open_drawer_no_sale')) {
-      final result = await ref.read(approvalRequesterProvider)(
-        context,
-        action: 'cash.open_drawer_no_sale',
-      );
-      if (result == null) return;
-      approver = approverOf(result);
-    }
-    await ref
-        .read(tillDatabaseProvider)
-        .recordDrawerOpened(
-          staffId: session.staff.id,
-          approverStaffId: approver,
-          at: ref.read(saleClockProvider)().toUtc(),
-        );
-    final ok = await ref.read(printerServiceProvider).kickDrawer();
-    if (!ok) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.printFailed)));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.cashShiftOpen(
-                formatPrintDate(shift.openedAt),
-                shift.openedByName,
-              ),
-              key: const Key('shift-open'),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            Text(l10n.cashFloatLine(formatCents(shift.floatCents))),
-            const SizedBox(height: AppDimensions.paddingMedium),
-            Wrap(
-              spacing: AppDimensions.paddingSmall,
-              runSpacing: AppDimensions.paddingSmall,
-              children: [
-                OutlinedButton.icon(
-                  key: const Key('cash-in'),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.cashIn),
-                  onPressed: () => _move(context, CashKind.cashIn),
-                ),
-                OutlinedButton.icon(
-                  key: const Key('cash-out'),
-                  icon: const Icon(Icons.remove),
-                  label: Text(l10n.cashOut),
-                  onPressed: () => _move(context, CashKind.cashOut),
-                ),
-                OutlinedButton.icon(
-                  key: const Key('cash-drawer'),
-                  icon: const Icon(Icons.point_of_sale),
-                  label: Text(l10n.cashOpenDrawer),
-                  onPressed: () => _drawer(context, ref),
-                ),
-                FilledButton.icon(
-                  key: const Key('cash-close'),
-                  icon: const Icon(Icons.lock_outline),
-                  label: Text(l10n.cashClose),
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (_) => BlindCloseDialog(shift: shift),
-                  ),
-                ),
-              ],
             ),
           ],
         ),
@@ -451,37 +328,6 @@ class _NoteNeededState extends ConsumerState<_NoteNeeded> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _PastShifts extends ConsumerWidget {
-  const _PastShifts();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final shifts = ref.watch(closedShiftsProvider).value ?? const [];
-    if (shifts.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l10n.cashPastShifts,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        for (final s in shifts)
-          ListTile(
-            key: Key('past-shift-${s.zNumber}'),
-            title: Text(l10n.cashPastShift(s.zNumber ?? 0)),
-            subtitle: Text(formatPrintDate(s.closedAt!)),
-            trailing: Text(formatCents(s.varianceCents ?? 0)),
-            onTap: () => showDialog<void>(
-              context: context,
-              builder: (_) => ZReportDialog(shift: s),
-            ),
-          ),
-      ],
     );
   }
 }
