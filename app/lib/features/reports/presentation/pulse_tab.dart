@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/money/money.dart';
 import 'package:bakery_pos/core/router/app_router.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
@@ -131,18 +130,24 @@ const _muted = TextStyle(fontSize: 12.5, color: BoColors.muted);
 /// ¿Cómo vamos? (M28): today against last week's same day and a normal
 /// day, what to look at, and when the bakery sells.
 class PulseTab extends ConsumerStatefulWidget {
-  const PulseTab({super.key, this.branchId, required this.date});
+  const PulseTab({super.key, this.branchId, required this.date, this.source});
 
   final String? branchId;
   final String date;
+
+  /// Where the numbers come from; the server when null.
+  final InsightsSource? source;
 
   @override
   ConsumerState<PulseTab> createState() => _PulseTabState();
 }
 
 class _PulseTabState extends ConsumerState<PulseTab> {
+  late final InsightsSource _source =
+      widget.source ?? ref.read(insightsSourceProvider);
+
   late final Future<Pulse> _data = fetchPulse(
-    ref.read(dioProvider),
+    _source,
     date: widget.date,
     branchId: widget.branchId,
   );
@@ -153,6 +158,7 @@ class _PulseTabState extends ConsumerState<PulseTab> {
     variantId,
     date: widget.date,
     branchId: widget.branchId,
+    source: widget.source,
   );
 
   @override
@@ -306,7 +312,11 @@ class _PulseTabState extends ConsumerState<PulseTab> {
             const SizedBox(height: 14),
             LayoutBuilder(
               builder: (context, c) {
-                final alerts = _Alerts(alerts: p.alerts, onProduct: _product);
+                final alerts = _Alerts(
+                  alerts: p.alerts,
+                  onProduct: _product,
+                  backoffice: _source.backoffice,
+                );
                 final right = Column(
                   children: [
                     Card2(
@@ -420,9 +430,16 @@ class _Legend extends StatelessWidget {
 }
 
 class _Alerts extends StatelessWidget {
-  const _Alerts({required this.alerts, required this.onProduct});
+  const _Alerts({
+    required this.alerts,
+    required this.onProduct,
+    required this.backoffice,
+  });
 
   final List<PulseAlert> alerts;
+
+  /// Cortes and Pedidos are back office screens; Light has neither here.
+  final bool backoffice;
   final void Function(String variantId) onProduct;
 
   @override
@@ -485,7 +502,7 @@ class _Alerts extends StatelessWidget {
         l10n.rpAlertShort(a.s('name'), a.i('count')),
         l10n.rpAlertShortDetail(formatCents(a.i('cents'))),
         l10n.rpSeeShifts,
-        () => context.go(AppRoutes.backofficeShifts),
+        backoffice ? () => context.go(AppRoutes.backofficeShifts) : null,
       ),
       'PRODUCT_DOWN' => (
         l10n.rpAlertDown(a.s('name'), -a.i('pct')),
@@ -509,7 +526,7 @@ class _Alerts extends StatelessWidget {
         l10n.rpAlertOrders(a.i('count'), a.i('pieces')),
         a.data['first'] == null ? '' : l10n.rpAlertOrdersFirst(a.s('first')),
         l10n.rpSeeOrders,
-        () => context.go(AppRoutes.backofficeOrders),
+        backoffice ? () => context.go(AppRoutes.backofficeOrders) : null,
       ),
       _ => ('', '', '', null),
     };
@@ -680,7 +697,14 @@ class _Movers extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(l10n.rpMoverQty(m.quantity, m.normal), style: _muted),
+                    Flexible(
+                      child: Text(
+                        l10n.rpMoverQty(m.quantity, m.normal),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _muted,
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     Chip2(
                       '${m.pct > 0 ? '▲' : '▼'} ${m.pct.abs()}%',

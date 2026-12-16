@@ -209,9 +209,16 @@ export class InsightsService {
     for (const d of pastTomorrow)
       for (const v of data.get(d).keys()) ids.add(v);
     for (const v of orders.byVariant.keys()) ids.add(v);
+    // Only what the bakery makes: a product never registered in Producción
+    // (drinks, bought-in goods) is left out of made against sold.
+    const baked = (v: string) =>
+      orders.byVariant.has(v) ||
+      [day, ...pastToday, ...pastTomorrow].some(
+        (d) => (data.get(d).get(v)?.produced ?? 0) > 0,
+      );
     const names = await this.names([...ids]);
 
-    const items = [...ids].map((v) => {
+    const items = [...ids].filter(baked).map((v) => {
       const t = today.get(v) ?? { produced: 0, wasted: 0, lines: [] };
       const sold = t.lines.reduce((a, l) => a + l.quantity, 0);
       const net = t.lines.reduce((a, l) => a + l.netCents, 0);

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
@@ -185,7 +186,35 @@ class LightDemoSeed {
     ];
   }
 
-  /// A week before [today], 7:00 to 20:00, each day closed with its corte.
+  /// Days of sales before today: five weeks, so ¿Cómo vamos? and
+  /// Producción vs venta have normal days to compare with (M28).
+  static const days = 35;
+
+  Future<void> _record(
+    String id,
+    String type,
+    DateTime at,
+    String staffId,
+    Map<String, Object?> payload,
+  ) => _db
+      .into(_db.outboxEntries)
+      .insert(
+        OutboxEntriesCompanion.insert(
+          id: id,
+          type: type,
+          occurredAt: at.toUtc(),
+          actorStaffId: Value(staffId),
+          payload: jsonEncode(payload),
+        ),
+      );
+
+  static String _ymd(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  /// [days] before [today], 7:00 to 20:00, each day closed with its corte.
+  /// Bread is baked at 6:30; most days some is left and thrown out at
+  /// closing, some days a product runs out (M28).
   Future<void> _sales(
     DateTime today,
     List<(String, String, CatalogVariant, String)> variants,
@@ -211,8 +240,12 @@ class LightDemoSeed {
       for (final v in variants)
         for (var i = 0; i < weight(v.$4); i++) v,
     ];
-    for (var d = 7; d >= 1; d--) {
+    final baker = staff['BAKER']!;
+    bool bread(String cat) => cat == 'Pan dulce' || cat == 'Pan salado';
+    final soldSum = <String, int>{};
+    for (var d = days; d >= 1; d--) {
       final day = DateTime(today.year, today.month, today.day - d);
+      final sold = <String, int>{};
       final shiftId = 'demo-shift-$d';
       final opener = cashiers[d % 2];
       final openedAt = day.add(const Duration(hours: 7));
@@ -239,6 +272,7 @@ class LightDemoSeed {
               : 1 + rnd.nextInt(4);
           final cents = v.priceCents * qty;
           total += cents;
+          if (bread(cat)) sold[v.id] = (sold[v.id] ?? 0) + qty;
           final ivaBp = iva == 'iva-16' ? 1600 : 0;
           final base = (cents * 10000 / (10000 + ivaBp)).round();
           lines.add(
@@ -286,10 +320,62 @@ class LightDemoSeed {
               ),
             );
         await _db.batch((b) => b.insertAll(_db.localSaleLines, lines));
+        if (voided) {
+          for (final l in lines) {
+            if (sold.containsKey(l.variantId.value)) {
+              sold[l.variantId.value] =
+                  sold[l.variantId.value]! - l.quantity.value;
+            }
+          }
+        } else {
+          // What the sale took from the shelf, as a till records it.
+          await _record(id, 'sale.completed', at, cashier.id, {
+            'folio': formatFolio(standaloneFolioPrefix, folio),
+            'lines': [
+              for (final l in lines)
+                {
+                  'lineNo': l.lineNo.value,
+                  'variantId': l.variantId.value,
+                  'quantity': l.quantity.value,
+                  'dayOld': false,
+                },
+            ],
+          });
+        }
+      }
+      // Baked in the morning: what sold, plus some left over; about one
+      // product in four ran out that day.
+      final bakedAt = day.add(const Duration(hours: 6, minutes: 30));
+      for (final MapEntry(key: v, value: q) in sold.entries) {
+        if (q <= 0) continue;
+        soldSum[v] = (soldSum[v] ?? 0) + q;
+        final left = rnd.nextInt(4) == 0 ? 0 : 1 + (q * rnd.nextInt(25) ~/ 100);
+        final entry = 'demo-bake-$d-$v';
+        await _record(entry, 'stock.produced', bakedAt, baker.id, {
+          'variantId': v,
+          'quantity': q + left,
+          'producedOn': _ymd(day),
+          'staffId': baker.id,
+        });
+        if (left > 0) {
+          await _record(
+            'demo-waste-$d-$v',
+            'stock.wasted',
+            closedAt,
+            baker.id,
+            {
+              'variantId': v,
+              'quantity': left,
+              'reason': 'UNSOLD',
+              'lotId': entry,
+              'staffId': baker.id,
+            },
+          );
+        }
       }
       z++;
       final expected = float + cash;
-      final variance = [0, 0, 0, -500, 1000, 0, -200][d - 1];
+      final variance = [0, 0, 0, -500, 1000, 0, -200][d % 7];
       await _db
           .into(_db.localShifts)
           .insert(
@@ -309,6 +395,18 @@ class LightDemoSeed {
               varianceCents: Value(variance),
             ),
           );
+    }
+    // Today's first batch, a day's average of each bread.
+    final morning = DateTime(today.year, today.month, today.day, 6, 30);
+    if (!morning.isAfter(today)) {
+      for (final MapEntry(key: v, value: q) in soldSum.entries) {
+        await _record('demo-bake-0-$v', 'stock.produced', morning, baker.id, {
+          'variantId': v,
+          'quantity': (q / days).ceil(),
+          'producedOn': _ymd(today),
+          'staffId': baker.id,
+        });
+      }
     }
     await _db.batch((b) {
       b.insertAllOnConflictUpdate(_db.syncStateEntries, [

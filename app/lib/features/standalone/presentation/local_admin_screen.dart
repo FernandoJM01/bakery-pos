@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/edition/edition.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/till_auth_service.dart';
 import 'local_backup_tab.dart';
 import 'local_business_tab.dart';
+import 'local_insights_tab.dart';
 import 'local_products_tab.dart';
 import 'local_reports_tab.dart';
 import 'local_staff_tab.dart';
@@ -20,7 +22,16 @@ class LocalAdminScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final session = ref.watch(tillSessionProvider);
     bool may(String p) => session?.hasPermission(p) == true;
+    final production = ref.watch(lightProductionProvider);
     final tabs = <(String, IconData, Widget)>[
+      if (may('reports.branch'))
+        (l10n.rpTabPulse, Icons.insights_outlined, const LocalInsightsTab()),
+      if (may('reports.branch') && production)
+        (
+          l10n.rpTabProduction,
+          Icons.bakery_dining,
+          const LocalInsightsTab(production: true),
+        ),
       if (may('reports.branch'))
         (l10n.navReports, Icons.bar_chart_rounded, const LocalReportsTab()),
       if (may('staff.manage'))

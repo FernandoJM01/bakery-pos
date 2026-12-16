@@ -4506,5 +4506,37 @@
     }
   },
   "rpCalcOrders": "Pedidos de mañana",
-  "rpSuggested": "Sugerido"
+  "rpSuggested": "Sugerido",
+  "ltPriceList": "Cargar lista de precios",
+  "ltPriceListBody": "Se cargarán {count} productos de la lista de la panadería, cada uno por pieza con su precio. Los que ya existen solo cambian de precio.",
+  "@ltPriceListBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ltPriceListHide": "Ocultar los productos que no están en la lista",
+  "ltPriceListHideHint": "Se apagan, no se borran: puedes volver a encenderlos aquí.",
+  "ltPriceListLoad": "Cargar",
+  "ltPriceListDone": "Listo: {created} nuevos, {updated} con precio nuevo, {hidden} ocultos.",
+  "@ltPriceListDone": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "hidden": {
+        "type": "int"
+      }
+    }
+  },
+  "ltPriceListError": "No se pudo cargar la lista de precios.",
+  "rpBakerPrint": "Imprimir lista para el panadero",
+  "rpBakerPrinted": "Lista enviada a la impresora.",
+  "rpBakerNoPrinter": "No se pudo imprimir. Revisa la impresora en Caja.",
+  "rpBakerTitle": "Lista para el panadero",
+  "ltInsightsDate": "Día"
 }

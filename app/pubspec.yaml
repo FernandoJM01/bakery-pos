@@ -82,6 +82,9 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    # The bakery's price list, the same file as server/catalog (M28).
+    - assets/catalog/precios-cliente.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

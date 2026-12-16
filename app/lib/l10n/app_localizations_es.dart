@@ -6256,4 +6256,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rpSuggested => 'Sugerido';
+
+  @override
+  String get ltPriceList => 'Cargar lista de precios';
+
+  @override
+  String ltPriceListBody(int count) {
+    return 'Se cargarán $count productos de la lista de la panadería, cada uno por pieza con su precio. Los que ya existen solo cambian de precio.';
+  }
+
+  @override
+  String get ltPriceListHide =>
+      'Ocultar los productos que no están en la lista';
+
+  @override
+  String get ltPriceListHideHint =>
+      'Se apagan, no se borran: puedes volver a encenderlos aquí.';
+
+  @override
+  String get ltPriceListLoad => 'Cargar';
+
+  @override
+  String ltPriceListDone(int created, int updated, int hidden) {
+    return 'Listo: $created nuevos, $updated con precio nuevo, $hidden ocultos.';
+  }
+
+  @override
+  String get ltPriceListError => 'No se pudo cargar la lista de precios.';
+
+  @override
+  String get rpBakerPrint => 'Imprimir lista para el panadero';
+
+  @override
+  String get rpBakerPrinted => 'Lista enviada a la impresora.';
+
+  @override
+  String get rpBakerNoPrinter =>
+      'No se pudo imprimir. Revisa la impresora en Caja.';
+
+  @override
+  String get rpBakerTitle => 'Lista para el panadero';
+
+  @override
+  String get ltInsightsDate => 'Día';
 }

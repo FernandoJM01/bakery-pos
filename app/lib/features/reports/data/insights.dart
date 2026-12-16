@@ -1,7 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// ¿Cómo vamos? and Producción vs venta (M28), read straight from the
-/// server's JSON: the generated client is not regenerated for these.
+import '../../../core/api/api_client_provider.dart';
+
+/// ¿Cómo vamos? and Producción vs venta (M28), read from the server's JSON
+/// (the generated client is not regenerated for these) or from the same
+/// JSON worked out on a Light tablet.
 
 int _i(Object? v) => (v as num?)?.toInt() ?? 0;
 int? _n(Object? v) => (v as num?)?.toInt();
@@ -228,37 +232,78 @@ class ProductionItem {
   final int suggested;
 }
 
-Map<String, String> _q(String? date, String? branchId, [String? variantId]) => {
-  'date': ?date,
-  'branchId': ?branchId,
-  'variantId': ?variantId,
-};
+/// Where the two reports come from (M28): the server for Enterprise, the
+/// tablet's own records for Light. The screens are the same.
+abstract class InsightsSource {
+  /// Whether an alert can open a back office screen (Cortes, Pedidos).
+  bool get backoffice;
 
-Future<Map<String, dynamic>> _get(
-  Dio dio,
-  String path,
-  Map<String, String> q,
-) async {
-  final r = await dio.get<Map<String, dynamic>>(path, queryParameters: q);
-  return r.data!;
+  Future<Map<String, dynamic>> pulse({String? date, String? branchId});
+  Future<Map<String, dynamic>> production({String? date, String? branchId});
+  Future<Map<String, dynamic>> productionItem(
+    String variantId, {
+    String? date,
+    String? branchId,
+  });
 }
 
-Future<Pulse> fetchPulse(Dio dio, {String? date, String? branchId}) async =>
-    Pulse(await _get(dio, '/v1/reports/pulse', _q(date, branchId)));
+class ServerInsights implements InsightsSource {
+  ServerInsights(this._dio);
+  final Dio _dio;
 
-Future<ProductionReport> fetchProduction(
-  Dio dio, {
-  String? date,
-  String? branchId,
-}) async => ProductionReport(
-  await _get(dio, '/v1/reports/production', _q(date, branchId)),
+  @override
+  bool get backoffice => true;
+
+  Map<String, String> _q(String? date, String? branchId, [String? v]) => {
+    'date': ?date,
+    'branchId': ?branchId,
+    'variantId': ?v,
+  };
+
+  Future<Map<String, dynamic>> _get(String path, Map<String, String> q) async {
+    final r = await _dio.get<Map<String, dynamic>>(path, queryParameters: q);
+    return r.data!;
+  }
+
+  @override
+  Future<Map<String, dynamic>> pulse({String? date, String? branchId}) =>
+      _get('/v1/reports/pulse', _q(date, branchId));
+
+  @override
+  Future<Map<String, dynamic>> production({String? date, String? branchId}) =>
+      _get('/v1/reports/production', _q(date, branchId));
+
+  @override
+  Future<Map<String, dynamic>> productionItem(
+    String variantId, {
+    String? date,
+    String? branchId,
+  }) => _get('/v1/reports/production/item', _q(date, branchId, variantId));
+}
+
+/// The server unless a screen overrides it (Light's Administrar does).
+final insightsSourceProvider = Provider<InsightsSource>(
+  (ref) => ServerInsights(ref.watch(dioProvider)),
 );
 
+Future<Pulse> fetchPulse(
+  InsightsSource source, {
+  String? date,
+  String? branchId,
+}) async => Pulse(await source.pulse(date: date, branchId: branchId));
+
+Future<ProductionReport> fetchProduction(
+  InsightsSource source, {
+  String? date,
+  String? branchId,
+}) async =>
+    ProductionReport(await source.production(date: date, branchId: branchId));
+
 Future<ProductionItem> fetchProductionItem(
-  Dio dio,
+  InsightsSource source,
   String variantId, {
   String? date,
   String? branchId,
 }) async => ProductionItem(
-  await _get(dio, '/v1/reports/production/item', _q(date, branchId, variantId)),
+  await source.productionItem(variantId, date: date, branchId: branchId),
 );

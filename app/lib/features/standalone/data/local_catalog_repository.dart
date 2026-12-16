@@ -32,6 +32,34 @@ class AdminCatalog {
   final List<CatalogTaxRate> taxes;
 }
 
+/// What loading a price list did.
+class PriceListResult {
+  int created = 0;
+  int updated = 0;
+  int same = 0;
+  int hidden = 0;
+}
+
+/// "Pingüino" and "pinguino " are the same name.
+String sameName(String name) {
+  const from = 'áàäâéèëêíìïîóòöôúùüûñ';
+  const to = 'aaaaeeeeiiiioooouuuun';
+  final lower = name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  final b = StringBuffer();
+  for (final ch in lower.split('')) {
+    final i = from.indexOf(ch);
+    b.write(i < 0 ? ch : to[i]);
+  }
+  return b.toString();
+}
+
+/// "9.50" → 950; anything that is not pesos with at most two decimals → null.
+int? priceCents(String price) {
+  final m = RegExp(r'^(\d{1,6})(?:\.(\d{1,2}))?$').firstMatch(price.trim());
+  if (m == null) return null;
+  return int.parse(m[1]!) * 100 + int.parse((m[2] ?? '0').padRight(2, '0'));
+}
+
 /// Category colors offered on the tablet; the grid uses them for tiles
 /// without a photo.
 const categoryColors = [
@@ -193,6 +221,144 @@ class LocalCatalogRepository {
           ..where((x) => x.productId.equals(productId) & x.id.isNotIn(kept)))
         .write(const CatalogVariantsCompanion(isActive: Value(false)));
     return productId;
+  });
+
+  /// Loads a bakery's price list (assets/catalog/precios-cliente.json, the
+  /// same file the server's load-catalog reads): each product a Pieza at its
+  /// price, IVA 0%. A product already there (same name in the same
+  /// category, accents and case aside) gets its Pieza price instead of a
+  /// copy, so loading twice changes nothing. [hideOthers] turns off (never
+  /// deletes) the products not on the list.
+  Future<PriceListResult> loadPriceList(
+    Map<String, dynamic> list, {
+    bool hideOthers = false,
+  }) => _db.transaction(() async {
+    final r = PriceListResult();
+    var iva0 =
+        (await (_db.select(_db.catalogTaxRates)..where(
+                  (t) =>
+                      t.kind.equals('IVA') &
+                      t.rateBp.equals(0) &
+                      t.isActive.equals(true),
+                ))
+                .get())
+            .firstOrNull
+            ?.id;
+    if (iva0 == null) {
+      iva0 = _uuid.v7();
+      await _db
+          .into(_db.catalogTaxRates)
+          .insert(
+            CatalogTaxRatesCompanion.insert(
+              id: iva0,
+              kind: 'IVA',
+              name: 'IVA 0%',
+              rateBp: 0,
+              isActive: true,
+            ),
+          );
+    }
+    final onList = <String>{};
+    for (final c in (list['categories'] as List).cast<Map<String, dynamic>>()) {
+      final name = (c['name'] as String).trim();
+      final cats = await _db.select(_db.catalogCategories).get();
+      final found = cats.where((x) => sameName(x.name) == sameName(name));
+      String categoryId;
+      if (found.isEmpty) {
+        categoryId = await saveCategory(name: name);
+      } else {
+        categoryId =
+            (found.where((x) => x.isActive).firstOrNull ?? found.first).id;
+        await (_db.update(_db.catalogCategories)
+              ..where((x) => x.id.equals(categoryId)))
+            .write(const CatalogCategoriesCompanion(isActive: Value(true)));
+      }
+      final products = await (_db.select(
+        _db.catalogProducts,
+      )..where((p) => p.categoryId.equals(categoryId))).get();
+      for (final p in (c['products'] as List).cast<Map<String, dynamic>>()) {
+        final pName = (p['name'] as String).trim();
+        final cents = priceCents(p['price'] as String);
+        if (cents == null || cents <= 0) {
+          throw FormatException('Bad price for $pName');
+        }
+        final existing = products
+            .where((x) => sameName(x.name) == sameName(pName))
+            .firstOrNull;
+        if (existing == null) {
+          onList.add(
+            await saveProduct(
+              name: pName,
+              categoryId: categoryId,
+              ivaRateId: iva0,
+              variants: [VariantDraft(name: 'Pieza', priceCents: cents)],
+            ),
+          );
+          r.created++;
+          continue;
+        }
+        onList.add(existing.id);
+        final variants = await (_db.select(
+          _db.catalogVariants,
+        )..where((v) => v.productId.equals(existing.id))).get();
+        final piece = variants
+            .where((v) => sameName(v.name) == sameName('Pieza'))
+            .firstOrNull;
+        final others = variants.where((v) => v != piece && v.isActive);
+        if (piece != null &&
+            piece.priceCents == cents &&
+            piece.isActive &&
+            existing.isActive &&
+            (others.isEmpty || !hideOthers)) {
+          r.same++;
+          continue;
+        }
+        if (piece == null && !hideOthers) {
+          // Flavors or sizes of its own: left as they are.
+          r.same++;
+          continue;
+        }
+        if (piece != null) {
+          await (_db.update(
+            _db.catalogVariants,
+          )..where((v) => v.id.equals(piece.id))).write(
+            CatalogVariantsCompanion(
+              priceCents: Value(cents),
+              isActive: const Value(true),
+            ),
+          );
+        } else {
+          await _db
+              .into(_db.catalogVariants)
+              .insert(
+                CatalogVariantsCompanion.insert(
+                  id: _uuid.v7(),
+                  productId: existing.id,
+                  name: 'Pieza',
+                  priceCents: cents,
+                  sortOrder: 0,
+                  isActive: true,
+                ),
+              );
+        }
+        if (hideOthers) {
+          for (final o in others) {
+            await (_db.update(_db.catalogVariants)
+                  ..where((v) => v.id.equals(o.id)))
+                .write(const CatalogVariantsCompanion(isActive: Value(false)));
+          }
+        }
+        await setProductActive(existing.id, true);
+        r.updated++;
+      }
+    }
+    if (hideOthers) {
+      r.hidden =
+          await (_db.update(_db.catalogProducts)
+                ..where((p) => p.isActive.equals(true) & p.id.isNotIn(onList)))
+              .write(const CatalogProductsCompanion(isActive: Value(false)));
+    }
+    return r;
   });
 
   Future<void> setProductActive(String id, bool active) =>

@@ -10589,6 +10589,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sugerido'**
   String get rpSuggested;
+
+  /// No description provided for @ltPriceList.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar lista de precios'**
+  String get ltPriceList;
+
+  /// No description provided for @ltPriceListBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cargarán {count} productos de la lista de la panadería, cada uno por pieza con su precio. Los que ya existen solo cambian de precio.'**
+  String ltPriceListBody(int count);
+
+  /// No description provided for @ltPriceListHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar los productos que no están en la lista'**
+  String get ltPriceListHide;
+
+  /// No description provided for @ltPriceListHideHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se apagan, no se borran: puedes volver a encenderlos aquí.'**
+  String get ltPriceListHideHint;
+
+  /// No description provided for @ltPriceListLoad.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar'**
+  String get ltPriceListLoad;
+
+  /// No description provided for @ltPriceListDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo: {created} nuevos, {updated} con precio nuevo, {hidden} ocultos.'**
+  String ltPriceListDone(int created, int updated, int hidden);
+
+  /// No description provided for @ltPriceListError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar la lista de precios.'**
+  String get ltPriceListError;
+
+  /// No description provided for @rpBakerPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir lista para el panadero'**
+  String get rpBakerPrint;
+
+  /// No description provided for @rpBakerPrinted.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista enviada a la impresora.'**
+  String get rpBakerPrinted;
+
+  /// No description provided for @rpBakerNoPrinter.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo imprimir. Revisa la impresora en Caja.'**
+  String get rpBakerNoPrinter;
+
+  /// No description provided for @rpBakerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista para el panadero'**
+  String get rpBakerTitle;
+
+  /// No description provided for @ltInsightsDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Día'**
+  String get ltInsightsDate;
 }
 
 class _AppLocalizationsDelegate

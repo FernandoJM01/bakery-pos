@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
@@ -60,6 +63,46 @@ class _LocalProductsTabState extends ConsumerState<LocalProductsTab> {
     if (saved == true) _reload();
   }
 
+  /// The bakery's price list, shipped with the app (M28).
+  static const priceListAsset = 'assets/catalog/precios-cliente.json';
+
+  Future<void> _loadPriceList() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final Map<String, dynamic> list;
+    try {
+      list = jsonDecode(
+        await rootBundle.loadString(priceListAsset),
+      ) as Map<String, dynamic>;
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.ltPriceListError)));
+      return;
+    }
+    final count = (list['categories'] as List).fold<int>(
+      0,
+      (a, c) => a + ((c as Map)['products'] as List).length,
+    );
+    if (!mounted) return;
+    final hide = await showDialog<bool>(
+      context: context,
+      builder: (_) => _PriceListDialog(count: count),
+    );
+    if (hide == null) return;
+    try {
+      final r = await ref
+          .read(localCatalogRepositoryProvider)
+          .loadPriceList(list, hideOthers: hide);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.ltPriceListDone(r.created, r.updated, r.hidden)),
+        ),
+      );
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.ltPriceListError)));
+    }
+    _reload();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -93,6 +136,13 @@ class _LocalProductsTabState extends ConsumerState<LocalProductsTab> {
               ),
             ),
             const Spacer(),
+            TextButton.icon(
+              key: const Key('price-list-load'),
+              onPressed: _loadPriceList,
+              icon: const Icon(Icons.playlist_add),
+              label: Text(l10n.ltPriceList),
+            ),
+            const SizedBox(width: 8),
             OutlinedButton.icon(
               key: const Key('category-add'),
               onPressed: () => _editCategory(),
@@ -261,6 +311,59 @@ class _ProductRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Asks before loading the price list; pops whether to hide the rest.
+class _PriceListDialog extends StatefulWidget {
+  const _PriceListDialog({required this.count});
+  final int count;
+
+  @override
+  State<_PriceListDialog> createState() => _PriceListDialogState();
+}
+
+class _PriceListDialogState extends State<_PriceListDialog> {
+  bool _hide = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      key: const Key('price-list-dialog'),
+      title: Text(l10n.ltPriceList),
+      content: SizedBox(
+        width: 440,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.ltPriceListBody(widget.count)),
+            const SizedBox(height: 12),
+            CheckboxListTile(
+              key: const Key('price-list-hide'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _hide,
+              onChanged: (v) => setState(() => _hide = v ?? false),
+              title: Text(l10n.ltPriceListHide),
+              subtitle: Text(l10n.ltPriceListHideHint),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          key: const Key('price-list-confirm'),
+          onPressed: () => Navigator.of(context).pop(_hide),
+          child: Text(l10n.ltPriceListLoad),
+        ),
+      ],
     );
   }
 }

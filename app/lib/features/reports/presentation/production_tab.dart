@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/download/save_file.dart';
 import 'package:bakery_pos/core/money/money.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
@@ -147,10 +146,23 @@ Uint8List bakerList(AppLocalizations l10n, ProductionReport r) {
 /// Producción vs venta (M28): what was made, sold, left and thrown away,
 /// when each product ran out, and how many to make tomorrow.
 class ProductionTab extends ConsumerStatefulWidget {
-  const ProductionTab({super.key, this.branchId, required this.date});
+  const ProductionTab({
+    super.key,
+    this.branchId,
+    required this.date,
+    this.source,
+    this.printList,
+  });
 
   final String? branchId;
   final String date;
+
+  /// Where the numbers come from; the server when null.
+  final InsightsSource? source;
+
+  /// On a tablet the baker's list goes to the ticket printer instead of a
+  /// file; true when it printed.
+  final Future<bool> Function(ProductionReport r)? printList;
 
   @override
   ConsumerState<ProductionTab> createState() => _ProductionTabState();
@@ -160,7 +172,7 @@ enum _Filter { all, soldOut, waste }
 
 class _ProductionTabState extends ConsumerState<ProductionTab> {
   late final Future<ProductionReport> _data = fetchProduction(
-    ref.read(dioProvider),
+    widget.source ?? ref.read(insightsSourceProvider),
     date: widget.date,
     branchId: widget.branchId,
   );
@@ -168,6 +180,15 @@ class _ProductionTabState extends ConsumerState<ProductionTab> {
 
   bool _highWaste(ProductionRow r) =>
       r.produced > 0 && r.wasted * 10 >= r.produced;
+
+  Future<void> _print(ProductionReport r) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await widget.printList!(r);
+    messenger.showSnackBar(
+      SnackBar(content: Text(ok ? l10n.rpBakerPrinted : l10n.rpBakerNoPrinter)),
+    );
+  }
 
   Future<void> _download(ProductionReport r) async {
     final l10n = AppLocalizations.of(context)!;
@@ -329,6 +350,7 @@ class _ProductionTabState extends ConsumerState<ProductionTab> {
                                 x.variantId,
                                 date: widget.date,
                                 branchId: widget.branchId,
+                                source: widget.source,
                               ),
                               cells: [
                                 DataCell(
@@ -487,9 +509,17 @@ class _ProductionTabState extends ConsumerState<ProductionTab> {
                   backgroundColor: BoColors.accent,
                   minimumSize: const Size(0, 48),
                 ),
-                icon: const Icon(Icons.download),
-                label: Text(l10n.rpBakerList),
-                onPressed: r.suggested == 0 ? null : () => _download(r),
+                icon: Icon(
+                  widget.printList == null ? Icons.download : Icons.print,
+                ),
+                label: Text(
+                  widget.printList == null
+                      ? l10n.rpBakerList
+                      : l10n.rpBakerPrint,
+                ),
+                onPressed: r.suggested == 0
+                    ? null
+                    : () => widget.printList == null ? _download(r) : _print(r),
               ),
             ],
           ),
@@ -603,9 +633,10 @@ Future<void> showProductionItem(
   String variantId, {
   required String date,
   String? branchId,
+  InsightsSource? source,
 }) {
   final future = fetchProductionItem(
-    ref.read(dioProvider),
+    source ?? ref.read(insightsSourceProvider),
     variantId,
     date: date,
     branchId: branchId,
