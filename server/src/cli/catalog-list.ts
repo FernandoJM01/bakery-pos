@@ -27,6 +27,13 @@ export function sameName(name: string): string {
     .toLowerCase();
 }
 
+/** A product's photo file name: "Cuerno ajonjolí" → `cuerno-ajonjoli`. */
+export function photoKey(name: string): string {
+  return sameName(name)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 /** "9.50" → 950; anything that is not pesos with at most two decimals → null. */
 export function priceCents(price: string): number | null {
   const m = /^(\d{1,6})(?:\.(\d{1,2}))?$/.exec(price.trim());

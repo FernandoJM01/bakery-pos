@@ -31,6 +31,8 @@ COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=build /app/dist ./dist
 COPY package.json ./
+# The bakery's price list and its photos, for dist/cli/load-catalog.js.
+COPY catalog ./catalog
 # A new named volume copies this folder's owner, so node can write photos.
 RUN mkdir -p /data/photos && chown node:node /data/photos
 ENV PHOTO_DIR=/data/photos

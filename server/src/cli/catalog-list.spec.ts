@@ -4,6 +4,7 @@ import {
   CatalogList,
   listProblems,
   priceCents,
+  photoKey,
   sameName,
 } from './catalog-list';
 
@@ -21,6 +22,12 @@ describe('catalog list', () => {
   it('treats accents, case and spaces as the same name', () => {
     expect(sameName(' Pingüino ')).toBe(sameName('pinguino'));
     expect(sameName('Cuerno  ajonjolí')).toBe('cuerno ajonjoli');
+  });
+
+  it('names photo files after the product', () => {
+    expect(photoKey('Cuerno ajonjolí')).toBe('cuerno-ajonjoli');
+    expect(photoKey(' Pingüino ')).toBe('pinguino');
+    expect(photoKey('Rollito de jamón')).toBe('rollito-de-jamon');
   });
 
   it('finds repeated products and bad prices', () => {

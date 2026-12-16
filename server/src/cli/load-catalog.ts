@@ -14,13 +14,18 @@
  * on the list, so the tills show exactly the list; turning one back on is a
  * switch in the back office. Tills pick the changes up on their next sync.
  */
-import { Prisma, PrismaClient } from '@prisma/client';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { NestFactory } from '@nestjs/core';
+import { Prisma, PrismaClient, Role } from '@prisma/client';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { v7 as uuidv7 } from 'uuid';
+import { AppModule } from '../app.module';
+import { PERMISSION_KEYS } from '../common/permissions';
+import { PhotosService } from '../photos/photos.service';
 import {
   CatalogList,
   listProblems,
+  photoKey,
   priceCents,
   sameName,
 } from './catalog-list';
@@ -209,6 +214,80 @@ async function main(): Promise<void> {
   console.log(
     `${confirm ? 'Done' : 'Would do (nothing written; add --confirm)'}: ${counts.created} new, ${counts.repriced} updated, ${counts.same} already right${hideOthers ? `, ${counts.hidden} turned off` : ''}.`,
   );
+
+  const photoDir = resolve(arg('--photos') ?? 'catalog/fotos');
+  if (confirm && existsSync(photoDir)) {
+    await addPhotos(list, photoDir, process.argv.includes('--replace-photos'));
+  }
+}
+
+/**
+ * Gives each product on the list its photo from [dir], named after the
+ * product (photoKey: "Cuerno ajonjolí" → cuerno-ajonjoli.jpg). Products that
+ * already have a photo keep it unless [replace].
+ */
+async function addPhotos(list: CatalogList, dir: string, replace: boolean) {
+  const prisma = new PrismaClient();
+  const app = await NestFactory.createApplicationContext(AppModule, {
+    logger: ['error', 'warn'],
+  });
+  let added = 0;
+  const missing: string[] = [];
+  try {
+    const owner = await prisma.staff.findFirst({
+      where: { role: Role.OWNER, isActive: true },
+    });
+    if (!owner) throw new Error('No owner yet: create one first.');
+    const user = {
+      staffId: owner.id,
+      sessionId: uuidv7(),
+      deviceId: null,
+      role: Role.OWNER,
+      branchIds: [],
+      permissions: [...PERMISSION_KEYS],
+    };
+    const photos = app.get(PhotosService);
+    const products = await prisma.product.findMany({
+      where: { isActive: true },
+      include: { category: true },
+    });
+    for (const c of list.categories) {
+      for (const p of c.products) {
+        const product = products.find(
+          (x) =>
+            sameName(x.name) === sameName(p.name) &&
+            sameName(x.category.name) === sameName(c.name),
+        );
+        if (!product || (product.photoId && !replace)) continue;
+        const file = ['jpg', 'jpeg', 'png', 'webp']
+          .map((ext) => join(dir, `${photoKey(p.name)}.${ext}`))
+          .find((f) => existsSync(f));
+        if (!file) {
+          missing.push(p.name);
+          continue;
+        }
+        const buffer = readFileSync(file);
+        const up = await photos.upload(user, {
+          buffer,
+          size: buffer.length,
+          originalname: file,
+          mimetype: 'application/octet-stream',
+        } as Express.Multer.File);
+        await prisma.product.update({
+          where: { id: product.id },
+          data: { photoId: up.id },
+        });
+        added++;
+      }
+    }
+  } finally {
+    await app.close();
+    await prisma.$disconnect();
+  }
+  console.log(`Photos added: ${added}.`);
+  if (missing.length > 0) {
+    console.log(`No photo file for: ${missing.join(', ')}.`);
+  }
 }
 
 class DryRun extends Error {}
