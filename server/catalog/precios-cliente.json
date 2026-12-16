@@ -1,0 +1,267 @@
+{
+  "_nota": "Lista de precios del cliente (precios en rojo). Variante única 'Pieza', IVA 0%, sin IEPS. Covillano: nombre y precio por confirmar.",
+  "categories": [
+    {
+      "name": "Pan dulce",
+      "color": "#C2410C",
+      "products": [
+        {
+          "name": "Concha vainilla",
+          "price": "9.50"
+        },
+        {
+          "name": "Concha chocolate",
+          "price": "9.50"
+        },
+        {
+          "name": "Integral",
+          "price": "9.50"
+        },
+        {
+          "name": "Piojosa",
+          "price": "9.50"
+        },
+        {
+          "name": "Granada",
+          "price": "9.50"
+        },
+        {
+          "name": "Broca",
+          "price": "9.50"
+        },
+        {
+          "name": "Cocodrilo",
+          "price": "10.00"
+        },
+        {
+          "name": "Hilo",
+          "price": "9.50"
+        },
+        {
+          "name": "Hojaldra",
+          "price": "9.50"
+        },
+        {
+          "name": "Trébol",
+          "price": "9.50"
+        },
+        {
+          "name": "Cuerno",
+          "price": "9.50"
+        },
+        {
+          "name": "Cuerno ajonjolí",
+          "price": "9.50"
+        },
+        {
+          "name": "Oreja",
+          "price": "9.50"
+        },
+        {
+          "name": "Lima",
+          "price": "9.50"
+        },
+        {
+          "name": "Bisquets",
+          "price": "10.00"
+        },
+        {
+          "name": "Tortuga vainilla",
+          "price": "10.50"
+        },
+        {
+          "name": "Tortuga chocolate",
+          "price": "10.50"
+        },
+        {
+          "name": "Peineta",
+          "price": "10.50"
+        },
+        {
+          "name": "Magdalena",
+          "price": "10.00"
+        },
+        {
+          "name": "Pierna",
+          "price": "10.00"
+        },
+        {
+          "name": "Moño",
+          "price": "9.50"
+        },
+        {
+          "name": "Mordida vainilla",
+          "price": "10.00"
+        },
+        {
+          "name": "Mordida chocolate",
+          "price": "10.00"
+        },
+        {
+          "name": "Bisquets de sal",
+          "price": "10.00"
+        },
+        {
+          "name": "Piedra",
+          "price": "10.00"
+        },
+        {
+          "name": "Polvorón",
+          "price": "10.00"
+        },
+        {
+          "name": "Búho",
+          "price": "10.00"
+        },
+        {
+          "name": "Pueblo",
+          "price": "11.00"
+        },
+        {
+          "name": "Pueblo con higo",
+          "price": "11.00"
+        },
+        {
+          "name": "Coco",
+          "price": "13.00"
+        },
+        {
+          "name": "Hilo con higo",
+          "price": "11.00"
+        },
+        {
+          "name": "Dona",
+          "price": "13.00"
+        },
+        {
+          "name": "Chino",
+          "price": "11.50"
+        },
+        {
+          "name": "Negrito",
+          "price": "11.00"
+        },
+        {
+          "name": "Muffin vainilla",
+          "price": "12.00"
+        },
+        {
+          "name": "Muffin chocolate",
+          "price": "13.00"
+        },
+        {
+          "name": "Mantecada vainilla",
+          "price": "11.00"
+        },
+        {
+          "name": "Bigote",
+          "price": "11.00"
+        },
+        {
+          "name": "Calabaza",
+          "price": "13.00"
+        },
+        {
+          "name": "Beso",
+          "price": "12.00"
+        },
+        {
+          "name": "Ratón",
+          "price": "11.00"
+        },
+        {
+          "name": "Gansito",
+          "price": "12.00"
+        },
+        {
+          "name": "Pingüino",
+          "price": "13.00"
+        },
+        {
+          "name": "Cono",
+          "price": "13.00"
+        },
+        {
+          "name": "Cacahuate",
+          "price": "13.00"
+        },
+        {
+          "name": "Ojo",
+          "price": "13.00"
+        },
+        {
+          "name": "Multi",
+          "price": "12.00"
+        },
+        {
+          "name": "Deliciosa",
+          "price": "10.00"
+        },
+        {
+          "name": "Cono hojaldre",
+          "price": "13.00"
+        },
+        {
+          "name": "Covillano",
+          "price": "16.00"
+        },
+        {
+          "name": "Trenza de nuez",
+          "price": "12.00"
+        },
+        {
+          "name": "Rebanada",
+          "price": "12.00"
+        },
+        {
+          "name": "Enamorado",
+          "price": "13.00"
+        },
+        {
+          "name": "Enjambre",
+          "price": "13.00"
+        },
+        {
+          "name": "Integral centeno",
+          "price": "13.00"
+        }
+      ]
+    },
+    {
+      "name": "Salado",
+      "color": "#B45309",
+      "products": [
+        {
+          "name": "Rollito de jamón",
+          "price": "12.00"
+        },
+        {
+          "name": "Empanada de guisado",
+          "price": "17.00"
+        }
+      ]
+    },
+    {
+      "name": "Pays y pasteles",
+      "color": "#BE185D",
+      "products": [
+        {
+          "name": "Pay de queso",
+          "price": "18.00"
+        },
+        {
+          "name": "Mil hojas",
+          "price": "18.00"
+        },
+        {
+          "name": "Pay de elote",
+          "price": "20.00"
+        },
+        {
+          "name": "Tarta",
+          "price": "25.00"
+        }
+      ]
+    }
+  ]
+}
