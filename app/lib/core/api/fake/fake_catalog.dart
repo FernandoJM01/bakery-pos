@@ -86,6 +86,9 @@ class FakeCatalog {
 
   /// Report answers, as tests seed them.
   Map<String, dynamic> dashboard = {};
+  Map<String, dynamic> pulse = {};
+  Map<String, dynamic> production = {};
+  Map<String, dynamic> productionItem = {};
   final Map<String, List<Map<String, dynamic>>> salesReport = {};
 
   Map<String, dynamic> _salesTotals(List<Map<String, dynamic>> rows) {
@@ -589,6 +592,12 @@ class FakeCatalog {
         return _ok({'branchId': id, 'enabled': ovenEnabled});
       case ('GET', ['reports', 'dashboard']):
         return _ok(dashboard);
+      case ('GET', ['reports', 'pulse']):
+        return _ok(pulse);
+      case ('GET', ['reports', 'production']):
+        return _ok(production);
+      case ('GET', ['reports', 'production', 'item']):
+        return _ok({...productionItem, 'variantId': query['variantId']});
       case ('GET', ['reports', 'sales']):
         final group = query['groupBy']?.toString() ?? 'day';
         return _ok({

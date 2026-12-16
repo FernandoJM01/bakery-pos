@@ -5897,4 +5897,363 @@ class AppLocalizationsEs extends AppLocalizations {
   String cashPastWhen(String when, String name) {
     return '$when · $name';
   }
+
+  @override
+  String get rpTabPulse => '¿Cómo vamos?';
+
+  @override
+  String get rpTabProduction => 'Producción vs venta';
+
+  @override
+  String get rpWeekdays =>
+      'lunes,martes,miércoles,jueves,viernes,sábado,domingo';
+
+  @override
+  String get rpWeekdaysShort => 'Lun,Mar,Mié,Jue,Vie,Sáb,Dom';
+
+  @override
+  String get rpMonthsShort => 'ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic';
+
+  @override
+  String rpShortDate(int day, String month) {
+    return '$day $month';
+  }
+
+  @override
+  String get rpNoCompare => 'sin dato para comparar';
+
+  @override
+  String get rpSame => '■ igual';
+
+  @override
+  String rpPoints(String change) {
+    return '$change pts';
+  }
+
+  @override
+  String rpVsLast(String weekday) {
+    return 'vs $weekday pasado';
+  }
+
+  @override
+  String get rpVsNormal => 'vs promedio';
+
+  @override
+  String rpPulseDay(String weekday, String date) {
+    return '$weekday $date · contra el $weekday pasado y el promedio de los últimos 4';
+  }
+
+  @override
+  String rpPulseUntil(String weekday, String date, String time) {
+    return '$weekday $date, hasta las $time · contra el $weekday pasado y el promedio de los últimos 4, a la misma hora';
+  }
+
+  @override
+  String rpProjected(String amount) {
+    return 'Va a cerrar en ~$amount si sigue igual';
+  }
+
+  @override
+  String rpWasteNote(int units, String cost) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: '$units piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0 · $cost a costo';
+  }
+
+  @override
+  String get rpRunningTitle => 'Venta acumulada de hoy';
+
+  @override
+  String get rpToday => 'Hoy';
+
+  @override
+  String rpNormalDay(String weekday) {
+    return '$weekday normal';
+  }
+
+  @override
+  String rpPeakHour(int from, int to) {
+    return 'Hora más fuerte: $from–$to h';
+  }
+
+  @override
+  String get rpAlertsTitle => 'Para revisar hoy';
+
+  @override
+  String rpAlertsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avisos',
+      one: '1 aviso',
+      zero: 'sin avisos',
+    );
+    return '$_temp0 · se calculan solos';
+  }
+
+  @override
+  String get rpAlertsNone => 'Todo en orden: nada se salió de lo normal.';
+
+  @override
+  String rpAlertSoldOut(String name, String time) {
+    return '$name se agotó a las $time';
+  }
+
+  @override
+  String rpAlertSoldOutDetail(int pieces, String amount) {
+    return 'Un día normal se venden ~$pieces más después de esa hora: unos $amount que no entraron.';
+  }
+
+  @override
+  String get rpSeeProduct => 'Ver producto';
+
+  @override
+  String rpAlertShort(String name, int count) {
+    return 'Los cortes de $name salieron cortos $count veces esta semana';
+  }
+
+  @override
+  String rpAlertShortDetail(String amount) {
+    return 'Faltaron $amount en total.';
+  }
+
+  @override
+  String get rpSeeShifts => 'Ver cortes';
+
+  @override
+  String rpAlertDown(String name, int pct) {
+    return '$name vendió $pct% menos que un día normal';
+  }
+
+  @override
+  String rpAlertUp(String name, int pct) {
+    return '$name vendió $pct% más que un día normal';
+  }
+
+  @override
+  String rpAlertQty(int quantity, int normal) {
+    return '$quantity piezas contra $normal de costumbre a esta hora.';
+  }
+
+  @override
+  String rpAlertWaste(String pct) {
+    return 'La merma subió a $pct';
+  }
+
+  @override
+  String rpAlertWasteDetail(String pct) {
+    return 'Un día normal es $pct.';
+  }
+
+  @override
+  String rpAlertOrders(int count, int pieces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pedidos',
+      one: '1 pedido',
+    );
+    return 'Mañana hay $_temp0: $pieces piezas';
+  }
+
+  @override
+  String rpAlertOrdersFirst(String time) {
+    return 'El primero es a las $time.';
+  }
+
+  @override
+  String get rpSeeOrders => 'Ver pedidos';
+
+  @override
+  String get rpHeatTitle => 'Cuándo se vende';
+
+  @override
+  String get rpLast4Weeks => 'últimas 4 semanas';
+
+  @override
+  String rpHeatPeak(String day, int from, int to) {
+    return 'Hora pico: $day de $from a $to h.';
+  }
+
+  @override
+  String get rpMoversTitle => 'Sube y baja hoy';
+
+  @override
+  String get rpMoversNone => 'Nada se mueve mucho de lo normal.';
+
+  @override
+  String rpMoverQty(int quantity, int normal) {
+    return '$quantity · normal $normal';
+  }
+
+  @override
+  String get rpCategory => 'Categoría';
+
+  @override
+  String get rpMake => 'Hacer';
+
+  @override
+  String get rpOrdersCol => 'De pedidos';
+
+  @override
+  String get rpLeft => 'Sobró';
+
+  @override
+  String get rpFilterAll => 'Todos';
+
+  @override
+  String rpFilterSoldOut(int count) {
+    return 'Se agotaron · $count';
+  }
+
+  @override
+  String rpFilterWaste(int count) {
+    return 'Merma alta · $count';
+  }
+
+  @override
+  String get rpProductionNone =>
+      'No hay producción ni ventas registradas este día.';
+
+  @override
+  String get rpHowItWent => 'Cómo quedó';
+
+  @override
+  String get rpSoldOutCol => '¿Se agotó?';
+
+  @override
+  String get rpTomorrow => 'Mañana';
+
+  @override
+  String rpSoldOutAt(String time) {
+    return 'Se agotó $time';
+  }
+
+  @override
+  String rpForTomorrow(String weekday, String date) {
+    return 'Para mañana · $weekday $date';
+  }
+
+  @override
+  String rpForTomorrowHint(String weekday) {
+    return 'Sugerencia con lo que se vendió en mostrador los últimos 4 $weekday, los pedidos ya apartados y si se agotó.';
+  }
+
+  @override
+  String get rpTotalSuggested => 'Total sugerido';
+
+  @override
+  String rpVsToday(String change, int orders) {
+    return '$change contra hoy · incluye $orders de pedidos';
+  }
+
+  @override
+  String get rpRaise => 'Subir';
+
+  @override
+  String get rpLower => 'Bajar';
+
+  @override
+  String get rpOrdersTomorrow => 'Pedidos de mañana';
+
+  @override
+  String rpOrdersPieces(int tickets, int pieces) {
+    return '$tickets · $pieces pz';
+  }
+
+  @override
+  String get rpSuggestionNote =>
+      'Es una sugerencia: el panadero la puede cambiar antes de hornear.';
+
+  @override
+  String get rpBakerList => 'Descargar lista para el panadero';
+
+  @override
+  String get rpProductionHint =>
+      'Lo que se horneó, lo que se vendió y lo que sobró, producto por producto. Toca un producto para ver el detalle.';
+
+  @override
+  String get rpMadeNote => 'registrado en Producción';
+
+  @override
+  String rpSoldNote(int pct) {
+    return '$pct% de lo horneado';
+  }
+
+  @override
+  String get rpLeftNote => 'pasa a día anterior o merma';
+
+  @override
+  String rpPiecesPct(int count, String pct) {
+    return '$count pz · $pct%';
+  }
+
+  @override
+  String get rpLost => 'Venta perdida';
+
+  @override
+  String rpLostNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos se agotaron',
+      one: '1 producto se agotó',
+      zero: 'nada se agotó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rpClose => 'Cerrar';
+
+  @override
+  String rpItemSub(String category, String weekday, String date) {
+    return '$category · $weekday $date';
+  }
+
+  @override
+  String rpMissing(int count) {
+    return 'faltaron ~$count pz';
+  }
+
+  @override
+  String get rpHowItSold => 'Cómo se vendió';
+
+  @override
+  String rpItemChartHint(String weekday) {
+    return 'Línea: hoy. Punteada gris: un $weekday normal. Línea negra: lo que se horneó.';
+  }
+
+  @override
+  String rpPastDays(String weekday) {
+    return '$weekday anteriores';
+  }
+
+  @override
+  String get rpNo => 'no';
+
+  @override
+  String rpCalcTitle(String weekday) {
+    return 'Mañana $weekday: cómo se calculó';
+  }
+
+  @override
+  String rpCalcAverage(String weekday) {
+    return 'Vendido en mostrador, prom. 4 $weekday';
+  }
+
+  @override
+  String rpCalcSoldOut(int count) {
+    return 'Se agotó $count de 4 veces';
+  }
+
+  @override
+  String get rpCalcOrders => 'Pedidos de mañana';
+
+  @override
+  String get rpSuggested => 'Sugerido';
 }

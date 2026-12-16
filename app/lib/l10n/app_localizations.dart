@@ -10091,6 +10091,504 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{when} · {name}'**
   String cashPastWhen(String when, String name);
+
+  /// No description provided for @rpTabPulse.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo vamos?'**
+  String get rpTabPulse;
+
+  /// No description provided for @rpTabProduction.
+  ///
+  /// In es, this message translates to:
+  /// **'Producción vs venta'**
+  String get rpTabProduction;
+
+  /// No description provided for @rpWeekdays.
+  ///
+  /// In es, this message translates to:
+  /// **'lunes,martes,miércoles,jueves,viernes,sábado,domingo'**
+  String get rpWeekdays;
+
+  /// No description provided for @rpWeekdaysShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Lun,Mar,Mié,Jue,Vie,Sáb,Dom'**
+  String get rpWeekdaysShort;
+
+  /// No description provided for @rpMonthsShort.
+  ///
+  /// In es, this message translates to:
+  /// **'ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic'**
+  String get rpMonthsShort;
+
+  /// No description provided for @rpShortDate.
+  ///
+  /// In es, this message translates to:
+  /// **'{day} {month}'**
+  String rpShortDate(int day, String month);
+
+  /// No description provided for @rpNoCompare.
+  ///
+  /// In es, this message translates to:
+  /// **'sin dato para comparar'**
+  String get rpNoCompare;
+
+  /// No description provided for @rpSame.
+  ///
+  /// In es, this message translates to:
+  /// **'■ igual'**
+  String get rpSame;
+
+  /// No description provided for @rpPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'{change} pts'**
+  String rpPoints(String change);
+
+  /// No description provided for @rpVsLast.
+  ///
+  /// In es, this message translates to:
+  /// **'vs {weekday} pasado'**
+  String rpVsLast(String weekday);
+
+  /// No description provided for @rpVsNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'vs promedio'**
+  String get rpVsNormal;
+
+  /// No description provided for @rpPulseDay.
+  ///
+  /// In es, this message translates to:
+  /// **'{weekday} {date} · contra el {weekday} pasado y el promedio de los últimos 4'**
+  String rpPulseDay(String weekday, String date);
+
+  /// No description provided for @rpPulseUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'{weekday} {date}, hasta las {time} · contra el {weekday} pasado y el promedio de los últimos 4, a la misma hora'**
+  String rpPulseUntil(String weekday, String date, String time);
+
+  /// No description provided for @rpProjected.
+  ///
+  /// In es, this message translates to:
+  /// **'Va a cerrar en ~{amount} si sigue igual'**
+  String rpProjected(String amount);
+
+  /// No description provided for @rpWasteNote.
+  ///
+  /// In es, this message translates to:
+  /// **'{units, plural, =1{1 pieza} other{{units} piezas}} · {cost} a costo'**
+  String rpWasteNote(int units, String cost);
+
+  /// No description provided for @rpRunningTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Venta acumulada de hoy'**
+  String get rpRunningTitle;
+
+  /// No description provided for @rpToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get rpToday;
+
+  /// No description provided for @rpNormalDay.
+  ///
+  /// In es, this message translates to:
+  /// **'{weekday} normal'**
+  String rpNormalDay(String weekday);
+
+  /// No description provided for @rpPeakHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora más fuerte: {from}–{to} h'**
+  String rpPeakHour(int from, int to);
+
+  /// No description provided for @rpAlertsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Para revisar hoy'**
+  String get rpAlertsTitle;
+
+  /// No description provided for @rpAlertsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{sin avisos} =1{1 aviso} other{{count} avisos}} · se calculan solos'**
+  String rpAlertsCount(int count);
+
+  /// No description provided for @rpAlertsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo en orden: nada se salió de lo normal.'**
+  String get rpAlertsNone;
+
+  /// No description provided for @rpAlertSoldOut.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} se agotó a las {time}'**
+  String rpAlertSoldOut(String name, String time);
+
+  /// No description provided for @rpAlertSoldOutDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Un día normal se venden ~{pieces} más después de esa hora: unos {amount} que no entraron.'**
+  String rpAlertSoldOutDetail(int pieces, String amount);
+
+  /// No description provided for @rpSeeProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver producto'**
+  String get rpSeeProduct;
+
+  /// No description provided for @rpAlertShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Los cortes de {name} salieron cortos {count} veces esta semana'**
+  String rpAlertShort(String name, int count);
+
+  /// No description provided for @rpAlertShortDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltaron {amount} en total.'**
+  String rpAlertShortDetail(String amount);
+
+  /// No description provided for @rpSeeShifts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver cortes'**
+  String get rpSeeShifts;
+
+  /// No description provided for @rpAlertDown.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} vendió {pct}% menos que un día normal'**
+  String rpAlertDown(String name, int pct);
+
+  /// No description provided for @rpAlertUp.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} vendió {pct}% más que un día normal'**
+  String rpAlertUp(String name, int pct);
+
+  /// No description provided for @rpAlertQty.
+  ///
+  /// In es, this message translates to:
+  /// **'{quantity} piezas contra {normal} de costumbre a esta hora.'**
+  String rpAlertQty(int quantity, int normal);
+
+  /// No description provided for @rpAlertWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'La merma subió a {pct}'**
+  String rpAlertWaste(String pct);
+
+  /// No description provided for @rpAlertWasteDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Un día normal es {pct}.'**
+  String rpAlertWasteDetail(String pct);
+
+  /// No description provided for @rpAlertOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana hay {count, plural, =1{1 pedido} other{{count} pedidos}}: {pieces} piezas'**
+  String rpAlertOrders(int count, int pieces);
+
+  /// No description provided for @rpAlertOrdersFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'El primero es a las {time}.'**
+  String rpAlertOrdersFirst(String time);
+
+  /// No description provided for @rpSeeOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver pedidos'**
+  String get rpSeeOrders;
+
+  /// No description provided for @rpHeatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo se vende'**
+  String get rpHeatTitle;
+
+  /// No description provided for @rpLast4Weeks.
+  ///
+  /// In es, this message translates to:
+  /// **'últimas 4 semanas'**
+  String get rpLast4Weeks;
+
+  /// No description provided for @rpHeatPeak.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora pico: {day} de {from} a {to} h.'**
+  String rpHeatPeak(String day, int from, int to);
+
+  /// No description provided for @rpMoversTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube y baja hoy'**
+  String get rpMoversTitle;
+
+  /// No description provided for @rpMoversNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada se mueve mucho de lo normal.'**
+  String get rpMoversNone;
+
+  /// No description provided for @rpMoverQty.
+  ///
+  /// In es, this message translates to:
+  /// **'{quantity} · normal {normal}'**
+  String rpMoverQty(int quantity, int normal);
+
+  /// No description provided for @rpCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get rpCategory;
+
+  /// No description provided for @rpMake.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer'**
+  String get rpMake;
+
+  /// No description provided for @rpOrdersCol.
+  ///
+  /// In es, this message translates to:
+  /// **'De pedidos'**
+  String get rpOrdersCol;
+
+  /// No description provided for @rpLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobró'**
+  String get rpLeft;
+
+  /// No description provided for @rpFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get rpFilterAll;
+
+  /// No description provided for @rpFilterSoldOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Se agotaron · {count}'**
+  String rpFilterSoldOut(int count);
+
+  /// No description provided for @rpFilterWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma alta · {count}'**
+  String rpFilterWaste(int count);
+
+  /// No description provided for @rpProductionNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay producción ni ventas registradas este día.'**
+  String get rpProductionNone;
+
+  /// No description provided for @rpHowItWent.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo quedó'**
+  String get rpHowItWent;
+
+  /// No description provided for @rpSoldOutCol.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Se agotó?'**
+  String get rpSoldOutCol;
+
+  /// No description provided for @rpTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana'**
+  String get rpTomorrow;
+
+  /// No description provided for @rpSoldOutAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Se agotó {time}'**
+  String rpSoldOutAt(String time);
+
+  /// No description provided for @rpForTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Para mañana · {weekday} {date}'**
+  String rpForTomorrow(String weekday, String date);
+
+  /// No description provided for @rpForTomorrowHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencia con lo que se vendió en mostrador los últimos 4 {weekday}, los pedidos ya apartados y si se agotó.'**
+  String rpForTomorrowHint(String weekday);
+
+  /// No description provided for @rpTotalSuggested.
+  ///
+  /// In es, this message translates to:
+  /// **'Total sugerido'**
+  String get rpTotalSuggested;
+
+  /// No description provided for @rpVsToday.
+  ///
+  /// In es, this message translates to:
+  /// **'{change} contra hoy · incluye {orders} de pedidos'**
+  String rpVsToday(String change, int orders);
+
+  /// No description provided for @rpRaise.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir'**
+  String get rpRaise;
+
+  /// No description provided for @rpLower.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar'**
+  String get rpLower;
+
+  /// No description provided for @rpOrdersTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos de mañana'**
+  String get rpOrdersTomorrow;
+
+  /// No description provided for @rpOrdersPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'{tickets} · {pieces} pz'**
+  String rpOrdersPieces(int tickets, int pieces);
+
+  /// No description provided for @rpSuggestionNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Es una sugerencia: el panadero la puede cambiar antes de hornear.'**
+  String get rpSuggestionNote;
+
+  /// No description provided for @rpBakerList.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar lista para el panadero'**
+  String get rpBakerList;
+
+  /// No description provided for @rpProductionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que se horneó, lo que se vendió y lo que sobró, producto por producto. Toca un producto para ver el detalle.'**
+  String get rpProductionHint;
+
+  /// No description provided for @rpMadeNote.
+  ///
+  /// In es, this message translates to:
+  /// **'registrado en Producción'**
+  String get rpMadeNote;
+
+  /// No description provided for @rpSoldNote.
+  ///
+  /// In es, this message translates to:
+  /// **'{pct}% de lo horneado'**
+  String rpSoldNote(int pct);
+
+  /// No description provided for @rpLeftNote.
+  ///
+  /// In es, this message translates to:
+  /// **'pasa a día anterior o merma'**
+  String get rpLeftNote;
+
+  /// No description provided for @rpPiecesPct.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} pz · {pct}%'**
+  String rpPiecesPct(int count, String pct);
+
+  /// No description provided for @rpLost.
+  ///
+  /// In es, this message translates to:
+  /// **'Venta perdida'**
+  String get rpLost;
+
+  /// No description provided for @rpLostNote.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{nada se agotó} =1{1 producto se agotó} other{{count} productos se agotaron}}'**
+  String rpLostNote(int count);
+
+  /// No description provided for @rpClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get rpClose;
+
+  /// No description provided for @rpItemSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{category} · {weekday} {date}'**
+  String rpItemSub(String category, String weekday, String date);
+
+  /// No description provided for @rpMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'faltaron ~{count} pz'**
+  String rpMissing(int count);
+
+  /// No description provided for @rpHowItSold.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se vendió'**
+  String get rpHowItSold;
+
+  /// No description provided for @rpItemChartHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea: hoy. Punteada gris: un {weekday} normal. Línea negra: lo que se horneó.'**
+  String rpItemChartHint(String weekday);
+
+  /// No description provided for @rpPastDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{weekday} anteriores'**
+  String rpPastDays(String weekday);
+
+  /// No description provided for @rpNo.
+  ///
+  /// In es, this message translates to:
+  /// **'no'**
+  String get rpNo;
+
+  /// No description provided for @rpCalcTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana {weekday}: cómo se calculó'**
+  String rpCalcTitle(String weekday);
+
+  /// No description provided for @rpCalcAverage.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendido en mostrador, prom. 4 {weekday}'**
+  String rpCalcAverage(String weekday);
+
+  /// No description provided for @rpCalcSoldOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Se agotó {count} de 4 veces'**
+  String rpCalcSoldOut(int count);
+
+  /// No description provided for @rpCalcOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos de mañana'**
+  String get rpCalcOrders;
+
+  /// No description provided for @rpSuggested.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerido'**
+  String get rpSuggested;
 }
 
 class _AppLocalizationsDelegate

@@ -1397,6 +1397,81 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/reports/pulse:
+    get:
+      tags: [reports]
+      operationId: getPulse
+      summary: "¿Cómo vamos? Today against a normal day (the last 4 same weekdays), with alerts"
+      description: |
+        Today counts up to now, and the normal days up to the same time. Alerts are structured (type + data) so the app words them (M28).
+      x-permission: reports.branch
+      parameters:
+        - name: date
+          in: query
+          schema: { $ref: '#/components/schemas/LocalDate' }
+        - name: branchId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pulse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/reports/production:
+    get:
+      tags: [reports]
+      operationId: getProductionReport
+      summary: "Producción vs venta: made, sold, left, wasted, when it ran out, and how many to make tomorrow"
+      x-permission: reports.branch
+      parameters:
+        - name: date
+          in: query
+          schema: { $ref: '#/components/schemas/LocalDate' }
+        - name: branchId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductionReport' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/reports/production/item:
+    get:
+      tags: [reports]
+      operationId: getProductionItem
+      summary: One product's day against the normal days, and how tomorrow's number was worked out
+      x-permission: reports.branch
+      parameters:
+        - name: variantId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: date
+          in: query
+          schema: { $ref: '#/components/schemas/LocalDate' }
+        - name: branchId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductionItem' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /v1/reports/sales:
     get:
       tags: [reports]
@@ -4358,6 +4433,135 @@ components:
               name: { type: string }
               phone: { type: [string, 'null'] }
               balanceCents: { type: integer }
+    PulseDay:
+      type: object
+      required: [date, netCents, tickets, averageCents]
+      properties:
+        date: { $ref: '#/components/schemas/LocalDate' }
+        netCents: { type: integer }
+        dayNetCents: { type: integer }
+        tickets: { type: integer }
+        averageCents: { type: integer }
+        wasteUnits: { type: integer }
+        wasteCostCents: { type: integer }
+        wastePermille: { type: [integer, 'null'] }
+    Mover:
+      type: object
+      required: [variantId, name, quantity, normal, pct]
+      properties:
+        variantId: { type: string, format: uuid }
+        name: { type: string }
+        quantity: { type: integer }
+        normal: { type: integer }
+        pct: { type: integer }
+    Pulse:
+      type: object
+      required: [date, today, lastWeek, normal, series, hours, normalHours, heat, up, down, alerts]
+      properties:
+        date: { $ref: '#/components/schemas/LocalDate' }
+        until: { type: [string, 'null'], description: 'HH:MM today counts up to; null for a past day' }
+        compareDate: { $ref: '#/components/schemas/LocalDate' }
+        normalDates: { type: array, items: { $ref: '#/components/schemas/LocalDate' } }
+        today: { $ref: '#/components/schemas/PulseDay' }
+        lastWeek: { $ref: '#/components/schemas/PulseDay' }
+        normal:
+          type: object
+          properties:
+            netCents: { type: integer }
+            tickets: { type: integer }
+            averageCents: { type: integer }
+            wastePermille: { type: [integer, 'null'] }
+        projectedCents: { type: [integer, 'null'] }
+        series: { type: array, items: { $ref: '#/components/schemas/PulseDay' } }
+        hours: { type: array, items: { type: [integer, 'null'] }, description: 'Net so far at the end of each hour 0–23' }
+        normalHours: { type: array, items: { type: integer } }
+        heat:
+          type: array
+          items:
+            type: object
+            properties:
+              dow: { type: integer, description: '1 = Monday' }
+              hour: { type: integer }
+              netCents: { type: integer }
+        up: { type: array, items: { $ref: '#/components/schemas/Mover' } }
+        down: { type: array, items: { $ref: '#/components/schemas/Mover' } }
+        alerts:
+          type: array
+          items:
+            type: object
+            required: [type, severity]
+            properties:
+              type: { type: string, enum: [SOLD_OUT, SHORT_CASHIER, PRODUCT_DOWN, PRODUCT_UP, WASTE_UP, ORDERS_TOMORROW] }
+              severity: { type: string, enum: [danger, warning, neutral, success] }
+            additionalProperties: true
+    ProductionRow:
+      type: object
+      properties:
+        variantId: { type: string, format: uuid }
+        name: { type: string }
+        category: { type: string }
+        produced: { type: integer }
+        sold: { type: integer }
+        left: { type: integer }
+        wasted: { type: integer }
+        soldOutAt: { type: [string, 'null'] }
+        lostPieces: { type: integer }
+        lostCents: { type: integer }
+        suggested: { type: integer }
+        orderPieces: { type: integer }
+    ProductionReport:
+      type: object
+      required: [date, tomorrow, items]
+      properties:
+        date: { $ref: '#/components/schemas/LocalDate' }
+        tomorrow: { $ref: '#/components/schemas/LocalDate' }
+        normalDates: { type: array, items: { $ref: '#/components/schemas/LocalDate' } }
+        produced: { type: integer }
+        sold: { type: integer }
+        left: { type: integer }
+        wasted: { type: integer }
+        lostCents: { type: integer }
+        soldOutCount: { type: integer }
+        suggested: { type: integer }
+        orderPieces: { type: integer }
+        orderTickets: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/ProductionRow' } }
+    ProductionItem:
+      type: object
+      required: [date, variantId, hours, normalHours, past, suggestion]
+      properties:
+        date: { $ref: '#/components/schemas/LocalDate' }
+        tomorrow: { $ref: '#/components/schemas/LocalDate' }
+        variantId: { type: string, format: uuid }
+        name: { type: string }
+        category: { type: string }
+        produced: { type: integer }
+        sold: { type: integer }
+        wasted: { type: integer }
+        soldOutAt: { type: [string, 'null'] }
+        lostPieces: { type: integer }
+        lostCents: { type: integer }
+        hours: { type: array, items: { type: integer } }
+        normalHours: { type: array, items: { type: integer } }
+        past:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { $ref: '#/components/schemas/LocalDate' }
+              produced: { type: integer }
+              sold: { type: integer }
+              soldOutAt: { type: [string, 'null'] }
+              left: { type: integer }
+              wasted: { type: integer }
+        suggestion:
+          type: object
+          properties:
+            averageSold: { type: integer }
+            soldOutDays: { type: integer }
+            soldOutExtra: { type: integer }
+            orderPieces: { type: integer }
+            suggested: { type: integer }
     Dashboard:
       type: object
       required: [date, compareDate, netCents, saleCount, averageTicketCents, refundCents, compareNetCents, compareSaleCount, wasteCostCents, wasteUnits, flaggedShifts, prepaidCollectedCents, customersOwing, hours, topProducts, days, branches]

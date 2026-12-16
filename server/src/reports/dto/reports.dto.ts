@@ -55,6 +55,11 @@ export class DashboardQueryDto {
   branchId?: string;
 }
 
+export class ProductionItemQueryDto extends DashboardQueryDto {
+  @IsUUID()
+  variantId!: string;
+}
+
 export class BranchQueryDto {
   @IsOptional()
   @IsUUID()

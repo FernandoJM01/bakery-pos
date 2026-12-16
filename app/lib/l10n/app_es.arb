@@ -4077,5 +4077,434 @@
         "type": "String"
       }
     }
-  }
+  },
+  "rpTabPulse": "¿Cómo vamos?",
+  "rpTabProduction": "Producción vs venta",
+  "rpWeekdays": "lunes,martes,miércoles,jueves,viernes,sábado,domingo",
+  "rpWeekdaysShort": "Lun,Mar,Mié,Jue,Vie,Sáb,Dom",
+  "rpMonthsShort": "ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic",
+  "rpShortDate": "{day} {month}",
+  "@rpShortDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "rpNoCompare": "sin dato para comparar",
+  "rpSame": "■ igual",
+  "rpPoints": "{change} pts",
+  "@rpPoints": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "rpVsLast": "vs {weekday} pasado",
+  "@rpVsLast": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpVsNormal": "vs promedio",
+  "rpPulseDay": "{weekday} {date} · contra el {weekday} pasado y el promedio de los últimos 4",
+  "@rpPulseDay": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rpPulseUntil": "{weekday} {date}, hasta las {time} · contra el {weekday} pasado y el promedio de los últimos 4, a la misma hora",
+  "@rpPulseUntil": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rpProjected": "Va a cerrar en ~{amount} si sigue igual",
+  "@rpProjected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpWasteNote": "{units, plural, =1{1 pieza} other{{units} piezas}} · {cost} a costo",
+  "@rpWasteNote": {
+    "placeholders": {
+      "units": {
+        "type": "int"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "rpRunningTitle": "Venta acumulada de hoy",
+  "rpToday": "Hoy",
+  "rpNormalDay": "{weekday} normal",
+  "@rpNormalDay": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpPeakHour": "Hora más fuerte: {from}–{to} h",
+  "@rpPeakHour": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertsTitle": "Para revisar hoy",
+  "rpAlertsCount": "{count, plural, =0{sin avisos} =1{1 aviso} other{{count} avisos}} · se calculan solos",
+  "@rpAlertsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertsNone": "Todo en orden: nada se salió de lo normal.",
+  "rpAlertSoldOut": "{name} se agotó a las {time}",
+  "@rpAlertSoldOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rpAlertSoldOutDetail": "Un día normal se venden ~{pieces} más después de esa hora: unos {amount} que no entraron.",
+  "@rpAlertSoldOutDetail": {
+    "placeholders": {
+      "pieces": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSeeProduct": "Ver producto",
+  "rpAlertShort": "Los cortes de {name} salieron cortos {count} veces esta semana",
+  "@rpAlertShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertShortDetail": "Faltaron {amount} en total.",
+  "@rpAlertShortDetail": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSeeShifts": "Ver cortes",
+  "rpAlertDown": "{name} vendió {pct}% menos que un día normal",
+  "@rpAlertDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertUp": "{name} vendió {pct}% más que un día normal",
+  "@rpAlertUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertQty": "{quantity} piezas contra {normal} de costumbre a esta hora.",
+  "@rpAlertQty": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "normal": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertWaste": "La merma subió a {pct}",
+  "@rpAlertWaste": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "rpAlertWasteDetail": "Un día normal es {pct}.",
+  "@rpAlertWasteDetail": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "rpAlertOrders": "Mañana hay {count, plural, =1{1 pedido} other{{count} pedidos}}: {pieces} piezas",
+  "@rpAlertOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pieces": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertOrdersFirst": "El primero es a las {time}.",
+  "@rpAlertOrdersFirst": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSeeOrders": "Ver pedidos",
+  "rpHeatTitle": "Cuándo se vende",
+  "rpLast4Weeks": "últimas 4 semanas",
+  "rpHeatPeak": "Hora pico: {day} de {from} a {to} h.",
+  "@rpHeatPeak": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "rpMoversTitle": "Sube y baja hoy",
+  "rpMoversNone": "Nada se mueve mucho de lo normal.",
+  "rpMoverQty": "{quantity} · normal {normal}",
+  "@rpMoverQty": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "normal": {
+        "type": "int"
+      }
+    }
+  },
+  "rpCategory": "Categoría",
+  "rpMake": "Hacer",
+  "rpOrdersCol": "De pedidos",
+  "rpLeft": "Sobró",
+  "rpFilterAll": "Todos",
+  "rpFilterSoldOut": "Se agotaron · {count}",
+  "@rpFilterSoldOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpFilterWaste": "Merma alta · {count}",
+  "@rpFilterWaste": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpProductionNone": "No hay producción ni ventas registradas este día.",
+  "rpHowItWent": "Cómo quedó",
+  "rpSoldOutCol": "¿Se agotó?",
+  "rpTomorrow": "Mañana",
+  "rpSoldOutAt": "Se agotó {time}",
+  "@rpSoldOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rpForTomorrow": "Para mañana · {weekday} {date}",
+  "@rpForTomorrow": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rpForTomorrowHint": "Sugerencia con lo que se vendió en mostrador los últimos 4 {weekday}, los pedidos ya apartados y si se agotó.",
+  "@rpForTomorrowHint": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpTotalSuggested": "Total sugerido",
+  "rpVsToday": "{change} contra hoy · incluye {orders} de pedidos",
+  "@rpVsToday": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "orders": {
+        "type": "int"
+      }
+    }
+  },
+  "rpRaise": "Subir",
+  "rpLower": "Bajar",
+  "rpOrdersTomorrow": "Pedidos de mañana",
+  "rpOrdersPieces": "{tickets} · {pieces} pz",
+  "@rpOrdersPieces": {
+    "placeholders": {
+      "tickets": {
+        "type": "int"
+      },
+      "pieces": {
+        "type": "int"
+      }
+    }
+  },
+  "rpSuggestionNote": "Es una sugerencia: el panadero la puede cambiar antes de hornear.",
+  "rpBakerList": "Descargar lista para el panadero",
+  "rpProductionHint": "Lo que se horneó, lo que se vendió y lo que sobró, producto por producto. Toca un producto para ver el detalle.",
+  "rpMadeNote": "registrado en Producción",
+  "rpSoldNote": "{pct}% de lo horneado",
+  "@rpSoldNote": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "rpLeftNote": "pasa a día anterior o merma",
+  "rpPiecesPct": "{count} pz · {pct}%",
+  "@rpPiecesPct": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "rpLost": "Venta perdida",
+  "rpLostNote": "{count, plural, =0{nada se agotó} =1{1 producto se agotó} other{{count} productos se agotaron}}",
+  "@rpLostNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpClose": "Cerrar",
+  "rpItemSub": "{category} · {weekday} {date}",
+  "@rpItemSub": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rpMissing": "faltaron ~{count} pz",
+  "@rpMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpHowItSold": "Cómo se vendió",
+  "rpItemChartHint": "Línea: hoy. Punteada gris: un {weekday} normal. Línea negra: lo que se horneó.",
+  "@rpItemChartHint": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpPastDays": "{weekday} anteriores",
+  "@rpPastDays": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpNo": "no",
+  "rpCalcTitle": "Mañana {weekday}: cómo se calculó",
+  "@rpCalcTitle": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCalcAverage": "Vendido en mostrador, prom. 4 {weekday}",
+  "@rpCalcAverage": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCalcSoldOut": "Se agotó {count} de 4 veces",
+  "@rpCalcSoldOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpCalcOrders": "Pedidos de mañana",
+  "rpSuggested": "Sugerido"
 }

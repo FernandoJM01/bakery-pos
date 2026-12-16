@@ -20,6 +20,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'bar_chart.dart';
+import 'production_tab.dart';
+import 'pulse_tab.dart';
 
 String _day(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -81,13 +83,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final branches = ref.watch(branchesServiceProvider).value ?? const [];
     return DefaultTabController(
-      length: 4,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.navReports),
           bottom: TabBar(
             isScrollable: true,
             tabs: [
+              Tab(key: const Key('tab-pulse'), text: l10n.rpTabPulse),
+              Tab(key: const Key('tab-production'), text: l10n.rpTabProduction),
               Tab(key: const Key('tab-dashboard'), text: l10n.reportsDashboard),
               Tab(key: const Key('tab-sales'), text: l10n.reportsSales),
               Tab(key: const Key('tab-stock'), text: l10n.reportsStock),
@@ -140,6 +144,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             Expanded(
               child: TabBarView(
                 children: [
+                  PulseTab(
+                    key: ValueKey('p$_branchId${_range.end}'),
+                    branchId: _branchId,
+                    date: _day(_range.end),
+                  ),
+                  ProductionTab(
+                    key: ValueKey('v$_branchId${_range.end}'),
+                    branchId: _branchId,
+                    date: _day(_range.end),
+                  ),
                   _DashboardTab(
                     key: ValueKey('d$_branchId${_range.end}'),
                     branchId: _branchId,
