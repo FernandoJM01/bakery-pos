@@ -54,6 +54,11 @@ class BluetoothPrinter {
     _connectedTo = address;
   }
 
+  /// The plugin reads a plain list of ints on Android: a Uint8List reaches
+  /// it as a byte array, which it turns down without a word, so the printer
+  /// connected but nothing was ever written.
+  static List<int> _ints(Uint8List bytes) => List<int>.of(bytes);
+
   Future<void> send(String address, Uint8List bytes) async {
     final up = await PrintBluetoothThermal.connectionStatus;
     if (up && _connectedTo != address) {
@@ -62,12 +67,12 @@ class BluetoothPrinter {
       _connectedTo = null;
     }
     if (!up || _connectedTo != address) await _connect(address);
-    if (!await PrintBluetoothThermal.writeBytes(bytes)) {
+    if (!await PrintBluetoothThermal.writeBytes(_ints(bytes))) {
       // The printer may have been turned off and on: connect once more.
       await PrintBluetoothThermal.disconnect;
       _connectedTo = null;
       await _connect(address);
-      if (!await PrintBluetoothThermal.writeBytes(bytes)) {
+      if (!await PrintBluetoothThermal.writeBytes(_ints(bytes))) {
         throw const BluetoothPrinterException('connect');
       }
     }
