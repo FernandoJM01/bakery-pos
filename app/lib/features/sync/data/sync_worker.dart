@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +37,7 @@ class SyncWorker extends ChangeNotifier {
     this.onStockUpdated,
     this.onOrdersUpdated,
     this.onOvenUpdated,
+    this.cycleLimit = defaultCycleLimit,
   }) : _clock = clock ?? DateTime.now;
 
   final AppDatabase db;
@@ -58,6 +60,11 @@ class SyncWorker extends ChangeNotifier {
   ];
   static const onlineWindow = Duration(seconds: 45);
   static const batchSize = 100;
+
+  /// A cycle that has not finished by then is given up, so one stuck step
+  /// can never leave the button and the 15-second loop waiting forever.
+  static const defaultCycleLimit = Duration(seconds: 45);
+  final Duration cycleLimit;
 
   Timer? _timer;
   Future<bool>? _running;
@@ -104,27 +111,49 @@ class SyncWorker extends ChangeNotifier {
 
   /// One push-then-pull cycle; returns whether the server was reached.
   /// Overlapping calls share the cycle already running.
-  Future<bool> runCycle() => _running ??= _cycle().whenComplete(() {
-    _running = null;
-  });
+  Future<bool> runCycle() => _running ??= _cycle()
+      .timeout(
+        cycleLimit,
+        onTimeout: () {
+          debugPrint('sync: gave up after ${cycleLimit.inSeconds} s at $_step');
+          _failures++;
+          if (!_disposed) notifyListeners();
+          return false;
+        },
+      )
+      .whenComplete(() {
+        _running = null;
+      });
+
+  /// The step the running cycle is on, for the log when one fails.
+  String _step = 'idle';
 
   Future<bool> _cycle() async {
     try {
+      _step = 'push';
       await _pushAll();
+      _step = 'catalog';
       final applied = await catalog.pull();
       if (applied > 0) onCatalogUpdated?.call();
+      _step = 'stock';
       await stock?.pull();
       onStockUpdated?.call();
+      _step = 'orders';
       await orders?.pull();
       onOrdersUpdated?.call();
+      _step = 'oven';
       await oven?.pull();
       onOvenUpdated?.call();
+      _step = 'idle';
       _failures = 0;
       _lastSuccessAt = _clock();
       return true;
-    } catch (_) {
+    } catch (e) {
       // Network errors, 5xx and refusals all leave the outbox as it is.
       // DEVICE_REVOKED is handled by the device interceptor (M1 rule).
+      // Only the step and the kind of error: never a request or its data.
+      final status = e is DioException ? ' ${e.response?.statusCode}' : '';
+      debugPrint('sync: $_step failed (${e.runtimeType}$status)');
       _failures++;
       return false;
     } finally {

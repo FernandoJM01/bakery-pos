@@ -176,7 +176,21 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
     } catch (_) {}
   }
 
+  /// The sync button turns into a spinner while it works, so a press is
+  /// seen and not repeated.
+  bool _syncing = false;
+
   Future<void> _handleSync(BuildContext context) async {
+    if (_syncing) return;
+    setState(() => _syncing = true);
+    try {
+      await _sync(context);
+    } finally {
+      if (mounted) setState(() => _syncing = false);
+    }
+  }
+
+  Future<void> _sync(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final session = ref.read(tillSessionProvider);
 
@@ -449,9 +463,18 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                           const SyncIndicator(),
                           IconButton(
                             key: const Key('home-sync-button'),
-                            icon: const Icon(Icons.sync_rounded),
+                            icon: _syncing
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.sync_rounded),
                             tooltip: l10n.commonRetry,
-                            onPressed: () => _handleSync(context),
+                            onPressed: _syncing
+                                ? null
+                                : () => _handleSync(context),
                           ),
                         ],
                       ],
