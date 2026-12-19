@@ -39,6 +39,7 @@ class AppRoutes {
   static const String backofficeOven = '/backoffice/oven';
   static const String backofficeOrders = '/backoffice/orders';
   static const String backofficeReports = '/backoffice/reports';
+  static const String backofficeReceipt = '/backoffice/ticket';
 }
 
 const tillSectionRoutes = [
@@ -58,6 +59,7 @@ const backofficeSectionRoutes = [
   AppRoutes.backofficeDevices,
   AppRoutes.backofficeAudit,
   AppRoutes.backofficeSync,
+  AppRoutes.backofficeReceipt,
   AppRoutes.backofficeSales,
   AppRoutes.backofficeShifts,
   AppRoutes.backofficeStock,
@@ -125,6 +127,7 @@ List<String> getPermittedBackofficeRoutes(List<String> permissions) {
   }
   if (permissions.contains('settings.manage')) {
     permitted.add(AppRoutes.backofficeSync);
+    permitted.add(AppRoutes.backofficeReceipt);
   }
   if (permissions.contains('orders.manage')) {
     permitted.add(AppRoutes.backofficeOrders);
@@ -533,6 +536,17 @@ GoRouter createAppRouter(
                   AppRoutes.backofficeSync,
                 ) ??
                 BackofficeSectionPlaceholder.forRoute(AppRoutes.backofficeSync),
+          ),
+          GoRoute(
+            path: AppRoutes.backofficeReceipt,
+            builder: (context, state) =>
+                backofficeSectionBuilder?.call(
+                  context,
+                  AppRoutes.backofficeReceipt,
+                ) ??
+                BackofficeSectionPlaceholder.forRoute(
+                  AppRoutes.backofficeReceipt,
+                ),
           ),
           GoRoute(
             path: AppRoutes.backofficeAudit,

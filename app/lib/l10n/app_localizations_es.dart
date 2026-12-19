@@ -6299,4 +6299,147 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ltInsightsDate => 'Día';
+
+  @override
+  String get receiptColQty => 'CANT';
+
+  @override
+  String get receiptColProduct => 'PRODUCTO';
+
+  @override
+  String get receiptColUnit => 'P/U';
+
+  @override
+  String get receiptColAmount => 'IMPORTE';
+
+  @override
+  String receiptDayOldWas(String full) {
+    return 'Día anterior, antes $full';
+  }
+
+  @override
+  String receiptEach(String price) {
+    return '$price c/u';
+  }
+
+  @override
+  String get receiptQrHint => 'Escanee el código';
+
+  @override
+  String receiptSaved(String amount) {
+    return 'Hoy ahorró $amount';
+  }
+
+  @override
+  String get receiptFolioLabel => 'Folio';
+
+  @override
+  String get receiptDateLabel => 'Fecha';
+
+  @override
+  String get receiptServedLabel => 'Atendió';
+
+  @override
+  String receiptPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get receiptThanksArtisan => 'Gracias por preferirnos';
+
+  @override
+  String get navTicket => 'Ticket';
+
+  @override
+  String get tkTitle => 'Diseño del ticket';
+
+  @override
+  String get tkHint =>
+      'Elija cómo se ve el ticket que imprimen las cajas. Los cambios llegan a las tabletas al sincronizar.';
+
+  @override
+  String get tkHintLight =>
+      'Elija cómo se ve el ticket que imprime esta tableta.';
+
+  @override
+  String get tkBusiness => 'Datos del negocio';
+
+  @override
+  String get tkDesign => 'Diseño';
+
+  @override
+  String get tkDesignClassic => 'Clásica';
+
+  @override
+  String get tkDesignClassicHint => 'Centrada, con el total en franja negra';
+
+  @override
+  String get tkDesignClassicSaver => 'Clásica, ahorro de tinta';
+
+  @override
+  String get tkDesignClassicSaverHint =>
+      'El total entre líneas dobles, sin fondo negro';
+
+  @override
+  String get tkDesignModern => 'Moderna';
+
+  @override
+  String get tkDesignModernHint => 'Logotipo a la izquierda y código QR';
+
+  @override
+  String get tkDesignArtisan => 'Artesanal';
+
+  @override
+  String get tkDesignArtisanHint => 'Adornos y lo que ahorró el cliente';
+
+  @override
+  String get tkLogo => 'Logotipo';
+
+  @override
+  String get tkLogoHint =>
+      'PNG o JPG, de preferencia con fondo blanco. Se convierte a blanco y negro para la impresora.';
+
+  @override
+  String get tkLogoUpload => 'Subir logotipo';
+
+  @override
+  String get tkLogoRemove => 'Quitar';
+
+  @override
+  String get tkLogoSize => 'Tamaño';
+
+  @override
+  String get tkLogoSmall => 'Chico';
+
+  @override
+  String get tkLogoMedium => 'Mediano';
+
+  @override
+  String get tkLogoLarge => 'Grande';
+
+  @override
+  String get tkLogoError =>
+      'No se pudo leer la imagen. Pruebe con un PNG o JPG.';
+
+  @override
+  String get tkQr => 'Código QR (opcional)';
+
+  @override
+  String get tkQrHint =>
+      'A dónde lleva: página de facturación, WhatsApp o Instagram. Si se deja vacío, no se imprime.';
+
+  @override
+  String get tkPreview => 'Vista previa';
+
+  @override
+  String get tkSaved => 'Diseño del ticket guardado';
+
+  @override
+  String get tkLoadError => 'No se pudo cargar el diseño del ticket.';
 }

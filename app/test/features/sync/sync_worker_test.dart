@@ -106,6 +106,28 @@ void main() {
     expect(stuck.consecutiveFailures, 2);
   });
 
+  test('M28: the ticket settings are fetched each cycle, and a server '
+      'without them does not fail the sync', () async {
+    var calls = 0;
+    final w = SyncWorker(
+      db: db,
+      api: RestClient(Dio()..interceptors.add(fake)).sync,
+      catalog: TillCatalogRepository(
+        db,
+        RestClient(Dio()..interceptors.add(fake)).sync,
+      ),
+      clock: () => now,
+      receipt: () async {
+        calls++;
+        throw DioException(requestOptions: RequestOptions());
+      },
+    );
+    addTearDown(w.dispose);
+    expect(await w.runCycle(), isTrue);
+    expect(calls, 1);
+    expect(w.consecutiveFailures, 0);
+  });
+
   test('C12: a network error leaves records pending and backs off 15, 30, 60, 60 s', () async {
     await queue('s1');
     fake.offline = true;

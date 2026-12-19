@@ -80,9 +80,11 @@ void main() {
     expect(full, contains('55 1234 5678'));
     expect(text, contains('Sucursal Centro'));
     expect(text, contains(BusinessInfo.demo.branchAddress));
-    expect(text, contains(r'2 x Concha · Vainilla $30.00'));
-    expect(text, contains(r'Día anterior (antes $22.00)'));
-    expect(text, contains('Artículos: 3'));
+    // M28 classic: Cant · Producto · P/U · Importe, no "x".
+    expect(text, contains('CANT PRODUCTO'));
+    expect(text, contains(r'2    Concha · Vainilla         $15.00     $30.00'));
+    expect(text, contains(r'Día anterior, antes $22.00'));
+    expect(text, contains('3 piezas'));
     expect(text, contains(r'Efectivo $50.00'));
     expect(text, contains(r'Cambio $9.00'));
     expect(text, contains('¡Gracias por su compra!'));

@@ -1,6 +1,63 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// The ticket designs the owner can choose (M28). The wire names match the
+/// server's.
+enum ReceiptDesign {
+  classic('classic'),
+  classicSaver('classic_saver'),
+  modern('modern'),
+  artisan('artisan');
+
+  const ReceiptDesign(this.wire);
+  final String wire;
+
+  static ReceiptDesign parse(String? s) => values.firstWhere(
+    (d) => d.wire == s,
+    orElse: () => ReceiptDesign.classic,
+  );
+}
+
+/// The logo as the printer takes it: 1 bit per dot, black is 1, each row
+/// padded to whole bytes.
+class ReceiptLogo {
+  const ReceiptLogo({
+    required this.width,
+    required this.height,
+    required this.data,
+  });
+
+  final int width;
+  final int height;
+  final Uint8List data;
+
+  int get bytesPerRow => (width + 7) ~/ 8;
+
+  bool dot(int x, int y) =>
+      data[y * bytesPerRow + (x >> 3)] & (0x80 >> (x & 7)) != 0;
+
+  Map<String, Object> toJson() => {
+    'width': width,
+    'height': height,
+    'data': base64Encode(data),
+  };
+
+  static ReceiptLogo? fromJson(Object? j) {
+    if (j is! Map) return null;
+    try {
+      final logo = ReceiptLogo(
+        width: j['width'] as int,
+        height: j['height'] as int,
+        data: base64Decode(j['data'] as String),
+      );
+      return logo.data.length == logo.bytesPerRow * logo.height ? logo : null;
+    } catch (_) {
+      return null;
+    }
+  }
+}
 
 /// Who the ticket is from: the business and the branch it was sold in.
 ///
@@ -14,6 +71,9 @@ class BusinessInfo {
     required this.branchAddress,
     required this.branchPhone,
     required this.footer,
+    this.design = ReceiptDesign.classic,
+    this.qrUrl = '',
+    this.logo,
   });
 
   final String tradeName;
@@ -25,13 +85,48 @@ class BusinessInfo {
   /// The last line of the ticket.
   final String footer;
 
-  Map<String, String> toJson() => {
+  /// How the ticket is laid out (M28).
+  final ReceiptDesign design;
+
+  /// Where the ticket's QR code leads; none is printed when empty.
+  final String qrUrl;
+
+  final ReceiptLogo? logo;
+
+  bool get showQr => qrUrl.isNotEmpty;
+
+  BusinessInfo copyWith({
+    String? tradeName,
+    String? legalName,
+    String? rfc,
+    String? branchAddress,
+    String? branchPhone,
+    String? footer,
+    ReceiptDesign? design,
+    String? qrUrl,
+    ReceiptLogo? Function()? logo,
+  }) => BusinessInfo(
+    tradeName: tradeName ?? this.tradeName,
+    legalName: legalName ?? this.legalName,
+    rfc: rfc ?? this.rfc,
+    branchAddress: branchAddress ?? this.branchAddress,
+    branchPhone: branchPhone ?? this.branchPhone,
+    footer: footer ?? this.footer,
+    design: design ?? this.design,
+    qrUrl: qrUrl ?? this.qrUrl,
+    logo: logo == null ? this.logo : logo(),
+  );
+
+  Map<String, Object> toJson() => {
     'tradeName': tradeName,
     'legalName': legalName,
     'rfc': rfc,
     'branchAddress': branchAddress,
     'branchPhone': branchPhone,
     'footer': footer,
+    'design': design.wire,
+    'qrUrl': qrUrl,
+    'logo': ?logo?.toJson(),
   };
 
   /// Missing fields fall back to empty; a missing trade name or footer to
@@ -47,7 +142,18 @@ class BusinessInfo {
     footer: (j['footer'] as String?)?.trim().isNotEmpty == true
         ? j['footer'] as String
         : demo.footer,
+    design: ReceiptDesign.parse(j['design'] as String?),
+    qrUrl: j['qrUrl'] as String? ?? '',
+    logo: ReceiptLogo.fromJson(j['logo']),
   );
+
+  /// The server's ticket settings (M28) as the till prints them; the
+  /// server's `address` is the one the ticket shows.
+  static BusinessInfo fromServer(Map<String, dynamic> j) => fromJson({
+    ...j,
+    'branchAddress': j['address'],
+    'branchPhone': j['phone'],
+  });
 
   static BusinessInfo? decode(String? raw) {
     if (raw == null || raw.isEmpty) return null;

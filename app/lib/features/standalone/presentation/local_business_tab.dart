@@ -9,6 +9,7 @@ import '../../../core/storage/secure_storage.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../printing/domain/business_info.dart';
+import '../../printing/presentation/receipt_design_editor.dart';
 import '../../auth/data/till_auth_service.dart';
 import '../../stock/data/stock_repository.dart';
 import '../data/local_backup_service.dart';
@@ -35,9 +36,39 @@ class _LocalBusinessTabState extends ConsumerState<LocalBusinessTab> {
   final _branch = TextEditingController();
   bool _saving = false;
 
+  /// The design, QR and logo as the editor leaves them (M28).
+  late BusinessInfo _style = _start;
+
+  /// What the ticket prints with the fields as they are now typed.
+  BusinessInfo get _current => _style.copyWith(
+    tradeName: _trade.text.trim().isEmpty
+        ? _start.tradeName
+        : _trade.text.trim(),
+    legalName: _legal.text.trim(),
+    rfc: _rfc.text.trim().toUpperCase(),
+    branchAddress: _address.text.trim(),
+    branchPhone: _phone.text.trim(),
+    footer: _footer.text.trim().isEmpty
+        ? BusinessInfo.demo.footer
+        : _footer.text.trim(),
+  );
+
+  void _changed() => setState(() {});
+
   @override
   void initState() {
     super.initState();
+    for (final c in [
+      _trade,
+      _legal,
+      _rfc,
+      _address,
+      _phone,
+      _footer,
+      _branch,
+    ]) {
+      c.addListener(_changed);
+    }
     ref.read(secureStorageProvider).getEnrolledBranchName().then((n) {
       if (mounted && n != null) _branch.text = n;
     });
@@ -63,16 +94,7 @@ class _LocalBusinessTabState extends ConsumerState<LocalBusinessTab> {
     final l10n = AppLocalizations.of(context)!;
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
-    final info = BusinessInfo(
-      tradeName: _trade.text.trim(),
-      legalName: _legal.text.trim(),
-      rfc: _rfc.text.trim().toUpperCase(),
-      branchAddress: _address.text.trim(),
-      branchPhone: _phone.text.trim(),
-      footer: _footer.text.trim().isEmpty
-          ? BusinessInfo.demo.footer
-          : _footer.text.trim(),
-    );
+    final info = _current;
     await ref
         .read(tillDatabaseProvider)
         .setSessionValue(businessInfoKey, jsonEncode(info.toJson()));
@@ -160,17 +182,48 @@ class _LocalBusinessTabState extends ConsumerState<LocalBusinessTab> {
                       keyboard: TextInputType.phone,
                     ),
                     _field('biz-footer', _footer, l10n.ltFooter),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: FilledButton(
-                        key: const Key('biz-save'),
-                        onPressed: _saving ? null : _save,
-                        child: Text(l10n.commonSave),
-                      ),
-                    ),
                   ],
                 ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: AdminPanel(
+              title: l10n.tkTitle,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.tkHintLight,
+                    style: const TextStyle(color: AppColors.textMuted),
+                  ),
+                  const SizedBox(height: 12),
+                  ReceiptDesignEditor(
+                    value: _current,
+                    branch: _branch.text.trim().isEmpty
+                        ? null
+                        : _branch.text.trim(),
+                    onChanged: (v) => setState(() => _style = v),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                key: const Key('biz-save'),
+                onPressed: _saving ? null : _save,
+                child: Text(l10n.commonSave),
               ),
             ),
           ),
