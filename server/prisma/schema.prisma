@@ -1119,3 +1119,25 @@ model OvenTicket {
   @@index([branchId, requestedAt])
   @@map("oven_ticket")
 }
+
+/// What the sales ticket prints (M28): the business's details, the design
+/// the owner chose and the logo, already black and white for the printer.
+/// One row for the whole business.
+model ReceiptSettings {
+  id          String   @id @default("default") @db.VarChar(20)
+  design      String   @default("classic") @db.VarChar(20)
+  tradeName   String   @default("") @map("trade_name") @db.VarChar(80)
+  legalName   String   @default("") @map("legal_name") @db.VarChar(120)
+  rfc         String   @default("") @db.VarChar(13)
+  address     String   @default("") @db.VarChar(200)
+  phone       String   @default("") @db.VarChar(30)
+  footer      String   @default("") @db.VarChar(160)
+  qrUrl       String   @default("") @map("qr_url") @db.VarChar(300)
+  /// { width, height, data }: 1 bit per dot, rows padded to whole bytes,
+  /// base64. Null when there is no logo.
+  logo        Json?
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedById String?  @map("updated_by_id") @db.Uuid
+
+  @@map("receipt_settings")
+}

@@ -36,6 +36,8 @@ tags:
   - name: stock
   - name: orders
   - name: reports
+  - name: receipt
+    description: The sales ticket's design, business details and logo (M28)
   - name: oven
     description: Sales and refunds made on tills, received through sync (M3)
 
@@ -1668,6 +1670,65 @@ paths:
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
               schema: { type: string, format: binary }
         '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/receipt/settings:
+    get:
+      tags: [receipt]
+      operationId: getReceiptSettings
+      summary: What the tills' tickets print
+      security:
+        - deviceToken: []
+      x-public: true
+      x-device: required
+      parameters:
+        - name: since
+          in: query
+          required: false
+          description: The updatedAt the till already has; unchanged answers 204.
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptSettings' }
+        '204':
+          description: Unchanged since `since`
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [receipt]
+      operationId: saveReceiptSettings
+      summary: Save the ticket's design, details and logo
+      x-permission: settings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReceiptSettingsInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptSettings' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/receipt/settings/admin:
+    get:
+      tags: [receipt]
+      operationId: getReceiptSettingsAdmin
+      summary: The ticket settings, for the back office
+      x-permission: settings.manage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptSettings' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -4680,6 +4741,51 @@ components:
         readyAt: { type: [string, 'null'], format: date-time, description: 'The actual ready time, for the customer (M8.3)' }
         pickedUpAt: { type: [string, 'null'], format: date-time }
         paid: { type: boolean }
+    ReceiptDesign:
+      type: string
+      enum: [classic, classic_saver, modern, artisan]
+    ReceiptLogo:
+      type: object
+      description: 1 bit per dot, each row padded to whole bytes, base64.
+      required: [width, height, data]
+      properties:
+        width: { type: integer, minimum: 8, maximum: 576 }
+        height: { type: integer, minimum: 1, maximum: 400 }
+        data: { type: string }
+    ReceiptSettingsInput:
+      type: object
+      required: [design, tradeName, legalName, rfc, address, phone, footer, qrUrl]
+      properties:
+        design: { $ref: '#/components/schemas/ReceiptDesign' }
+        tradeName: { type: string, maxLength: 80 }
+        legalName: { type: string, maxLength: 120 }
+        rfc: { type: string, maxLength: 13 }
+        address: { type: string, maxLength: 200 }
+        phone: { type: string, maxLength: 30 }
+        footer: { type: string, maxLength: 160 }
+        qrUrl: { type: string, maxLength: 300 }
+        logo:
+          description: Null takes the logo away; left out keeps it.
+          oneOf:
+            - { $ref: '#/components/schemas/ReceiptLogo' }
+            - { type: 'null' }
+    ReceiptSettings:
+      type: object
+      required: [design, tradeName, legalName, rfc, address, phone, footer, qrUrl, logo, updatedAt]
+      properties:
+        design: { $ref: '#/components/schemas/ReceiptDesign' }
+        tradeName: { type: string }
+        legalName: { type: string }
+        rfc: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        footer: { type: string }
+        qrUrl: { type: string }
+        logo:
+          oneOf:
+            - { $ref: '#/components/schemas/ReceiptLogo' }
+            - { type: 'null' }
+        updatedAt: { type: [string, 'null'], format: date-time }
     OvenBoard:
       type: object
       required: [generatedAt, today, enabled, rules, tickets]
