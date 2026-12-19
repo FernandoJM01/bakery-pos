@@ -62,7 +62,11 @@ final deviceRevocationHandlerProvider = Provider<DeviceRevocationHandler>((
 });
 
 final dioProvider = Provider<Dio>((ref) {
-  final baseUrl = ref.watch(serverBaseUrlProvider);
+  // Read, not watched: enrolling with another server address must not
+  // rebuild the HTTP client and, with it, the sign-in services the router
+  // already holds (the PIN was accepted but the till stayed on the login).
+  // The address changes in place instead.
+  final baseUrl = ref.read(serverBaseUrlProvider);
   final secureStorage = ref.watch(secureStorageProvider);
   final revocationHandler = ref.watch(deviceRevocationHandlerProvider);
 
@@ -103,11 +107,14 @@ final dioProvider = Provider<Dio>((ref) {
     dio.interceptors.add(FakeApiInterceptor());
   }
 
+  ref.listen<String>(serverBaseUrlProvider, (_, url) {
+    dio.options.baseUrl = url;
+  });
+
   return dio;
 });
 
+/// Uses the client's address at each request, so it follows enrollment.
 final restClientProvider = Provider<RestClient>((ref) {
-  final dio = ref.watch(dioProvider);
-  final baseUrl = ref.watch(serverBaseUrlProvider);
-  return RestClient(dio, baseUrl: baseUrl);
+  return RestClient(ref.watch(dioProvider));
 });

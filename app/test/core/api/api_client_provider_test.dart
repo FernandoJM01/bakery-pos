@@ -123,5 +123,30 @@ void main() {
 
       expect(container.read(serverBaseUrlProvider), defaultApiBaseUrl);
     });
+
+    test('enrolling with another address keeps the same client and session '
+        'services, and requests go to the new address', () {
+      final container = ProviderContainer(
+        overrides: [
+          secureStorageProvider.overrideWithValue(
+            SecureStorageService(_FakeSecureStorageStore()),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final dio = container.read(dioProvider);
+      final rest = container.read(restClientProvider);
+
+      container
+          .read(serverBaseUrlProvider.notifier)
+          .setBaseUrl('http://192.168.3.44:8090');
+
+      // A new client would mean new sign-in services that the router never
+      // sees: the PIN is accepted but the till stays on the login.
+      expect(identical(container.read(dioProvider), dio), isTrue);
+      expect(identical(container.read(restClientProvider), rest), isTrue);
+      expect(dio.options.baseUrl, 'http://192.168.3.44:8090');
+    });
   });
 }
