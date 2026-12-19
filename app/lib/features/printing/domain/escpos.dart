@@ -64,8 +64,10 @@ class EscPos {
   /// Pulse on the cash drawer's pin 2.
   static const drawerKick = [0x1B, 0x70, 0, 25, 250];
 
-  /// Feed and a partial cut.
-  static const feedAndCut = [0x1D, 0x56, 66, 0];
+  /// Four blank lines, then a partial cut a little further on: the cutter
+  /// sits above the print head, so without them the last line came out
+  /// right at the cut.
+  static const feedAndCut = [0x1B, 0x64, 4, 0x1D, 0x56, 66, 24];
 
   static List<int> _align(bool center) => [0x1B, 0x61, center ? 1 : 0];
   static List<int> _bold(bool on) => [0x1B, 0x45, on ? 1 : 0];
