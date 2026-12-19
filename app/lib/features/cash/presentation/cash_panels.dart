@@ -116,6 +116,9 @@ class ClosedShiftView extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Upright tablets set up the printer here too.
+            const _PrinterRow(),
+            const SizedBox(height: 8),
             child,
             const SizedBox(height: 12),
             const SizedBox(height: 480, child: PastShiftsCard()),
