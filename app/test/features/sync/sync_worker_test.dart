@@ -35,6 +35,15 @@ class _PushLog extends Interceptor {
   }
 }
 
+/// A server that takes the catalog request and never answers.
+class _Hang extends Interceptor {
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (options.path.contains('/v1/sync/catalog')) return;
+    handler.next(options);
+  }
+}
+
 void main() {
   late FakeApiInterceptor fake;
   late _PushLog log;
@@ -76,6 +85,26 @@ void main() {
           ),
         ),
       );
+
+  test('a cycle stuck on one step is given up, so the button and the loop '
+      'are never left waiting', () async {
+    final hung = Dio()..interceptors.addAll([_Hang(), fake]);
+    final api = RestClient(hung).sync;
+    final stuck = SyncWorker(
+      db: db,
+      api: api,
+      catalog: TillCatalogRepository(db, api),
+      clock: () => now,
+      cycleLimit: const Duration(milliseconds: 200),
+    );
+    addTearDown(stuck.dispose);
+
+    expect(await stuck.syncNow(), isFalse);
+    expect(stuck.consecutiveFailures, 1);
+    // The next press starts a new cycle instead of waiting on the old one.
+    expect(await stuck.syncNow(), isFalse);
+    expect(stuck.consecutiveFailures, 2);
+  });
 
   test('C12: a network error leaves records pending and backs off 15, 30, 60, 60 s', () async {
     await queue('s1');
