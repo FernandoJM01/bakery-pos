@@ -1,6 +1,6 @@
 import '../../../core/money/money.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../sale/data/sale_repository.dart';
+import '../../sale/domain/sale_receipt.dart';
 import '../../sale/domain/sale_totals.dart';
 import '../../sale/domain/ticket.dart';
 import 'business_info.dart';
