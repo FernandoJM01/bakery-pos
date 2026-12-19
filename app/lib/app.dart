@@ -21,6 +21,7 @@ class BakeryPosApp extends ConsumerStatefulWidget {
     this.hasSession,
     this.getPermissions,
     this.getCapabilities,
+    this.tillSetupBuilder,
     this.tillLoginBuilder,
     this.tillHomeBuilder,
     this.tillShellBuilder,
@@ -36,6 +37,10 @@ class BakeryPosApp extends ConsumerStatefulWidget {
   final bool Function()? hasSession;
   final List<String> Function()? getPermissions;
   final EditionCapabilities Function()? getCapabilities;
+
+  /// The Light/Enterprise setup screen; only the till passes it, so the
+  /// back office (web) never loads the on-device database.
+  final WidgetBuilder? tillSetupBuilder;
   final WidgetBuilder? tillLoginBuilder;
   final WidgetBuilder? tillHomeBuilder;
   final TillShellBuilder? tillShellBuilder;
@@ -58,6 +63,7 @@ class _BakeryPosAppState extends ConsumerState<BakeryPosApp> {
     hasSession: widget.hasSession,
     getPermissions: widget.getPermissions,
     getCapabilities: widget.getCapabilities,
+    tillSetupBuilder: widget.tillSetupBuilder,
     tillLoginBuilder: widget.tillLoginBuilder,
     tillHomeBuilder: widget.tillHomeBuilder,
     tillShellBuilder: widget.tillShellBuilder,

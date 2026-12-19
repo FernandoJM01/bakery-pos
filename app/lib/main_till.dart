@@ -10,6 +10,7 @@ import 'core/router/app_router.dart';
 import 'core/storage/local_database.dart';
 import 'core/storage/secure_storage.dart';
 import 'core/theme/appearance_settings.dart';
+import 'features/standalone/presentation/standalone_setup_screen.dart';
 import 'features/auth/data/till_auth_service.dart';
 import 'features/auth/data/till_revocation_handler.dart';
 import 'features/auth/domain/session_lock_manager.dart';
@@ -105,6 +106,7 @@ class _TillAppRootState extends ConsumerState<TillAppRoot> {
       hasSession: () => lockManager.hasActiveSession,
       getPermissions: () => authService.currentSession?.permissions ?? const [],
       getCapabilities: () => ref.read(capabilitiesProvider),
+      tillSetupBuilder: (context) => const StandaloneSetupScreen(),
       tillLoginBuilder: (context) => const TillLoginScreen(),
       tillShellBuilder: (context, state, child) => TillHomeScreen(child: child),
       tillSectionBuilder: (context, route) =>

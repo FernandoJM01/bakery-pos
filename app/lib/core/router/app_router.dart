@@ -7,7 +7,6 @@ import '../../features/backoffice/shell/presentation/backoffice_shell.dart';
 import '../../features/branches/presentation/branches_screen.dart';
 import '../../features/enrollment/presentation/enrollment_screen.dart';
 import '../edition/edition.dart';
-import '../../features/standalone/presentation/standalone_setup_screen.dart';
 import '../../features/settings/presentation/appearance_settings_screen.dart';
 import '../storage/secure_storage.dart';
 
@@ -170,6 +169,7 @@ GoRouter createAppRouter(
   bool Function()? hasSession,
   List<String> Function()? getPermissions,
   EditionCapabilities Function()? getCapabilities,
+  WidgetBuilder? tillSetupBuilder,
   WidgetBuilder? tillLoginBuilder,
   WidgetBuilder? tillHomeBuilder,
   TillShellBuilder? tillShellBuilder,
@@ -278,7 +278,12 @@ GoRouter createAppRouter(
       ),
       GoRoute(
         path: AppRoutes.tillSetup,
-        builder: (context, state) => const StandaloneSetupScreen(),
+        builder: (context, state) =>
+            tillSetupBuilder?.call(context) ??
+            const _RoutePlaceholder(
+              titleKey: 'loginEnterPin',
+              routeName: 'till-setup',
+            ),
       ),
       GoRoute(
         path: AppRoutes.tillLogin,
