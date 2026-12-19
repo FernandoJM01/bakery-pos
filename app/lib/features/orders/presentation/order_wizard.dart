@@ -140,14 +140,18 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
           l.quantity,
         );
       }
-      // Prices from the till's catalog, for the totals on screen.
-      ref.read(tillCatalogProvider.future).then((c) {
-        if (!mounted) return;
+      // Prices from the till's catalog, for the totals on screen. Listened
+      // to, not read once: the catalog may still be loading or be reloaded
+      // by a sync while the pedido is open, and a line kept at \$0 made the
+      // total read \$0 until the pedido was saved.
+      ref.listenManual<AsyncValue<TillCatalog>>(tillCatalogProvider, (_, next) {
+        final c = next.value;
+        if (c == null || !mounted) return;
         setState(() {
           for (final p in c.products) {
             for (final v in p.variants) {
               final line = _lines[v.id];
-              if (line != null) {
+              if (line != null && line.price != v.priceCents) {
                 _lines[v.id] = _Line(
                   line.variantId,
                   line.productName,
@@ -159,7 +163,7 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
             }
           }
         });
-      });
+      }, fireImmediately: true);
     }
   }
 

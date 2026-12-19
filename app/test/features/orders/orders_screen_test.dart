@@ -436,6 +436,9 @@ void main() {
     }
     await t.tap(find.byKey(const Key('qty-add')));
     await settle(t);
+    // The total uses the catalog's price before saving, not \$0.
+    final total = t.widget<Text>(find.byKey(const Key('wizard-total'))).data;
+    expect(total, isNot(r'$0.00'));
     await t.tap(find.byKey(const Key('wizard-next')));
     await settle(t);
     await t.runAsync(() => t.tap(find.byKey(const Key('order-save'))));
