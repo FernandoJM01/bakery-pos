@@ -54,6 +54,30 @@ export interface LoginResponse extends TokenPairResponse {
   me: MeResponse;
 }
 
+/** Back office cookie session: the refresh token goes in the cookie only. */
+export interface WebSessionResult {
+  refreshToken: string;
+  body: {
+    accessToken: string;
+    accessTokenExpiresAt: string;
+    sessionExpiresAt: string;
+    remember: boolean;
+    me: MeResponse;
+  };
+}
+
+/** "Mantener sesión iniciada" keeps a back office session this long. */
+export const REMEMBERED_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
+/** Other back office sessions end after this long, as before. */
+export const BACKOFFICE_SESSION_MS = 12 * 60 * 60 * 1000;
+/**
+ * A session that is not remembered is refused after this long without a
+ * refresh: the page refreshes every 14 minutes while open and signs out
+ * itself after 30 minutes without use, so only a closed or forgotten tab
+ * gets here.
+ */
+export const WEB_IDLE_LIMIT_MS = 45 * 60 * 1000;
+
 @Injectable()
 export class AuthService {
   private readonly deviceTokenPepper: string;
@@ -70,7 +94,10 @@ export class AuthService {
     this.jwtSecret = configService.get<string>('JWT_SECRET')!;
   }
 
-  async passwordLogin(dto: PasswordLoginDto): Promise<LoginResponse> {
+  async passwordLogin(
+    dto: PasswordLoginDto,
+    opts: { web?: boolean; persistent?: boolean } = {},
+  ): Promise<LoginResponse> {
     const email = dto.email.trim().toLowerCase();
     const staff = await this.prisma.staff.findFirst({
       where: { email: { equals: email, mode: 'insensitive' } },
@@ -240,7 +267,11 @@ export class AuthService {
       rawRefreshToken,
       this.deviceTokenPepper,
     );
-    const refreshTokenExpiresAt = new Date(now.getTime() + 12 * 60 * 60 * 1000); // 12 hours
+    const persistent = opts.web === true && opts.persistent === true;
+    const refreshTokenExpiresAt = new Date(
+      now.getTime() +
+        (persistent ? REMEMBERED_SESSION_MS : BACKOFFICE_SESSION_MS),
+    );
 
     const session = await this.prisma.authSession.create({
       data: {
@@ -249,13 +280,19 @@ export class AuthService {
         deviceId: null,
         refreshTokenHash,
         expiresAt: refreshTokenExpiresAt,
+        persistent,
+        lastUsedAt: opts.web ? now : null,
       },
     });
 
     await this.auditService.log({
       action: 'auth.login_success',
       actorStaffId: staff.id,
-      data: { method: 'password', sessionId: session.id },
+      data: {
+        method: 'password',
+        sessionId: session.id,
+        ...(opts.web ? { cookie: true, remember: persistent } : {}),
+      },
     });
 
     const branchIds = staff.staffBranches.map((sb) => sb.branchId);
@@ -486,7 +523,10 @@ export class AuthService {
     };
   }
 
-  async refreshToken(rawRefreshToken: string): Promise<TokenPairResponse> {
+  async refreshToken(
+    rawRefreshToken: string,
+    opts: { web?: boolean } = {},
+  ): Promise<TokenPairResponse & { staffId: string; persistent: boolean }> {
     const hash = hashTokenWithPepper(rawRefreshToken, this.deviceTokenPepper);
 
     const session = await this.prisma.authSession.findUnique({
@@ -554,6 +594,36 @@ export class AuthService {
       });
     }
 
+    const now = this.clock.now();
+    // A till session never comes back as a cookie, and the cookie flow only
+    // ever holds back office sessions.
+    if (opts.web === true && session.deviceId !== null) {
+      throw new UnauthorizedException({
+        code: 'AUTH_REFRESH_INVALID',
+        message: 'Not a back office session',
+      });
+    }
+    if (
+      opts.web === true &&
+      !session.persistent &&
+      session.lastUsedAt !== null &&
+      now.getTime() - session.lastUsedAt.getTime() > WEB_IDLE_LIMIT_MS
+    ) {
+      await this.prisma.authSession.update({
+        where: { id: session.id },
+        data: { revokedAt: now },
+      });
+      await this.auditService.log({
+        action: 'auth.logout',
+        actorStaffId: session.staffId,
+        data: { reason: 'idle', sessionId: session.id },
+      });
+      throw new UnauthorizedException({
+        code: 'AUTH_REFRESH_INVALID',
+        message: 'Session was idle too long',
+      });
+    }
+
     // Rotate refresh token
     const newRefreshToken = generateToken();
     const newHash = hashTokenWithPepper(
@@ -568,6 +638,7 @@ export class AuthService {
       data: {
         refreshTokenHash: newHash,
         rotatedTokenHashes: { push: hash },
+        ...(opts.web === true ? { lastUsedAt: now } : {}),
       },
     });
     if (rotated.count !== 1) {
@@ -588,7 +659,6 @@ export class AuthService {
       secret: this.jwtSecret,
       expiresIn: '15m',
     });
-    const now = this.clock.now();
     const accessTokenExpiresAt = new Date(now.getTime() + 15 * 60 * 1000);
 
     return {
@@ -596,7 +666,67 @@ export class AuthService {
       accessTokenExpiresAt: accessTokenExpiresAt.toISOString(),
       refreshToken: newRefreshToken,
       refreshTokenExpiresAt: session.expiresAt.toISOString(),
+      staffId: session.staffId,
+      persistent: session.persistent,
     };
+  }
+
+  /** Back office sign-in whose refresh token goes into the cookie. */
+  async webLogin(
+    dto: PasswordLoginDto,
+    remember: boolean,
+  ): Promise<WebSessionResult> {
+    const r = await this.passwordLogin(dto, {
+      web: true,
+      persistent: remember,
+    });
+    return {
+      refreshToken: r.refreshToken,
+      body: {
+        accessToken: r.accessToken,
+        accessTokenExpiresAt: r.accessTokenExpiresAt,
+        sessionExpiresAt: r.refreshTokenExpiresAt,
+        remember,
+        me: r.me,
+      },
+    };
+  }
+
+  /** New access token from the cookie, with who is signed in (page reload). */
+  async webRefresh(rawRefreshToken: string): Promise<WebSessionResult> {
+    const r = await this.refreshToken(rawRefreshToken, { web: true });
+    const me = await this.meFor(r.staffId, null);
+    return {
+      refreshToken: r.refreshToken,
+      body: {
+        accessToken: r.accessToken,
+        accessTokenExpiresAt: r.accessTokenExpiresAt,
+        sessionExpiresAt: r.refreshTokenExpiresAt,
+        remember: r.persistent,
+        me,
+      },
+    };
+  }
+
+  /** Revokes the cookie's session if it is still live; never fails. */
+  async webLogout(rawRefreshToken: string | undefined): Promise<void> {
+    if (!rawRefreshToken) return;
+    const hash = hashTokenWithPepper(rawRefreshToken, this.deviceTokenPepper);
+    const session = await this.prisma.authSession.findUnique({
+      where: { refreshTokenHash: hash },
+    });
+    if (!session || session.revokedAt !== null || session.deviceId !== null) {
+      return;
+    }
+    await this.prisma.authSession.update({
+      where: { id: session.id },
+      data: { revokedAt: this.clock.now() },
+    });
+    await this.auditService.log({
+      action: 'auth.logout',
+      actorStaffId: session.staffId,
+      data: { sessionId: session.id, cookie: true },
+    });
   }
 
   async logout(user: AuthenticatedUser): Promise<void> {
@@ -615,8 +745,15 @@ export class AuthService {
   }
 
   async getMe(user: AuthenticatedUser): Promise<MeResponse> {
+    return this.meFor(user.staffId, user.deviceId);
+  }
+
+  private async meFor(
+    staffId: string,
+    deviceId: string | null,
+  ): Promise<MeResponse> {
     const staff = await this.prisma.staff.findUnique({
-      where: { id: user.staffId },
+      where: { id: staffId },
       include: { staffBranches: true },
     });
 
@@ -632,7 +769,7 @@ export class AuthService {
     return {
       staff: this.formatStaff(staff),
       permissions,
-      deviceId: user.deviceId,
+      deviceId,
     };
   }
 

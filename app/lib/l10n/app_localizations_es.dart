@@ -6325,4 +6325,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminEdit => 'Editar';
+
+  @override
+  String get backofficeRememberMe => 'Mantener sesión iniciada';
+
+  @override
+  String get backofficeRememberMeHint =>
+      'Hasta 7 días en este equipo. No lo marques en una computadora compartida.';
+
+  @override
+  String get backofficeSignedOutIdle =>
+      'Cerramos tu sesión tras 30 minutos sin actividad. Vuelve a entrar.';
+
+  @override
+  String get backofficeSessionExpired => 'Tu sesión terminó. Vuelve a entrar.';
 }

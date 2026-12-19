@@ -20,6 +20,11 @@ class FakeApiInterceptor extends Interceptor {
   String? currentStaffRole;
   List<String>? currentStaffPermissions;
   bool rejectRefresh = false;
+
+  /// The back office session cookie, as the browser would hold it; null
+  /// when signed out. Survives "reloads" that build a new service.
+  Map<String, dynamic>? webSession;
+  int webRefreshes = 0;
   bool expireAccessToken = false;
 
   /// Simulates a server that cannot be reached: every call fails with a
@@ -154,6 +159,67 @@ class FakeApiInterceptor extends Interceptor {
         .add(const Duration(minutes: 30))
         .toIso8601String(),
   };
+
+  /// Who signs in with [email] and the token pair, as the server answers.
+  Map<String, dynamic> _passwordLoginData(String email) {
+    var staffId = ownerId;
+    var fullName = 'Fernando Dueño';
+    var displayName = 'Fernando';
+    var role = 'OWNER';
+    var perms = [
+      'staff.manage',
+      'devices.manage',
+      'branches.manage',
+      'audit.view',
+      'sale.create',
+      'catalog.manage',
+      'catalog.cost',
+      'reports.branch',
+      'settings.manage',
+    ];
+
+    if (email == 'manager@panaderia.com') {
+      staffId = managerId;
+      fullName = 'Gerente Carlos';
+      displayName = 'Carlos';
+      role = 'BRANCH_MANAGER';
+      perms = ['devices.manage', 'branches.manage', 'sale.create'];
+    } else if (email == 'cashier@panaderia.com') {
+      staffId = cashierId;
+      fullName = 'Cajero Ana';
+      displayName = 'Ana';
+      role = 'CASHIER';
+      perms = ['sale.create'];
+    }
+    return {
+      'accessToken': 'fake-backoffice-access-token-jwt',
+      'accessTokenExpiresAt': DateTime.now()
+          .add(const Duration(minutes: 15))
+          .toUtc()
+          .toIso8601String(),
+      'refreshToken': 'fake-backoffice-refresh-token',
+      'refreshTokenExpiresAt': DateTime.now()
+          .add(const Duration(hours: 12))
+          .toUtc()
+          .toIso8601String(),
+      'me': {
+        'staff': {
+          'id': staffId,
+          'fullName': fullName,
+          'displayName': displayName,
+          'role': role,
+          'email': email,
+          'branchIds': [branchId1, branchId2],
+          'isActive': true,
+          'hasPassword': true,
+          'createdAt': DateTime.now().toUtc().toIso8601String(),
+          'updatedAt': DateTime.now().toUtc().toIso8601String(),
+        },
+        'permissions': perms,
+        'deviceId': null,
+      },
+    };
+  }
 
   @override
   Future<void> onRequest(
@@ -645,6 +711,72 @@ class FakeApiInterceptor extends Interceptor {
       );
     }
 
+    // 4d. /v1/auth/web/*: the back office in a browser. The "cookie" is
+    // [webSession], kept here as the browser would keep it.
+    if (path.contains('/v1/auth/web/') && method == 'POST') {
+      Future<void> reject(int status, String code) async => handler.reject(
+        DioException(
+          requestOptions: options,
+          response: Response(
+            requestOptions: options,
+            statusCode: status,
+            data: {'code': code, 'message': code},
+          ),
+        ),
+      );
+      if ('${options.headers['X-Requested-With']}' != 'BakeryPOS') {
+        return reject(403, 'AUTH_CLIENT_REQUIRED');
+      }
+      Map<String, dynamic> session(
+        Map<String, dynamic> login,
+        bool remember,
+      ) => {
+        'accessToken': login['accessToken'],
+        'accessTokenExpiresAt': login['accessTokenExpiresAt'],
+        'sessionExpiresAt': DateTime.now()
+            .add(remember ? const Duration(days: 7) : const Duration(hours: 12))
+            .toUtc()
+            .toIso8601String(),
+        'remember': remember,
+        'me': login['me'],
+      };
+      if (path.endsWith('/v1/auth/web/login')) {
+        final body = options.data as Map<String, dynamic>? ?? {};
+        if (body['password'] != 'Admin123456!') {
+          return reject(401, 'AUTH_INVALID_CREDENTIALS');
+        }
+        final remember = body['remember'] == true;
+        webSession = session(
+          _passwordLoginData(body['email'] as String? ?? ''),
+          remember,
+        );
+        return handler.resolve(
+          Response(requestOptions: options, statusCode: 200, data: webSession),
+        );
+      }
+      if (path.endsWith('/v1/auth/web/refresh')) {
+        final current = webSession;
+        if (current == null || rejectRefresh) {
+          webSession = null;
+          return reject(401, 'AUTH_REFRESH_INVALID');
+        }
+        webRefreshes++;
+        return handler.resolve(
+          Response(
+            requestOptions: options,
+            statusCode: 200,
+            data: {...current, 'accessToken': 'fake-refreshed-jwt'},
+          ),
+        );
+      }
+      if (path.endsWith('/v1/auth/web/logout')) {
+        webSession = null;
+        return handler.resolve(
+          Response(requestOptions: options, statusCode: 204),
+        );
+      }
+    }
+
     // 5. /v1/auth/password-login
     if (path.endsWith('/v1/auth/password-login') && method == 'POST') {
       final body = options.data as Map<String, dynamic>? ?? {};
@@ -689,68 +821,11 @@ class FakeApiInterceptor extends Interceptor {
         );
       }
 
-      var staffId = ownerId;
-      var fullName = 'Fernando Dueño';
-      var displayName = 'Fernando';
-      var role = 'OWNER';
-      var perms = [
-        'staff.manage',
-        'devices.manage',
-        'branches.manage',
-        'audit.view',
-        'sale.create',
-        'catalog.manage',
-        'catalog.cost',
-        'reports.branch',
-        'settings.manage',
-      ];
-
-      if (email == 'manager@panaderia.com') {
-        staffId = managerId;
-        fullName = 'Gerente Carlos';
-        displayName = 'Carlos';
-        role = 'BRANCH_MANAGER';
-        perms = ['devices.manage', 'branches.manage', 'sale.create'];
-      } else if (email == 'cashier@panaderia.com') {
-        staffId = cashierId;
-        fullName = 'Cajero Ana';
-        displayName = 'Ana';
-        role = 'CASHIER';
-        perms = ['sale.create'];
-      }
-
       return handler.resolve(
         Response(
           requestOptions: options,
           statusCode: 200,
-          data: {
-            'accessToken': 'fake-backoffice-access-token-jwt',
-            'accessTokenExpiresAt': DateTime.now()
-                .add(const Duration(minutes: 15))
-                .toUtc()
-                .toIso8601String(),
-            'refreshToken': 'fake-backoffice-refresh-token',
-            'refreshTokenExpiresAt': DateTime.now()
-                .add(const Duration(hours: 12))
-                .toUtc()
-                .toIso8601String(),
-            'me': {
-              'staff': {
-                'id': staffId,
-                'fullName': fullName,
-                'displayName': displayName,
-                'role': role,
-                'email': email,
-                'branchIds': [branchId1, branchId2],
-                'isActive': true,
-                'hasPassword': true,
-                'createdAt': DateTime.now().toUtc().toIso8601String(),
-                'updatedAt': DateTime.now().toUtc().toIso8601String(),
-              },
-              'permissions': perms,
-              'deviceId': null,
-            },
-          },
+          data: _passwordLoginData(email),
         ),
       );
     }

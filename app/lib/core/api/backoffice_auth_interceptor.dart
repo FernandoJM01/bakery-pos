@@ -24,7 +24,8 @@ class BackofficeAuthInterceptor extends Interceptor {
   static bool isPublicRoute(String path) {
     final clean = path.split('?').first;
     return clean.endsWith('/v1/auth/password-login') ||
-        clean.endsWith('/v1/auth/refresh');
+        clean.endsWith('/v1/auth/refresh') ||
+        clean.contains('/v1/auth/web/');
   }
 
   static bool isNoRefreshRoute(String path) {
@@ -34,6 +35,11 @@ class BackofficeAuthInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    // The session cookie goes only to these; in development the page and
+    // the API are on different ports, so the browser must be told to send it.
+    if (options.path.contains('/v1/auth/web/')) {
+      options.extra['withCredentials'] = true;
+    }
     if (isPublicRoute(options.path)) {
       return handler.next(options);
     }

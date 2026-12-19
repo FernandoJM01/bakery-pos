@@ -52,8 +52,12 @@ export function configureApp(app: INestApplication): void {
   if (origins.length > 0) {
     app.enableCors({
       origin: origins,
+      // The back office session cookie, when the page and the API are on
+      // different origins (development only; production shares one).
+      credentials: true,
       methods: ['GET', 'POST', 'PATCH', 'DELETE'],
       allowedHeaders: [
+        'X-Requested-With',
         'Authorization',
         'Content-Type',
         'Idempotency-Key',
