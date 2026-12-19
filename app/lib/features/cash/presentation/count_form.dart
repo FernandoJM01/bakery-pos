@@ -108,14 +108,23 @@ class _CountFormState extends State<CountForm> {
       },
     );
 
+    final submit = SizedBox(
+      height: AppDimensions.largeTouchTarget,
+      child: FilledButton(
+        key: const Key('count-submit'),
+        onPressed: widget.busy || count.isEmpty
+            ? null
+            : () => widget.onSubmit(count),
+        child: Text(widget.submitLabel),
+      ),
+    );
+
+    // The total and the button come first, so a cashier who does not know
+    // the app sees how to go on without scrolling past every coin.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        group(l10n.cashCountBills, bills),
-        const SizedBox(height: AppDimensions.paddingMedium),
-        group(l10n.cashCountCoins, coins),
-        const SizedBox(height: AppDimensions.paddingMedium),
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppDimensions.paddingMedium,
@@ -125,37 +134,54 @@ class _CountFormState extends State<CountForm> {
             color: theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.cashCountTotal(formatCents(countTotal(count))),
-                  key: const Key('count-total'),
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final total = Text(
+                l10n.cashCountTotal(formatCents(countTotal(count))),
+                key: const Key('count-total'),
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-              ),
-              TextButton.icon(
+              );
+              final clear = TextButton.icon(
                 key: const Key('count-clear'),
                 onPressed: count.isEmpty ? null : _clear,
                 icon: const Icon(Icons.restart_alt),
                 label: Text(l10n.cashCountClear),
-              ),
-            ],
+              );
+              if (box.maxWidth < 560) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: total),
+                        clear,
+                      ],
+                    ),
+                    const SizedBox(height: AppDimensions.paddingSmall),
+                    submit,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: total),
+                  clear,
+                  const SizedBox(width: AppDimensions.paddingSmall),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 200),
+                    child: submit,
+                  ),
+                ],
+              );
+            },
           ),
         ),
         const SizedBox(height: AppDimensions.paddingMedium),
-        SizedBox(
-          height: AppDimensions.largeTouchTarget,
-          child: FilledButton(
-            key: const Key('count-submit'),
-            onPressed: widget.busy || count.isEmpty
-                ? null
-                : () => widget.onSubmit(count),
-            child: Text(widget.submitLabel),
-          ),
-        ),
+        group(l10n.cashCountBills, bills),
+        const SizedBox(height: AppDimensions.paddingMedium),
+        group(l10n.cashCountCoins, coins),
       ],
     );
   }
