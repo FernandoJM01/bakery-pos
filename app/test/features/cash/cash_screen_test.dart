@@ -116,6 +116,15 @@ void main() {
     await finish(t);
   });
 
+  testWidgets('Abrir turno is above the bills, so nobody has to scroll to '
+      'find it', (t) async {
+    await pumpCash(t, sessionOf(cashier, cashierPerms));
+    final button = t.getTopLeft(find.byKey(const Key('count-submit')));
+    final bills = t.getTopLeft(find.text('Billetes'));
+    expect(button.dy, lessThan(bills.dy));
+    await finish(t);
+  });
+
   testWidgets('the float can be counted with + and −, and typed', (t) async {
     await pumpCash(t, sessionOf(cashier, cashierPerms));
     // Two $200 bills with +, one too many, then − takes it back.
