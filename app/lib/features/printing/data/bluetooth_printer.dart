@@ -36,20 +36,38 @@ class BluetoothPrinter {
     ];
   }
 
-  Future<void> send(String address, Uint8List bytes) async {
-    if (!await PrintBluetoothThermal.connectionStatus) {
-      final ok = await PrintBluetoothThermal.connect(
-        macPrinterAddress: address,
-      );
-      if (!ok) throw const BluetoothPrinterException('connect');
+  /// The printer the open connection goes to: the plugin keeps one link
+  /// and reports only whether it is up, not to whom.
+  static String? _connectedTo;
+
+  /// A printer that is off or out of reach can keep Android trying for a
+  /// long time; past this the test says so instead of waiting in silence.
+  static const connectLimit = Duration(seconds: 12);
+
+  Future<void> _connect(String address) async {
+    final ok = await PrintBluetoothThermal.connect(macPrinterAddress: address)
+        .timeout(connectLimit, onTimeout: () => false);
+    if (!ok) {
+      _connectedTo = null;
+      throw const BluetoothPrinterException('connect');
     }
+    _connectedTo = address;
+  }
+
+  Future<void> send(String address, Uint8List bytes) async {
+    final up = await PrintBluetoothThermal.connectionStatus;
+    if (up && _connectedTo != address) {
+      // Still linked to another printer (one picked before): let it go.
+      await PrintBluetoothThermal.disconnect;
+      _connectedTo = null;
+    }
+    if (!up || _connectedTo != address) await _connect(address);
     if (!await PrintBluetoothThermal.writeBytes(bytes)) {
       // The printer may have been turned off and on: connect once more.
       await PrintBluetoothThermal.disconnect;
-      final ok = await PrintBluetoothThermal.connect(
-        macPrinterAddress: address,
-      );
-      if (!ok || !await PrintBluetoothThermal.writeBytes(bytes)) {
+      _connectedTo = null;
+      await _connect(address);
+      if (!await PrintBluetoothThermal.writeBytes(bytes)) {
         throw const BluetoothPrinterException('connect');
       }
     }
