@@ -20,6 +20,7 @@ import { CurrentDevice } from '../devices/decorators/current-device.decorator';
 import { RequireDevice } from '../devices/decorators/require-device.decorator';
 import {
   CustomerDto,
+  CustomerPaymentDto,
   CustomersQueryDto,
   CustomerUpdateDto,
   OrderCreateDto,
@@ -40,6 +41,23 @@ export class OrdersController {
   @RequirePermission('orders.pickup')
   listCustomers(@Query() q: CustomersQueryDto) {
     return this.orders.listCustomers(q.q);
+  }
+
+  /** Declared before customers/:customerId so "summary" isn't read as one. */
+  @Get('customers/summary')
+  @RequirePermission('orders.manage')
+  customersSummary() {
+    return this.orders.customersSummary();
+  }
+
+  @Post('customers/:customerId/payments')
+  @RequirePermission('orders.manage')
+  addPayment(
+    @Param('customerId', ParseUUIDPipe) id: string,
+    @Body() dto: CustomerPaymentDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.orders.addPayment(user, id, dto);
   }
 
   @Post('customers')
