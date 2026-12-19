@@ -12,18 +12,28 @@ import {
   RefundLine,
   Sale,
   SaleDiscount,
+  SaleStatus,
   SaleLine,
   SaleVoidedLine,
   Staff,
 } from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/interfaces/auth.interface';
 import { PrismaService } from '../prisma/prisma.service';
-import { SalesQueryDto } from './dto/sales-query.dto';
+import { SalesQueryDto, SaleStatusGroup } from './dto/sales-query.dto';
 import { TaxByRate } from './sale-totals';
 
 type SummaryRow = Sale & {
   cashier: Pick<Staff, 'displayName'>;
   _count: { lines: number };
+  lines: Pick<SaleLine, 'productName' | 'variantName' | 'quantity'>[];
+  payments: Pick<Payment, 'method'>[];
+};
+
+/** What the list's status chips filter on. */
+const STATUS_GROUPS: Record<SaleStatusGroup, SaleStatus[]> = {
+  completed: ['COMPLETED'],
+  refunded: ['PARTIALLY_REFUNDED', 'REFUNDED'],
+  voided: ['VOIDED'],
 };
 
 type DetailRow = Sale & {
@@ -35,10 +45,48 @@ type DetailRow = Sale & {
   refunds: (Refund & { lines: RefundLine[] })[];
 };
 
+const PREVIEW_LINES = 3;
+
+/** A spreadsheet past this is a job for the reports, not the list. */
+const EXPORT_LIMIT = 20_000;
+
+const STATUS_LABEL: Record<SaleStatus, string> = {
+  COMPLETED: 'Completada',
+  PARTIALLY_REFUNDED: 'Devolución parcial',
+  REFUNDED: 'Devuelta',
+  VOIDED: 'Cancelada',
+};
+
+const PAYMENT_LABEL: Record<string, string> = {
+  CASH: 'Efectivo',
+  PREPAID: 'Saldo de cliente',
+};
+
+/** `2026-12-11 14:05` on the branch's clock. */
+function localDateTime(at: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+}
+
 const SUMMARY_INCLUDE = {
   cashier: { select: { displayName: true } },
   _count: { select: { lines: true } },
-} as const;
+  lines: {
+    orderBy: { lineNo: 'asc' },
+    take: PREVIEW_LINES,
+    select: { productName: true, variantName: true, quantity: true },
+  },
+  payments: { select: { method: true } },
+} satisfies Prisma.SaleInclude;
 
 const DETAIL_INCLUDE = {
   cashier: { select: { displayName: true } },
@@ -53,7 +101,11 @@ const DETAIL_INCLUDE = {
 } satisfies Prisma.SaleInclude;
 
 function summary(
-  s: Sale & { cashier: Pick<Staff, 'displayName'> },
+  s: Sale & {
+    cashier: Pick<Staff, 'displayName'>;
+    lines: Pick<SaleLine, 'productName' | 'variantName' | 'quantity'>[];
+    payments: Pick<Payment, 'method'>[];
+  },
   lineCount: number,
 ) {
   return {
@@ -70,6 +122,12 @@ function summary(
     discountCents: s.discountCents,
     totalCents: s.totalCents,
     refundedCents: s.refundedCents,
+    itemsPreview: s.lines.slice(0, PREVIEW_LINES).map((l) => ({
+      productName: l.productName,
+      variantName: l.variantName,
+      quantity: l.quantity,
+    })),
+    paymentMethods: [...new Set(s.payments.map((p) => p.method))],
   };
 }
 
@@ -206,7 +264,11 @@ export class SalesService {
     return user.permissions.includes('reports.all') ? null : user.branchIds;
   }
 
-  async list(user: AuthenticatedUser, q: SalesQueryDto) {
+  /** The list's filters except status and cursor, shared with the export. */
+  private filters(
+    user: AuthenticatedUser,
+    q: SalesQueryDto,
+  ): Prisma.SaleWhereInput[] {
     const scope = this.scope(user);
     if (q.branchId && scope && !scope.includes(q.branchId)) {
       throw new ForbiddenException({
@@ -214,7 +276,6 @@ export class SalesService {
         message: 'You cannot see sales of this branch',
       });
     }
-    const limit = q.limit ?? 50;
     const and: Prisma.SaleWhereInput[] = [];
     if (scope) and.push({ branchId: { in: scope } });
     if (q.branchId) and.push({ branchId: q.branchId });
@@ -222,6 +283,30 @@ export class SalesService {
     if (q.folio) and.push({ folio: q.folio.trim().toUpperCase() });
     if (q.from) and.push({ occurredAt: { gte: new Date(q.from) } });
     if (q.to) and.push({ occurredAt: { lt: new Date(q.to) } });
+    const text = q.q?.trim();
+    if (text) {
+      and.push({
+        OR: [
+          { folio: { contains: text, mode: 'insensitive' } },
+          {
+            lines: {
+              some: { productName: { contains: text, mode: 'insensitive' } },
+            },
+          },
+        ],
+      });
+    }
+    return and;
+  }
+
+  async list(user: AuthenticatedUser, q: SalesQueryDto) {
+    const limit = q.limit ?? 50;
+    const and = this.filters(user, q);
+    // The chips' counts use every filter except the status itself.
+    const counts = q.cursor ? null : await this.counts([...and]);
+    if (q.statusGroup) {
+      and.push({ status: { in: STATUS_GROUPS[q.statusGroup] } });
+    }
     if (q.cursor) {
       const c = decodeCursor(q.cursor);
       and.push({
@@ -242,6 +327,87 @@ export class SalesService {
       items: page.map((s) => summary(s, s._count.lines)),
       nextCursor:
         rows.length > limit ? encodeCursor(page[page.length - 1]) : null,
+      counts,
+    };
+  }
+
+  /**
+   * Every sale the list's filters match, newest first, for the Ventas
+   * "Exportar Excel" button: one row per sale in the branch's local time.
+   */
+  async exportRows(user: AuthenticatedUser, q: SalesQueryDto) {
+    const and = this.filters(user, q);
+    if (q.statusGroup) {
+      and.push({ status: { in: STATUS_GROUPS[q.statusGroup] } });
+    }
+    const rows = await this.prisma.sale.findMany({
+      where: { AND: and },
+      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+      take: EXPORT_LIMIT,
+      include: {
+        cashier: { select: { displayName: true } },
+        branch: { select: { name: true, timezone: true } },
+        device: { select: { name: true } },
+        lines: {
+          orderBy: { lineNo: 'asc' },
+          select: { productName: true, variantName: true, quantity: true },
+        },
+        payments: { select: { method: true } },
+      },
+    });
+    const header = [
+      'Folio',
+      'Fecha',
+      'Sucursal',
+      'Caja',
+      'Atendió',
+      'Productos',
+      'Pago',
+      'Estado',
+      'Bruto',
+      'Descuentos',
+      'Total',
+      'Devuelto',
+    ];
+    const pesos = (cents: number) => Math.round(cents) / 100;
+    return {
+      header,
+      rows: rows.map((s) => [
+        s.folio,
+        localDateTime(s.occurredAt, s.branch.timezone),
+        s.branch.name,
+        s.device.name,
+        s.cashier.displayName,
+        s.lines
+          .map((l) => `${l.quantity} ${l.productName} ${l.variantName}`)
+          .join(' · '),
+        [...new Set(s.payments.map((p) => PAYMENT_LABEL[p.method]))].join(
+          ' + ',
+        ),
+        STATUS_LABEL[s.status],
+        pesos(s.grossCents),
+        pesos(s.discountCents),
+        pesos(s.totalCents),
+        pesos(s.refundedCents),
+      ]),
+    };
+  }
+
+  private async counts(and: Prisma.SaleWhereInput[]) {
+    const groups = await this.prisma.sale.groupBy({
+      by: ['status'],
+      where: { AND: and },
+      _count: { _all: true },
+    });
+    const of = (statuses: SaleStatus[]) =>
+      groups
+        .filter((g) => statuses.includes(g.status))
+        .reduce((n, g) => n + g._count._all, 0);
+    return {
+      all: groups.reduce((n, g) => n + g._count._all, 0),
+      completed: of(STATUS_GROUPS.completed),
+      refunded: of(STATUS_GROUPS.refunded),
+      voided: of(STATUS_GROUPS.voided),
     };
   }
 

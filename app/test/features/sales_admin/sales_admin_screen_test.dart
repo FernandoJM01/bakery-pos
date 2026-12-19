@@ -195,7 +195,13 @@ class _ManagerOfBranch1 extends Interceptor {
   }
 }
 
-Future<void> _pump(WidgetTester tester, {bool manager = false}) async {
+/// The screen opens on the 7 days to 2 Nov, which hold the two 1 Nov
+/// sales; [allDates] clears the dates so the 20 Oct sale shows too.
+Future<void> _pump(
+  WidgetTester tester, {
+  bool manager = false,
+  bool allDates = true,
+}) async {
   tester.view.physicalSize = const Size(1280, 1600);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
@@ -213,19 +219,26 @@ Future<void> _pump(WidgetTester tester, {bool manager = false}) async {
         locale: const Locale('es', 'MX'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const SalesAdminScreen(),
+        home: SalesAdminScreen(today: DateTime(2026, 11, 2)),
       ),
     ),
   );
   await tester.pumpAndSettle();
+  if (allDates) {
+    await tester.tap(find.byKey(const Key('sales-clear-dates')));
+    await tester.pumpAndSettle();
+  }
 }
 
-Future<void> _pickBranch(WidgetTester tester, String name) async {
-  await tester.tap(find.byKey(const Key('sales-branch-filter')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(name).last);
+Future<void> _tapKey(WidgetTester tester, String key) async {
+  await tester.tap(find.byKey(Key(key)));
   await tester.pumpAndSettle();
 }
+
+String _text(WidgetTester tester, Finder f) => tester
+    .widgetList<Text>(find.descendant(of: f, matching: find.byType(Text)))
+    .map((t) => t.data)
+    .join(' | ');
 
 void main() {
   setUp(() {
@@ -257,21 +270,86 @@ void main() {
         .map((t) => t.data)
         .toList();
     expect(folios, ['SUC1-01-000002', 'SUC1-01-000001', 'SUC2-01-000001']);
-    expect(
-      find.text('3 ventas mostradas · cobrado \$115.00 · devuelto \$15.00'),
-      findsOneWidget,
-    );
+    expect(find.text('Mostrando 3 de 3'), findsOneWidget);
     expect(find.text('Devolución parcial'), findsOneWidget);
+    // What was sold, without opening the sale.
+    expect(
+      tester.widget<Text>(find.byKey(const Key('sale-items-$_sale1'))).data,
+      '4 Concha · 6 Bolillo',
+    );
+    expect(find.text('Efectivo'), findsNWidgets(3));
+  });
+
+  testWidgets('option A: the figures compare the 7 days with the 7 before', (
+    tester,
+  ) async {
+    await _pump(tester, allDates: false);
+
+    expect(find.text('Últimos 7 días'), findsOneWidget);
+    // 1 Nov: $85.00 sold, $15.00 refunded. 20 Oct, the week before: $30.00.
+    expect(
+      _text(tester, find.byKey(const Key('sales-kpi-net'))),
+      'Venta neta | \$70.00 | ▲ 133.3% vs anterior',
+    );
+    expect(
+      _text(tester, find.byKey(const Key('sales-kpi-tickets'))),
+      'Tickets | 2 | ▲ 100.0% vs anterior',
+    );
+    expect(
+      _text(tester, find.byKey(const Key('sales-kpi-average'))),
+      'Ticket promedio | \$42.50 | ▲ 41.7% vs anterior',
+    );
+    expect(
+      _text(tester, find.byKey(const Key('sales-kpi-refunds'))),
+      'Devoluciones | \$15.00 | Sin periodo previo',
+    );
+    expect(find.byKey(const ValueKey('sale-$_sale3')), findsNothing);
+
+    await _tapKey(tester, 'sales-clear-dates');
+    expect(find.byKey(const Key('sales-kpis-none')), findsOneWidget);
+  });
+
+  testWidgets('option A: status chips keep their counts and filter', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    String chip(String key) =>
+        _text(tester, find.byKey(Key('sales-status-$key')));
+    expect(chip('all'), 'Todas | 3');
+    expect(chip('completed'), 'Completadas | 2');
+    expect(chip('refunded'), 'Con devolución | 1');
+    expect(chip('voided'), 'Canceladas | 0');
+
+    await _tapKey(tester, 'sales-status-refunded');
+    expect(find.byKey(const ValueKey('sale-$_sale1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sale-$_sale2')), findsNothing);
+    expect(chip('completed'), 'Completadas | 2');
+    expect(find.text('Mostrando 1 de 1'), findsOneWidget);
+
+    await _tapKey(tester, 'sales-status-voided');
+    expect(find.byKey(const Key('sales-empty')), findsOneWidget);
+  });
+
+  testWidgets('option A: searching by product name finds its sales', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.enterText(find.byKey(const Key('sales-folio-filter')), 'ros');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('sale-$_sale3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sale-$_sale1')), findsNothing);
   });
 
   testWidgets('D11: filters by branch and by folio', (tester) async {
     await _pump(tester);
 
-    await _pickBranch(tester, 'Sucursal Norte');
+    await _tapKey(tester, 'sales-branch-${fake.branchId2}');
     expect(find.byKey(const ValueKey('sale-$_sale3')), findsOneWidget);
     expect(find.byKey(const ValueKey('sale-$_sale1')), findsNothing);
 
-    await _pickBranch(tester, 'Todas las sucursales');
+    await _tapKey(tester, 'sales-branch-all');
     await tester.enterText(
       find.byKey(const Key('sales-folio-filter')),
       'suc1-01-000001',
@@ -324,6 +402,7 @@ void main() {
         findsOneWidget,
       );
       expect(inDetail('Renglón 1: 1 pza · \$15.00'), findsOneWidget);
+      expect(find.byKey(const Key('sale-copy-folio')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('sale-detail-close')));
       await tester.pumpAndSettle();
@@ -335,7 +414,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, manager: true);
-    await _pickBranch(tester, 'Sucursal Norte');
+    await _tapKey(tester, 'sales-branch-${fake.branchId2}');
 
     expect(
       find.text('No tienes acceso a las ventas de esa sucursal'),

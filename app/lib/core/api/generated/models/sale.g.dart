@@ -20,6 +20,12 @@ Sale _$SaleFromJson(Map<String, dynamic> json) => Sale(
   discountCents: (json['discountCents'] as num).toInt(),
   totalCents: (json['totalCents'] as num).toInt(),
   refundedCents: (json['refundedCents'] as num).toInt(),
+  itemsPreview: (json['itemsPreview'] as List<dynamic>)
+      .map((e) => SaleItemPreview.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  paymentMethods: (json['paymentMethods'] as List<dynamic>)
+      .map((e) => PaymentMethod.fromJson(e as String))
+      .toList(),
   folioNumber: (json['folioNumber'] as num).toInt(),
   shiftId: json['shiftId'] as String?,
   receivedAt: DateTime.parse(json['receivedAt'] as String),
@@ -57,6 +63,10 @@ Map<String, dynamic> _$SaleToJson(Sale instance) => <String, dynamic>{
   'discountCents': instance.discountCents,
   'totalCents': instance.totalCents,
   'refundedCents': instance.refundedCents,
+  'itemsPreview': instance.itemsPreview,
+  'paymentMethods': instance.paymentMethods
+      .map((e) => _$PaymentMethodEnumMap[e]!)
+      .toList(),
   'folioNumber': instance.folioNumber,
   'shiftId': ?instance.shiftId,
   'receivedAt': instance.receivedAt.toIso8601String(),
@@ -74,4 +84,10 @@ const _$SaleStatusEnumMap = {
   SaleStatus.refunded: 'REFUNDED',
   SaleStatus.voided: 'VOIDED',
   SaleStatus.$unknown: r'$unknown',
+};
+
+const _$PaymentMethodEnumMap = {
+  PaymentMethod.cash: 'CASH',
+  PaymentMethod.prepaid: 'PREPAID',
+  PaymentMethod.$unknown: r'$unknown',
 };

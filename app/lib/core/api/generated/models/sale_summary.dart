@@ -6,6 +6,8 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'any_cents.dart';
 import 'folio.dart';
+import 'payment_method.dart';
+import 'sale_item_preview.dart';
 import 'sale_status.dart';
 
 part 'sale_summary.g.dart';
@@ -26,6 +28,8 @@ class SaleSummary {
     required this.discountCents,
     required this.totalCents,
     required this.refundedCents,
+    required this.itemsPreview,
+    required this.paymentMethods,
   });
 
   factory SaleSummary.fromJson(Map<String, Object?> json) =>
@@ -44,6 +48,10 @@ class SaleSummary {
   final AnyCents discountCents;
   final AnyCents totalCents;
   final AnyCents refundedCents;
+
+  /// The first three lines, to show what was sold without opening the sale
+  final List<SaleItemPreview> itemsPreview;
+  final List<PaymentMethod> paymentMethods;
 
   Map<String, Object?> toJson() => _$SaleSummaryToJson(this);
 }

@@ -854,6 +854,109 @@ describe('Sales sync (e2e)', () => {
       .set(as(ownerToken));
     expect((byFolio.body as { items: unknown[] }).items).toHaveLength(1);
 
+    // Ventas option A: search, status chips with counts, and the preview.
+    const folio = (record.payload as { folio: string }).folio;
+    type Page = {
+      items: {
+        id: string;
+        status: string;
+        itemsPreview: { productName: string; quantity: number }[];
+        paymentMethods: string[];
+      }[];
+      counts: {
+        all: number;
+        completed: number;
+        refunded: number;
+        voided: number;
+      } | null;
+    };
+    const search = async (query: Record<string, string | number>) => {
+      const res = await request(server)
+        .get('/v1/sales')
+        .query({ branchId, limit: 200, ...query })
+        .set(as(ownerToken));
+      expect(res.status).toBe(200);
+      contract('/v1/sales', res);
+      return res.body as Page;
+    };
+    const byPart = await search({ q: folio.slice(-6).toLowerCase() });
+    expect(byPart.items.map((i) => i.id)).toContain(record.id);
+    const byProduct = await search({ q: 'PRODUC' });
+    expect(byProduct.items.map((i) => i.id)).toContain(record.id);
+    expect((await search({ q: 'no-such-thing' })).items).toHaveLength(0);
+
+    const all = await search({});
+    const c = all.counts!;
+    expect(c.all).toBe(all.items.length);
+    expect(c.completed + c.refunded + c.voided).toBe(c.all);
+    const refunded = await search({ statusGroup: 'refunded' });
+    expect(refunded.items.map((i) => i.id)).toContain(record.id);
+    expect(
+      refunded.items.every((i) =>
+        ['PARTIALLY_REFUNDED', 'REFUNDED'].includes(i.status),
+      ),
+    ).toBe(true);
+    // The counts ignore the status filter, so the chips keep their numbers.
+    expect(refunded.counts).toEqual(c);
+    expect(
+      (await search({ statusGroup: 'completed' })).items,
+    ).not.toContainEqual(expect.objectContaining({ id: record.id }));
+    const mineRow = all.items.find((i) => i.id === record.id)!;
+    expect(mineRow.itemsPreview).toEqual([
+      { productName: 'Producto', variantName: 'Pieza', quantity: 3 },
+      { productName: 'Producto', variantName: 'Pieza', quantity: 2 },
+    ]);
+    expect(mineRow.paymentMethods).toEqual(['CASH']);
+    const second = await request(server)
+      .get('/v1/sales')
+      .query({ branchId, limit: 1 })
+      .set(as(ownerToken));
+    const next = await request(server)
+      .get('/v1/sales')
+      .query({
+        branchId,
+        limit: 1,
+        cursor: (second.body as { nextCursor: string }).nextCursor,
+      })
+      .set(as(ownerToken));
+    expect((next.body as Page).counts).toBeNull();
+    const bad = await request(server)
+      .get('/v1/sales')
+      .query({ statusGroup: 'lost' })
+      .set(as(ownerToken));
+    expect(bad.status).toBe(400);
+
+    // "Exportar Excel": the list's filters, one row per sale.
+    const exported = await request(server)
+      .get('/v1/sales/export')
+      .query({ branchId, statusGroup: 'refunded', format: 'csv' })
+      .set(as(ownerToken));
+    expect(exported.status).toBe(200);
+    expect(exported.headers['content-type']).toContain('text/csv');
+    const csvText = exported.text.replace(/^\uFEFF/, '');
+    const csvLines = csvText.trim().split(/\r?\n/);
+    expect(csvLines[0]).toContain('Folio');
+    expect(csvLines).toHaveLength(refunded.items.length + 1);
+    expect(csvText).toContain(folio);
+    expect(csvText).toContain('Devolución parcial');
+    const book = await request(server)
+      .get('/v1/sales/export')
+      .query({ branchId, format: 'xlsx' })
+      .buffer(true)
+      .parse((r, cb) => {
+        const chunks: Buffer[] = [];
+        r.on('data', (c: Buffer) => chunks.push(c));
+        r.on('end', () => cb(null, Buffer.concat(chunks)));
+      })
+      .set(as(ownerToken));
+    expect(book.status).toBe(200);
+    expect((book.body as Buffer).subarray(0, 2).toString()).toBe('PK');
+    const otherExport = await request(server)
+      .get('/v1/sales/export')
+      .query({ branchId: otherBranchId, format: 'csv' })
+      .set(as(managerToken));
+    expect(otherExport.status).toBe(403);
+
     const detail = await request(server)
       .get(`/v1/sales/${record.id}`)
       .set(as(ownerToken));

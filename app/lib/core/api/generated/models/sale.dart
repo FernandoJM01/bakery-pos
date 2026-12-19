@@ -7,8 +7,10 @@ import 'package:json_annotation/json_annotation.dart';
 import 'any_cents.dart';
 import 'folio.dart';
 import 'payment.dart';
+import 'payment_method.dart';
 import 'refund.dart';
 import 'sale_discount.dart';
+import 'sale_item_preview.dart';
 import 'sale_line.dart';
 import 'sale_status.dart';
 import 'tax_by_rate.dart';
@@ -32,6 +34,8 @@ class Sale {
     required this.discountCents,
     required this.totalCents,
     required this.refundedCents,
+    required this.itemsPreview,
+    required this.paymentMethods,
     required this.folioNumber,
     required this.shiftId,
     required this.receivedAt,
@@ -58,6 +62,10 @@ class Sale {
   final AnyCents discountCents;
   final AnyCents totalCents;
   final AnyCents refundedCents;
+
+  /// The first three lines, to show what was sold without opening the sale
+  final List<SaleItemPreview> itemsPreview;
+  final List<PaymentMethod> paymentMethods;
   final int folioNumber;
   final String? shiftId;
   final DateTime receivedAt;
