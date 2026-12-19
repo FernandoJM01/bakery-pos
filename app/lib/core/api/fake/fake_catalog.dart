@@ -110,6 +110,38 @@ class FakeCatalog {
   }
 
   /// `Customer` and `CustomerOrder` rows, as tests seed them.
+  /// The list's order facts (M28), simplified: days and state only.
+  Map<String, dynamic> _orderFacts(String customerId) {
+    var days = 0;
+    var active = false;
+    var paused = false;
+    for (final o in customerOrders) {
+      if (o['customerId'] != customerId) continue;
+      if (o['status'] == 'ACTIVE') {
+        active = true;
+        if (o['kind'] == 'STANDING') days |= o['weekdays'] as int;
+      } else if (o['status'] == 'PAUSED') {
+        paused = true;
+      }
+    }
+    return {
+      'standingWeekdays': days,
+      'orderState': active ? 'ACTIVE' : (paused ? 'PAUSED' : 'NONE'),
+      'pausedUntil': null,
+      'nextPickup': null,
+      'weeklyCents': 0,
+    };
+  }
+
+  Map<String, dynamic> _customerDetail(Map<String, dynamic> c) => {
+    ...c,
+    'orders': [
+      for (final o in customerOrders)
+        if (o['customerId'] == c['id']) o,
+    ],
+    'entries': (c['entries'] as List?) ?? <Object>[],
+  };
+
   final List<Map<String, dynamic>> customers = [];
   final List<Map<String, dynamic>> customerOrders = [];
 
@@ -627,9 +659,49 @@ class FakeCatalog {
               if (q.isEmpty ||
                   fold(c['name'] as String).contains(q) ||
                   ((c['phone'] as String?) ?? '').contains(q))
-                c,
+                {..._orderFacts(c['id'] as String), ...c},
           ],
         });
+      case ('GET', ['customers', 'summary']):
+        final owing = [
+          for (final c in customers)
+            if ((c['balanceCents'] as int) < 0) c['balanceCents'] as int,
+        ];
+        final standing = [
+          for (final o in customerOrders)
+            if (o['status'] == 'ACTIVE' && o['kind'] == 'STANDING') o,
+        ];
+        return _ok({
+          'today': '2026-12-19',
+          'customers': customers.length,
+          'owingCustomers': owing.length,
+          'owedCents': -owing.fold(0, (a, b) => a + b),
+          'standingCustomers': {for (final o in standing) o['customerId']}
+              .length,
+          'weeklyCents': 0,
+          'todayOrders': 0,
+          'todayPickedUp': 0,
+        });
+      case ('POST', ['customers', final id, 'payments']):
+        final c = customers.where((x) => x['id'] == id).firstOrNull;
+        if (c == null) return _err(404, 'NOT_FOUND', 'Customer not found');
+        final b = Map<String, dynamic>.from(body as Map);
+        c['balanceCents'] =
+            (c['balanceCents'] as int) + (b['amountCents'] as int);
+        final entries = (c['entries'] as List?) ?? <Object>[];
+        c['entries'] = [
+          {
+            'id': _id('e0'),
+            'kind': 'PAYMENT',
+            'amountCents': b['amountCents'],
+            'ticketId': null,
+            'method': b['method'],
+            'note': b['note'],
+            'occurredAt': DateTime.now().toUtc().toIso8601String(),
+          },
+          ...entries,
+        ];
+        return _ok(_customerDetail(c), 201);
       case ('PATCH', ['customers', final id]):
         final c = customers.where((x) => x['id'] == id).firstOrNull;
         if (c == null) return _err(404, 'NOT_FOUND', 'Customer not found');
@@ -705,14 +777,7 @@ class FakeCatalog {
       case ('GET', ['customers', final id]):
         final c = customers.where((x) => x['id'] == id).firstOrNull;
         if (c == null) return _err(404, 'NOT_FOUND', 'Customer not found');
-        return _ok({
-          ...c,
-          'orders': [
-            for (final o in customerOrders)
-              if (o['customerId'] == id) o,
-          ],
-          'entries': <Object>[],
-        });
+        return _ok(_customerDetail(c));
       case ('POST', ['orders']):
         final b = Map<String, dynamic>.from(body as Map);
         final c = customers.firstWhere((x) => x['id'] == b['customerId']);

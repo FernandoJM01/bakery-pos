@@ -6442,4 +6442,232 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tkLoadError => 'No se pudo cargar el diseño del ticket.';
+
+  @override
+  String get oaKpiCustomers => 'Clientes';
+
+  @override
+  String oaKpiCustomersSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count con pedido fijo',
+      one: '1 con pedido fijo',
+      zero: 'Ninguno con pedido fijo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get oaKpiOwed => 'Por cobrar';
+
+  @override
+  String oaKpiOwedSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clientes con adeudo',
+      one: '1 cliente con adeudo',
+      zero: 'Nadie debe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get oaKpiToday => 'Pedidos de hoy';
+
+  @override
+  String oaKpiTodaySub(int done, int pending) {
+    return '$done entregados · $pending pendientes';
+  }
+
+  @override
+  String get oaKpiWeekly => 'Pedidos fijos por semana';
+
+  @override
+  String get oaKpiWeeklySub => 'Lo que suman los pedidos fijos activos';
+
+  @override
+  String get oaFilterAll => 'Todos';
+
+  @override
+  String get oaFilterOwing => 'Con adeudo';
+
+  @override
+  String get oaFilterStanding => 'Pedido fijo';
+
+  @override
+  String get oaFilterToday => 'Hoy';
+
+  @override
+  String get oaFilterPaused => 'Pausados';
+
+  @override
+  String get oaViewTable => 'Tabla';
+
+  @override
+  String get oaViewCards => 'Tarjetas';
+
+  @override
+  String get oaColCustomer => 'Cliente';
+
+  @override
+  String get oaColStanding => 'Pedido fijo';
+
+  @override
+  String get oaColNext => 'Próxima entrega';
+
+  @override
+  String get oaColState => 'Estado';
+
+  @override
+  String get oaColBalance => 'Saldo';
+
+  @override
+  String get oaNoStanding => 'Sin pedido fijo';
+
+  @override
+  String get oaStateActive => 'Activo';
+
+  @override
+  String get oaStatePaused => 'Pausado';
+
+  @override
+  String oaStatePausedUntil(String date) {
+    return 'Pausado hasta $date';
+  }
+
+  @override
+  String get oaStateNone => 'Sin pedidos';
+
+  @override
+  String oaOwes(String amount) {
+    return 'Debe $amount';
+  }
+
+  @override
+  String get oaUpToDate => 'Al corriente';
+
+  @override
+  String oaInFavor(String amount) {
+    return 'A favor $amount';
+  }
+
+  @override
+  String oaNextToday(String time) {
+    return 'Hoy $time';
+  }
+
+  @override
+  String oaNextTomorrow(String time) {
+    return 'Mañana $time';
+  }
+
+  @override
+  String oaNextOn(String date, String time) {
+    return '$date $time';
+  }
+
+  @override
+  String get oaWeekdaysShort => 'lun,mar,mié,jue,vie,sáb,dom';
+
+  @override
+  String get oaMonthsShort => 'ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic';
+
+  @override
+  String get oaExport => 'Exportar';
+
+  @override
+  String oaExported(String name) {
+    return 'Lista descargada: $name';
+  }
+
+  @override
+  String get oaCsvHeader =>
+      'Cliente,Teléfono,Pedido fijo,Próxima entrega,Estado,Saldo';
+
+  @override
+  String get oaPay => 'Registrar pago';
+
+  @override
+  String oaPayTitle(String name) {
+    return 'Pago de $name';
+  }
+
+  @override
+  String get oaPayHint =>
+      'Para pagos recibidos fuera de la caja: transferencia, tarjeta o efectivo entregado en oficina. No se suma al efectivo de ningún turno.';
+
+  @override
+  String get oaPayAmount => 'Importe';
+
+  @override
+  String get oaPayMethod => 'Forma de pago';
+
+  @override
+  String get oaMethodCash => 'Efectivo';
+
+  @override
+  String get oaMethodTransfer => 'Transferencia';
+
+  @override
+  String get oaMethodCard => 'Tarjeta';
+
+  @override
+  String get oaPayNote => 'Nota (opcional)';
+
+  @override
+  String get oaPayNoteHint => 'Ej. referencia de la transferencia';
+
+  @override
+  String get oaPayDone => 'Pago registrado';
+
+  @override
+  String get oaPayInvalid => 'Escriba un importe mayor a cero.';
+
+  @override
+  String oaPayAll(String amount) {
+    return 'Todo lo que debe ($amount)';
+  }
+
+  @override
+  String get oaBalanceOwes => 'DEBE';
+
+  @override
+  String get oaBalanceFavor => 'SALDO A FAVOR';
+
+  @override
+  String get oaBalanceZero => 'AL CORRIENTE';
+
+  @override
+  String get oaOrdersTitle => 'PEDIDOS';
+
+  @override
+  String get oaMovementsTitle => 'ÚLTIMOS MOVIMIENTOS';
+
+  @override
+  String get oaNoOrders => 'Sin pedidos todavía.';
+
+  @override
+  String get oaNoMovements => 'Sin movimientos todavía.';
+
+  @override
+  String get oaPickCustomer =>
+      'Elija un cliente para ver sus pedidos, saldo y movimientos.';
+
+  @override
+  String get oaNoMatches => 'Ningún cliente con este filtro.';
+
+  @override
+  String oaEntryMethod(String kind, String method) {
+    return '$kind · $method';
+  }
+
+  @override
+  String get oaEntryPayment => 'Pago';
+
+  @override
+  String oaFilterCount(String label, int count) {
+    return '$label  $count';
+  }
 }

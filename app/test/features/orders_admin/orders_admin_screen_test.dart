@@ -1,7 +1,12 @@
 import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/api/fake/fake_api_interceptor.dart';
 import 'package:bakery_pos/core/api/generated/rest_client.dart';
+
+import 'dart:convert';
+
+import 'package:bakery_pos/features/orders_admin/data/customers_overview.dart';
 import 'package:bakery_pos/features/orders_admin/presentation/orders_admin_screen.dart';
+import 'package:bakery_pos/l10n/app_localizations_es.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -38,7 +43,10 @@ void main() {
     final dio = Dio()..interceptors.add(fake);
     await t.pumpWidget(
       ProviderScope(
-        overrides: [restClientProvider.overrideWithValue(RestClient(dio))],
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          restClientProvider.overrideWithValue(RestClient(dio)),
+        ],
         child: const MaterialApp(
           locale: Locale('es', 'MX'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -146,5 +154,106 @@ void main() {
     await t.pumpAndSettle();
     expect(fake.catalog.customers.single['name'], 'Fonda Mary');
     expect(find.text('Fonda Mary'), findsWidgets);
+  });
+
+  Map<String, dynamic> customer(String id, String name, int balance) => {
+    'id': id,
+    'name': name,
+    'phone': '55512300${id.substring(1)}',
+    'rfc': null,
+    'notes': null,
+    'isActive': true,
+    'balanceCents': balance,
+  };
+
+  testWidgets('M28: the figures, the "Con adeudo" filter and the balance '
+      'read as "Debe"', (t) async {
+    fake.catalog.customers.addAll([
+      customer('c1', 'Hotel Plaza Real', -742000),
+      customer('c2', 'Jorge Ramírez', 0),
+      customer('c3', 'Cafetería La Esquina', -179600),
+    ]);
+    fake.catalog.customerOrders.add({
+      'id': 'o1',
+      'customerId': 'c1',
+      'customerName': 'Hotel Plaza Real',
+      'kind': 'STANDING',
+      'weekdays': 31,
+      'status': 'ACTIVE',
+      'lines': <Object>[],
+      'skips': <Object>[],
+    });
+    await pump(t);
+
+    expect(find.text(r'$9,216.00'), findsOneWidget);
+    expect(find.text('2 clientes con adeudo'), findsOneWidget);
+    expect(find.text('1 con pedido fijo'), findsOneWidget);
+    expect(find.text(r'Debe $7,420.00'), findsOneWidget);
+    expect(find.text('Al corriente'), findsOneWidget);
+    expect(find.text('Activo'), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('customers-filter-owing')));
+    await t.pumpAndSettle();
+    expect(find.text('Jorge Ramírez'), findsNothing);
+    expect(find.text('Hotel Plaza Real'), findsOneWidget);
+    expect(find.text('Cafetería La Esquina'), findsOneWidget);
+
+    // The cards show the same customers.
+    await t.tap(find.text('Tarjetas'));
+    await t.pumpAndSettle();
+    expect(find.text(r'$7,420.00'), findsOneWidget);
+    await t.tap(find.text('Tabla'));
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('M28: Registrar pago from the panel lowers what the customer '
+      'owes and shows how it was paid', (t) async {
+    fake.catalog.customers.add(customer('c1', 'Hotel Plaza Real', -742000));
+    await pump(t);
+    await t.tap(find.text('Hotel Plaza Real'));
+    await t.pumpAndSettle();
+    expect(find.text('DEBE'), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('customer-pay')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('pay-save')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('pay-error')), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('pay-all')));
+    await t.pump();
+    expect(
+      t.widget<TextField>(find.byKey(const Key('pay-amount'))).controller!.text,
+      '7420.00',
+    );
+    await t.enterText(find.byKey(const Key('pay-amount')), '5000');
+    await t.enterText(find.byKey(const Key('pay-note')), 'SPEI 123');
+    await t.tap(find.byKey(const Key('pay-save')));
+    await t.pumpAndSettle();
+
+    expect(fake.catalog.customers.single['balanceCents'], -242000);
+    expect(find.byKey(const Key('pay-dialog')), findsNothing);
+    expect(find.text('Pago · Transferencia'), findsOneWidget);
+    expect(find.textContaining('SPEI 123'), findsOneWidget);
+    expect(find.text(r'Debe $2,420.00'), findsOneWidget);
+  });
+
+  test('M28: the export is a CSV with a BOM, one row per customer', () {
+    final l10n = AppLocalizationsEs();
+    final bytes = customersCsv(l10n, [
+      CustomerRow.fromJson({
+        ...customer('c1', 'Hotel Plaza, Real', -742000),
+        'standingWeekdays': 31,
+        'orderState': 'ACTIVE',
+        'nextPickup': {'date': '2026-12-19', 'time': '07:00'},
+      }),
+    ], '2026-12-19');
+    expect(bytes.sublist(0, 3), [0xEF, 0xBB, 0xBF]);
+    final text = utf8.decode(bytes.sublist(3));
+    expect(
+      text,
+      'Cliente,Teléfono,Pedido fijo,Próxima entrega,Estado,Saldo\r\n'
+      '"Hotel Plaza, Real",555123001,L M M J V,Hoy 07:00,Activo,-7420.00\r\n',
+    );
   });
 }
