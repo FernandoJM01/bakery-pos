@@ -60,6 +60,8 @@ class _PrinterDialogState extends ConsumerState<PrinterDialog> {
     super.dispose();
   }
 
+  bool _sending = false;
+
   int get _portValue => int.tryParse(_port.text) ?? defaultPrinterPort;
 
   Future<void> _loadPaired() async {
@@ -111,6 +113,7 @@ class _PrinterDialogState extends ConsumerState<PrinterDialog> {
     }
     setState(() {
       _failed = false;
+      _sending = true;
       _status = l10n.printerSending;
     });
     final ok = await ref.read(printerServiceProvider).print([
@@ -122,8 +125,13 @@ class _PrinterDialogState extends ConsumerState<PrinterDialog> {
     ]);
     if (!mounted) return;
     setState(() {
+      _sending = false;
       _failed = !ok;
-      _status = ok ? l10n.printerTestOk : l10n.printFailed;
+      _status = ok
+          ? l10n.printerTestOk
+          : _kind == PrinterKind.bluetooth
+          ? l10n.btConnect
+          : l10n.printFailed;
     });
   }
 
@@ -150,152 +158,190 @@ class _PrinterDialogState extends ConsumerState<PrinterDialog> {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       title: Text(l10n.printerTitle),
-      content: SizedBox(
-        width: 420,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SegmentedButton<PrinterKind>(
-                key: const Key('printer-kind'),
-                segments: [
-                  ButtonSegment(
-                    value: PrinterKind.network,
-                    icon: const Icon(Icons.lan_outlined),
-                    label: Text(l10n.printerNetwork),
-                  ),
-                  ButtonSegment(
-                    value: PrinterKind.bluetooth,
-                    icon: const Icon(Icons.bluetooth),
-                    label: Text(l10n.printerBluetooth),
-                  ),
-                ],
-                selected: {_kind},
-                onSelectionChanged: (s) {
-                  setState(() {
-                    _kind = s.first;
-                    _status = null;
-                  });
-                  if (_kind == PrinterKind.bluetooth && _paired == null) {
-                    _loadPaired();
-                  }
-                },
-              ),
-              const SizedBox(height: AppDimensions.paddingMedium),
-              if (_kind == PrinterKind.network) ...[
-                TextField(
-                  key: const Key('printer-host'),
-                  controller: _host,
-                  decoration: InputDecoration(labelText: l10n.printerHost),
-                ),
-                const SizedBox(height: AppDimensions.paddingSmall),
-                TextField(
-                  key: const Key('printer-port'),
-                  controller: _port,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(labelText: l10n.printerPort),
-                ),
-              ] else ...[
-                Text(
-                  l10n.btHint,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textMuted,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (_searching)
+      content: SizedBox(width: 420, child: _body(context, l10n)),
+      actions: [
+        // What the test did, always in sight above the buttons: below the
+        // list it was off screen and the test seemed to do nothing.
+        if (_status != null)
+          Container(
+            key: const Key('printer-status-box'),
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: _failed
+                  ? AppColors.alertRed.withValues(alpha: 0.08)
+                  : AppColors.surfaceHighlight,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                if (_sending)
                   const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (_btError != null)
-                  Text(
-                    _btError!,
-                    key: const Key('bt-error'),
-                    style: const TextStyle(color: AppColors.alertRed),
-                  )
-                else if ((_paired ?? const []).isEmpty)
-                  Text(
-                    l10n.btNone,
-                    key: const Key('bt-none'),
-                    style: const TextStyle(color: AppColors.textMuted),
+                    padding: EdgeInsets.only(right: 10),
+                    child: SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   )
                 else
-                  for (final p in _paired!)
-                    ListTile(
-                      key: Key('bt-${p.address}'),
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        _btAddress == p.address
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_off,
-                        color: _btAddress == p.address
-                            ? AppColors.primaryAmber
-                            : null,
-                      ),
-                      title: Text(p.name.isEmpty ? p.address : p.name),
-                      subtitle: Text(p.address),
-                      onTap: () => setState(() {
-                        _btAddress = p.address;
-                        _btName = p.name;
-                      }),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: Icon(
+                      _failed
+                          ? Icons.error_outline
+                          : Icons.check_circle_outline,
+                      size: 18,
+                      color: _failed ? AppColors.alertRed : null,
                     ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    key: const Key('bt-refresh'),
-                    onPressed: _searching ? null : _loadPaired,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(l10n.btRefresh),
+                  ),
+                Expanded(
+                  child: Text(
+                    _status!,
+                    key: const Key('printer-status'),
+                    style: TextStyle(
+                      color: _failed ? AppColors.alertRed : null,
+                    ),
                   ),
                 ),
               ],
-              const SizedBox(height: AppDimensions.paddingSmall),
-              DropdownButtonFormField<int>(
-                key: const Key('printer-codepage'),
-                initialValue: printerCodePages.contains(_codePage)
-                    ? _codePage
-                    : EscPos.defaultCodePage,
-                decoration: InputDecoration(
-                  labelText: l10n.printerCodePage,
-                  helperText: l10n.printerCodePageHint,
-                ),
-                items: [
-                  for (final n in printerCodePages)
-                    DropdownMenuItem(
-                      value: n,
-                      child: Text(_codePageLabel(l10n, n)),
-                    ),
-                ],
-                onChanged: (v) => setState(() => _codePage = v!),
-              ),
-              if (_status != null) ...[
-                const SizedBox(height: AppDimensions.paddingSmall),
-                Text(
-                  _status!,
-                  key: const Key('printer-status'),
-                  style: TextStyle(color: _failed ? AppColors.alertRed : null),
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
-      ),
-      actions: [
         TextButton(
           key: const Key('printer-test'),
-          onPressed: _test,
+          onPressed: _sending ? null : _test,
           child: Text(l10n.printerTest),
         ),
         FilledButton(
           key: const Key('printer-save'),
-          onPressed: _save,
+          onPressed: _sending ? null : _save,
           child: Text(l10n.commonSave),
         ),
       ],
+    );
+  }
+
+  Widget _body(BuildContext context, AppLocalizations l10n) {
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SegmentedButton<PrinterKind>(
+            key: const Key('printer-kind'),
+            segments: [
+              ButtonSegment(
+                value: PrinterKind.network,
+                icon: const Icon(Icons.lan_outlined),
+                label: Text(l10n.printerNetwork),
+              ),
+              ButtonSegment(
+                value: PrinterKind.bluetooth,
+                icon: const Icon(Icons.bluetooth),
+                label: Text(l10n.printerBluetooth),
+              ),
+            ],
+            selected: {_kind},
+            onSelectionChanged: (s) {
+              setState(() {
+                _kind = s.first;
+                _status = null;
+              });
+              if (_kind == PrinterKind.bluetooth && _paired == null) {
+                _loadPaired();
+              }
+            },
+          ),
+          const SizedBox(height: AppDimensions.paddingMedium),
+          if (_kind == PrinterKind.network) ...[
+            TextField(
+              key: const Key('printer-host'),
+              controller: _host,
+              decoration: InputDecoration(labelText: l10n.printerHost),
+            ),
+            const SizedBox(height: AppDimensions.paddingSmall),
+            TextField(
+              key: const Key('printer-port'),
+              controller: _port,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(labelText: l10n.printerPort),
+            ),
+          ] else ...[
+            Text(
+              l10n.btHint,
+              style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+            ),
+            const SizedBox(height: 8),
+            if (_searching)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_btError != null)
+              Text(
+                _btError!,
+                key: const Key('bt-error'),
+                style: const TextStyle(color: AppColors.alertRed),
+              )
+            else if ((_paired ?? const []).isEmpty)
+              Text(
+                l10n.btNone,
+                key: const Key('bt-none'),
+                style: const TextStyle(color: AppColors.textMuted),
+              )
+            else
+              for (final p in _paired!)
+                ListTile(
+                  key: Key('bt-${p.address}'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    _btAddress == p.address
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_off,
+                    color: _btAddress == p.address
+                        ? AppColors.primaryAmber
+                        : null,
+                  ),
+                  title: Text(p.name.isEmpty ? p.address : p.name),
+                  subtitle: Text(p.address),
+                  onTap: () => setState(() {
+                    _btAddress = p.address;
+                    _btName = p.name;
+                  }),
+                ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('bt-refresh'),
+                onPressed: _searching ? null : _loadPaired,
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.btRefresh),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppDimensions.paddingSmall),
+          DropdownButtonFormField<int>(
+            key: const Key('printer-codepage'),
+            isExpanded: true,
+            initialValue: printerCodePages.contains(_codePage)
+                ? _codePage
+                : EscPos.defaultCodePage,
+            decoration: InputDecoration(
+              labelText: l10n.printerCodePage,
+              helperText: l10n.printerCodePageHint,
+            ),
+            items: [
+              for (final n in printerCodePages)
+                DropdownMenuItem(
+                  value: n,
+                  child: Text(_codePageLabel(l10n, n)),
+                ),
+            ],
+            onChanged: (v) => setState(() => _codePage = v!),
+          ),
+        ],
+      ),
     );
   }
 }
