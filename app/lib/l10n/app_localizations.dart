@@ -10913,6 +10913,252 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Exportar Excel'**
   String get salesExportExcel;
+
+  /// No description provided for @receiptColQty.
+  ///
+  /// In es, this message translates to:
+  /// **'CANT'**
+  String get receiptColQty;
+
+  /// No description provided for @receiptColProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'PRODUCTO'**
+  String get receiptColProduct;
+
+  /// No description provided for @receiptColUnit.
+  ///
+  /// In es, this message translates to:
+  /// **'P/U'**
+  String get receiptColUnit;
+
+  /// No description provided for @receiptColAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'IMPORTE'**
+  String get receiptColAmount;
+
+  /// No description provided for @receiptDayOldWas.
+  ///
+  /// In es, this message translates to:
+  /// **'Día anterior, antes {full}'**
+  String receiptDayOldWas(String full);
+
+  /// No description provided for @receiptEach.
+  ///
+  /// In es, this message translates to:
+  /// **'{price} c/u'**
+  String receiptEach(String price);
+
+  /// No description provided for @receiptQrHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanee el código'**
+  String get receiptQrHint;
+
+  /// No description provided for @receiptSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy ahorró {amount}'**
+  String receiptSaved(String amount);
+
+  /// No description provided for @receiptFolioLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Folio'**
+  String get receiptFolioLabel;
+
+  /// No description provided for @receiptDateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get receiptDateLabel;
+
+  /// No description provided for @receiptServedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Atendió'**
+  String get receiptServedLabel;
+
+  /// No description provided for @receiptPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pieza} other{{count} piezas}}'**
+  String receiptPieces(int count);
+
+  /// No description provided for @receiptThanksArtisan.
+  ///
+  /// In es, this message translates to:
+  /// **'Gracias por preferirnos'**
+  String get receiptThanksArtisan;
+
+  /// No description provided for @navTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket'**
+  String get navTicket;
+
+  /// No description provided for @tkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Diseño del ticket'**
+  String get tkTitle;
+
+  /// No description provided for @tkHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Elija cómo se ve el ticket que imprimen las cajas. Los cambios llegan a las tabletas al sincronizar.'**
+  String get tkHint;
+
+  /// No description provided for @tkHintLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Elija cómo se ve el ticket que imprime esta tableta.'**
+  String get tkHintLight;
+
+  /// No description provided for @tkBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del negocio'**
+  String get tkBusiness;
+
+  /// No description provided for @tkDesign.
+  ///
+  /// In es, this message translates to:
+  /// **'Diseño'**
+  String get tkDesign;
+
+  /// No description provided for @tkDesignClassic.
+  ///
+  /// In es, this message translates to:
+  /// **'Clásica'**
+  String get tkDesignClassic;
+
+  /// No description provided for @tkDesignClassicHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Centrada, con el total en franja negra'**
+  String get tkDesignClassicHint;
+
+  /// No description provided for @tkDesignClassicSaver.
+  ///
+  /// In es, this message translates to:
+  /// **'Clásica, ahorro de tinta'**
+  String get tkDesignClassicSaver;
+
+  /// No description provided for @tkDesignClassicSaverHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El total entre líneas dobles, sin fondo negro'**
+  String get tkDesignClassicSaverHint;
+
+  /// No description provided for @tkDesignModern.
+  ///
+  /// In es, this message translates to:
+  /// **'Moderna'**
+  String get tkDesignModern;
+
+  /// No description provided for @tkDesignModernHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Logotipo a la izquierda y código QR'**
+  String get tkDesignModernHint;
+
+  /// No description provided for @tkDesignArtisan.
+  ///
+  /// In es, this message translates to:
+  /// **'Artesanal'**
+  String get tkDesignArtisan;
+
+  /// No description provided for @tkDesignArtisanHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Adornos y lo que ahorró el cliente'**
+  String get tkDesignArtisanHint;
+
+  /// No description provided for @tkLogo.
+  ///
+  /// In es, this message translates to:
+  /// **'Logotipo'**
+  String get tkLogo;
+
+  /// No description provided for @tkLogoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'PNG o JPG, de preferencia con fondo blanco. Se convierte a blanco y negro para la impresora.'**
+  String get tkLogoHint;
+
+  /// No description provided for @tkLogoUpload.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir logotipo'**
+  String get tkLogoUpload;
+
+  /// No description provided for @tkLogoRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get tkLogoRemove;
+
+  /// No description provided for @tkLogoSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaño'**
+  String get tkLogoSize;
+
+  /// No description provided for @tkLogoSmall.
+  ///
+  /// In es, this message translates to:
+  /// **'Chico'**
+  String get tkLogoSmall;
+
+  /// No description provided for @tkLogoMedium.
+  ///
+  /// In es, this message translates to:
+  /// **'Mediano'**
+  String get tkLogoMedium;
+
+  /// No description provided for @tkLogoLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'Grande'**
+  String get tkLogoLarge;
+
+  /// No description provided for @tkLogoError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer la imagen. Pruebe con un PNG o JPG.'**
+  String get tkLogoError;
+
+  /// No description provided for @tkQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Código QR (opcional)'**
+  String get tkQr;
+
+  /// No description provided for @tkQrHint.
+  ///
+  /// In es, this message translates to:
+  /// **'A dónde lleva: página de facturación, WhatsApp o Instagram. Si se deja vacío, no se imprime.'**
+  String get tkQrHint;
+
+  /// No description provided for @tkPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa'**
+  String get tkPreview;
+
+  /// No description provided for @tkSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Diseño del ticket guardado'**
+  String get tkSaved;
+
+  /// No description provided for @tkLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el diseño del ticket.'**
+  String get tkLoadError;
 }
 
 class _AppLocalizationsDelegate

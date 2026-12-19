@@ -20,6 +20,7 @@ import 'features/staff/presentation/staff_screen.dart';
 import 'features/day_old_rules/presentation/day_old_rules_screen.dart';
 import 'features/orders_admin/presentation/orders_admin_screen.dart';
 import 'features/oven_admin/presentation/oven_settings_screen.dart';
+import 'features/receipt_admin/presentation/receipt_settings_screen.dart';
 import 'features/reports/presentation/reports_screen.dart';
 import 'features/sales_admin/presentation/sales_admin_screen.dart';
 import 'features/shifts_admin/presentation/shifts_admin_screen.dart';
@@ -147,6 +148,9 @@ class _BackofficeRouterApp extends ConsumerWidget {
         }
         if (route == AppRoutes.backofficeSync) {
           return const SyncAdminScreen();
+        }
+        if (route == AppRoutes.backofficeReceipt) {
+          return const ReceiptSettingsScreen();
         }
         if (route == AppRoutes.backofficeSales) {
           return const SalesAdminScreen();

@@ -4655,5 +4655,74 @@
   "salesCopyFolio": "Copiar folio",
   "salesFolioCopied": "Folio copiado",
   "salesTillActionsHint": "Las devoluciones y la reimpresión del ticket se hacen en la caja de la sucursal con este folio.",
-  "salesExportExcel": "Exportar Excel"
+  "salesExportExcel": "Exportar Excel",
+  "receiptColQty": "CANT",
+  "receiptColProduct": "PRODUCTO",
+  "receiptColUnit": "P/U",
+  "receiptColAmount": "IMPORTE",
+  "receiptDayOldWas": "Día anterior, antes {full}",
+  "@receiptDayOldWas": {
+    "placeholders": {
+      "full": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptEach": "{price} c/u",
+  "@receiptEach": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptQrHint": "Escanee el código",
+  "receiptSaved": "Hoy ahorró {amount}",
+  "@receiptSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptFolioLabel": "Folio",
+  "receiptDateLabel": "Fecha",
+  "receiptServedLabel": "Atendió",
+  "receiptPieces": "{count, plural, =1{1 pieza} other{{count} piezas}}",
+  "@receiptPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptThanksArtisan": "Gracias por preferirnos",
+  "navTicket": "Ticket",
+  "tkTitle": "Diseño del ticket",
+  "tkHint": "Elija cómo se ve el ticket que imprimen las cajas. Los cambios llegan a las tabletas al sincronizar.",
+  "tkHintLight": "Elija cómo se ve el ticket que imprime esta tableta.",
+  "tkBusiness": "Datos del negocio",
+  "tkDesign": "Diseño",
+  "tkDesignClassic": "Clásica",
+  "tkDesignClassicHint": "Centrada, con el total en franja negra",
+  "tkDesignClassicSaver": "Clásica, ahorro de tinta",
+  "tkDesignClassicSaverHint": "El total entre líneas dobles, sin fondo negro",
+  "tkDesignModern": "Moderna",
+  "tkDesignModernHint": "Logotipo a la izquierda y código QR",
+  "tkDesignArtisan": "Artesanal",
+  "tkDesignArtisanHint": "Adornos y lo que ahorró el cliente",
+  "tkLogo": "Logotipo",
+  "tkLogoHint": "PNG o JPG, de preferencia con fondo blanco. Se convierte a blanco y negro para la impresora.",
+  "tkLogoUpload": "Subir logotipo",
+  "tkLogoRemove": "Quitar",
+  "tkLogoSize": "Tamaño",
+  "tkLogoSmall": "Chico",
+  "tkLogoMedium": "Mediano",
+  "tkLogoLarge": "Grande",
+  "tkLogoError": "No se pudo leer la imagen. Pruebe con un PNG o JPG.",
+  "tkQr": "Código QR (opcional)",
+  "tkQrHint": "A dónde lleva: página de facturación, WhatsApp o Instagram. Si se deja vacío, no se imprime.",
+  "tkPreview": "Vista previa",
+  "tkSaved": "Diseño del ticket guardado",
+  "tkLoadError": "No se pudo cargar el diseño del ticket."
 }

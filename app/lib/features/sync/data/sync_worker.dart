@@ -15,6 +15,7 @@ import '../../../core/api/generated/sync/sync_api_client.dart';
 import '../../../core/storage/local_database.dart';
 import '../../orders/data/orders_repository.dart';
 import '../../oven/data/oven_repository.dart';
+import '../../printing/data/receipt_settings_api.dart';
 import '../../stock/data/stock_repository.dart';
 import '../../till_catalog/data/till_catalog_repository.dart';
 
@@ -37,6 +38,7 @@ class SyncWorker extends ChangeNotifier {
     this.onStockUpdated,
     this.onOrdersUpdated,
     this.onOvenUpdated,
+    this.receipt,
     this.cycleLimit = defaultCycleLimit,
   }) : _clock = clock ?? DateTime.now;
 
@@ -51,6 +53,11 @@ class SyncWorker extends ChangeNotifier {
   final VoidCallback? onOrdersUpdated;
   final OvenRepository? oven;
   final VoidCallback? onOvenUpdated;
+
+  /// Fetches the ticket's design and logo (M28). Its failure doesn't fail
+  /// the cycle: a server without it, or a hiccup, leaves the ticket as it
+  /// was.
+  final Future<void> Function()? receipt;
 
   static const interval = Duration(seconds: 15);
   static const _backoff = [
@@ -144,6 +151,12 @@ class SyncWorker extends ChangeNotifier {
       _step = 'oven';
       await oven?.pull();
       onOvenUpdated?.call();
+      _step = 'receipt';
+      try {
+        await receipt?.call();
+      } catch (e) {
+        debugPrint('sync: receipt skipped (${e.runtimeType})');
+      }
       _step = 'idle';
       _failures = 0;
       _lastSuccessAt = _clock();
@@ -238,6 +251,7 @@ final syncWorkerProvider = Provider<SyncWorker>((ref) {
     onOrdersUpdated: () => ref.invalidate(todayTicketsProvider),
     oven: ref.watch(ovenRepositoryProvider),
     onOvenUpdated: () => ref.invalidate(ovenDishesProvider),
+    receipt: () => pullReceiptSettings(ref),
   );
   ref.onDispose(worker.dispose);
   return worker;
