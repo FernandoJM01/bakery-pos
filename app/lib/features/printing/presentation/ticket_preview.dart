@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../sale/data/sale_repository.dart';
+import '../../sale/domain/sale_receipt.dart';
 import '../../sale/domain/ticket.dart';
 import '../domain/escpos.dart';
 

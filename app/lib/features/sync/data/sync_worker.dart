@@ -15,7 +15,7 @@ import '../../../core/api/generated/sync/sync_api_client.dart';
 import '../../../core/storage/local_database.dart';
 import '../../orders/data/orders_repository.dart';
 import '../../oven/data/oven_repository.dart';
-import '../../printing/data/receipt_settings_api.dart';
+import '../../printing/data/receipt_settings_sync.dart';
 import '../../stock/data/stock_repository.dart';
 import '../../till_catalog/data/till_catalog_repository.dart';
 

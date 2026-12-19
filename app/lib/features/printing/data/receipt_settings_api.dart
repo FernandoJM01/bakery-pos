@@ -1,10 +1,7 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client_provider.dart';
-import '../../../core/storage/local_database.dart';
 import '../domain/business_info.dart';
 
 /// The ticket settings on the server (M28): the back office edits them,
@@ -55,19 +52,3 @@ class ReceiptSettingsApi {
 final receiptSettingsApiProvider = Provider<ReceiptSettingsApi>(
   (ref) => ReceiptSettingsApi(ref.watch(dioProvider)),
 );
-
-/// When the ticket settings this till keeps were saved on the server.
-const receiptUpdatedAtKey = 'receipt.updatedAt';
-
-/// Brings the server's ticket settings to this till: kept with the
-/// business details, so a till offline at start still prints them.
-Future<void> pullReceiptSettings(Ref ref) async {
-  final db = ref.read(tillDatabaseProvider);
-  final since = await db.getSessionValue(receiptUpdatedAtKey);
-  final got = await ref.read(receiptSettingsApiProvider).fetchForTill(since);
-  if (got == null) return;
-  final (info, at) = got;
-  await db.setSessionValue(businessInfoKey, jsonEncode(info.toJson()));
-  await db.setSessionValue(receiptUpdatedAtKey, at);
-  ref.read(businessInfoProvider.notifier).set(info);
-}

@@ -4,7 +4,7 @@ import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/api/fake/fake_api_interceptor.dart';
 import 'package:bakery_pos/core/storage/local_database.dart';
 import 'package:bakery_pos/features/catalog/data/catalog_admin_service.dart';
-import 'package:bakery_pos/features/printing/data/receipt_settings_api.dart';
+import 'package:bakery_pos/features/printing/data/receipt_settings_sync.dart';
 import 'package:bakery_pos/features/printing/domain/business_info.dart';
 import 'package:bakery_pos/features/printing/presentation/receipt_design_editor.dart';
 import 'package:bakery_pos/features/receipt_admin/presentation/receipt_settings_screen.dart';
