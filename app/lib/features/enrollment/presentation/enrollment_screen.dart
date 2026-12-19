@@ -277,6 +277,41 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
                               : Text(l10n.enrollmentSubmitButton),
                         ),
                       ),
+                      const SizedBox(height: AppDimensions.paddingLarge),
+                      const Divider(),
+                      const SizedBox(height: AppDimensions.paddingSmall),
+                      // M27: the Light edition, one tablet and no server.
+                      OutlinedButton(
+                        key: const Key('enrollment-standalone'),
+                        onPressed: _isLoading
+                            ? null
+                            : () => context.go(AppRoutes.tillSetup),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              l10n.ltNoServerOption,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              l10n.ltNoServerOptionSub,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),

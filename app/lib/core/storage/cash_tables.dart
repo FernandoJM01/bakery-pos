@@ -33,6 +33,9 @@ class LocalCashMovements extends Table {
   IntColumn get amountCents => integer()();
   TextColumn get reason => text()();
   TextColumn get note => text().nullable()();
+
+  /// Who was paid (M27).
+  TextColumn get payee => text().nullable()();
   TextColumn get staffId => text()();
   TextColumn get approverStaffId => text().nullable()();
   DateTimeColumn get occurredAt => dateTime()();

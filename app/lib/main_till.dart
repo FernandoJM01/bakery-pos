@@ -5,26 +5,33 @@ import 'package:go_router/go_router.dart';
 
 import 'app.dart';
 import 'core/api/api_client_provider.dart';
+import 'core/edition/edition.dart';
 import 'core/router/app_router.dart';
+import 'core/storage/local_database.dart';
 import 'core/storage/secure_storage.dart';
 import 'core/theme/appearance_settings.dart';
+import 'features/standalone/presentation/standalone_setup_screen.dart';
 import 'features/auth/data/till_auth_service.dart';
 import 'features/auth/data/till_revocation_handler.dart';
 import 'features/auth/domain/session_lock_manager.dart';
 import 'features/auth/presentation/till_home_screen.dart';
 import 'features/auth/presentation/till_login_screen.dart';
 import 'features/auth/presentation/user_activity_detector.dart';
+import 'features/printing/domain/business_info.dart';
 import 'features/settings/data/till_appearance_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final savedServerUrl = await SecureStorageService(
+  final storage = SecureStorageService(
     const FlutterSecureStorage(aOptions: AndroidOptions()),
-  ).getServerUrl();
+  );
+  final savedServerUrl = await storage.getServerUrl();
+  final edition = Edition.parse(await storage.getEdition());
 
   runApp(
     ProviderScope(
       overrides: [
+        editionProvider.overrideWith(() => EditionNotifier(edition)),
         serverBaseUrlProvider.overrideWith(
           () => ServerBaseUrlNotifier(savedServerUrl),
         ),
@@ -61,6 +68,22 @@ class _TillAppRootState extends ConsumerState<TillAppRoot> {
           .toString();
     };
     _loadAppearance();
+    _loadBusiness();
+  }
+
+  /// The ticket's business details (M27), kept on the till.
+  Future<void> _loadBusiness() async {
+    try {
+      final raw = await ref
+          .read(tillDatabaseProvider)
+          .getSessionValue(businessInfoKey);
+      final info = BusinessInfo.decode(raw);
+      if (info != null) ref.read(businessInfoProvider.notifier).set(info);
+      final production = await ref
+          .read(tillDatabaseProvider)
+          .getSessionValue(lightProductionKey);
+      ref.read(lightProductionProvider.notifier).set(production == 'true');
+    } catch (_) {}
   }
 
   Future<void> _loadAppearance() async {
@@ -82,6 +105,8 @@ class _TillAppRootState extends ConsumerState<TillAppRoot> {
       refreshListenable: Listenable.merge([authService, lockManager]),
       hasSession: () => lockManager.hasActiveSession,
       getPermissions: () => authService.currentSession?.permissions ?? const [],
+      getCapabilities: () => ref.read(capabilitiesProvider),
+      tillSetupBuilder: (context) => const StandaloneSetupScreen(),
       tillLoginBuilder: (context) => const TillLoginScreen(),
       tillShellBuilder: (context, state, child) => TillHomeScreen(child: child),
       tillSectionBuilder: (context, route) =>

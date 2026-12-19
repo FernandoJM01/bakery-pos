@@ -6,11 +6,13 @@ import '../../app.dart';
 import '../../features/backoffice/shell/presentation/backoffice_shell.dart';
 import '../../features/branches/presentation/branches_screen.dart';
 import '../../features/enrollment/presentation/enrollment_screen.dart';
+import '../edition/edition.dart';
 import '../../features/settings/presentation/appearance_settings_screen.dart';
 import '../storage/secure_storage.dart';
 
 class AppRoutes {
   static const String tillEnrollment = '/enrollment';
+  static const String tillSetup = '/setup';
   static const String tillLogin = '/login';
   static const String tillHome = '/till';
   static const String tillSales = '/till/ventas';
@@ -20,6 +22,7 @@ class AppRoutes {
   static const String tillOven = '/till/horno';
   static const String tillReports = '/till/reportes';
   static const String tillSettings = '/till/ajustes';
+  static const String tillAdmin = '/till/administrar';
 
   static const String backofficeLogin = '/backoffice/login';
   static const String backofficeDashboard = '/backoffice/dashboard';
@@ -36,6 +39,7 @@ class AppRoutes {
   static const String backofficeOven = '/backoffice/oven';
   static const String backofficeOrders = '/backoffice/orders';
   static const String backofficeReports = '/backoffice/reports';
+  static const String backofficeReceipt = '/backoffice/ticket';
 }
 
 const tillSectionRoutes = [
@@ -45,6 +49,7 @@ const tillSectionRoutes = [
   AppRoutes.tillOrders,
   AppRoutes.tillOven,
   AppRoutes.tillReports,
+  AppRoutes.tillAdmin,
 ];
 
 const backofficeSectionRoutes = [
@@ -54,6 +59,7 @@ const backofficeSectionRoutes = [
   AppRoutes.backofficeDevices,
   AppRoutes.backofficeAudit,
   AppRoutes.backofficeSync,
+  AppRoutes.backofficeReceipt,
   AppRoutes.backofficeSales,
   AppRoutes.backofficeShifts,
   AppRoutes.backofficeStock,
@@ -63,7 +69,10 @@ const backofficeSectionRoutes = [
   AppRoutes.backofficeReports,
 ];
 
-List<String> getPermittedTillRoutes(List<String> permissions) {
+List<String> getPermittedTillRoutes(
+  List<String> permissions, [
+  EditionCapabilities capabilities = EditionCapabilities.connected,
+]) {
   final permitted = <String>[];
   if (permissions.contains('sale.create')) {
     permitted.add(AppRoutes.tillSales);
@@ -71,19 +80,28 @@ List<String> getPermittedTillRoutes(List<String> permissions) {
   if (permissions.contains('cash.open_shift')) {
     permitted.add(AppRoutes.tillCash);
   }
-  if (permissions.contains('stock.production_entry')) {
+  if (capabilities.production &&
+      permissions.contains('stock.production_entry')) {
     permitted.add(AppRoutes.tillProduction);
   }
-  if (permissions.contains('orders.pickup')) {
+  if (capabilities.orders && permissions.contains('orders.pickup')) {
     permitted.add(AppRoutes.tillOrders);
   }
-  if (permissions.contains('oven.intake_pickup') ||
-      permissions.contains('oven.board')) {
+  if (capabilities.oven &&
+      (permissions.contains('oven.intake_pickup') ||
+          permissions.contains('oven.board'))) {
     permitted.add(AppRoutes.tillOven);
   }
   if (permissions.contains('sale.create') ||
       permissions.contains('reports.branch')) {
     permitted.add(AppRoutes.tillReports);
+  }
+  // Light (M27): the owner manages the tablet from the tablet.
+  if (capabilities.localAdmin &&
+      (permissions.contains('staff.manage') ||
+          permissions.contains('catalog.manage') ||
+          permissions.contains('reports.branch'))) {
+    permitted.add(AppRoutes.tillAdmin);
   }
   return permitted;
 }
@@ -109,6 +127,7 @@ List<String> getPermittedBackofficeRoutes(List<String> permissions) {
   }
   if (permissions.contains('settings.manage')) {
     permitted.add(AppRoutes.backofficeSync);
+    permitted.add(AppRoutes.backofficeReceipt);
   }
   if (permissions.contains('orders.manage')) {
     permitted.add(AppRoutes.backofficeOrders);
@@ -152,6 +171,8 @@ GoRouter createAppRouter(
   Listenable? refreshListenable,
   bool Function()? hasSession,
   List<String> Function()? getPermissions,
+  EditionCapabilities Function()? getCapabilities,
+  WidgetBuilder? tillSetupBuilder,
   WidgetBuilder? tillLoginBuilder,
   WidgetBuilder? tillHomeBuilder,
   TillShellBuilder? tillShellBuilder,
@@ -177,7 +198,10 @@ GoRouter createAppRouter(
             );
         final token = await storage.getDeviceToken();
         final hasToken = token != null && token.isNotEmpty;
-        final isEnrollment = state.matchedLocation == AppRoutes.tillEnrollment;
+        // The Light setup (M27) is part of enrolling: no token yet.
+        final isEnrollment =
+            state.matchedLocation == AppRoutes.tillEnrollment ||
+            state.matchedLocation == AppRoutes.tillSetup;
         final isLogin = state.matchedLocation == AppRoutes.tillLogin;
 
         if (!hasToken && !isEnrollment) {
@@ -197,7 +221,10 @@ GoRouter createAppRouter(
         if (hasToken && (hasSession == null || hasSession())) {
           if (getPermissions != null) {
             final permissions = getPermissions();
-            final permittedRoutes = getPermittedTillRoutes(permissions);
+            final permittedRoutes = getPermittedTillRoutes(
+              permissions,
+              getCapabilities?.call() ?? EditionCapabilities.connected,
+            );
 
             if (state.matchedLocation == AppRoutes.tillHome) {
               if (permittedRoutes.isNotEmpty) {
@@ -251,6 +278,15 @@ GoRouter createAppRouter(
           final isRevoked = state.uri.queryParameters['revoked'] == 'true';
           return EnrollmentScreen(isRevoked: isRevoked);
         },
+      ),
+      GoRoute(
+        path: AppRoutes.tillSetup,
+        builder: (context, state) =>
+            tillSetupBuilder?.call(context) ??
+            const _RoutePlaceholder(
+              titleKey: 'loginEnterPin',
+              routeName: 'till-setup',
+            ),
       ),
       GoRoute(
         path: AppRoutes.tillLogin,
@@ -330,6 +366,15 @@ GoRouter createAppRouter(
                 const _RoutePlaceholder(
                   titleKey: 'navReports',
                   routeName: 'till-reports',
+                ),
+          ),
+          GoRoute(
+            path: AppRoutes.tillAdmin,
+            builder: (context, state) =>
+                tillSectionBuilder?.call(context, AppRoutes.tillAdmin) ??
+                const _RoutePlaceholder(
+                  titleKey: 'navReports',
+                  routeName: 'till-admin',
                 ),
           ),
           GoRoute(
@@ -491,6 +536,17 @@ GoRouter createAppRouter(
                   AppRoutes.backofficeSync,
                 ) ??
                 BackofficeSectionPlaceholder.forRoute(AppRoutes.backofficeSync),
+          ),
+          GoRoute(
+            path: AppRoutes.backofficeReceipt,
+            builder: (context, state) =>
+                backofficeSectionBuilder?.call(
+                  context,
+                  AppRoutes.backofficeReceipt,
+                ) ??
+                BackofficeSectionPlaceholder.forRoute(
+                  AppRoutes.backofficeReceipt,
+                ),
           ),
           GoRoute(
             path: AppRoutes.backofficeAudit,

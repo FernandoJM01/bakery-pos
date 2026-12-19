@@ -104,6 +104,12 @@ class BackofficeShell extends ConsumerWidget {
           ),
         if (has('settings.manage'))
           _NavItem(
+            AppRoutes.backofficeReceipt,
+            l10n.navTicket,
+            Icons.receipt_long_outlined,
+          ),
+        if (has('settings.manage'))
+          _NavItem(
             AppRoutes.backofficeSync,
             l10n.navSync,
             Icons.sync_problem_outlined,
@@ -435,6 +441,8 @@ class BackofficeSectionPlaceholder extends StatelessWidget {
           title = l10n.navCatalog;
         } else if (route == AppRoutes.backofficeSync) {
           title = l10n.navSync;
+        } else if (route == AppRoutes.backofficeReceipt) {
+          title = l10n.navTicket;
         } else if (route == AppRoutes.backofficeSales) {
           title = l10n.navSales;
         } else if (route == AppRoutes.backofficeShifts) {

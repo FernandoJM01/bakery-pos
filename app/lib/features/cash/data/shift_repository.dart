@@ -140,6 +140,7 @@ class ShiftRepository {
     required int amountCents,
     required CashReason reason,
     String? note,
+    String? payee,
     required String staffId,
     String? approverStaffId,
     required DateTime now,
@@ -157,6 +158,7 @@ class ShiftRepository {
               amountCents: amountCents,
               reason: reason.json,
               note: Value(note),
+              payee: Value(payee),
               staffId: staffId,
               approverStaffId: Value(approverStaffId),
               occurredAt: at,
@@ -176,6 +178,7 @@ class ShiftRepository {
                 'amountCents': amountCents,
                 'reason': reason.json,
                 'note': note,
+                'payee': ?payee,
                 'staffId': staffId,
                 'approverStaffId': approverStaffId,
               }),
@@ -183,6 +186,44 @@ class ShiftRepository {
           );
     });
   }
+
+  /// What earlier movements said, newest first, to offer again: the notes
+  /// of [reason] and everyone paid. Up to [limit] of each.
+  Future<({List<String> notes, List<String> payees})> recentTexts(
+    CashReason reason, {
+    int limit = 4,
+  }) async {
+    final rows =
+        await (_db.select(_db.localCashMovements)
+              ..orderBy([(m) => OrderingTerm.desc(m.occurredAt)])
+              ..limit(300))
+            .get();
+    List<String> distinct(Iterable<String?> xs) {
+      final seen = <String>{};
+      return [
+        for (final x in xs)
+          if (x != null &&
+              x.trim().isNotEmpty &&
+              seen.add(x.trim().toLowerCase()))
+            x.trim(),
+      ].take(limit).toList();
+    }
+
+    return (
+      notes: distinct([
+        for (final r in rows)
+          if (r.reason == reason.json) r.note,
+      ]),
+      payees: distinct([for (final r in rows) r.payee]),
+    );
+  }
+
+  /// The movements of [shiftId], oldest first.
+  Future<List<LocalCashMovement>> movements(String shiftId) =>
+      (_db.select(_db.localCashMovements)
+            ..where((m) => m.shiftId.equals(shiftId))
+            ..orderBy([(m) => OrderingTerm.asc(m.occurredAt)]))
+          .get();
 
   Future<CloseResult> _compute(LocalShift shift, int counted, int flag) async {
     final sales = await (_db.select(

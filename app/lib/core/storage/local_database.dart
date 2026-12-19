@@ -108,7 +108,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -202,6 +202,17 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           "DELETE FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
         );
+      }
+      // Made by step 8 with the column when coming from before it (M27).
+      if (from < 15 && from >= 8) {
+        final cols = await customSelect(
+          "SELECT name FROM pragma_table_info('local_cash_movements')",
+        ).get();
+        // Only a table without the column; a partial copy may lack both.
+        if (cols.isNotEmpty &&
+            !cols.any((c) => c.read<String>('name') == 'payee')) {
+          await m.addColumn(localCashMovements, localCashMovements.payee);
+        }
       }
     },
   );

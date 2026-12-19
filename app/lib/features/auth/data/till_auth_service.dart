@@ -10,6 +10,7 @@ import '../../../core/api/generated/models/pin_login_request.dart';
 import '../../../core/api/generated/models/refresh_request.dart';
 import '../../../core/api/generated/rest_client.dart';
 import '../../../core/api/till_auth_interceptor.dart';
+import '../../../core/edition/edition.dart';
 import '../../../core/storage/local_database.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../domain/offline_pin_verifier.dart';
@@ -58,6 +59,12 @@ class TillSessionNotifier extends Notifier<TillSession?> {
     return session;
   }
 
+  /// Light (M27): the roles changed on the tablet; take them again.
+  Future<void> reloadLocalPermissions() async {
+    await ref.read(tillAuthServiceProvider).reloadLocalPermissions();
+    state = ref.read(tillAuthServiceProvider).currentSession;
+  }
+
   Future<void> logout() async {
     final service = ref.read(tillAuthServiceProvider);
     await service.logout();
@@ -95,7 +102,11 @@ class TillAuthService extends ChangeNotifier {
         isSessionOffline: () => _currentSession?.isOffline ?? false,
         refreshAccessToken: silentRefresh,
       );
-      dio!.interceptors.insert(0, _authInterceptor!);
+      // Light (M27) turns requests away before anything else touches them.
+      final light = dio!.interceptors.indexWhere(
+        (i) => i is StandaloneInterceptor,
+      );
+      dio!.interceptors.insert(light + 1, _authInterceptor!);
     }
   }
 
@@ -212,6 +223,18 @@ class TillAuthService extends ChangeNotifier {
       e.response == null &&
       (_unreachableTypes.contains(e.type) ||
           (e.type == DioExceptionType.unknown && e.error is SocketException));
+
+  /// Re-reads an offline session's permissions from the tablet, after a
+  /// Light feature changed the roles (M27).
+  Future<void> reloadLocalPermissions() async {
+    final current = _currentSession;
+    if (current == null || !current.isOffline) return;
+    final permissions = await database.getPermissionsForRole(
+      current.staff.role,
+    );
+    _currentSession = current.copyWith(permissions: permissions);
+    notifyListeners();
+  }
 
   Future<TillSession> _loginOffline(
     StaffEntry staff,

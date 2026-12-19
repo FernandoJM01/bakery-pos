@@ -95,6 +95,23 @@ class FakeApiInterceptor extends Interceptor {
     },
   ];
 
+  /// The ticket settings (M28), never saved until a PUT.
+  Map<String, dynamic> receiptSettings = {
+    'design': 'classic',
+    'tradeName': '',
+    'legalName': '',
+    'rfc': '',
+    'address': '',
+    'phone': '',
+    'footer': '',
+    'qrUrl': '',
+    'logo': null,
+    'updatedAt': null,
+  };
+
+  /// The bodies of every save, for tests.
+  final List<Map<String, dynamic>> receiptPuts = [];
+
   late final List<Map<String, dynamic>> auditLog = [
     {
       'id': '0192e2b0-0a00-7000-8000-000000000003',
@@ -241,6 +258,29 @@ class FakeApiInterceptor extends Interceptor {
         ),
         true,
       );
+    }
+
+    // Ticket settings (M28): one record; the logo is kept only if sent.
+    if (path.endsWith('/v1/receipt/settings') && method == 'PUT') {
+      final body = Map<String, dynamic>.from(options.data as Map);
+      receiptPuts.add(body);
+      receiptSettings = {
+        ...receiptSettings,
+        ...body,
+        if (!body.containsKey('logo')) 'logo': receiptSettings['logo'],
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      };
+      return ok(receiptSettings);
+    }
+    if (path.endsWith('/v1/receipt/settings/admin') && method == 'GET') {
+      return ok(receiptSettings);
+    }
+    if (path.endsWith('/v1/receipt/settings') && method == 'GET') {
+      final since = options.queryParameters['since'];
+      if (since != null && since == receiptSettings['updatedAt']) {
+        return ok(null, status: 204);
+      }
+      return ok(receiptSettings);
     }
 
     // 1. /health

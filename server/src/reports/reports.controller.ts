@@ -5,12 +5,14 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { RequirePermission } from '../common/decorators/require-permission.decorator';
 import {
   DashboardQueryDto,
+  ProductionItemQueryDto,
   RangeExportQueryDto,
   RangeQueryDto,
   SalesExportQueryDto,
   SalesReportQueryDto,
 } from './dto/reports.dto';
 import { balancesTable, salesTable, stockTable } from './reports-export';
+import { InsightsService } from './insights.service';
 import { ReportsService } from './reports.service';
 import { Cell, csv, xlsx } from './xlsx';
 
@@ -41,7 +43,36 @@ function send(
 
 @Controller('reports')
 export class ReportsController {
-  constructor(private readonly reports: ReportsService) {}
+  constructor(
+    private readonly reports: ReportsService,
+    private readonly insights: InsightsService,
+  ) {}
+
+  /** ¿Cómo vamos? (M28): today against a normal day, and what to look at. */
+  @Get('pulse')
+  @RequirePermission('reports.branch')
+  pulse(@Query() q: DashboardQueryDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.insights.pulse(user, q);
+  }
+
+  /** Producción vs venta (M28), with how much to make tomorrow. */
+  @Get('production')
+  @RequirePermission('reports.branch')
+  production(
+    @Query() q: DashboardQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.insights.production(user, q);
+  }
+
+  @Get('production/item')
+  @RequirePermission('reports.branch')
+  productionItem(
+    @Query() q: ProductionItemQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.insights.productionItem(user, q);
+  }
 
   @Get('dashboard')
   @RequirePermission('reports.branch')

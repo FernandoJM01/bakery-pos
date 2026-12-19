@@ -97,6 +97,8 @@ void main() {
     t,
   ) async {
     await pump(t);
+    await t.tap(find.byKey(const Key('tab-dashboard')));
+    await t.pumpAndSettle();
     expect(t.widget<Text>(find.byKey(const Key('kpi-net'))).data, r'$3,850.00');
     expect(
       find.text('+10% contra el mismo día de la semana pasada'),

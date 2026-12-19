@@ -3614,5 +3614,1169 @@
         "type": "int"
       }
     }
+  },
+  "ltSetupTitle": "Usar sin servidor",
+  "ltBusinessSub": "Los datos del negocio que salen en el ticket. Puedes cambiarlos después.",
+  "ltOwnerSub": "El dueño entra con este PIN y da de alta a los demás.",
+  "ltStepOf": "Paso {step} de {total}",
+  "@ltStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ltTradeName": "Nombre del negocio",
+  "ltTradeNameHint": "Panadería …",
+  "ltBranchName": "Nombre de la sucursal",
+  "ltBranchNameHint": "Centro",
+  "ltAddress": "Dirección (opcional)",
+  "ltPhone": "Teléfono (opcional)",
+  "ltFooter": "Mensaje al pie del ticket (opcional)",
+  "ltOwnerName": "Nombre del dueño",
+  "ltPin": "PIN (4 a 6 números)",
+  "ltPinAgain": "Repite el PIN",
+  "ltPinRule": "El PIN es de 4 a 6 números.",
+  "ltPinMismatch": "Los PIN no coinciden.",
+  "ltOwnerHint": "Guarda bien este PIN: sin servidor no hay forma de recuperarlo desde otro lugar.",
+  "ltRequired": "Obligatorio",
+  "ltNext": "Siguiente",
+  "ltFinish": "Empezar a vender",
+  "ltBack": "Atrás",
+  "ltUseServer": "Tengo servidor",
+  "ltSetupFailed": "No se pudo guardar. Intenta otra vez.",
+  "ltNoServerOption": "¿Sin servidor? Usar solo en esta tableta",
+  "ltNoServerOptionSub": "Edición Light: una tableta, los datos se guardan aquí.",
+  "navAdmin": "Administrar",
+  "ltPill": "Light · en esta tableta",
+  "ltTabStaff": "Empleados",
+  "ltTabBusiness": "Negocio",
+  "rpMonth": "Mes",
+  "rpSold": "Vendido",
+  "rpDiscounts": "Descuentos {amount}",
+  "@rpDiscounts": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpVoided": "Canceladas",
+  "rpByProduct": "Por producto",
+  "rpByCashier": "Por cajero",
+  "rpByHour": "Por hora",
+  "rpShifts": "Cortes de caja",
+  "rpNoSales": "No hay ventas en estas fechas.",
+  "rpNoShifts": "No se cerró ningún turno en estas fechas.",
+  "rpPieces": "{count, plural, =1{1 pza} other{{count} pzas}}",
+  "@rpPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpHour": "{hour}:00",
+  "@rpHour": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "rpShiftZ": "Corte Z {number}",
+  "@rpShiftZ": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "rpShiftNoZ": "Corte",
+  "rpExact": "Cuadró",
+  "rpVariance": "Diferencia {amount}",
+  "@rpVariance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ltRoleOwner": "Dueño",
+  "ltRoleManager": "Gerente",
+  "ltRoleCashier": "Cajero",
+  "ltRoleBaker": "Panadero",
+  "ltRoleOwnerHint": "Todo: ventas, caja, empleados, productos y reportes",
+  "ltRoleManagerHint": "Ventas, caja, devoluciones, descuentos y reportes",
+  "ltRoleCashierHint": "Vende y abre o cierra su turno",
+  "ltStaffHint": "Quien trabaja en esta tableta. Cada quien entra con su propio PIN.",
+  "ltStaffAdd": "Agregar empleado",
+  "ltStaffEdit": "Editar empleado",
+  "ltStaffCount": "{count, plural, =1{1 persona} other{{count} personas}}",
+  "@ltStaffCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ltStaffYou": "{name} (tú)",
+  "@ltStaffYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ltStaffName": "Nombre",
+  "ltStaffRole": "Puesto",
+  "ltStaffChangePin": "Cambiar PIN",
+  "ltStaffRemove": "Quitar",
+  "ltStaffRemoveTitle": "¿Quitar a {name}?",
+  "@ltStaffRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ltStaffRemoveBody": "Ya no podrá entrar. Sus ventas pasadas se quedan con su nombre.",
+  "ltStaffLastOwner": "Debe quedar al menos un dueño.",
+  "ltStaffSelf": "No puedes quitarte a ti mismo.",
+  "ltBusinessTitle": "Datos del negocio",
+  "ltBusinessHint": "Así salen en el ticket. Lo que dejes vacío no se imprime.",
+  "ltLegalName": "Razón social (opcional)",
+  "ltRfc": "RFC (opcional)",
+  "ltBusinessSaved": "Datos guardados. El próximo ticket ya los usa.",
+  "ltTabProducts": "Productos",
+  "ltCategoryAdd": "Nueva categoría",
+  "ltCategoryEdit": "Editar categoría",
+  "ltCategoryName": "Nombre de la categoría",
+  "ltCategory": "Categoría",
+  "ltProductAdd": "Nuevo producto",
+  "ltProductEdit": "Editar producto",
+  "ltProductName": "Nombre del producto",
+  "ltProductCount": "{count, plural, =1{1 producto} other{{count} productos}}",
+  "@ltProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ltNoProducts": "Todavía no hay productos. Crea una categoría y agrega el primero.",
+  "ltHiddenName": "{name} (oculta)",
+  "@ltHiddenName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ltOnSale": "A la venta",
+  "ltHidden": "Oculto en Ventas",
+  "ltShowInSales": "Mostrar en Ventas",
+  "ltTax": "Impuesto",
+  "ltIeps": "Lleva IEPS",
+  "ltPresentations": "Presentaciones y precios",
+  "ltPresentationsHint": "Una sola si se vende igual; varias si cambia el sabor o el tamaño.",
+  "ltPresentationName": "Presentación",
+  "ltPresentationAdd": "Agregar presentación",
+  "ltPrice": "Precio",
+  "ltPriceRule": "Precio mayor a 0",
+  "ltTabBackup": "Respaldo",
+  "bkTitle": "Respaldo de la tableta",
+  "bkHint": "Sin servidor, los datos viven solo en esta tableta. Guarda un respaldo al cerrar cada día en Google Drive, una memoria USB o tu correo. Se guarda cifrado con una contraseña.",
+  "bkSave": "Guardar respaldo",
+  "bkRestore": "Restaurar un respaldo",
+  "bkNever": "Todavía no hay ningún respaldo. Guarda uno hoy.",
+  "bkLast": "Último respaldo: {when}",
+  "@bkLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "bkSaved": "Respaldo guardado.",
+  "bkNotSaved": "No se guardó el respaldo.",
+  "bkPasswordNewTitle": "Contraseña del respaldo",
+  "bkPasswordTitle": "Contraseña del respaldo",
+  "bkPasswordHint": "Sin esta contraseña nadie puede abrir el respaldo, ni nosotros. Anótala en un lugar seguro.",
+  "bkPassword": "Contraseña",
+  "bkPasswordAgain": "Repite la contraseña",
+  "bkPasswordRule": "Al menos {count} caracteres.",
+  "@bkPasswordRule": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bkPasswordMismatch": "Las contraseñas no coinciden.",
+  "bkRestoreTitle": "¿Restaurar un respaldo?",
+  "bkRestoreWarning": "Todo lo que hay en esta tableta se reemplaza por el respaldo: ventas, empleados y productos. Después todos vuelven a entrar con su PIN.",
+  "bkErrorPassword": "La contraseña no es correcta o el archivo no es un respaldo.",
+  "bkErrorVersion": "El respaldo es de una versión más nueva de la app. Actualiza la app primero.",
+  "bkErrorGeneric": "No se pudo completar. Intenta otra vez.",
+  "bkRestoredSetup": "Respaldo restaurado. Entra con tu PIN.",
+  "printerNetwork": "Red (Wi-Fi o cable)",
+  "printerBluetooth": "Bluetooth",
+  "printerSending": "Enviando prueba…",
+  "printerTestAccents": "¿Ñandú? ¡Sí! Á É Í Ó Ú Ñ ü",
+  "printerTestCut": "Si lees bien los acentos, todo está listo.",
+  "printerCodePage": "Acentos y ñ",
+  "printerCodePageHint": "Si la prueba sale con símbolos raros, prueba otra opción.",
+  "printerCodePage1252": "Opción 1 (WPC1252, la más común)",
+  "printerCodePage850": "Opción 2 (PC850)",
+  "printerCodePage858": "Opción 3 (PC858)",
+  "btHint": "Primero empareja la impresora en Ajustes de Android › Bluetooth (PIN común: 0000 o 1234). Después elígela aquí.",
+  "btNone": "No hay impresoras emparejadas en esta tableta.",
+  "btRefresh": "Buscar otra vez",
+  "btOff": "El Bluetooth está apagado. Enciéndelo y busca otra vez.",
+  "btPermission": "La app necesita permiso de Bluetooth. Acéptalo y busca otra vez.",
+  "btConnect": "No se pudo conectar con la impresora. ¿Está encendida y cerca?",
+  "btUnavailable": "Este equipo no tiene Bluetooth disponible.",
+  "btPickFirst": "Elige una impresora primero.",
+  "ltRoleBakerHint": "Registra lo que sale del horno y las mermas. Necesita Producción encendida en Negocio.",
+  "ltProductionTitle": "Registrar producción en esta tableta",
+  "ltProductionHint": "Muestra Producción e Inventario al dueño, al gerente y al panadero. Apágalo si con una sola tableta no da tiempo de registrar todo.",
+  "ltDemoLoad": "Cargar datos de prueba",
+  "ltDemoLoading": "Cargando datos de prueba…",
+  "ltDemoTitle": "Datos de prueba listos",
+  "ltDemoBody": "Se cargó una panadería de ejemplo con productos y una semana de ventas. Entra con cualquiera de estas personas:",
+  "ltDemoPin": "PIN {pin}",
+  "@ltDemoPin": {
+    "placeholders": {
+      "pin": {
+        "type": "String"
+      }
+    }
+  },
+  "ltDemoGo": "Ir a entrar",
+  "drPick": "Fechas…",
+  "drQuick": "Rápido",
+  "drLast7": "Últimos 7 días",
+  "drThisWeek": "Esta semana",
+  "drLastWeek": "Semana pasada",
+  "drThisMonth": "Este mes",
+  "drLastMonth": "Mes pasado",
+  "drLast30": "Últimos 30 días",
+  "drFrom": "Desde",
+  "drTo": "Hasta",
+  "drPrevMonth": "Mes anterior",
+  "drNextMonth": "Mes siguiente",
+  "drHint": "Toca un día para empezar y otro para terminar. Los días futuros no se pueden elegir.",
+  "drApply": "{count, plural, =0{Elige un día} =1{Ver 1 día} other{Ver {count} días}}",
+  "@drApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ltSuggestions": "Sugerencias:",
+  "ltSugSmall": "Chico",
+  "ltSugLarge": "Grande",
+  "ltSugSlice": "Rebanada",
+  "ltIvaHint": "Pan y pasteles: 0 %. Café y refrescos: 16 %.",
+  "ltIepsTitle": "IEPS",
+  "ltIepsNo": "No lleva",
+  "ltIepsHint": "Botanas, galletas y bebidas azucaradas.",
+  "ltPriceLater": "Puedes cambiar precios después; las ventas pasadas no cambian.",
+  "ltSaveNext": "Guardar y agregar otro",
+  "ltPreview": "Así se verá en Ventas",
+  "ltPreviewTap": "Al tocarla",
+  "ltPreviewHint": "El color viene de la categoría. Al tocarla en Ventas se elige la presentación.",
+  "ltPreviewOne": "El color viene de la categoría. Con una sola presentación se agrega directo al ticket.",
+  "cashReasonPurchase": "Compra de insumos",
+  "cashReasonPerson": "Pago a una persona",
+  "cashReasonSafeDrop": "Retiro a caja fuerte",
+  "cashReasonChangeReturn": "Regreso de cambio",
+  "cashWhyOut": "¿Para qué sale el dinero?",
+  "cashWhyIn": "¿Para qué entra el dinero?",
+  "cashHintPurchase": "Vasos, bolsas, gas, limpieza",
+  "cashHintPerson": "Ayudante, reparto, propina",
+  "cashHintSupplier": "Harina, huevo, leche",
+  "cashHintSafeDrop": "Bajar el efectivo del cajón",
+  "cashHintBankDrop": "Lo lleva el encargado",
+  "cashHintChangeFund": "Monedas y billetes para cambio",
+  "cashHintChangeReturn": "Regresa cambio que se prestó",
+  "cashHintOther": "Hay que escribir qué pasó",
+  "cashWhatBought": "¿Qué se compró?",
+  "cashWhatHappened": "¿Qué pasó?",
+  "cashDetailOptional": "Detalle (opcional)",
+  "cashWhatBoughtHint": "Por ejemplo: vasos y tapas, 2 paquetes",
+  "cashPersonHint": "Por ejemplo: reparto de pedidos",
+  "cashWhoPaid": "¿A quién se le pagó?",
+  "cashWhoPaidOptional": "¿A quién se le pagó? (opcional)",
+  "cashWhoHint": "Nombre de la persona o del negocio",
+  "cashUsedBefore": "Usados antes:",
+  "cashWhatRequired": "Escribe qué se compró",
+  "cashWhoRequired": "Escribe a quién se le pagó",
+  "cashKeyBack": "Borrar",
+  "cashOutAmount": "Sacar {amount}",
+  "cashInAmount": "Meter {amount}",
+  "@cashOutAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@cashInAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPutIn": "Meter efectivo",
+  "cashTakeOut": "Sacar efectivo",
+  "cashShiftOf": "Turno de {name}",
+  "@cashShiftOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashOpenFor": "Abierto hace {hours} h {minutes} min",
+  "@cashOpenFor": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "cashDayTitle": "El día de la caja",
+  "cashStepOpen": "Abrir con fondo",
+  "cashStepOpenDetail": "{time} · contó {amount}",
+  "@cashStepOpenDetail": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashStepSell": "Vender",
+  "cashStepSellNone": "Todavía sin ventas",
+  "cashStepSellDetail": "{count, plural, =1{1 ticket} other{{count} tickets}} · última {time}",
+  "@cashStepSellDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cashStepDrop": "Retiro a caja fuerte",
+  "cashStepDropDone": "Hecho en este turno",
+  "cashStepDropLater": "Cuando pase de {amount}",
+  "@cashStepDropLater": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashStepDropNow": "Sugerido: hay más de {amount}",
+  "@cashStepDropNow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashStepDropTell": "Avisa al encargado para hacer un retiro",
+  "cashStepClose": "Contar y cerrar",
+  "cashStepCloseDetail": "Conteo a ciegas y corte Z",
+  "cashStepBackup": "Respaldo del día",
+  "cashStepBackupDetail": "Guárdalo en Administrar al cerrar",
+  "cashPutInHint": "Cambio, fondo extra",
+  "cashTakeOutHint": "Compra, pago a alguien, retiro",
+  "cashOpenDrawerHint": "Sin venta · queda registrado",
+  "cashCloseHint": "Contar y sacar el corte Z",
+  "cashShouldHave": "En el cajón debe haber",
+  "cashBlindTitle": "Conteo a ciegas",
+  "cashBlindHint2": "Lo que debe haber se ve al cerrar el turno.",
+  "cashDropSuggested": "Retirar {amount} sugerido",
+  "@cashDropSuggested": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashSalesCash": "Ventas efectivo",
+  "cashIns": "Entradas",
+  "cashOuts": "Salidas",
+  "cashMovementsTitle": "Movimientos del turno",
+  "cashColTime": "Hora",
+  "cashColKind": "Tipo",
+  "cashColWhat": "Para qué · a quién",
+  "cashColWho": "Quién",
+  "cashColAmount": "Monto",
+  "cashNoMovements": "Todavía no hay entradas ni salidas.",
+  "cashKindIn": "Entrada",
+  "cashKindOut": "Salida",
+  "cashKindDrawer": "Cajón",
+  "cashDrawerNoSale": "Abierto sin venta",
+  "cashApprovedBy": "aprobó {name}",
+  "@cashApprovedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashCorteX": "CORTE X",
+  "cashCorteXLive": "Corte X en vivo",
+  "cashPrint": "Imprimir",
+  "cashXCash": "Efectivo",
+  "cashXPrepaid": "Saldo cliente",
+  "cashXDeposits": "Anticipos",
+  "cashXTotal": "VENTA TOTAL",
+  "cashPastHint": "Toca para ver o reimprimir",
+  "cashNoPastShifts": "Todavía no hay cortes en esta caja.",
+  "cashBalanced": "Cuadró",
+  "cashShort": "Faltó {amount}",
+  "@cashShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashOver": "Sobró {amount}",
+  "@cashOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPastWhen": "{when} · {name}",
+  "@cashPastWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rpTabPulse": "¿Cómo vamos?",
+  "rpTabProduction": "Producción vs venta",
+  "rpWeekdays": "lunes,martes,miércoles,jueves,viernes,sábado,domingo",
+  "rpWeekdaysShort": "Lun,Mar,Mié,Jue,Vie,Sáb,Dom",
+  "rpMonthsShort": "ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic",
+  "rpShortDate": "{day} {month}",
+  "@rpShortDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "rpNoCompare": "sin dato para comparar",
+  "rpSame": "■ igual",
+  "rpPoints": "{change} pts",
+  "@rpPoints": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "rpVsLast": "vs {weekday} pasado",
+  "@rpVsLast": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpVsNormal": "vs promedio",
+  "rpPulseDay": "{weekday} {date} · contra el {weekday} pasado y el promedio de los últimos 4",
+  "@rpPulseDay": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rpPulseUntil": "{weekday} {date}, hasta las {time} · contra el {weekday} pasado y el promedio de los últimos 4, a la misma hora",
+  "@rpPulseUntil": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rpProjected": "Va a cerrar en ~{amount} si sigue igual",
+  "@rpProjected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpWasteNote": "{units, plural, =1{1 pieza} other{{units} piezas}} · {cost} a costo",
+  "@rpWasteNote": {
+    "placeholders": {
+      "units": {
+        "type": "int"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "rpRunningTitle": "Venta acumulada de hoy",
+  "rpToday": "Hoy",
+  "rpNormalDay": "{weekday} normal",
+  "@rpNormalDay": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpPeakHour": "Hora más fuerte: {from}–{to} h",
+  "@rpPeakHour": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertsTitle": "Para revisar hoy",
+  "rpAlertsCount": "{count, plural, =0{sin avisos} =1{1 aviso} other{{count} avisos}} · se calculan solos",
+  "@rpAlertsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertsNone": "Todo en orden: nada se salió de lo normal.",
+  "rpAlertSoldOut": "{name} se agotó a las {time}",
+  "@rpAlertSoldOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rpAlertSoldOutDetail": "Un día normal se venden ~{pieces} más después de esa hora: unos {amount} que no entraron.",
+  "@rpAlertSoldOutDetail": {
+    "placeholders": {
+      "pieces": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSeeProduct": "Ver producto",
+  "rpAlertShort": "Los cortes de {name} salieron cortos {count} veces esta semana",
+  "@rpAlertShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertShortDetail": "Faltaron {amount} en total.",
+  "@rpAlertShortDetail": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSeeShifts": "Ver cortes",
+  "rpAlertDown": "{name} vendió {pct}% menos que un día normal",
+  "@rpAlertDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertUp": "{name} vendió {pct}% más que un día normal",
+  "@rpAlertUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertQty": "{quantity} piezas contra {normal} de costumbre a esta hora.",
+  "@rpAlertQty": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "normal": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertWaste": "La merma subió a {pct}",
+  "@rpAlertWaste": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "rpAlertWasteDetail": "Un día normal es {pct}.",
+  "@rpAlertWasteDetail": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "rpAlertOrders": "Mañana hay {count, plural, =1{1 pedido} other{{count} pedidos}}: {pieces} piezas",
+  "@rpAlertOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pieces": {
+        "type": "int"
+      }
+    }
+  },
+  "rpAlertOrdersFirst": "El primero es a las {time}.",
+  "@rpAlertOrdersFirst": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rpSeeOrders": "Ver pedidos",
+  "rpHeatTitle": "Cuándo se vende",
+  "rpLast4Weeks": "últimas 4 semanas",
+  "rpHeatPeak": "Hora pico: {day} de {from} a {to} h.",
+  "@rpHeatPeak": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "rpMoversTitle": "Sube y baja hoy",
+  "rpMoversNone": "Nada se mueve mucho de lo normal.",
+  "rpMoverQty": "{quantity} · normal {normal}",
+  "@rpMoverQty": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "normal": {
+        "type": "int"
+      }
+    }
+  },
+  "rpCategory": "Categoría",
+  "rpMake": "Hacer",
+  "rpOrdersCol": "De pedidos",
+  "rpLeft": "Sobró",
+  "rpFilterAll": "Todos",
+  "rpFilterSoldOut": "Se agotaron · {count}",
+  "@rpFilterSoldOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpFilterWaste": "Merma alta · {count}",
+  "@rpFilterWaste": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpProductionNone": "No hay producción ni ventas registradas este día.",
+  "rpHowItWent": "Cómo quedó",
+  "rpSoldOutCol": "¿Se agotó?",
+  "rpTomorrow": "Mañana",
+  "rpSoldOutAt": "Se agotó {time}",
+  "@rpSoldOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rpForTomorrow": "Para mañana · {weekday} {date}",
+  "@rpForTomorrow": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rpForTomorrowHint": "Sugerencia con lo que se vendió en mostrador los últimos 4 {weekday}, los pedidos ya apartados y si se agotó.",
+  "@rpForTomorrowHint": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpTotalSuggested": "Total sugerido",
+  "rpVsToday": "{change} contra hoy · incluye {orders} de pedidos",
+  "@rpVsToday": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "orders": {
+        "type": "int"
+      }
+    }
+  },
+  "rpRaise": "Subir",
+  "rpLower": "Bajar",
+  "rpOrdersTomorrow": "Pedidos de mañana",
+  "rpOrdersPieces": "{tickets} · {pieces} pz",
+  "@rpOrdersPieces": {
+    "placeholders": {
+      "tickets": {
+        "type": "int"
+      },
+      "pieces": {
+        "type": "int"
+      }
+    }
+  },
+  "rpSuggestionNote": "Es una sugerencia: el panadero la puede cambiar antes de hornear.",
+  "rpBakerList": "Descargar lista para el panadero",
+  "rpProductionHint": "Lo que se horneó, lo que se vendió y lo que sobró, producto por producto. Toca un producto para ver el detalle.",
+  "rpMadeNote": "registrado en Producción",
+  "rpSoldNote": "{pct}% de lo horneado",
+  "@rpSoldNote": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "rpLeftNote": "pasa a día anterior o merma",
+  "rpPiecesPct": "{count} pz · {pct}%",
+  "@rpPiecesPct": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "rpLost": "Venta perdida",
+  "rpLostNote": "{count, plural, =0{nada se agotó} =1{1 producto se agotó} other{{count} productos se agotaron}}",
+  "@rpLostNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpClose": "Cerrar",
+  "rpItemSub": "{category} · {weekday} {date}",
+  "@rpItemSub": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rpMissing": "faltaron ~{count} pz",
+  "@rpMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpHowItSold": "Cómo se vendió",
+  "rpItemChartHint": "Línea: hoy. Punteada gris: un {weekday} normal. Línea negra: lo que se horneó.",
+  "@rpItemChartHint": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpPastDays": "{weekday} anteriores",
+  "@rpPastDays": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpNo": "no",
+  "rpCalcTitle": "Mañana {weekday}: cómo se calculó",
+  "@rpCalcTitle": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCalcAverage": "Vendido en mostrador, prom. 4 {weekday}",
+  "@rpCalcAverage": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpCalcSoldOut": "Se agotó {count} de 4 veces",
+  "@rpCalcSoldOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rpCalcOrders": "Pedidos de mañana",
+  "rpSuggested": "Sugerido",
+  "ltPriceList": "Cargar lista de precios",
+  "ltPriceListBody": "Se cargarán {count} productos de la lista de la panadería, cada uno por pieza con su precio. Los que ya existen solo cambian de precio.",
+  "@ltPriceListBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ltPriceListHide": "Ocultar los productos que no están en la lista",
+  "ltPriceListHideHint": "Se apagan, no se borran: puedes volver a encenderlos aquí.",
+  "ltPriceListLoad": "Cargar",
+  "ltPriceListDone": "Listo: {created} nuevos, {updated} con precio nuevo, {hidden} ocultos.",
+  "@ltPriceListDone": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "hidden": {
+        "type": "int"
+      }
+    }
+  },
+  "ltPriceListError": "No se pudo cargar la lista de precios.",
+  "rpBakerPrint": "Imprimir lista para el panadero",
+  "rpBakerPrinted": "Lista enviada a la impresora.",
+  "rpBakerNoPrinter": "No se pudo imprimir. Revisa la impresora en Caja.",
+  "rpBakerTitle": "Lista para el panadero",
+  "ltInsightsDate": "Día",
+  "receiptColQty": "CANT",
+  "receiptColProduct": "PRODUCTO",
+  "receiptColUnit": "P/U",
+  "receiptColAmount": "IMPORTE",
+  "receiptDayOldWas": "Día anterior, antes {full}",
+  "@receiptDayOldWas": {
+    "placeholders": {
+      "full": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptEach": "{price} c/u",
+  "@receiptEach": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptQrHint": "Escanee el código",
+  "receiptSaved": "Hoy ahorró {amount}",
+  "@receiptSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptFolioLabel": "Folio",
+  "receiptDateLabel": "Fecha",
+  "receiptServedLabel": "Atendió",
+  "receiptPieces": "{count, plural, =1{1 pieza} other{{count} piezas}}",
+  "@receiptPieces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptThanksArtisan": "Gracias por preferirnos",
+  "navTicket": "Ticket",
+  "tkTitle": "Diseño del ticket",
+  "tkHint": "Elija cómo se ve el ticket que imprimen las cajas. Los cambios llegan a las tabletas al sincronizar.",
+  "tkHintLight": "Elija cómo se ve el ticket que imprime esta tableta.",
+  "tkBusiness": "Datos del negocio",
+  "tkDesign": "Diseño",
+  "tkDesignClassic": "Clásica",
+  "tkDesignClassicHint": "Centrada, con el total en franja negra",
+  "tkDesignClassicSaver": "Clásica, ahorro de tinta",
+  "tkDesignClassicSaverHint": "El total entre líneas dobles, sin fondo negro",
+  "tkDesignModern": "Moderna",
+  "tkDesignModernHint": "Logotipo a la izquierda y código QR",
+  "tkDesignArtisan": "Artesanal",
+  "tkDesignArtisanHint": "Adornos y lo que ahorró el cliente",
+  "tkLogo": "Logotipo",
+  "tkLogoHint": "PNG o JPG, de preferencia con fondo blanco. Se convierte a blanco y negro para la impresora.",
+  "tkLogoUpload": "Subir logotipo",
+  "tkLogoRemove": "Quitar",
+  "tkLogoSize": "Tamaño",
+  "tkLogoSmall": "Chico",
+  "tkLogoMedium": "Mediano",
+  "tkLogoLarge": "Grande",
+  "tkLogoError": "No se pudo leer la imagen. Pruebe con un PNG o JPG.",
+  "tkQr": "Código QR (opcional)",
+  "tkQrHint": "A dónde lleva: página de facturación, WhatsApp o Instagram. Si se deja vacío, no se imprime.",
+  "tkPreview": "Vista previa",
+  "tkSaved": "Diseño del ticket guardado",
+  "tkLoadError": "No se pudo cargar el diseño del ticket.",
+  "oaKpiCustomers": "Clientes",
+  "oaKpiCustomersSub": "{count, plural, =0{Ninguno con pedido fijo} =1{1 con pedido fijo} other{{count} con pedido fijo}}",
+  "@oaKpiCustomersSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "oaKpiOwed": "Por cobrar",
+  "oaKpiOwedSub": "{count, plural, =0{Nadie debe} =1{1 cliente con adeudo} other{{count} clientes con adeudo}}",
+  "@oaKpiOwedSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "oaKpiToday": "Pedidos de hoy",
+  "oaKpiTodaySub": "{done} entregados · {pending} pendientes",
+  "@oaKpiTodaySub": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "oaKpiWeekly": "Pedidos fijos por semana",
+  "oaKpiWeeklySub": "Lo que suman los pedidos fijos activos",
+  "oaFilterAll": "Todos",
+  "oaFilterOwing": "Con adeudo",
+  "oaFilterStanding": "Pedido fijo",
+  "oaFilterToday": "Hoy",
+  "oaFilterPaused": "Pausados",
+  "oaViewTable": "Tabla",
+  "oaViewCards": "Tarjetas",
+  "oaColCustomer": "Cliente",
+  "oaColStanding": "Pedido fijo",
+  "oaColNext": "Próxima entrega",
+  "oaColState": "Estado",
+  "oaColBalance": "Saldo",
+  "oaNoStanding": "Sin pedido fijo",
+  "oaStateActive": "Activo",
+  "oaStatePaused": "Pausado",
+  "oaStatePausedUntil": "Pausado hasta {date}",
+  "@oaStatePausedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "oaStateNone": "Sin pedidos",
+  "oaOwes": "Debe {amount}",
+  "@oaOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "oaUpToDate": "Al corriente",
+  "oaInFavor": "A favor {amount}",
+  "@oaInFavor": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "oaNextToday": "Hoy {time}",
+  "@oaNextToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "oaNextTomorrow": "Mañana {time}",
+  "@oaNextTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "oaNextOn": "{date} {time}",
+  "@oaNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "oaWeekdaysShort": "lun,mar,mié,jue,vie,sáb,dom",
+  "oaMonthsShort": "ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic",
+  "oaExport": "Exportar",
+  "oaExported": "Lista descargada: {name}",
+  "@oaExported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oaCsvHeader": "Cliente,Teléfono,Pedido fijo,Próxima entrega,Estado,Saldo",
+  "oaPay": "Registrar pago",
+  "oaPayTitle": "Pago de {name}",
+  "@oaPayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oaPayHint": "Para pagos recibidos fuera de la caja: transferencia, tarjeta o efectivo entregado en oficina. No se suma al efectivo de ningún turno.",
+  "oaPayAmount": "Importe",
+  "oaPayMethod": "Forma de pago",
+  "oaMethodCash": "Efectivo",
+  "oaMethodTransfer": "Transferencia",
+  "oaMethodCard": "Tarjeta",
+  "oaPayNote": "Nota (opcional)",
+  "oaPayNoteHint": "Ej. referencia de la transferencia",
+  "oaPayDone": "Pago registrado",
+  "oaPayInvalid": "Escriba un importe mayor a cero.",
+  "oaPayAll": "Todo lo que debe ({amount})",
+  "@oaPayAll": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "oaBalanceOwes": "DEBE",
+  "oaBalanceFavor": "SALDO A FAVOR",
+  "oaBalanceZero": "AL CORRIENTE",
+  "oaOrdersTitle": "PEDIDOS",
+  "oaMovementsTitle": "ÚLTIMOS MOVIMIENTOS",
+  "oaNoOrders": "Sin pedidos todavía.",
+  "oaNoMovements": "Sin movimientos todavía.",
+  "oaPickCustomer": "Elija un cliente para ver sus pedidos, saldo y movimientos.",
+  "oaNoMatches": "Ningún cliente con este filtro.",
+  "oaEntryMethod": "{kind} · {method}",
+  "@oaEntryMethod": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "oaEntryPayment": "Pago",
+  "oaFilterCount": "{label}  {count}",
+  "@oaFilterCount": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

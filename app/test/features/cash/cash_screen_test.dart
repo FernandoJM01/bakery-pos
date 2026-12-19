@@ -6,6 +6,7 @@ import 'package:bakery_pos/features/auth/data/till_auth_service.dart';
 import 'package:bakery_pos/features/auth/domain/approval_models.dart';
 import 'package:bakery_pos/features/auth/domain/till_auth_state.dart';
 import 'package:bakery_pos/features/cash/data/shift_repository.dart';
+import 'package:bakery_pos/features/cash/domain/cash_totals.dart';
 import 'package:bakery_pos/features/cash/presentation/cash_screen.dart';
 import 'package:bakery_pos/features/sale/domain/ticket.dart';
 import 'package:bakery_pos/features/sale/presentation/discount_dialog.dart';
@@ -115,6 +116,15 @@ void main() {
     await finish(t);
   });
 
+  testWidgets('Abrir turno is above the bills, so nobody has to scroll to '
+      'find it', (t) async {
+    await pumpCash(t, sessionOf(cashier, cashierPerms));
+    final button = t.getTopLeft(find.byKey(const Key('count-submit')));
+    final bills = t.getTopLeft(find.text('Billetes'));
+    expect(button.dy, lessThan(bills.dy));
+    await finish(t);
+  });
+
   testWidgets('the float can be counted with + and −, and typed', (t) async {
     await pumpCash(t, sessionOf(cashier, cashierPerms));
     // Two $200 bills with +, one too many, then − takes it back.
@@ -187,12 +197,139 @@ void main() {
     await finish(t);
   });
 
+  testWidgets('M27: a salida says what was bought and who was paid, '
+      'typed on the keypad', (t) async {
+    await t.runAsync(openShift);
+    await pumpCash(t, sessionOf(manager, [...cashierPerms, 'cash.movement']));
+    await tapKey(t, 'cash-out');
+    for (final k in ['1', '5', '0']) {
+      await tapKey(t, 'movement-key-$k');
+    }
+    await tapKey(t, 'movement-reason-PURCHASE');
+    await tapKey(t, 'movement-save');
+    expect(find.text('Escribe qué se compró'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('movement-note')), 'Vasos y tapas');
+    await t.enterText(
+      find.byKey(const Key('movement-payee')),
+      'Abarrotes Mary',
+    );
+    await t.pump();
+    expect(find.text(r'Sacar $150.00'), findsOneWidget);
+    await tapKey(t, 'movement-save');
+    final m = await t.runAsync(
+      () => db.select(db.localCashMovements).getSingle(),
+    );
+    expect(m!.kind, 'OUT');
+    expect(m.reason, 'PURCHASE');
+    expect(m.amountCents, 15000);
+    expect(m.note, 'Vasos y tapas');
+    expect(m.payee, 'Abarrotes Mary');
+    final out = await t.runAsync(
+      () => (db.select(
+        db.outboxEntries,
+      )..where((e) => e.type.equals('cash.movement'))).getSingle(),
+    );
+    expect((jsonDecode(out!.payload) as Map)['payee'], 'Abarrotes Mary');
+
+    // The next one offers who was paid before; a person needs a name.
+    await tapKey(t, 'cash-out');
+    await t.enterText(find.byKey(const Key('movement-amount')), '50');
+    await tapKey(t, 'movement-reason-PERSON_PAYMENT');
+    await tapKey(t, 'movement-save');
+    expect(find.text('Escribe a quién se le pagó'), findsOneWidget);
+    expect(find.byKey(const Key('movement-payee-suggest-0')), findsOneWidget);
+    await tapKey(t, 'movement-payee-suggest-0');
+    await tapKey(t, 'movement-save');
+    final both = await t.runAsync(() => db.select(db.localCashMovements).get());
+    expect(both!.map((m) => m.payee), everyElement('Abarrotes Mary'));
+    await finish(t);
+  });
+
+  testWidgets('M27: meter efectivo offers only the reasons for putting in', (
+    t,
+  ) async {
+    await t.runAsync(openShift);
+    await pumpCash(t, sessionOf(manager, [...cashierPerms, 'cash.movement']));
+    await tapKey(t, 'cash-in');
+    expect(
+      find.byKey(const Key('movement-reason-CHANGE_FUND')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('movement-reason-PURCHASE')), findsNothing);
+    await tapKey(t, 'movement-kind-OUT');
+    expect(find.byKey(const Key('movement-reason-PURCHASE')), findsOneWidget);
+    await finish(t);
+  });
+
+  testWidgets('M27: a manager sees what the drawer should hold, the corte X '
+      'and a suggested safe drop; the movement shows who was paid', (t) async {
+    await t.runAsync(openShift);
+    await t.runAsync(
+      () => ShiftRepository(db).addMovement(
+        shiftId: 'x',
+        kind: CashKind.cashIn,
+        amountCents: 300000,
+        reason: CashReason.changeFund,
+        staffId: manager.id,
+        now: DateTime.utc(2026, 11, 2, 10),
+      ),
+    );
+    // The movement belongs to the open shift.
+    await t.runAsync(() async {
+      final shift = await db.select(db.localShifts).getSingle();
+      await db.customStatement(
+        "UPDATE local_cash_movements SET shift_id = '${shift.id}'",
+      );
+    });
+    await pumpCash(
+      t,
+      sessionOf(manager, [...cashierPerms, 'cash.movement', 'reports.branch']),
+    );
+    expect(
+      t.widget<Text>(find.byKey(const Key('live-expected'))).data,
+      r'$3,600.00',
+    );
+    expect(find.byKey(const Key('corte-x')), findsOneWidget);
+    expect(find.text(r'Retirar $3,000.00 sugerido'), findsOneWidget);
+    expect(find.text('Fondo de cambio'), findsWidgets);
+
+    await tapKey(t, 'cash-suggest-drop');
+    expect(
+      t
+          .widget<TextField>(find.byKey(const Key('movement-amount')))
+          .controller!
+          .text,
+      '3000.00',
+    );
+    await tapKey(t, 'movement-save');
+    await settle(t);
+    expect(
+      t.widget<Text>(find.byKey(const Key('live-expected'))).data,
+      r'$600.00',
+    );
+    expect(find.text('Retiro a caja fuerte'), findsWidgets);
+    expect(find.text('Hecho en este turno'), findsOneWidget);
+    await finish(t);
+  });
+
+  testWidgets('M27: a cashier counts blind: no expected amount, no corte X', (
+    t,
+  ) async {
+    await t.runAsync(openShift);
+    await pumpCash(t, sessionOf(cashier, cashierPerms));
+    expect(find.byKey(const Key('live-expected')), findsNothing);
+    expect(find.byKey(const Key('corte-x')), findsNothing);
+    expect(find.byKey(const Key('cash-suggest-drop')), findsNothing);
+    expect(find.text('Conteo a ciegas'), findsOneWidget);
+    await finish(t);
+  });
+
   testWidgets(
     'E5: nothing shows the expected amount before the count is confirmed',
     (t) async {
       await t.runAsync(openShift);
       await pumpCash(t, sessionOf(cashier, cashierPerms));
-      expect(find.text(r'$600.00'), findsNothing);
+      expect(find.byKey(const Key('live-expected')), findsNothing);
       await tapKey(t, 'cash-close');
 
       // The float itself shows on the panel behind; the dialog shows no amount.

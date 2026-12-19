@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'business_info.dart';
+
 /// Characters on an 80 mm roll at the normal font.
 const receiptColumns = 48;
 
@@ -12,16 +14,24 @@ class PrintLine {
     this.bold = false,
     this.center = false,
     this.large = false,
-  }) : barcode = null;
+    this.inverse = false,
+  }) : barcode = null,
+       qr = null,
+       image = null,
+       ruleChar = null;
 
-  /// A full-width dashed rule.
-  const PrintLine.rule()
+  /// A full-width rule of [char]: dashes, or `=` for a double line.
+  const PrintLine.rule([String char = '-'])
     : left = '',
       right = null,
       bold = false,
       center = false,
       large = false,
-      barcode = null;
+      inverse = false,
+      barcode = null,
+      qr = null,
+      image = null,
+      ruleChar = char;
 
   /// A centred CODE128 barcode of [data] with the text under it.
   const PrintLine.barcode(String data)
@@ -30,22 +40,73 @@ class PrintLine {
       bold = false,
       center = true,
       large = false,
-      barcode = data;
+      inverse = false,
+      barcode = data,
+      qr = null,
+      image = null,
+      ruleChar = null;
+
+  /// A centred QR code that leads to [data].
+  const PrintLine.qr(String data)
+    : left = '',
+      right = null,
+      bold = false,
+      center = true,
+      large = false,
+      inverse = false,
+      barcode = null,
+      qr = data,
+      image = null,
+      ruleChar = null;
+
+  /// The logo, centred or at the left.
+  const PrintLine.image(ReceiptLogo logo, {this.center = true})
+    : left = '',
+      right = null,
+      bold = false,
+      large = false,
+      inverse = false,
+      barcode = null,
+      qr = null,
+      image = logo,
+      ruleChar = null;
 
   final String left;
   final String? right;
   final bool bold;
   final bool center;
   final bool large;
-  final String? barcode;
 
-  bool get isRule =>
-      barcode == null &&
-      left.isEmpty &&
-      right == null &&
-      !bold &&
-      !center &&
-      !large;
+  /// White on black, across the whole line.
+  final bool inverse;
+  final String? barcode;
+  final String? qr;
+  final ReceiptLogo? image;
+  final String? ruleChar;
+
+  bool get isRule => ruleChar != null;
+
+  /// The characters this line holds at its size.
+  int get columns => large ? receiptColumns ~/ 2 : receiptColumns;
+
+  /// The text rows it prints: wrapped, a rule drawn out, and a white-on-black
+  /// line filled to the edge so the band is solid.
+  List<String> get rows {
+    if (isRule) return [ruleChar! * receiptColumns];
+    if (!inverse) return EscPos.row(left, right, columns);
+    // A space either side, so the text doesn't touch the band's edge.
+    return [
+      for (final t in EscPos.row(left, right, columns - 2))
+        right == null && center
+            ? _centre(t, columns)
+            : ' ${t.padRight(columns - 2)} ',
+    ];
+  }
+
+  static String _centre(String t, int columns) {
+    final pad = (columns - t.length).clamp(0, columns);
+    return (' ' * (pad ~/ 2) + t).padRight(columns);
+  }
 }
 
 /// ESC/POS commands for the 80 mm network printer (M4 brief 2).
@@ -57,15 +118,60 @@ class EscPos {
   /// Code page WPC1252, for the Spanish letters.
   static const codePage = [0x1B, 0x74, 16];
 
+  /// WPC1252 on most printers; some number it differently, so the till
+  /// lets the owner pick (M27): 16 WPC1252, 2 PC850, 19 PC858.
+  static const defaultCodePage = 16;
+
   /// Pulse on the cash drawer's pin 2.
   static const drawerKick = [0x1B, 0x70, 0, 25, 250];
 
-  /// Feed and a partial cut.
-  static const feedAndCut = [0x1D, 0x56, 66, 0];
+  /// Four blank lines, then a partial cut a little further on: the cutter
+  /// sits above the print head, so without them the last line came out
+  /// right at the cut.
+  static const feedAndCut = [0x1B, 0x64, 4, 0x1D, 0x56, 66, 24];
 
   static List<int> _align(bool center) => [0x1B, 0x61, center ? 1 : 0];
   static List<int> _bold(bool on) => [0x1B, 0x45, on ? 1 : 0];
   static List<int> _size(bool large) => [0x1D, 0x21, large ? 0x11 : 0];
+  static List<int> _inverse(bool on) => [0x1D, 0x42, on ? 1 : 0];
+
+  /// GS v 0, in bands of up to 128 rows: some printers' buffers take no
+  /// more at once.
+  static List<int> raster(ReceiptLogo logo) {
+    final out = <int>[];
+    final w = logo.bytesPerRow;
+    for (var y = 0; y < logo.height; y += 128) {
+      final h = (logo.height - y).clamp(0, 128);
+      out
+        ..addAll([0x1D, 0x76, 0x30, 0, w & 0xFF, w >> 8, h & 0xFF, h >> 8])
+        ..addAll(logo.data.sublist(y * w, (y + h) * w));
+    }
+    return out;
+  }
+
+  /// GS ( k: a model 2 QR code, 6 dots a module, error level M.
+  static List<int> qr(String data) {
+    final bytes = encode(data);
+    final n = bytes.length + 3;
+    List<int> fn(List<int> p) => [
+      0x1D, 0x28, 0x6B, p.length & 0xFF, p.length >> 8, ...p, //
+    ];
+    return [
+      ...fn([0x31, 0x41, 0x32, 0x00]),
+      ...fn([0x31, 0x43, 6]),
+      ...fn([0x31, 0x45, 0x31]),
+      0x1D,
+      0x28,
+      0x6B,
+      n & 0xFF,
+      n >> 8,
+      0x31,
+      0x50,
+      0x30,
+      ...bytes,
+      ...fn([0x31, 0x51, 0x30]),
+    ];
+  }
 
   /// GS k, CODE128 set B: height 64 dots, module 2, text below.
   static List<int> barcode128(String data) {
@@ -108,33 +214,45 @@ class EscPos {
   }
 
   /// The bytes of a document; [openDrawer] kicks the drawer before printing.
-  static Uint8List document(List<PrintLine> lines, {bool openDrawer = false}) {
+  static Uint8List document(
+    List<PrintLine> lines, {
+    bool openDrawer = false,
+    int codePageNumber = defaultCodePage,
+  }) {
     final b = BytesBuilder()
       ..add(init)
-      ..add(codePage);
+      ..add([0x1B, 0x74, codePageNumber]);
     if (openDrawer) b.add(drawerKick);
     for (final l in lines) {
       b
         ..add(_align(l.center))
         ..add(_bold(l.bold))
-        ..add(_size(l.large));
+        ..add(_size(l.large))
+        ..add(_inverse(l.inverse));
       if (l.barcode != null) {
         b
           ..add(barcode128(l.barcode!))
           ..addByte(0x0A);
         continue;
       }
-      final columns = l.large ? receiptColumns ~/ 2 : receiptColumns;
-      final text = l.isRule
-          ? ['-' * receiptColumns]
-          : row(l.left, l.right, columns);
-      for (final t in text) {
+      if (l.qr != null) {
+        b
+          ..add(qr(l.qr!))
+          ..addByte(0x0A);
+        continue;
+      }
+      if (l.image != null) {
+        b.add(raster(l.image!));
+        continue;
+      }
+      for (final t in l.rows) {
         b
           ..add(encode(t))
           ..addByte(0x0A);
       }
     }
     b
+      ..add(_inverse(false))
       ..add(_size(false))
       ..add(_bold(false))
       ..add(_align(false))

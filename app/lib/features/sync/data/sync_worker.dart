@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client_provider.dart';
+import '../../../core/edition/edition.dart';
 import '../../../core/api/generated/models/sync_push_request.dart';
 import '../../../core/api/generated/models/sync_record.dart';
 import '../../../core/api/generated/models/sync_result_status.dart';
@@ -13,6 +15,7 @@ import '../../../core/api/generated/sync/sync_api_client.dart';
 import '../../../core/storage/local_database.dart';
 import '../../orders/data/orders_repository.dart';
 import '../../oven/data/oven_repository.dart';
+import '../../printing/data/receipt_settings_sync.dart';
 import '../../stock/data/stock_repository.dart';
 import '../../till_catalog/data/till_catalog_repository.dart';
 
@@ -35,6 +38,8 @@ class SyncWorker extends ChangeNotifier {
     this.onStockUpdated,
     this.onOrdersUpdated,
     this.onOvenUpdated,
+    this.receipt,
+    this.cycleLimit = defaultCycleLimit,
   }) : _clock = clock ?? DateTime.now;
 
   final AppDatabase db;
@@ -49,6 +54,11 @@ class SyncWorker extends ChangeNotifier {
   final OvenRepository? oven;
   final VoidCallback? onOvenUpdated;
 
+  /// Fetches the ticket's design and logo (M28). Its failure doesn't fail
+  /// the cycle: a server without it, or a hiccup, leaves the ticket as it
+  /// was.
+  final Future<void> Function()? receipt;
+
   static const interval = Duration(seconds: 15);
   static const _backoff = [
     Duration(seconds: 15),
@@ -57,6 +67,11 @@ class SyncWorker extends ChangeNotifier {
   ];
   static const onlineWindow = Duration(seconds: 45);
   static const batchSize = 100;
+
+  /// A cycle that has not finished by then is given up, so one stuck step
+  /// can never leave the button and the 15-second loop waiting forever.
+  static const defaultCycleLimit = Duration(seconds: 45);
+  final Duration cycleLimit;
 
   Timer? _timer;
   Future<bool>? _running;
@@ -103,27 +118,55 @@ class SyncWorker extends ChangeNotifier {
 
   /// One push-then-pull cycle; returns whether the server was reached.
   /// Overlapping calls share the cycle already running.
-  Future<bool> runCycle() => _running ??= _cycle().whenComplete(() {
-    _running = null;
-  });
+  Future<bool> runCycle() => _running ??= _cycle()
+      .timeout(
+        cycleLimit,
+        onTimeout: () {
+          debugPrint('sync: gave up after ${cycleLimit.inSeconds} s at $_step');
+          _failures++;
+          if (!_disposed) notifyListeners();
+          return false;
+        },
+      )
+      .whenComplete(() {
+        _running = null;
+      });
+
+  /// The step the running cycle is on, for the log when one fails.
+  String _step = 'idle';
 
   Future<bool> _cycle() async {
     try {
+      _step = 'push';
       await _pushAll();
+      _step = 'catalog';
       final applied = await catalog.pull();
       if (applied > 0) onCatalogUpdated?.call();
+      _step = 'stock';
       await stock?.pull();
       onStockUpdated?.call();
+      _step = 'orders';
       await orders?.pull();
       onOrdersUpdated?.call();
+      _step = 'oven';
       await oven?.pull();
       onOvenUpdated?.call();
+      _step = 'receipt';
+      try {
+        await receipt?.call();
+      } catch (e) {
+        debugPrint('sync: receipt skipped (${e.runtimeType})');
+      }
+      _step = 'idle';
       _failures = 0;
       _lastSuccessAt = _clock();
       return true;
-    } catch (_) {
+    } catch (e) {
       // Network errors, 5xx and refusals all leave the outbox as it is.
       // DEVICE_REVOKED is handled by the device interceptor (M1 rule).
+      // Only the step and the kind of error: never a request or its data.
+      final status = e is DioException ? ' ${e.response?.statusCode}' : '';
+      debugPrint('sync: $_step failed (${e.runtimeType}$status)');
       _failures++;
       return false;
     } finally {
@@ -208,6 +251,7 @@ final syncWorkerProvider = Provider<SyncWorker>((ref) {
     onOrdersUpdated: () => ref.invalidate(todayTicketsProvider),
     oven: ref.watch(ovenRepositoryProvider),
     onOvenUpdated: () => ref.invalidate(ovenDishesProvider),
+    receipt: () => pullReceiptSettings(ref),
   );
   ref.onDispose(worker.dispose);
   return worker;
@@ -215,7 +259,11 @@ final syncWorkerProvider = Provider<SyncWorker>((ref) {
 
 /// Whether the till home starts the worker. Widget tests of the shell turn
 /// it off: a background cycle there would race the scenario being tested.
-final syncAutoStartProvider = Provider<bool>((ref) => true);
+/// Light (M27) has no server, so the worker never starts and the outbox is
+/// kept for a later upgrade.
+final syncAutoStartProvider = Provider<bool>(
+  (ref) => ref.watch(capabilitiesProvider).usesServer,
+);
 
 /// Waiting and quarantined counts from the outbox, live.
 final outboxCountsProvider = StreamProvider<({int pending, int quarantined})>(

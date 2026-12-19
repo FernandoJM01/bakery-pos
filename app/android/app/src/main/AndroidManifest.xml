@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The till talks to its server and to network printers. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Bluetooth ticket printers (M27). -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <application
         android:label="bakery_pos"
         android:name="${applicationName}"

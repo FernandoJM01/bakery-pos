@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/edition/edition.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../../../core/theme/app_colors.dart';
@@ -15,6 +16,7 @@ import '../domain/till_auth_state.dart';
 import '../../cash/presentation/cash_screen.dart';
 import '../../orders/presentation/orders_screen.dart';
 import '../../sales_history/presentation/sales_history_screen.dart';
+import '../../standalone/presentation/local_admin_screen.dart';
 import '../../oven/presentation/oven_screen.dart';
 import '../../stock/presentation/production_screen.dart';
 import '../../sync/data/sync_worker.dart';
@@ -29,7 +31,8 @@ enum TillSection {
   production(AppRoutes.tillProduction),
   orders(AppRoutes.tillOrders),
   oven(AppRoutes.tillOven),
-  reports(AppRoutes.tillReports);
+  reports(AppRoutes.tillReports),
+  admin(AppRoutes.tillAdmin);
 
   const TillSection(this.route);
   final String route;
@@ -40,19 +43,36 @@ class TillSectionConfig {
     required this.section,
     required this.primaryPermission,
     this.secondaryPermission,
+    this.otherPermissions = const [],
     required this.getLabel,
     required this.icon,
+    this.localAdminOnly = false,
+    this.capability,
   });
 
   final TillSection section;
   String get route => section.route;
   final String primaryPermission;
   final String? secondaryPermission;
+  final List<String> otherPermissions;
+
+  /// Only where the tablet is managed on the tablet (Light, M27).
+  final bool localAdminOnly;
+
+  /// The edition feature this section needs (M27); null when every
+  /// edition has it.
+  final bool Function(EditionCapabilities)? capability;
   final String Function(AppLocalizations) getLabel;
   final IconData icon;
 
-  bool isAllowed(TillSession session) {
+  bool isAllowed(
+    TillSession session, [
+    EditionCapabilities capabilities = EditionCapabilities.connected,
+  ]) {
+    if (localAdminOnly && !capabilities.localAdmin) return false;
+    if (capability != null && !capability!(capabilities)) return false;
     if (session.hasPermission(primaryPermission)) return true;
+    if (otherPermissions.any(session.hasPermission)) return true;
     if (secondaryPermission != null &&
         session.hasPermission(secondaryPermission!)) {
       return true;
@@ -77,12 +97,14 @@ final tillSectionsConfig = [
   TillSectionConfig(
     section: TillSection.production,
     primaryPermission: 'stock.production_entry',
+    capability: (c) => c.production,
     getLabel: (l10n) => l10n.navProduction,
     icon: Icons.bakery_dining_rounded,
   ),
   TillSectionConfig(
     section: TillSection.orders,
     primaryPermission: 'orders.pickup',
+    capability: (c) => c.orders,
     getLabel: (l10n) => l10n.navOrders,
     icon: Icons.receipt_long_rounded,
   ),
@@ -90,6 +112,7 @@ final tillSectionsConfig = [
     section: TillSection.oven,
     primaryPermission: 'oven.intake_pickup',
     secondaryPermission: 'oven.board',
+    capability: (c) => c.oven,
     getLabel: (l10n) => l10n.navOven,
     icon: Icons.local_fire_department_rounded,
   ),
@@ -101,6 +124,16 @@ final tillSectionsConfig = [
     secondaryPermission: 'reports.branch',
     getLabel: (l10n) => l10n.navHistory,
     icon: Icons.receipt_long_outlined,
+  ),
+  // Light (M27): reports, staff, products, business and backups.
+  TillSectionConfig(
+    section: TillSection.admin,
+    primaryPermission: 'staff.manage',
+    secondaryPermission: 'catalog.manage',
+    otherPermissions: const ['reports.branch'],
+    getLabel: (l10n) => l10n.navAdmin,
+    icon: Icons.storefront_rounded,
+    localAdminOnly: true,
   ),
 ];
 
@@ -143,7 +176,21 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
     } catch (_) {}
   }
 
+  /// The sync button turns into a spinner while it works, so a press is
+  /// seen and not repeated.
+  bool _syncing = false;
+
   Future<void> _handleSync(BuildContext context) async {
+    if (_syncing) return;
+    setState(() => _syncing = true);
+    try {
+      await _sync(context);
+    } finally {
+      if (mounted) setState(() => _syncing = false);
+    }
+  }
+
+  Future<void> _sync(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final session = ref.read(tillSessionProvider);
 
@@ -196,7 +243,14 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
 
     final permittedSections = session == null
         ? <TillSectionConfig>[]
-        : tillSectionsConfig.where((s) => s.isAllowed(session)).toList();
+        : tillSectionsConfig
+              .where(
+                (s) => s.isAllowed(session, ref.watch(capabilitiesProvider)),
+              )
+              .toList();
+    // Light (M27) has no server: offline is how it always works, not a
+    // warning.
+    final light = !ref.watch(capabilitiesProvider).usesServer;
 
     String? currentRoute;
     try {
@@ -401,19 +455,32 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                           ),
                         ],
                         const Spacer(),
-                        _StatusPill(isOffline: isOffline),
-                        const SizedBox(width: 4),
-                        const SyncIndicator(),
-                        IconButton(
-                          key: const Key('home-sync-button'),
-                          icon: const Icon(Icons.sync_rounded),
-                          tooltip: l10n.commonRetry,
-                          onPressed: () => _handleSync(context),
-                        ),
+                        if (light)
+                          _LightPill(label: l10n.ltPill)
+                        else ...[
+                          _StatusPill(isOffline: isOffline),
+                          const SizedBox(width: 4),
+                          const SyncIndicator(),
+                          IconButton(
+                            key: const Key('home-sync-button'),
+                            icon: _syncing
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.sync_rounded),
+                            tooltip: l10n.commonRetry,
+                            onPressed: _syncing
+                                ? null
+                                : () => _handleSync(context),
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                  if (isOffline)
+                  if (isOffline && !light)
                     InkWell(
                       key: const Key('login-offline-session-banner'),
                       onTap: () => _handleSync(context),
@@ -545,6 +612,42 @@ class _RailButton extends StatelessWidget {
 }
 
 /// "En línea" in green or "Sin conexión" in amber, as a rounded pill.
+/// Light (M27): the data lives on this tablet.
+class _LightPill extends StatelessWidget {
+  const _LightPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('status-light'),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: AppColors.amberGlow,
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.tablet_android_rounded,
+          size: 16,
+          color: AppColors.primaryAmberHover,
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: AppColors.primaryAmberHover,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _StatusPill extends StatelessWidget {
   const _StatusPill({required this.isOffline});
 
@@ -611,6 +714,8 @@ class TillSectionPlaceholder extends ConsumerWidget {
         return const OvenScreen(key: Key('section-oven'));
       case AppRoutes.tillReports:
         return const SalesHistoryScreen(key: Key('section-reports'));
+      case AppRoutes.tillAdmin:
+        return const LocalAdminScreen(key: Key('section-admin'));
       default:
         return const SizedBox.shrink();
     }

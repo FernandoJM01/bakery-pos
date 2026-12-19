@@ -23,6 +23,7 @@ import { SalesModule } from './sales/sales.module';
 import { ShiftsModule } from './shifts/shifts.module';
 import { OrdersModule } from './orders/orders.module';
 import { OvenModule } from './oven/oven.module';
+import { ReceiptModule } from './receipt/receipt.module';
 import { ReportsModule } from './reports/reports.module';
 import { StockModule } from './stock/stock.module';
 
@@ -87,6 +88,7 @@ import { StockModule } from './stock/stock.module';
     OrdersModule,
     ReportsModule,
     OvenModule,
+    ReceiptModule,
     HealthModule,
   ],
   providers: [
