@@ -11159,6 +11159,372 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo cargar el diseño del ticket.'**
   String get tkLoadError;
+
+  /// No description provided for @oaKpiCustomers.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes'**
+  String get oaKpiCustomers;
+
+  /// No description provided for @oaKpiCustomersSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ninguno con pedido fijo} =1{1 con pedido fijo} other{{count} con pedido fijo}}'**
+  String oaKpiCustomersSub(int count);
+
+  /// No description provided for @oaKpiOwed.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cobrar'**
+  String get oaKpiOwed;
+
+  /// No description provided for @oaKpiOwedSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nadie debe} =1{1 cliente con adeudo} other{{count} clientes con adeudo}}'**
+  String oaKpiOwedSub(int count);
+
+  /// No description provided for @oaKpiToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos de hoy'**
+  String get oaKpiToday;
+
+  /// No description provided for @oaKpiTodaySub.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} entregados · {pending} pendientes'**
+  String oaKpiTodaySub(int done, int pending);
+
+  /// No description provided for @oaKpiWeekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos fijos por semana'**
+  String get oaKpiWeekly;
+
+  /// No description provided for @oaKpiWeeklySub.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que suman los pedidos fijos activos'**
+  String get oaKpiWeeklySub;
+
+  /// No description provided for @oaFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get oaFilterAll;
+
+  /// No description provided for @oaFilterOwing.
+  ///
+  /// In es, this message translates to:
+  /// **'Con adeudo'**
+  String get oaFilterOwing;
+
+  /// No description provided for @oaFilterStanding.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido fijo'**
+  String get oaFilterStanding;
+
+  /// No description provided for @oaFilterToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get oaFilterToday;
+
+  /// No description provided for @oaFilterPaused.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausados'**
+  String get oaFilterPaused;
+
+  /// No description provided for @oaViewTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Tabla'**
+  String get oaViewTable;
+
+  /// No description provided for @oaViewCards.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas'**
+  String get oaViewCards;
+
+  /// No description provided for @oaColCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get oaColCustomer;
+
+  /// No description provided for @oaColStanding.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido fijo'**
+  String get oaColStanding;
+
+  /// No description provided for @oaColNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Próxima entrega'**
+  String get oaColNext;
+
+  /// No description provided for @oaColState.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get oaColState;
+
+  /// No description provided for @oaColBalance.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo'**
+  String get oaColBalance;
+
+  /// No description provided for @oaNoStanding.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pedido fijo'**
+  String get oaNoStanding;
+
+  /// No description provided for @oaStateActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get oaStateActive;
+
+  /// No description provided for @oaStatePaused.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausado'**
+  String get oaStatePaused;
+
+  /// No description provided for @oaStatePausedUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausado hasta {date}'**
+  String oaStatePausedUntil(String date);
+
+  /// No description provided for @oaStateNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pedidos'**
+  String get oaStateNone;
+
+  /// No description provided for @oaOwes.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe {amount}'**
+  String oaOwes(String amount);
+
+  /// No description provided for @oaUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Al corriente'**
+  String get oaUpToDate;
+
+  /// No description provided for @oaInFavor.
+  ///
+  /// In es, this message translates to:
+  /// **'A favor {amount}'**
+  String oaInFavor(String amount);
+
+  /// No description provided for @oaNextToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy {time}'**
+  String oaNextToday(String time);
+
+  /// No description provided for @oaNextTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana {time}'**
+  String oaNextTomorrow(String time);
+
+  /// No description provided for @oaNextOn.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} {time}'**
+  String oaNextOn(String date, String time);
+
+  /// No description provided for @oaWeekdaysShort.
+  ///
+  /// In es, this message translates to:
+  /// **'lun,mar,mié,jue,vie,sáb,dom'**
+  String get oaWeekdaysShort;
+
+  /// No description provided for @oaMonthsShort.
+  ///
+  /// In es, this message translates to:
+  /// **'ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic'**
+  String get oaMonthsShort;
+
+  /// No description provided for @oaExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get oaExport;
+
+  /// No description provided for @oaExported.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista descargada: {name}'**
+  String oaExported(String name);
+
+  /// No description provided for @oaCsvHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente,Teléfono,Pedido fijo,Próxima entrega,Estado,Saldo'**
+  String get oaCsvHeader;
+
+  /// No description provided for @oaPay.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago'**
+  String get oaPay;
+
+  /// No description provided for @oaPayTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago de {name}'**
+  String oaPayTitle(String name);
+
+  /// No description provided for @oaPayHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para pagos recibidos fuera de la caja: transferencia, tarjeta o efectivo entregado en oficina. No se suma al efectivo de ningún turno.'**
+  String get oaPayHint;
+
+  /// No description provided for @oaPayAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe'**
+  String get oaPayAmount;
+
+  /// No description provided for @oaPayMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Forma de pago'**
+  String get oaPayMethod;
+
+  /// No description provided for @oaMethodCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get oaMethodCash;
+
+  /// No description provided for @oaMethodTransfer.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia'**
+  String get oaMethodTransfer;
+
+  /// No description provided for @oaMethodCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta'**
+  String get oaMethodCard;
+
+  /// No description provided for @oaPayNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota (opcional)'**
+  String get oaPayNote;
+
+  /// No description provided for @oaPayNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. referencia de la transferencia'**
+  String get oaPayNoteHint;
+
+  /// No description provided for @oaPayDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago registrado'**
+  String get oaPayDone;
+
+  /// No description provided for @oaPayInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escriba un importe mayor a cero.'**
+  String get oaPayInvalid;
+
+  /// No description provided for @oaPayAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo que debe ({amount})'**
+  String oaPayAll(String amount);
+
+  /// No description provided for @oaBalanceOwes.
+  ///
+  /// In es, this message translates to:
+  /// **'DEBE'**
+  String get oaBalanceOwes;
+
+  /// No description provided for @oaBalanceFavor.
+  ///
+  /// In es, this message translates to:
+  /// **'SALDO A FAVOR'**
+  String get oaBalanceFavor;
+
+  /// No description provided for @oaBalanceZero.
+  ///
+  /// In es, this message translates to:
+  /// **'AL CORRIENTE'**
+  String get oaBalanceZero;
+
+  /// No description provided for @oaOrdersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'PEDIDOS'**
+  String get oaOrdersTitle;
+
+  /// No description provided for @oaMovementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'ÚLTIMOS MOVIMIENTOS'**
+  String get oaMovementsTitle;
+
+  /// No description provided for @oaNoOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pedidos todavía.'**
+  String get oaNoOrders;
+
+  /// No description provided for @oaNoMovements.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin movimientos todavía.'**
+  String get oaNoMovements;
+
+  /// No description provided for @oaPickCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Elija un cliente para ver sus pedidos, saldo y movimientos.'**
+  String get oaPickCustomer;
+
+  /// No description provided for @oaNoMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún cliente con este filtro.'**
+  String get oaNoMatches;
+
+  /// No description provided for @oaEntryMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'{kind} · {method}'**
+  String oaEntryMethod(String kind, String method);
+
+  /// No description provided for @oaEntryPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago'**
+  String get oaEntryPayment;
+
+  /// No description provided for @oaFilterCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{label}  {count}'**
+  String oaFilterCount(String label, int count);
 }
 
 class _AppLocalizationsDelegate

@@ -4724,5 +4724,176 @@
   "tkQrHint": "A dónde lleva: página de facturación, WhatsApp o Instagram. Si se deja vacío, no se imprime.",
   "tkPreview": "Vista previa",
   "tkSaved": "Diseño del ticket guardado",
-  "tkLoadError": "No se pudo cargar el diseño del ticket."
+  "tkLoadError": "No se pudo cargar el diseño del ticket.",
+  "oaKpiCustomers": "Clientes",
+  "oaKpiCustomersSub": "{count, plural, =0{Ninguno con pedido fijo} =1{1 con pedido fijo} other{{count} con pedido fijo}}",
+  "@oaKpiCustomersSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "oaKpiOwed": "Por cobrar",
+  "oaKpiOwedSub": "{count, plural, =0{Nadie debe} =1{1 cliente con adeudo} other{{count} clientes con adeudo}}",
+  "@oaKpiOwedSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "oaKpiToday": "Pedidos de hoy",
+  "oaKpiTodaySub": "{done} entregados · {pending} pendientes",
+  "@oaKpiTodaySub": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "oaKpiWeekly": "Pedidos fijos por semana",
+  "oaKpiWeeklySub": "Lo que suman los pedidos fijos activos",
+  "oaFilterAll": "Todos",
+  "oaFilterOwing": "Con adeudo",
+  "oaFilterStanding": "Pedido fijo",
+  "oaFilterToday": "Hoy",
+  "oaFilterPaused": "Pausados",
+  "oaViewTable": "Tabla",
+  "oaViewCards": "Tarjetas",
+  "oaColCustomer": "Cliente",
+  "oaColStanding": "Pedido fijo",
+  "oaColNext": "Próxima entrega",
+  "oaColState": "Estado",
+  "oaColBalance": "Saldo",
+  "oaNoStanding": "Sin pedido fijo",
+  "oaStateActive": "Activo",
+  "oaStatePaused": "Pausado",
+  "oaStatePausedUntil": "Pausado hasta {date}",
+  "@oaStatePausedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "oaStateNone": "Sin pedidos",
+  "oaOwes": "Debe {amount}",
+  "@oaOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "oaUpToDate": "Al corriente",
+  "oaInFavor": "A favor {amount}",
+  "@oaInFavor": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "oaNextToday": "Hoy {time}",
+  "@oaNextToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "oaNextTomorrow": "Mañana {time}",
+  "@oaNextTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "oaNextOn": "{date} {time}",
+  "@oaNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "oaWeekdaysShort": "lun,mar,mié,jue,vie,sáb,dom",
+  "oaMonthsShort": "ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic",
+  "oaExport": "Exportar",
+  "oaExported": "Lista descargada: {name}",
+  "@oaExported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oaCsvHeader": "Cliente,Teléfono,Pedido fijo,Próxima entrega,Estado,Saldo",
+  "oaPay": "Registrar pago",
+  "oaPayTitle": "Pago de {name}",
+  "@oaPayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oaPayHint": "Para pagos recibidos fuera de la caja: transferencia, tarjeta o efectivo entregado en oficina. No se suma al efectivo de ningún turno.",
+  "oaPayAmount": "Importe",
+  "oaPayMethod": "Forma de pago",
+  "oaMethodCash": "Efectivo",
+  "oaMethodTransfer": "Transferencia",
+  "oaMethodCard": "Tarjeta",
+  "oaPayNote": "Nota (opcional)",
+  "oaPayNoteHint": "Ej. referencia de la transferencia",
+  "oaPayDone": "Pago registrado",
+  "oaPayInvalid": "Escriba un importe mayor a cero.",
+  "oaPayAll": "Todo lo que debe ({amount})",
+  "@oaPayAll": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "oaBalanceOwes": "DEBE",
+  "oaBalanceFavor": "SALDO A FAVOR",
+  "oaBalanceZero": "AL CORRIENTE",
+  "oaOrdersTitle": "PEDIDOS",
+  "oaMovementsTitle": "ÚLTIMOS MOVIMIENTOS",
+  "oaNoOrders": "Sin pedidos todavía.",
+  "oaNoMovements": "Sin movimientos todavía.",
+  "oaPickCustomer": "Elija un cliente para ver sus pedidos, saldo y movimientos.",
+  "oaNoMatches": "Ningún cliente con este filtro.",
+  "oaEntryMethod": "{kind} · {method}",
+  "@oaEntryMethod": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "oaEntryPayment": "Pago",
+  "oaFilterCount": "{label}  {count}",
+  "@oaFilterCount": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
