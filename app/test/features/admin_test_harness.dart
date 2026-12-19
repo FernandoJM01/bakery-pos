@@ -1,6 +1,7 @@
 import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/api/fake/fake_api_interceptor.dart';
 import 'package:bakery_pos/core/api/generated/rest_client.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_views.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,13 @@ Future<FakeApiInterceptor> pumpAdminScreen(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // Screen tests read the tables; admin_views_test covers the cards.
+        adminViewStoreProvider.overrideWithValue(
+          MemoryAdminViewStore({
+            for (final section in ['branches', 'staff', 'devices', 'catalog'])
+              'bo_view_$section': 'table',
+          }),
+        ),
         dioProvider.overrideWithValue(dio),
         restClientProvider.overrideWithValue(RestClient(dio)),
       ],

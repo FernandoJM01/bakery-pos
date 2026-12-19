@@ -4,6 +4,7 @@ import 'package:bakery_pos/core/api/generated/models/staff_update.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_views.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/staff/data/staff_admin_service.dart';
 import 'package:bakery_pos/features/staff/presentation/staff_form_dialog.dart';
@@ -135,6 +136,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                   selected: _showInactive,
                   onSelected: (v) => setState(() => _showInactive = v),
                 ),
+                const AdminViewToggle(section: 'staff'),
               ],
             ),
           ),
@@ -173,11 +175,28 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                 if (rows.isEmpty) {
                   return Center(child: Text(l10n.staffEmpty));
                 }
+                if (ref.watch(adminViewProvider('staff')) == AdminView.cards) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppDimensions.paddingMedium,
+                      0,
+                      AppDimensions.paddingMedium,
+                      AppDimensions.paddingMedium,
+                    ),
+                    child: AdminCardGrid(
+                      itemCount: rows.length,
+                      minCardWidth: 240,
+                      cardHeight: 280,
+                      itemBuilder: (context, i) =>
+                          _card(rows[i], branchNames, l10n),
+                    ),
+                  );
+                }
                 return SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppDimensions.paddingMedium,
                   ),
-                  child: Card(
+                  child: AdminTableFrame(
                     child: AdminTableScroll(
                       child: DataTable(
                         key: const Key('staff-table'),
@@ -209,76 +228,177 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
     Map<String, String> branchNames,
     AppLocalizations l10n,
   ) {
-    final locked =
-        s.lockedUntil != null && s.lockedUntil!.isAfter(DateTime.now());
     return DataRow(
       cells: [
         DataCell(
-          Text(s.fullName, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _Avatar(name: s.fullName, size: 36, faded: !s.isActive),
+              const SizedBox(width: 12),
+              Text(
+                s.fullName,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
         ),
         DataCell(Text(s.displayName)),
         DataCell(Text(roleLabel(s.role, l10n))),
         DataCell(
           Text(s.branchIds.map((id) => branchNames[id] ?? '—').join(', ')),
         ),
+        DataCell(_status(s, l10n)),
         DataCell(
-          AdminStatusChip(
-            label: !s.isActive
-                ? l10n.staffInactive
-                : locked
-                ? l10n.staffLocked
-                : l10n.staffActive,
-            tone: !s.isActive
-                ? BoTone.neutral
-                : locked
-                ? BoTone.danger
-                : BoTone.success,
-          ),
-        ),
-        DataCell(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                key: Key('edit-staff-${s.id}'),
-                icon: const Icon(Icons.edit_outlined),
-                tooltip: l10n.staffEdit,
-                onPressed: () async {
-                  final saved = await showDialog<bool>(
-                    context: context,
-                    builder: (_) => StaffFormDialog(staff: s),
-                  );
-                  if (saved == true) _snack(l10n.staffUpdated);
-                },
-              ),
-              IconButton(
-                key: Key('pin-staff-${s.id}'),
-                icon: const Icon(Icons.pin_outlined),
-                tooltip: l10n.staffResetPin,
-                onPressed: !s.isActive
-                    ? null
-                    : () async {
-                        final saved = await showDialog<bool>(
-                          context: context,
-                          builder: (_) => StaffPinDialog(staff: s),
-                        );
-                        if (saved == true) _snack(l10n.staffPinChanged);
-                      },
-              ),
-              IconButton(
-                key: Key('toggle-staff-${s.id}'),
-                icon: Icon(
-                  s.isActive ? Icons.person_off_outlined : Icons.person_outline,
-                ),
-                tooltip: s.isActive
-                    ? l10n.staffDeactivate
-                    : l10n.staffReactivate,
-                onPressed: () => _setActive(s, !s.isActive),
-              ),
-            ],
-          ),
+          Row(mainAxisSize: MainAxisSize.min, children: _actions(s, l10n)),
         ),
       ],
+    );
+  }
+
+  Widget _status(Staff s, AppLocalizations l10n) {
+    final locked =
+        s.lockedUntil != null && s.lockedUntil!.isAfter(DateTime.now());
+    return AdminStatusChip(
+      label: !s.isActive
+          ? l10n.staffInactive
+          : locked
+          ? l10n.staffLocked
+          : l10n.staffActive,
+      tone: !s.isActive
+          ? BoTone.neutral
+          : locked
+          ? BoTone.danger
+          : BoTone.success,
+    );
+  }
+
+  /// A person as a card: avatar, name, name on the till, role, branches,
+  /// status, and the same actions as the table.
+  Widget _card(
+    Staff s,
+    Map<String, String> branchNames,
+    AppLocalizations l10n,
+  ) {
+    final branches = s.branchIds.map((id) => branchNames[id] ?? '—').join(', ');
+    return AdminCard(
+      key: Key('staff-card-${s.id}'),
+      child: Column(
+        children: [
+          _Avatar(name: s.fullName, size: 60, faded: !s.isActive),
+          const SizedBox(height: 10),
+          Text(
+            s.fullName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w600,
+              color: BoColors.ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l10n.staffOnTill(s.displayName),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, color: BoColors.muted),
+          ),
+          const SizedBox(height: 8),
+          AdminStatusChip(label: roleLabel(s.role, l10n), tone: BoTone.info),
+          const Spacer(),
+          const Divider(height: 16),
+          Row(
+            children: [
+              const Icon(Icons.place_outlined, size: 15, color: BoColors.muted),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  branches,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5, color: BoColors.muted),
+                ),
+              ),
+              _status(s, l10n),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: _actions(s, l10n),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _actions(Staff s, AppLocalizations l10n) {
+    return [
+      IconButton(
+        key: Key('edit-staff-${s.id}'),
+        icon: const Icon(Icons.edit_outlined),
+        tooltip: l10n.staffEdit,
+        onPressed: () async {
+          final saved = await showDialog<bool>(
+            context: context,
+            builder: (_) => StaffFormDialog(staff: s),
+          );
+          if (saved == true) _snack(l10n.staffUpdated);
+        },
+      ),
+      IconButton(
+        key: Key('pin-staff-${s.id}'),
+        icon: const Icon(Icons.pin_outlined),
+        tooltip: l10n.staffResetPin,
+        onPressed: !s.isActive
+            ? null
+            : () async {
+                final saved = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => StaffPinDialog(staff: s),
+                );
+                if (saved == true) _snack(l10n.staffPinChanged);
+              },
+      ),
+      IconButton(
+        key: Key('toggle-staff-${s.id}'),
+        icon: Icon(
+          s.isActive ? Icons.person_off_outlined : Icons.person_outline,
+        ),
+        tooltip: s.isActive ? l10n.staffDeactivate : l10n.staffReactivate,
+        onPressed: () => _setActive(s, !s.isActive),
+      ),
+    ];
+  }
+}
+
+/// Initials on a color that stays the same for the same person.
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.name, required this.size, this.faded = false});
+
+  final String name;
+  final double size;
+  final bool faded;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: faded ? BoColors.disabled : adminAvatarColor(name),
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        adminInitials(name),
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+          fontSize: size * 0.36,
+        ),
+      ),
     );
   }
 }

@@ -4538,5 +4538,20 @@
   "rpBakerPrinted": "Lista enviada a la impresora.",
   "rpBakerNoPrinter": "No se pudo imprimir. Revisa la impresora en Caja.",
   "rpBakerTitle": "Lista para el panadero",
-  "ltInsightsDate": "Día"
+  "ltInsightsDate": "Día",
+  "adminViewCards": "Tarjetas",
+  "adminViewTable": "Tabla",
+  "catalogColProduct": "Producto",
+  "catalogColCategory": "Categoría",
+  "catalogColVariants": "Variantes",
+  "catalogColPrice": "Precio",
+  "staffOnTill": "En caja: {name}",
+  "@staffOnTill": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminEdit": "Editar"
 }

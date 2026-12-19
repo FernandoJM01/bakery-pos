@@ -6,6 +6,7 @@ import 'package:bakery_pos/core/api/generated/models/device_type.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_views.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/devices/data/devices_admin_service.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
@@ -138,6 +139,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   selected: _showRevoked,
                   onSelected: (v) => setState(() => _showRevoked = v),
                 ),
+                const AdminViewToggle(section: 'devices'),
               ],
             ),
           ),
@@ -174,11 +176,29 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                         .toList()
                       ..sort((a, b) => a.name.compareTo(b.name));
                 if (rows.isEmpty) return Center(child: Text(l10n.devicesEmpty));
+                if (ref.watch(adminViewProvider('devices')) ==
+                    AdminView.cards) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppDimensions.paddingMedium,
+                      0,
+                      AppDimensions.paddingMedium,
+                      AppDimensions.paddingMedium,
+                    ),
+                    child: AdminCardGrid(
+                      itemCount: rows.length,
+                      minCardWidth: 280,
+                      cardHeight: 284,
+                      itemBuilder: (context, i) =>
+                          _card(rows[i], branchNames[rows[i].branchId], l10n),
+                    ),
+                  );
+                }
                 return SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppDimensions.paddingMedium,
                   ),
-                  child: Card(
+                  child: AdminTableFrame(
                     child: AdminTableScroll(
                       child: DataTable(
                         key: const Key('devices-table'),
@@ -196,11 +216,18 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                             DataRow(
                               cells: [
                                 DataCell(
-                                  Text(
-                                    d.name,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _DeviceIcon(device: d, size: 36),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        d.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 DataCell(Text(branchNames[d.branchId] ?? '—')),
@@ -217,23 +244,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                                 DataCell(
                                   Row(
                                     mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (d.status == DeviceStatus.pending)
-                                        TextButton(
-                                          key: Key('new-code-${d.id}'),
-                                          onPressed: () => _newCode(d),
-                                          child: Text(l10n.deviceNewCode),
-                                        ),
-                                      if (d.status != DeviceStatus.revoked)
-                                        TextButton(
-                                          key: Key('revoke-${d.id}'),
-                                          style: TextButton.styleFrom(
-                                            foregroundColor: BoColors.danger,
-                                          ),
-                                          onPressed: () => _revoke(d),
-                                          child: Text(l10n.deviceRevoke),
-                                        ),
-                                    ],
+                                    children: _actions(d, l10n),
                                   ),
                                 ),
                               ],
@@ -244,6 +255,125 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   ),
                 );
               },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _actions(Device d, AppLocalizations l10n) => [
+    if (d.status == DeviceStatus.pending)
+      TextButton(
+        key: Key('new-code-${d.id}'),
+        onPressed: () => _newCode(d),
+        child: Text(l10n.deviceNewCode),
+      ),
+    if (d.status != DeviceStatus.revoked)
+      TextButton(
+        key: Key('revoke-${d.id}'),
+        style: TextButton.styleFrom(foregroundColor: BoColors.danger),
+        onPressed: () => _revoke(d),
+        child: Text(l10n.deviceRevoke),
+      ),
+  ];
+
+  /// A device as a card: its kind, status, branch, type, folio prefix and
+  /// when it last connected, with the same actions as the table.
+  Widget _card(Device d, String? branch, AppLocalizations l10n) {
+    Widget fact(String label, String value) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: BoColors.muted),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+              color: BoColors.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+    return AdminCard(
+      key: Key('device-card-${d.id}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _DeviceIcon(device: d, size: 48),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: _statusChip(d.status, l10n),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            d.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: BoColors.ink,
+            ),
+          ),
+          Text(
+            branch ?? '—',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13.5, color: BoColors.muted),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              fact(l10n.deviceType, deviceTypeLabel(d.type, l10n)),
+              fact(l10n.deviceFolioPrefix, d.folioPrefix ?? '—'),
+            ],
+          ),
+          const Spacer(),
+          const Divider(height: 12),
+          Row(
+            children: [
+              const Icon(
+                Icons.schedule_rounded,
+                size: 15,
+                color: BoColors.muted,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  d.lastSeenAt == null
+                      ? '—'
+                      : formatAdminDateTime(d.lastSeenAt!),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5, color: BoColors.muted),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(
+            height: 40,
+            width: double.infinity,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(children: _actions(d, l10n)),
             ),
           ),
         ],
@@ -454,4 +584,57 @@ Future<void> showEnrollmentCode(
       ],
     ),
   );
+}
+
+/// The device's kind on a soft tile, with a dot that is green while it is
+/// active and grey otherwise.
+class _DeviceIcon extends StatelessWidget {
+  const _DeviceIcon({required this.device, required this.size});
+
+  final Device device;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final revoked = device.status == DeviceStatus.revoked;
+    final dot = size / 3.6;
+    return SizedBox(
+      width: size + 3,
+      height: size + 3,
+      child: Stack(
+        children: [
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: revoked ? BoColors.hover : BoColors.accentSoft,
+              borderRadius: BorderRadius.circular(size * 0.28),
+            ),
+            child: Icon(
+              device.type == DeviceType.till
+                  ? Icons.tablet_android_rounded
+                  : Icons.bakery_dining_outlined,
+              size: size * 0.5,
+              color: revoked ? BoColors.muted : BoColors.accentInk,
+            ),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Container(
+              width: dot,
+              height: dot,
+              decoration: BoxDecoration(
+                color: device.status == DeviceStatus.active
+                    ? BoColors.successDot
+                    : BoColors.neutralDot,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

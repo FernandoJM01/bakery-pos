@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/api/api_client_provider.dart';
 import 'core/router/app_router.dart';
 import 'features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'features/backoffice/auth/presentation/backoffice_login_screen.dart';
+import 'features/backoffice/common/admin_views.dart';
 import 'features/backoffice/shell/presentation/backoffice_shell.dart';
 import 'features/audit/presentation/audit_screen.dart';
 import 'features/branches/presentation/branches_screen.dart';
@@ -22,18 +24,24 @@ import 'features/shifts_admin/presentation/shifts_admin_screen.dart';
 import 'features/stock_admin/presentation/stock_admin_screen.dart';
 import 'features/sync_admin/presentation/sync_admin_screen.dart';
 
-void main() => runApp(
-  ProviderScope(
-    overrides: [
-      serverBaseUrlProvider.overrideWith(
-        () => ServerBaseUrlNotifier(
-          backofficeApiBaseUrl(isWeb: kIsWeb, pageUri: Uri.base),
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Loaded before the first frame, so each list opens in its last view.
+  final prefs = await SharedPreferences.getInstance();
+  runApp(
+    ProviderScope(
+      overrides: [
+        adminViewStoreProvider.overrideWithValue(PrefsAdminViewStore(prefs)),
+        serverBaseUrlProvider.overrideWith(
+          () => ServerBaseUrlNotifier(
+            backofficeApiBaseUrl(isWeb: kIsWeb, pageUri: Uri.base),
+          ),
         ),
-      ),
-    ],
-    child: const BackofficeAppRoot(),
-  ),
-);
+      ],
+      child: const BackofficeAppRoot(),
+    ),
+  );
+}
 
 class BackofficeAppRoot extends ConsumerWidget {
   const BackofficeAppRoot({super.key});

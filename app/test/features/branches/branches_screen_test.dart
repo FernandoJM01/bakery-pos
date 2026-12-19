@@ -4,6 +4,7 @@ import 'package:bakery_pos/core/api/generated/rest_client.dart';
 import 'package:bakery_pos/features/branches/presentation/branches_screen.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_views.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,9 +22,13 @@ void main() {
       restClient = RestClient(dio);
     });
 
+    // These tests read the table; the card view has its own tests.
     Widget createTestWidget() {
       return ProviderScope(
         overrides: [
+          adminViewStoreProvider.overrideWithValue(
+            MemoryAdminViewStore({'bo_view_branches': 'table'}),
+          ),
           dioProvider.overrideWithValue(dio),
           restClientProvider.overrideWithValue(restClient),
         ],
