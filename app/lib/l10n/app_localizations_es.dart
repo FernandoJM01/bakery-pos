@@ -6906,4 +6906,137 @@ class AppLocalizationsEs extends AppLocalizations {
   String tkBranchSaved(String branch) {
     return 'Ticket de $branch guardado';
   }
+
+  @override
+  String get rpTabCollections => 'Cobranza';
+
+  @override
+  String rrVsPrevious(String change) {
+    return '$change vs periodo anterior';
+  }
+
+  @override
+  String get rrTrend => 'Venta por día';
+
+  @override
+  String get rrTrendLegend => 'Color: este periodo · gris: periodo anterior';
+
+  @override
+  String get rrBottom => 'Menos vendidos';
+
+  @override
+  String get rrNoSales => 'Sin ventas en este periodo';
+
+  @override
+  String get rrShare => '% del total';
+
+  @override
+  String get rrSearchProduct => 'Buscar producto';
+
+  @override
+  String get rrNetAfterRefunds => 'Neto';
+
+  @override
+  String get rrOwed => 'Por cobrar';
+
+  @override
+  String get rrOwing => 'Clientes que deben';
+
+  @override
+  String get rrCredit => 'Saldo a favor';
+
+  @override
+  String get rrCollected => 'Cobrado en el periodo';
+
+  @override
+  String get rrMethodCash => 'Efectivo';
+
+  @override
+  String get rrMethodTransfer => 'Transferencia';
+
+  @override
+  String get rrMethodCard => 'Tarjeta';
+
+  @override
+  String get rrMethodTill => 'En caja';
+
+  @override
+  String get rrAging => 'Antigüedad de la deuda';
+
+  @override
+  String get rrAging07 => '0 a 7 días';
+
+  @override
+  String get rrAging830 => '8 a 30 días';
+
+  @override
+  String get rrAging3160 => '31 a 60 días';
+
+  @override
+  String get rrAging61 => 'Más de 60 días';
+
+  @override
+  String get rrDebtors => 'Quién debe';
+
+  @override
+  String get rrCustomer => 'Cliente';
+
+  @override
+  String get rrBalance => 'Saldo';
+
+  @override
+  String get rrDebtSince => 'Debe desde';
+
+  @override
+  String rrDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+      zero: 'hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rrLastPayment => 'Último pago';
+
+  @override
+  String get rrNever => 'Nunca';
+
+  @override
+  String get rrSeeOrders => 'Ver en Pedidos';
+
+  @override
+  String get rrNobodyOwes => 'Nadie debe: todo al corriente.';
+
+  @override
+  String rrCustomersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clientes',
+      one: '1 cliente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rrStockExport => 'Exportar inventario del periodo';
+
+  @override
+  String rrTrendTip(String day, String now, String before) {
+    return '$day: $now · antes $before';
+  }
+
+  @override
+  String rrPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String rrAgingLabel(String bucket, String customers) {
+    return '$bucket · $customers';
+  }
 }

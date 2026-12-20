@@ -11675,6 +11675,222 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ticket de {branch} guardado'**
   String tkBranchSaved(String branch);
+
+  /// No description provided for @rpTabCollections.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobranza'**
+  String get rpTabCollections;
+
+  /// No description provided for @rrVsPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'{change} vs periodo anterior'**
+  String rrVsPrevious(String change);
+
+  /// No description provided for @rrTrend.
+  ///
+  /// In es, this message translates to:
+  /// **'Venta por día'**
+  String get rrTrend;
+
+  /// No description provided for @rrTrendLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'Color: este periodo · gris: periodo anterior'**
+  String get rrTrendLegend;
+
+  /// No description provided for @rrBottom.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos vendidos'**
+  String get rrBottom;
+
+  /// No description provided for @rrNoSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin ventas en este periodo'**
+  String get rrNoSales;
+
+  /// No description provided for @rrShare.
+  ///
+  /// In es, this message translates to:
+  /// **'% del total'**
+  String get rrShare;
+
+  /// No description provided for @rrSearchProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar producto'**
+  String get rrSearchProduct;
+
+  /// No description provided for @rrNetAfterRefunds.
+  ///
+  /// In es, this message translates to:
+  /// **'Neto'**
+  String get rrNetAfterRefunds;
+
+  /// No description provided for @rrOwed.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cobrar'**
+  String get rrOwed;
+
+  /// No description provided for @rrOwing.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes que deben'**
+  String get rrOwing;
+
+  /// No description provided for @rrCredit.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo a favor'**
+  String get rrCredit;
+
+  /// No description provided for @rrCollected.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado en el periodo'**
+  String get rrCollected;
+
+  /// No description provided for @rrMethodCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get rrMethodCash;
+
+  /// No description provided for @rrMethodTransfer.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia'**
+  String get rrMethodTransfer;
+
+  /// No description provided for @rrMethodCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta'**
+  String get rrMethodCard;
+
+  /// No description provided for @rrMethodTill.
+  ///
+  /// In es, this message translates to:
+  /// **'En caja'**
+  String get rrMethodTill;
+
+  /// No description provided for @rrAging.
+  ///
+  /// In es, this message translates to:
+  /// **'Antigüedad de la deuda'**
+  String get rrAging;
+
+  /// No description provided for @rrAging07.
+  ///
+  /// In es, this message translates to:
+  /// **'0 a 7 días'**
+  String get rrAging07;
+
+  /// No description provided for @rrAging830.
+  ///
+  /// In es, this message translates to:
+  /// **'8 a 30 días'**
+  String get rrAging830;
+
+  /// No description provided for @rrAging3160.
+  ///
+  /// In es, this message translates to:
+  /// **'31 a 60 días'**
+  String get rrAging3160;
+
+  /// No description provided for @rrAging61.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de 60 días'**
+  String get rrAging61;
+
+  /// No description provided for @rrDebtors.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién debe'**
+  String get rrDebtors;
+
+  /// No description provided for @rrCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get rrCustomer;
+
+  /// No description provided for @rrBalance.
+  ///
+  /// In es, this message translates to:
+  /// **'Saldo'**
+  String get rrBalance;
+
+  /// No description provided for @rrDebtSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe desde'**
+  String get rrDebtSince;
+
+  /// No description provided for @rrDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{hoy} =1{1 día} other{{count} días}}'**
+  String rrDays(int count);
+
+  /// No description provided for @rrLastPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Último pago'**
+  String get rrLastPayment;
+
+  /// No description provided for @rrNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get rrNever;
+
+  /// No description provided for @rrSeeOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en Pedidos'**
+  String get rrSeeOrders;
+
+  /// No description provided for @rrNobodyOwes.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie debe: todo al corriente.'**
+  String get rrNobodyOwes;
+
+  /// No description provided for @rrCustomersCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cliente} other{{count} clientes}}'**
+  String rrCustomersCount(int count);
+
+  /// No description provided for @rrStockExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar inventario del periodo'**
+  String get rrStockExport;
+
+  /// No description provided for @rrTrendTip.
+  ///
+  /// In es, this message translates to:
+  /// **'{day}: {now} · antes {before}'**
+  String rrTrendTip(String day, String now, String before);
+
+  /// No description provided for @rrPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'{value}%'**
+  String rrPercent(String value);
+
+  /// No description provided for @rrAgingLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{bucket} · {customers}'**
+  String rrAgingLabel(String bucket, String customers);
 }
 
 class _AppLocalizationsDelegate

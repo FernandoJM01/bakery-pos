@@ -21,6 +21,8 @@ import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
+import 'package:bakery_pos/features/reports/presentation/reports_screen.dart'
+    show exportReport;
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -484,9 +486,45 @@ class _SummaryTab extends ConsumerWidget {
 
     final reasons = s?.wasteByReason ?? const <WasteByReason>[];
     final reasonTotal = reasons.fold(0, (a, r) => a + r.units);
+    // What was made, sold and thrown away per product in these days, for
+    // the accountant (moved here from Reportes, M28).
+    String ymd(DateTime d) =>
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final today = DateTime.now();
+    final exportQuery = {
+      'from': ymd(today.subtract(Duration(days: filter.days))),
+      'to': ymd(today),
+      'branchId': ?filter.branchId,
+    };
     final side = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              l10n.rrStockExport,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            OutlinedButton.icon(
+              key: const Key('export-stock-xlsx'),
+              icon: const Icon(Icons.table_view_outlined),
+              label: Text(l10n.reportsExportExcel),
+              onPressed: () =>
+                  exportReport(context, ref, 'stock', exportQuery, 'xlsx'),
+            ),
+            OutlinedButton.icon(
+              key: const Key('export-stock-csv'),
+              icon: const Icon(Icons.description_outlined),
+              label: Text(l10n.reportsExportCsv),
+              onPressed: () =>
+                  exportReport(context, ref, 'stock', exportQuery, 'csv'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
         _Panel(
           key: const Key('waste-reasons'),
           title: l10n.invByReason,

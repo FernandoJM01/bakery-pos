@@ -1737,6 +1737,63 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/reports/collections:
+    get:
+      tags: [reports]
+      operationId: getCollectionsReport
+      summary: "Cobranza (M28): what customers owe and since when, their credit, and what was collected by method"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, owedCents, owingCount, creditCents, collected, aging, debtors]
+                properties:
+                  from: { $ref: '#/components/schemas/LocalDate' }
+                  to: { $ref: '#/components/schemas/LocalDate' }
+                  owedCents: { type: integer }
+                  owingCount: { type: integer }
+                  creditCents: { type: integer }
+                  collected:
+                    type: array
+                    items:
+                      type: object
+                      required: [method, cents, count]
+                      properties:
+                        method: { type: string, enum: [CASH, TRANSFER, CARD, TILL] }
+                        cents: { type: integer }
+                        count: { type: integer }
+                  aging:
+                    type: array
+                    items:
+                      type: object
+                      required: [bucket, cents, count]
+                      properties:
+                        bucket: { type: string, enum: ['0-7', '8-30', '31-60', '61+'] }
+                        cents: { type: integer }
+                        count: { type: integer }
+                  debtors:
+                    type: array
+                    items:
+                      type: object
+                      required: [customerId, name, phone, balanceCents, debtDays, lastPaymentAt]
+                      properties:
+                        customerId: { type: string, format: uuid }
+                        name: { type: string }
+                        phone: { type: [string, 'null'] }
+                        balanceCents: { type: integer }
+                        debtDays: { type: integer }
+                        lastPaymentAt: { type: [string, 'null'], format: date-time }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /v1/reports/orders:
     get:
       tags: [reports]

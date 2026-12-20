@@ -91,6 +91,18 @@ class FakeCatalog {
   Map<String, dynamic> productionItem = {};
   final Map<String, List<Map<String, dynamic>>> salesReport = {};
 
+  /// Cobranza (M28) as the server answers it.
+  Map<String, dynamic> collections = {
+    'from': '2026-12-01',
+    'to': '2026-12-20',
+    'owedCents': 0,
+    'owingCount': 0,
+    'creditCents': 0,
+    'collected': <Object>[],
+    'aging': <Object>[],
+    'debtors': <Object>[],
+  };
+
   Map<String, dynamic> _salesTotals(List<Map<String, dynamic>> rows) {
     int sum(String k) => rows.fold(0, (a, r) => a + ((r[k] as int?) ?? 0));
     return {
@@ -630,6 +642,8 @@ class FakeCatalog {
         return _ok(production);
       case ('GET', ['reports', 'production', 'item']):
         return _ok({...productionItem, 'variantId': query['variantId']});
+      case ('GET', ['reports', 'collections']):
+        return _ok(collections);
       case ('GET', ['reports', 'sales']):
         final group = query['groupBy']?.toString() ?? 'day';
         final rows =
