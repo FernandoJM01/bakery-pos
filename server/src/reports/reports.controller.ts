@@ -126,6 +126,16 @@ export class ReportsController {
     return this.reports.orders(user, q);
   }
 
+  /** Cobranza (M28): what is owed, since when, and what came in. */
+  @Get('collections')
+  @RequirePermission('reports.branch')
+  collections(
+    @Query() q: RangeQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.reports.collections(user, q);
+  }
+
   @Get('orders/export')
   @RequirePermission('reports.branch')
   async ordersExport(

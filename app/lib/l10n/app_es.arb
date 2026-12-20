@@ -4824,5 +4824,92 @@
         "type": "String"
       }
     }
+  },
+  "rpTabCollections": "Cobranza",
+  "rrVsPrevious": "{change} vs periodo anterior",
+  "rrTrend": "Venta por día",
+  "rrTrendLegend": "Color: este periodo · gris: periodo anterior",
+  "rrBottom": "Menos vendidos",
+  "rrNoSales": "Sin ventas en este periodo",
+  "rrShare": "% del total",
+  "rrSearchProduct": "Buscar producto",
+  "rrNetAfterRefunds": "Neto",
+  "rrOwed": "Por cobrar",
+  "rrOwing": "Clientes que deben",
+  "rrCredit": "Saldo a favor",
+  "rrCollected": "Cobrado en el periodo",
+  "rrMethodCash": "Efectivo",
+  "rrMethodTransfer": "Transferencia",
+  "rrMethodCard": "Tarjeta",
+  "rrMethodTill": "En caja",
+  "rrAging": "Antigüedad de la deuda",
+  "rrAging07": "0 a 7 días",
+  "rrAging830": "8 a 30 días",
+  "rrAging3160": "31 a 60 días",
+  "rrAging61": "Más de 60 días",
+  "rrDebtors": "Quién debe",
+  "rrCustomer": "Cliente",
+  "rrBalance": "Saldo",
+  "rrDebtSince": "Debe desde",
+  "rrDays": "{count, plural, =0{hoy} =1{1 día} other{{count} días}}",
+  "rrLastPayment": "Último pago",
+  "rrNever": "Nunca",
+  "rrSeeOrders": "Ver en Pedidos",
+  "rrNobodyOwes": "Nadie debe: todo al corriente.",
+  "rrCustomersCount": "{count, plural, =1{1 cliente} other{{count} clientes}}",
+  "rrStockExport": "Exportar inventario del periodo",
+  "@rrVsPrevious": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "@rrDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@rrCustomersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rrTrendTip": "{day}: {now} · antes {before}",
+  "@rrTrendTip": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "rrPercent": "{value}%",
+  "@rrPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rrAgingLabel": "{bucket} · {customers}",
+  "@rrAgingLabel": {
+    "placeholders": {
+      "bucket": {
+        "type": "String"
+      },
+      "customers": {
+        "type": "String"
+      }
+    }
   }
 }

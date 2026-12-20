@@ -287,9 +287,8 @@ class FakeApiInterceptor extends Interceptor {
       return ok(receiptSettings);
     }
 
-    final branchTicket = RegExp(
-      r'/v1/receipt/branches/([^/]+)$',
-    ).firstMatch(path);
+    final branchTicket = RegExp(r'/v1/receipt/branches/([^/]+)$')
+        .firstMatch(path);
     if (branchTicket != null) {
       final id = branchTicket.group(1)!;
       if (method == 'PUT') {
