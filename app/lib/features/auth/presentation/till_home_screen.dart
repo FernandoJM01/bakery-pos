@@ -192,32 +192,8 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
 
   Future<void> _sync(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final session = ref.read(tillSessionProvider);
-
-    if (session != null && session.isOffline) {
-      final pin = await showDialog<String>(
-        context: context,
-        builder: (ctx) => const _ReauthPinDialog(),
-      );
-      if (pin == null || pin.isEmpty) return;
-
-      try {
-        await ref.read(tillSessionProvider.notifier).reauthenticateOnline(pin);
-        await ref.read(staffSyncServiceProvider).syncStaffBundle();
-        await ref.read(tillSessionProvider.notifier).refreshPermissions();
-        if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.loginSyncSuccess)));
-        }
-      } catch (_) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.loginSyncFailed)));
-        }
-      }
-      return;
-    }
-
+    // An offline session syncs too: the sync goes on the tablet's device
+    // token, so nobody has to type a PIN for sales to reach the server.
     try {
       await ref.read(staffSyncServiceProvider).syncStaffBundle();
       await ref.read(tillSessionProvider.notifier).refreshPermissions();
@@ -239,7 +215,6 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
     final session = ref.watch(tillSessionProvider);
     final branchName = ref.watch(enrolledBranchNameProvider).asData?.value;
     final l10n = AppLocalizations.of(context)!;
-    final isOffline = session?.isOffline ?? false;
 
     final permittedSections = session == null
         ? <TillSectionConfig>[]
@@ -458,8 +433,6 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                         if (light)
                           _LightPill(label: l10n.ltPill)
                         else ...[
-                          _StatusPill(isOffline: isOffline),
-                          const SizedBox(width: 4),
                           const SyncIndicator(),
                           IconButton(
                             key: const Key('home-sync-button'),
@@ -480,37 +453,6 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                       ],
                     ),
                   ),
-                  if (isOffline && !light)
-                    InkWell(
-                      key: const Key('login-offline-session-banner'),
-                      onTap: () => _handleSync(context),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: AppDimensions.paddingMedium,
-                        ),
-                        color: AppColors.amberGlow,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.cloud_off_rounded,
-                              color: AppColors.primaryAmberHover,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              l10n.loginOfflineSession,
-                              style: const TextStyle(
-                                color: AppColors.primaryAmberHover,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   Expanded(
                     child: permittedSections.isEmpty
                         ? Center(
@@ -648,53 +590,6 @@ class _LightPill extends StatelessWidget {
   );
 }
 
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.isOffline});
-
-  final bool isOffline;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final fg = isOffline
-        ? AppColors.primaryAmberHover
-        : const Color(0xFF067647);
-    final bg = isOffline ? AppColors.amberGlow : AppColors.successGreenBg;
-    return Container(
-      height: 34,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(17),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isOffline ? Icons.cloud_off_rounded : Icons.circle,
-            key: Key(
-              isOffline
-                  ? 'status-offline-indicator'
-                  : 'status-online-indicator',
-            ),
-            color: isOffline ? fg : AppColors.successGreen,
-            size: isOffline ? 16 : 10,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            isOffline ? l10n.statusOffline : l10n.statusOnline,
-            style: TextStyle(
-              color: fg,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class TillSectionPlaceholder extends ConsumerWidget {
   const TillSectionPlaceholder({super.key, required this.section});
 
@@ -782,51 +677,6 @@ class TillSectionPlaceholder extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ReauthPinDialog extends StatefulWidget {
-  const _ReauthPinDialog();
-
-  @override
-  State<_ReauthPinDialog> createState() => _ReauthPinDialogState();
-}
-
-class _ReauthPinDialogState extends State<_ReauthPinDialog> {
-  final TextEditingController _pinController = TextEditingController();
-
-  @override
-  void dispose() {
-    _pinController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(l10n.loginEnterPin),
-      content: TextField(
-        key: const Key('reauth-pin-field'),
-        controller: _pinController,
-        keyboardType: TextInputType.number,
-        obscureText: true,
-        maxLength: 6,
-        decoration: InputDecoration(hintText: l10n.loginPinHint),
-      ),
-      actions: [
-        TextButton(
-          key: const Key('reauth-cancel-button'),
-          onPressed: () => Navigator.of(context).pop(null),
-          child: Text(l10n.commonCancel),
-        ),
-        ElevatedButton(
-          key: const Key('reauth-confirm-button'),
-          onPressed: () => Navigator.of(context).pop(_pinController.text),
-          child: Text(l10n.commonConfirm),
-        ),
-      ],
     );
   }
 }
