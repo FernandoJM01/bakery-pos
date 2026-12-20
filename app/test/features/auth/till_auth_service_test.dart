@@ -347,6 +347,66 @@ void main() {
       },
     );
 
+    test('a server that does not answer in time falls back to the PIN on '
+        'the tablet instead of loading on and on', () async {
+      final slowDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
+        ..interceptors.add(
+          InterceptorsWrapper(
+            // Never answers: a connection that is up but useless.
+            onRequest: (options, handler) {},
+          ),
+        );
+      final authService = TillAuthService(
+        restClient: RestClient(slowDio),
+        database: db,
+        secureStorage: secureStorage,
+        onlineLoginBudget: const Duration(milliseconds: 50),
+        clock: () => currentTime,
+      );
+      final started = DateTime.now();
+      final session = await authService.loginWithPin(
+        staff: testStaff,
+        pin: '1234',
+      );
+      expect(session.isOffline, isTrue);
+      expect(DateTime.now().difference(started).inSeconds, lessThan(2));
+      authService.dispose();
+    });
+
+    for (final status in [502, 503, 504]) {
+      test('a proxy that cannot reach the server ($status) counts as no '
+          'connection', () async {
+        final proxyDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
+          ..interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) => handler.reject(
+                DioException(
+                  requestOptions: options,
+                  type: DioExceptionType.badResponse,
+                  response: Response(
+                    requestOptions: options,
+                    statusCode: status,
+                    data: '<html>Bad Gateway</html>',
+                  ),
+                ),
+              ),
+            ),
+          );
+        final authService = TillAuthService(
+          restClient: RestClient(proxyDio),
+          database: db,
+          secureStorage: secureStorage,
+          clock: () => currentTime,
+        );
+        final session = await authService.loginWithPin(
+          staff: testStaff,
+          pin: '1234',
+        );
+        expect(session.isOffline, isTrue);
+        authService.dispose();
+      });
+    }
+
     test('A15 Offline: network off, wrong PIN x 5 locks for 5 min, survives DB reopen, unlocks after 5 min', () async {
       final offlineDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
         ..interceptors.add(
