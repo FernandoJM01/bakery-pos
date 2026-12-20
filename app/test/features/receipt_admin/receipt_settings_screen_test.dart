@@ -93,6 +93,48 @@ void main() {
     expect(api.receiptPuts.last.containsKey('logo'), isTrue);
   });
 
+  testWidgets('M28: each branch sets its address and phone; its name '
+      'follows the company until it has its own', (t) async {
+    final api = await _pump(t);
+    // Both branches are offered next to the company.
+    expect(find.byKey(const Key('tk-scope-company')), findsOneWidget);
+    // The company's ticket no longer asks for an address: each branch's.
+    expect(find.byKey(const Key('tk-address')), findsNothing);
+
+    final norte = api.branchId2;
+    await tapKey(t, 'tk-scope-$norte');
+    expect(find.byKey(const Key('tkb-address')), findsOneWidget);
+    // The name is the company's, shown in grey.
+    expect(find.byKey(const Key('tkb-trade-company')), findsOneWidget);
+
+    await t.enterText(find.byKey(const Key('tkb-address')), '');
+    await t.pump();
+    expect(find.byKey(const Key('tkb-address-missing')), findsOneWidget);
+    await t.enterText(
+      find.byKey(const Key('tkb-address')),
+      'Av. Hidalgo 210, C.P. 76000',
+    );
+    await t.enterText(find.byKey(const Key('tkb-phone')), '442 123 4567');
+    await t.tap(find.text('Propio').first);
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('tkb-trade')), 'Bisquets Norte');
+    await t.pump();
+    // The preview prints what Norte's tills will print.
+    expect(find.byKey(const Key('ticket-preview')), findsOneWidget);
+    await tapKey(t, 'tkb-save');
+
+    final put = api.branchReceiptPuts.single;
+    expect(put['branchId'], norte);
+    expect(put['address'], 'Av. Hidalgo 210, C.P. 76000');
+    expect(put['phone'], '442 123 4567');
+    expect(put['tradeName'], 'Bisquets Norte');
+    expect(put['footer'], isNull);
+    expect(put['ownStyle'], isFalse);
+    // The company's style: no logo goes up with a branch that uses it.
+    expect(put.containsKey('logo'), isFalse);
+    expect(find.text('Ticket de Sucursal Norte guardado'), findsOneWidget);
+  });
+
   test('M28: a till takes the saved ticket once and is told "unchanged" '
       'after', () async {
     final api = FakeApiInterceptor()

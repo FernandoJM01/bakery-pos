@@ -1,9 +1,11 @@
 import 'package:bakery_pos/core/theme/app_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
+import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/printing/data/receipt_settings_api.dart';
 import 'package:bakery_pos/features/printing/domain/business_info.dart';
 import 'package:bakery_pos/features/printing/presentation/receipt_design_editor.dart';
+import 'package:bakery_pos/features/receipt_admin/presentation/branch_ticket_form.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Ticket (M28): the business details the ticket prints, its design, the
 /// logo and the QR, with the ticket drawn as it will print. Saved on the
 /// server; the tills pick it up when they sync.
+///
+/// "Empresa" is what every branch shares; each branch adds its address and
+/// phone and may print its own name, footer, design, logo and QR. The owner
+/// sees all of it; a branch manager only their branches.
 class ReceiptSettingsScreen extends ConsumerStatefulWidget {
   const ReceiptSettingsScreen({super.key});
 
@@ -31,6 +37,18 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
   ReceiptLogo? _loadedLogo;
   Object? _error;
   bool _saving = false;
+
+  /// The branches whose ticket this person may set.
+  List<(String, String)> _branches = const [];
+
+  /// Null: the company's ticket; else the branch shown.
+  String? _scope;
+
+  /// The owner (settings.manage) sets the company's ticket too.
+  bool get _canCompany {
+    final session = ref.read(backofficeAuthServiceProvider).currentSession;
+    return session == null || session.permissions.contains('settings.manage');
+  }
 
   List<TextEditingController> get _fields => [
     _trade,
@@ -61,9 +79,23 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
   Future<void> _load() async {
     setState(() => _error = null);
     try {
-      final (info, at) = await ref
-          .read(receiptSettingsApiProvider)
-          .fetchAdmin();
+      final api = ref.read(receiptSettingsApiProvider);
+      List<(String, String)> branches;
+      try {
+        branches = await api.branches();
+      } catch (_) {
+        branches = const [];
+      }
+      if (!mounted) return;
+      setState(() => _branches = branches);
+      if (!_canCompany) {
+        setState(() {
+          _scope = branches.isEmpty ? null : branches.first.$1;
+          _style = BusinessInfo.demo;
+        });
+        return;
+      }
+      final (info, at) = await api.fetchAdmin();
       if (!mounted) return;
       // Never saved: start from what the tills print today.
       final start = at == null ? BusinessInfo.demo : info;
@@ -160,66 +192,114 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                     l10n.tkHint,
                     style: const TextStyle(color: AppColors.textMuted),
                   ),
+                  if (_branches.isNotEmpty) ...[
+                    const SizedBox(height: AppDimensions.paddingMedium),
+                    Text(
+                      l10n.tkScopeHint,
+                      style: const TextStyle(color: AppColors.textMuted),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        if (_canCompany)
+                          ChoiceChip(
+                            key: const Key('tk-scope-company'),
+                            label: Text(l10n.tkScopeCompany),
+                            selected: _scope == null,
+                            onSelected: (_) => setState(() => _scope = null),
+                          ),
+                        for (final (id, name) in _branches)
+                          ChoiceChip(
+                            key: Key('tk-scope-$id'),
+                            label: Text(name),
+                            selected: _scope == id,
+                            onSelected: (_) => setState(() => _scope = id),
+                          ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: AppDimensions.paddingMedium),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: ReceiptDesignEditor(
-                        value: _current,
-                        onChanged: (v) => setState(() => _style = v),
+                  if (_scope != null)
+                    BranchTicketForm(
+                      key: ValueKey('tk-branch-$_scope'),
+                      branchId: _scope!,
+                    )
+                  else ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: ReceiptDesignEditor(
+                          // The address and phone are each branch's.
+                          value: _current.copyWith(
+                            branchAddress: '',
+                            branchPhone: '',
+                          ),
+                          onChanged: (v) => setState(() => _style = v),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppDimensions.paddingMedium),
-                  Text(l10n.tkBusiness, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          _field(
-                            'tk-trade',
-                            _trade,
-                            l10n.ltTradeName,
-                            required: true,
-                            max: 80,
-                          ),
-                          _field(
-                            'tk-legal',
-                            _legal,
-                            l10n.ltLegalName,
-                            max: 120,
-                          ),
-                          _field('tk-rfc', _rfc, l10n.ltRfc, max: 13),
-                          _field(
-                            'tk-address',
-                            _address,
-                            l10n.ltAddress,
-                            max: 200,
-                          ),
-                          _field('tk-phone', _phone, l10n.ltPhone, max: 30),
-                          _field('tk-footer', _footer, l10n.ltFooter, max: 160),
-                        ],
+                    const SizedBox(height: AppDimensions.paddingMedium),
+                    Text(l10n.tkBusiness, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            _field(
+                              'tk-trade',
+                              _trade,
+                              l10n.ltTradeName,
+                              required: true,
+                              max: 80,
+                            ),
+                            _field(
+                              'tk-legal',
+                              _legal,
+                              l10n.ltLegalName,
+                              max: 120,
+                            ),
+                            _field('tk-rfc', _rfc, l10n.ltRfc, max: 13),
+                            _field(
+                              'tk-footer',
+                              _footer,
+                              l10n.ltFooter,
+                              max: 160,
+                            ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                l10n.tkCompanyAddressNote,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppDimensions.paddingMedium),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: FilledButton.icon(
-                      key: const Key('tk-save'),
-                      onPressed: _saving ? null : _save,
-                      icon: _saving
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.save_outlined),
-                      label: Text(l10n.commonSave),
+                    const SizedBox(height: AppDimensions.paddingMedium),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton.icon(
+                        key: const Key('tk-save'),
+                        onPressed: _saving ? null : _save,
+                        icon: _saving
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.save_outlined),
+                        label: Text(l10n.commonSave),
+                      ),
                     ),
-                  ),
+                  ],
                   const SizedBox(height: 40),
                 ],
               ),

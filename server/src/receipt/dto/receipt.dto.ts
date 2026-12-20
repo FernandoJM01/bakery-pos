@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   IsBase64,
+  IsBoolean,
   IsIn,
   IsInt,
   IsOptional,
@@ -76,6 +77,49 @@ export class ReceiptSettingsDto {
   qrUrl!: string;
 
   /** Null takes the logo away; left out keeps the one there is. */
+  @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
+  @ValidateNested()
+  @Type(() => ReceiptLogoDto)
+  logo?: ReceiptLogoDto | null;
+}
+
+/**
+ * One branch's ticket (M28): its address and phone, and what it prints
+ * differently from the company. A null field is "the same as the
+ * company".
+ */
+export class BranchReceiptDto {
+  @IsString()
+  @MaxLength(300)
+  address!: string;
+
+  @IsString()
+  @MaxLength(30)
+  phone!: string;
+
+  @ValidateIf((_o, v) => v !== null)
+  @IsString()
+  @MaxLength(80)
+  tradeName!: string | null;
+
+  @ValidateIf((_o, v) => v !== null)
+  @IsString()
+  @MaxLength(160)
+  footer!: string | null;
+
+  /** Design, QR and logo are the branch's own, not the company's. */
+  @IsBoolean()
+  ownStyle!: boolean;
+
+  @IsIn(RECEIPT_DESIGNS)
+  design!: ReceiptDesign;
+
+  @IsString()
+  @MaxLength(300)
+  qrUrl!: string;
+
+  /** Null takes the branch's logo away; left out keeps the one there is. */
   @IsOptional()
   @ValidateIf((_o, v) => v !== null)
   @ValidateNested()

@@ -25,6 +25,7 @@ const ownerPermissions = [
   'staff.manage',
   'devices.manage',
   'branches.manage',
+  'branches.ticket',
   'reports.branch',
   'reports.all',
   'audit.view',
@@ -54,6 +55,7 @@ const rolePermissions = <String, List<String>>{
     'oven.board',
     'reports.branch',
     'catalog.cost',
+    'branches.ticket',
   ],
   'CASHIER': [
     'sale.create',

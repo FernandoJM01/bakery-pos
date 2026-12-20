@@ -11363,6 +11363,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo: {message}'**
   String kioskError(String message);
+
+  /// No description provided for @tkScopeCompany.
+  ///
+  /// In es, this message translates to:
+  /// **'Empresa'**
+  String get tkScopeCompany;
+
+  /// No description provided for @tkScopeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Empresa: lo que comparten todas las sucursales. Cada sucursal pone su dirección y teléfono, y si lo necesita, su propio nombre, pie, diseño, logo y QR.'**
+  String get tkScopeHint;
+
+  /// No description provided for @tkCompanyAddressNote.
+  ///
+  /// In es, this message translates to:
+  /// **'La dirección y el teléfono que imprime el ticket se capturan en cada sucursal.'**
+  String get tkCompanyAddressNote;
+
+  /// No description provided for @tkBranchData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de la sucursal'**
+  String get tkBranchData;
+
+  /// No description provided for @tkBranchAddressMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la dirección: el ticket de esta sucursal no imprime ninguna hasta que la captures.'**
+  String get tkBranchAddressMissing;
+
+  /// No description provided for @tkSameAsCompany.
+  ///
+  /// In es, this message translates to:
+  /// **'Igual que la empresa'**
+  String get tkSameAsCompany;
+
+  /// No description provided for @tkOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'Propio'**
+  String get tkOwn;
+
+  /// No description provided for @tkStyle.
+  ///
+  /// In es, this message translates to:
+  /// **'Diseño, logo y QR'**
+  String get tkStyle;
+
+  /// No description provided for @tkCompanyValue.
+  ///
+  /// In es, this message translates to:
+  /// **'De la empresa: {value}'**
+  String tkCompanyValue(String value);
+
+  /// No description provided for @tkBranchSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket de {branch} guardado'**
+  String tkBranchSaved(String branch);
 }
 
 class _AppLocalizationsDelegate

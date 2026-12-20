@@ -37,6 +37,8 @@ model Branch {
   code        String   @unique @db.VarChar(10)
   name        String   @db.VarChar(120)
   address     String?  @db.VarChar(300)
+  /// The branch's phone, printed on its tickets (M28).
+  phone       String?  @db.VarChar(30)
   timezone    String   @default("America/Mexico_City") @db.VarChar(50)
   isActive    Boolean  @default(true) @map("is_active")
   /// Christmas oven service on or off for this branch (M8.5).
@@ -60,6 +62,7 @@ model Branch {
   orders        CustomerOrder[]
 
   productionEntries ProductionEntry[]
+  receipt           BranchReceipt?
 
   @@map("branch")
 }
@@ -1144,4 +1147,23 @@ model ReceiptSettings {
   updatedById String?  @map("updated_by_id") @db.Uuid
 
   @@map("receipt_settings")
+}
+
+/// What one branch's tickets print differently from the company's (M28).
+/// A null field is "the same as the company". With `ownStyle` the design,
+/// QR and logo are the branch's own (a null logo then means no logo).
+model BranchReceipt {
+  branchId    String   @id @map("branch_id") @db.Uuid
+  tradeName   String?  @map("trade_name") @db.VarChar(80)
+  footer      String?  @db.VarChar(160)
+  ownStyle    Boolean  @default(false) @map("own_style")
+  design      String?  @db.VarChar(20)
+  qrUrl       String?  @map("qr_url") @db.VarChar(300)
+  logo        Json?
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedById String?  @map("updated_by_id") @db.Uuid
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@map("branch_receipt")
 }

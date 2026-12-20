@@ -102,7 +102,8 @@ class BackofficeShell extends ConsumerWidget {
             l10n.navAudit,
             Icons.history_outlined,
           ),
-        if (has('settings.manage'))
+        // The owner and branch managers (their branch's ticket, M28).
+        if (has('settings.manage') || has('branches.ticket'))
           _NavItem(
             AppRoutes.backofficeReceipt,
             l10n.navTicket,

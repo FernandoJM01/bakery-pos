@@ -127,6 +127,9 @@ List<String> getPermittedBackofficeRoutes(List<String> permissions) {
   }
   if (permissions.contains('settings.manage')) {
     permitted.add(AppRoutes.backofficeSync);
+  }
+  if (permissions.contains('settings.manage') ||
+      permissions.contains('branches.ticket')) {
     permitted.add(AppRoutes.backofficeReceipt);
   }
   if (permissions.contains('orders.manage')) {

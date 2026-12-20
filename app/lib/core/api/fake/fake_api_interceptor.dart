@@ -112,6 +112,10 @@ class FakeApiInterceptor extends Interceptor {
   /// The bodies of every save, for tests.
   final List<Map<String, dynamic>> receiptPuts = [];
 
+  /// Each branch's own ticket (M28) and what was saved, in order.
+  final Map<String, Map<String, dynamic>> branchReceipts = {};
+  final List<Map<String, dynamic>> branchReceiptPuts = [];
+
   late final List<Map<String, dynamic>> auditLog = [
     {
       'id': '0192e2b0-0a00-7000-8000-000000000003',
@@ -281,6 +285,42 @@ class FakeApiInterceptor extends Interceptor {
         return ok(null, status: 204);
       }
       return ok(receiptSettings);
+    }
+
+    final branchTicket = RegExp(
+      r'/v1/receipt/branches/([^/]+)$',
+    ).firstMatch(path);
+    if (branchTicket != null) {
+      final id = branchTicket.group(1)!;
+      if (method == 'PUT') {
+        final body = Map<String, dynamic>.from(options.data as Map);
+        branchReceiptPuts.add({...body, 'branchId': id});
+        final was = branchReceipts[id] ?? const <String, dynamic>{};
+        branchReceipts[id] = {
+          ...was,
+          ...body,
+          if (!body.containsKey('logo')) 'logo': was['logo'],
+        };
+      }
+      final b = branches.firstWhere(
+        (x) => x['id'] == id,
+        orElse: () => {'id': id, 'name': 'Sucursal'},
+      );
+      final own = branchReceipts[id] ?? const <String, dynamic>{};
+      final style = own['ownStyle'] == true;
+      return ok({
+        'branchId': id,
+        'name': b['name'],
+        'address': own['address'] ?? b['address'] ?? '',
+        'phone': own['phone'] ?? '',
+        'tradeName': own['tradeName'],
+        'footer': own['footer'],
+        'ownStyle': style,
+        'design': style ? own['design'] : receiptSettings['design'],
+        'qrUrl': style ? own['qrUrl'] ?? '' : receiptSettings['qrUrl'],
+        'logo': style ? own['logo'] : receiptSettings['logo'],
+        'company': receiptSettings,
+      });
     }
 
     // 1. /health
