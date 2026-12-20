@@ -618,7 +618,8 @@ void main() {
       container.dispose();
     });
 
-    test('online re-authentication is required after an offline session before sync', () async {
+    test('M28: an offline session syncs the staff list without a PIN; going '
+        'online still needs the server', () async {
       final offlineDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
         ..interceptors.add(
           InterceptorsWrapper(
@@ -650,11 +651,9 @@ void main() {
         authService: offlineAuth,
       );
 
-      // Attempt sync during offline session -> MUST throw
-      await expectLater(
-        () => syncService.syncStaffBundle(),
-        throwsA(isA<TillAuthGenericException>()),
-      );
+      // The staff list comes on the device token: it syncs during an
+      // offline session, with nobody typing a PIN (the owner's call, M28).
+      await syncService.syncStaffBundle();
 
       // Attempt reauthenticateOnline while still offline -> throws and stays offline
       await expectLater(
@@ -662,12 +661,6 @@ void main() {
         throwsA(isA<TillAuthGenericException>()),
       );
       expect(offlineAuth.currentSession?.isOffline, isTrue);
-
-      // Still cannot sync
-      await expectLater(
-        () => syncService.syncStaffBundle(),
-        throwsA(isA<TillAuthGenericException>()),
-      );
 
       offlineAuth.dispose();
     });
