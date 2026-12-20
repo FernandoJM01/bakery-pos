@@ -1,3 +1,6 @@
+import 'package:bakery_pos/features/stock/data/stock_repository.dart';
+
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:bakery_pos/core/api/fake/fake_api_interceptor.dart';
@@ -125,6 +128,31 @@ void main() {
     addTearDown(w.dispose);
     expect(await w.runCycle(), isTrue);
     expect(calls, 1);
+    expect(w.consecutiveFailures, 0);
+  });
+
+  test('a stock step that never ends is skipped, and the ticket settings '
+      'and the next cycles still run', () async {
+    var receipts = 0;
+    final stuck = _StuckStock();
+    final w = SyncWorker(
+      db: db,
+      api: RestClient(Dio()..interceptors.add(fake)).sync,
+      catalog: TillCatalogRepository(
+        db,
+        RestClient(Dio()..interceptors.add(fake)).sync,
+      ),
+      clock: () => now,
+      stock: stuck,
+      receipt: () async => receipts++,
+      stepLimit: const Duration(milliseconds: 50),
+    );
+    addTearDown(w.dispose);
+    expect(await w.runCycle(), isTrue);
+    expect(await w.runCycle(), isTrue);
+    expect(receipts, 2);
+    // The stuck pull was started once, not piled up.
+    expect(stuck.started, 1);
     expect(w.consecutiveFailures, 0);
   });
 
@@ -309,4 +337,14 @@ void main() {
       expect(actions.where((a) => a == 'auth.locked'), hasLength(1));
     },
   );
+}
+
+class _StuckStock extends Fake implements StockRepository {
+  int started = 0;
+
+  @override
+  Future<void> pull() {
+    started++;
+    return Completer<void>().future;
+  }
 }
