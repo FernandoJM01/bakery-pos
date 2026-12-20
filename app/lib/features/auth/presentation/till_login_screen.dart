@@ -10,7 +10,9 @@ import '../../../core/storage/local_database.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/api/generated/models/role.dart';
 import '../../staff/data/staff_sync_service.dart';
+import '../../staff/presentation/staff_labels.dart';
 import '../data/till_auth_service.dart';
 import '../domain/session_lock_manager.dart';
 import '../domain/till_auth_state.dart';
@@ -322,6 +324,7 @@ class _TillLoginScreenState extends ConsumerState<TillLoginScreen> {
                 _StaffCard(
                   key: Key('staff-tile-${staff.id}'),
                   name: staff.displayName,
+                  role: _roleText(staff.role, l10n),
                   initials: _getInitials(staff.displayName),
                   color: _avatarColors[i % _avatarColors.length],
                   isSelected: _selectedStaff?.id == staff.id,
@@ -487,6 +490,7 @@ class _StaffCard extends StatelessWidget {
   const _StaffCard({
     super.key,
     required this.name,
+    required this.role,
     required this.initials,
     required this.color,
     required this.isSelected,
@@ -494,6 +498,9 @@ class _StaffCard extends StatelessWidget {
   });
 
   final String name;
+
+  /// The role under the name (M28): who manages, who sells, who bakes.
+  final String role;
   final String initials;
   final Color color;
   final bool isSelected;
@@ -505,7 +512,7 @@ class _StaffCard extends StatelessWidget {
     final radius = BorderRadius.circular(16);
     return SizedBox(
       width: 150,
-      height: 124,
+      height: 138,
       child: Material(
         color: isSelected ? AppColors.amberGlow : AppColors.surfaceCard,
         shape: RoundedRectangleBorder(
@@ -548,6 +555,20 @@ class _StaffCard extends StatelessWidget {
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),
+                if (role.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    role,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 12,
+                      height: 1.2,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -697,4 +718,11 @@ class _KeypadRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The role as the staff screens name it; a role this app doesn't know
+/// shows as it came.
+String _roleText(String role, AppLocalizations l10n) {
+  final r = Role.fromJson(role);
+  return r == Role.$unknown ? role : roleLabel(r, l10n);
 }
