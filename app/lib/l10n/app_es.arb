@@ -4895,5 +4895,27 @@
         "type": "int"
       }
     }
+  },
+  "kioskTitle": "Modo kiosko",
+  "kioskTooltip": "Modo kiosko (bloquear la tableta)",
+  "kioskIntro": "Deja la tableta solo con esta app: sin Inicio, sin notificaciones y sin poder desinstalarla. Se abre sola al encender.",
+  "kioskNotOwner": "Esta tableta aún no está preparada para el modo kiosko completo: hay que restablecerla y conectarla una vez a la Mac. Mientras, puedes fijar la pantalla (se quita con el PIN de la tableta).",
+  "kioskStateOn": "Activo: la tableta solo abre esta app.",
+  "kioskStateOff": "Desactivado.",
+  "kioskStatePinned": "Pantalla fijada en esta app.",
+  "kioskEnable": "Activar modo kiosko",
+  "kioskPin": "Fijar pantalla",
+  "kioskDisable": "Desactivar",
+  "kioskMaintenance": "Mantenimiento",
+  "kioskMaintenanceHint": "Libera la tableta y abre Ajustes de Android (por ejemplo, para cambiar el Wi-Fi). Al volver a la app se bloquea de nuevo.",
+  "kioskRelease": "Quitar el control de la tableta",
+  "kioskReleaseConfirm": "La app dejará de administrar la tableta. Para volver a usar el modo kiosko habrá que restablecerla. ¿Continuar?",
+  "kioskError": "No se pudo: {message}",
+  "@kioskError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/kiosk/kiosk.dart';
+import '../../kiosk/presentation/kiosk_dialog.dart';
 import '../../../core/edition/edition.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -430,6 +432,18 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                           ),
                         ],
                         const Spacer(),
+                        // Kiosk mode (M28): the owner locks the tablet.
+                        if (session?.staff.role == 'OWNER' &&
+                            ref.read(kioskProvider).supported)
+                          IconButton(
+                            key: const Key('home-kiosk-button'),
+                            icon: const Icon(Icons.lock_outline_rounded),
+                            tooltip: l10n.kioskTooltip,
+                            onPressed: () => showDialog<void>(
+                              context: context,
+                              builder: (_) => const KioskDialog(),
+                            ),
+                          ),
                         if (light)
                           _LightPill(label: l10n.ltPill)
                         else ...[

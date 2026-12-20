@@ -11525,6 +11525,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{label}  {count}'**
   String oaFilterCount(String label, int count);
+
+  /// No description provided for @kioskTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo kiosko'**
+  String get kioskTitle;
+
+  /// No description provided for @kioskTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo kiosko (bloquear la tableta)'**
+  String get kioskTooltip;
+
+  /// No description provided for @kioskIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Deja la tableta solo con esta app: sin Inicio, sin notificaciones y sin poder desinstalarla. Se abre sola al encender.'**
+  String get kioskIntro;
+
+  /// No description provided for @kioskNotOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta tableta aún no está preparada para el modo kiosko completo: hay que restablecerla y conectarla una vez a la Mac. Mientras, puedes fijar la pantalla (se quita con el PIN de la tableta).'**
+  String get kioskNotOwner;
+
+  /// No description provided for @kioskStateOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo: la tableta solo abre esta app.'**
+  String get kioskStateOn;
+
+  /// No description provided for @kioskStateOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivado.'**
+  String get kioskStateOff;
+
+  /// No description provided for @kioskStatePinned.
+  ///
+  /// In es, this message translates to:
+  /// **'Pantalla fijada en esta app.'**
+  String get kioskStatePinned;
+
+  /// No description provided for @kioskEnable.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar modo kiosko'**
+  String get kioskEnable;
+
+  /// No description provided for @kioskPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijar pantalla'**
+  String get kioskPin;
+
+  /// No description provided for @kioskDisable.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivar'**
+  String get kioskDisable;
+
+  /// No description provided for @kioskMaintenance.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimiento'**
+  String get kioskMaintenance;
+
+  /// No description provided for @kioskMaintenanceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Libera la tableta y abre Ajustes de Android (por ejemplo, para cambiar el Wi-Fi). Al volver a la app se bloquea de nuevo.'**
+  String get kioskMaintenanceHint;
+
+  /// No description provided for @kioskRelease.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar el control de la tableta'**
+  String get kioskRelease;
+
+  /// No description provided for @kioskReleaseConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'La app dejará de administrar la tableta. Para volver a usar el modo kiosko habrá que restablecerla. ¿Continuar?'**
+  String get kioskReleaseConfirm;
+
+  /// No description provided for @kioskError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo: {message}'**
+  String kioskError(String message);
 }
 
 class _AppLocalizationsDelegate

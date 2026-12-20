@@ -1,5 +1,40 @@
 package mx.bakerypos.bakery_pos
 
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        // Kiosk mode (M28): the owner turns it on and off from the till.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "bakery_pos/kiosk")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "status" -> {}
+                        "enable" -> Kiosk.enable(this)
+                        "maintenance" -> Kiosk.maintenance(this)
+                        "disable" -> Kiosk.disable(this)
+                        "release" -> Kiosk.release(this)
+                        else -> {
+                            result.notImplemented()
+                            return@setMethodCallHandler
+                        }
+                    }
+                    result.success(Kiosk.status(this))
+                } catch (e: Exception) {
+                    result.error("kiosk", e.message, null)
+                }
+            }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Back from maintenance, after a restart or an update: locked again.
+        try {
+            Kiosk.lock(this)
+        } catch (_: Exception) {
+        }
+    }
+}
