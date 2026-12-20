@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -163,7 +165,14 @@ class StockRepository {
   Future<void> pull() async {
     final api = _api;
     if (api == null) return;
+    final sw = Stopwatch()..start();
     final stock = await api.listBranchLots();
+    if (kDebugMode) {
+      debugPrint(
+        'sync: stock received (${stock.lots.length} lots) '
+        '+${sw.elapsedMilliseconds}ms',
+      );
+    }
     await _db.transaction(() async {
       await _db.delete(_db.localLots).go();
       await _db.batch((b) {
@@ -178,6 +187,9 @@ class StockRepository {
         ]);
       });
     });
+    if (kDebugMode) {
+      debugPrint('sync: stock saved +${sw.elapsedMilliseconds}ms');
+    }
   }
 
   Future<void> _record(

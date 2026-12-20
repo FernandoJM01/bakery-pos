@@ -40,6 +40,7 @@ class SyncWorker extends ChangeNotifier {
     this.onOvenUpdated,
     this.receipt,
     this.cycleLimit = defaultCycleLimit,
+    this.stepLimit = defaultStepLimit,
   }) : _clock = clock ?? DateTime.now;
 
   final AppDatabase db;
@@ -142,21 +143,23 @@ class SyncWorker extends ChangeNotifier {
       _step = 'catalog';
       final applied = await catalog.pull();
       if (applied > 0) onCatalogUpdated?.call();
-      _step = 'stock';
-      await stock?.pull();
-      onStockUpdated?.call();
-      _step = 'orders';
-      await orders?.pull();
-      onOrdersUpdated?.call();
-      _step = 'oven';
-      await oven?.pull();
-      onOvenUpdated?.call();
-      _step = 'receipt';
-      try {
-        await receipt?.call();
-      } catch (e) {
-        debugPrint('sync: receipt skipped (${e.runtimeType})');
-      }
+      // The rest are independent: one that fails or hangs is logged and
+      // skipped, and the others still run (a stuck stock step once kept a
+      // new ticket logo from ever arriving). The ticket goes first: it is
+      // the smallest.
+      await _side('receipt', () async => receipt?.call());
+      await _side('stock', () async {
+        await stock?.pull();
+        onStockUpdated?.call();
+      });
+      await _side('orders', () async {
+        await orders?.pull();
+        onOrdersUpdated?.call();
+      });
+      await _side('oven', () async {
+        await oven?.pull();
+        onOvenUpdated?.call();
+      });
       _step = 'idle';
       _failures = 0;
       _lastSuccessAt = _clock();
@@ -171,6 +174,41 @@ class SyncWorker extends ChangeNotifier {
       return false;
     } finally {
       if (!_disposed) notifyListeners();
+    }
+  }
+
+  /// How long one of the independent steps may take before it is skipped.
+  static const defaultStepLimit = Duration(seconds: 8);
+  final Duration stepLimit;
+
+  /// Steps still running from an earlier cycle: not started again until
+  /// they end, so a stuck one never piles up.
+  final _sideRunning = <String, Future<void>>{};
+
+  Future<void> _side(String name, Future<void> Function() step) async {
+    if (_sideRunning.containsKey(name)) {
+      debugPrint('sync: $name still running from before, skipped');
+      return;
+    }
+    _step = name;
+    final sw = Stopwatch()..start();
+    // A block body: `remove` returns this very future, and whenComplete
+    // would wait on it.
+    final run = step().whenComplete(() {
+      _sideRunning.remove(name);
+    });
+    _sideRunning[name] = run;
+    try {
+      await run.timeout(stepLimit);
+    } on TimeoutException {
+      debugPrint('sync: $name took over ${stepLimit.inSeconds} s, skipped');
+    } catch (e) {
+      // Only the kind of error: never a request or its data.
+      final status = e is DioException ? ' ${e.response?.statusCode}' : '';
+      debugPrint('sync: $name failed (${e.runtimeType}$status)');
+    }
+    if (kDebugMode && sw.elapsedMilliseconds > 2000) {
+      debugPrint('sync: $name took ${sw.elapsedMilliseconds} ms');
     }
   }
 
