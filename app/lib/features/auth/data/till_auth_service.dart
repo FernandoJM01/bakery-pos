@@ -91,6 +91,12 @@ class TillSessionNotifier extends Notifier<TillSession?> {
 /// tablet (see [TillAuthService.onlineLoginBudget]).
 const pinOnlineBudget = Duration(seconds: 4);
 
+/// Sign-in steps with their timing, in debug builds only, to find where a
+/// sign-in waits. Never logs the PIN.
+void _trace(String step, Stopwatch sw) {
+  if (kDebugMode) debugPrint('[login] $step +${sw.elapsedMilliseconds}ms');
+}
+
 class TillAuthService extends ChangeNotifier {
   TillAuthService({
     required this.restClient,
@@ -139,15 +145,21 @@ class TillAuthService extends ChangeNotifier {
     required StaffEntry staff,
     required String pin,
   }) async {
-    // If a different user is logging in, log out the previous user first
+    final sw = Stopwatch()..start();
+    _trace('start', sw);
+    // If a different user is logging in, log out the previous user first.
+    // Bounded: telling the server is a courtesy and must not hold up the
+    // next cashier on a bad connection.
     if (_currentSession != null && _currentSession!.staff.id != staff.id) {
-      await logout();
+      await logout().timeout(pinOnlineBudget, onTimeout: clearLocalSession);
+      _trace('previous user out', sw);
     }
 
     final now = _clock();
 
     // Check active local lockout
     final activeLockout = await database.getActiveLockout(staff.id, now);
+    _trace('lockout checked', sw);
     if (activeLockout != null) {
       throw TillAuthLockoutException(activeLockout);
     }
@@ -159,12 +171,15 @@ class TillAuthService extends ChangeNotifier {
             body: PinLoginRequest(staffId: staff.id, pin: pin),
           )
           .timeout(onlineLoginBudget);
+      _trace('server answered', sw);
     } on TimeoutException {
       // The answer may still come; it is ignored. A timeout is "no
       // connection" for brief 5.2.
-      return _loginOffline(staff, pin, now);
+      _trace('server timed out', sw);
+      return _loginOffline(staff, pin, now, sw);
     } on DioException catch (e, st) {
-      return _onLoginError(e, st, staff, pin, now);
+      _trace('server error ${e.type.name} ${e.response?.statusCode}', sw);
+      return _onLoginError(e, st, staff, pin, now, sw);
     }
     await database.resetLockout(staff.id);
     await secureStorage.saveRefreshToken(response.refreshToken);
@@ -193,13 +208,14 @@ class TillAuthService extends ChangeNotifier {
     StaffEntry staff,
     String pin,
     DateTime now,
+    Stopwatch sw,
   ) async {
     {
       // Offline login only when the server cannot be reached (brief 5.2:
       // "no connection or a timeout"). A server that answers, even with an
       // error, never unlocks the offline path.
       if (isUnreachable(e)) {
-        return _loginOffline(staff, pin, now);
+        return _loginOffline(staff, pin, now, sw);
       }
 
       final data = e.response?.data;
@@ -277,8 +293,11 @@ class TillAuthService extends ChangeNotifier {
     StaffEntry staff,
     String pin,
     DateTime now,
+    Stopwatch sw,
   ) async {
+    _trace('offline check starts', sw);
     final isValid = await verifier.verify(pin, staff.offlinePinVerifier);
+    _trace('offline PIN checked: $isValid', sw);
     if (!isValid) {
       final lockedUntil = await database.recordOfflinePinFailure(staff.id, now);
       if (lockedUntil != null) {
@@ -289,6 +308,7 @@ class TillAuthService extends ChangeNotifier {
 
     await database.recordOfflineLoginSuccess(staff.id, now);
     final permissions = await database.getPermissionsForRole(staff.role);
+    _trace('offline session ready (${permissions.length} permissions)', sw);
     final session = TillSession(
       staff: staff,
       permissions: permissions,

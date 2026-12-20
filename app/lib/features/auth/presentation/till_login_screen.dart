@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -103,13 +106,17 @@ class _TillLoginScreenState extends ConsumerState<TillLoginScreen> {
     });
 
     try {
+      // Never spin for ever: past this the cashier sees an error and can
+      // try again.
       await ref
           .read(tillSessionProvider.notifier)
-          .login(staff: _selectedStaff!, pin: _pin);
+          .login(staff: _selectedStaff!, pin: _pin)
+          .timeout(const Duration(seconds: 20));
       if (mounted) {
         final destination = ref
             .read(sessionLockManagerProvider)
             .onLoginSuccess(staff: _selectedStaff!);
+        if (kDebugMode) debugPrint('[login] screen: going to $destination');
         context.go(destination);
       }
     } on TillAuthInvalidPinException {
@@ -137,7 +144,8 @@ class _TillLoginScreenState extends ConsumerState<TillLoginScreen> {
           _pin = '';
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[login] screen: failed ${e.runtimeType}');
       if (mounted) {
         setState(() {
           _errorMessage = l10n.enrollmentNetworkError;
