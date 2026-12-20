@@ -82,6 +82,13 @@ final dioProvider = Provider<Dio>((ref) {
     ),
   );
 
+  // JSON is decoded right here, never in a helper isolate. Dio's default
+  // hands bodies of 50 KB or more (the stock and the first catalog page) to
+  // one, and on the tablet that hand-off sometimes never came back: the
+  // sync waited for ever, and the PIN check behind it. A 60 KB body
+  // decodes in a few milliseconds.
+  dio.transformer = FusedTransformer();
+
   // Light: nothing leaves the tablet (M27). Read when each request is
   // made, not watched: switching edition at setup must not rebuild the
   // HTTP client and, with it, the signed-in session's services.
