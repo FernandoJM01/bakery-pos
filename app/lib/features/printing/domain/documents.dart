@@ -11,11 +11,17 @@ export 'business_info.dart';
 export 'z_document.dart';
 
 /// The name on a ticket line: "Concha · Vainilla", or just the product
-/// when its only option is the plain piece.
-String receiptLineName(AppLocalizations l10n, SaleItem item) =>
-    item.variantName.isEmpty || item.variantName == item.productName
-    ? item.productName
-    : l10n.saleLineTitle(item.productName, item.variantName);
+/// when its option is the plain piece ("Pieza"), which says nothing on a
+/// ticket and pushed long names onto a second line.
+String receiptLineName(AppLocalizations l10n, SaleItem item) {
+  final v = item.variantName.trim();
+  return v.isEmpty ||
+          v == item.productName ||
+          v.toLowerCase() == 'pieza' ||
+          v.toLowerCase() == 'piezas'
+      ? item.productName
+      : l10n.saleLineTitle(item.productName, v);
+}
 
 /// The printed ticket in the design the owner chose (M28): classic by
 /// default. Every design has the business, folio, date and cashier, the

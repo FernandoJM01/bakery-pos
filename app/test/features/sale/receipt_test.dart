@@ -53,6 +53,27 @@ SaleReceipt _receipt() {
 }
 
 void main() {
+  test('the plain piece is left off ticket lines; real options stay', () {
+    final l10n = AppLocalizationsEs();
+    SaleItem item(String product, String variant) => SaleItem(
+      variantId: 'v',
+      productName: product,
+      variantName: variant,
+      unitPriceCents: 1800,
+      ivaRateId: 'iva0',
+      ivaBp: 0,
+    );
+    expect(
+      receiptLineName(l10n, item('Pay de queso', 'Pieza')),
+      'Pay de queso',
+    );
+    expect(receiptLineName(l10n, item('Bolillo', 'piezas ')), 'Bolillo');
+    expect(
+      receiptLineName(l10n, item('Concha', 'Vainilla')),
+      l10n.saleLineTitle('Concha', 'Vainilla'),
+    );
+  });
+
   final l10n = AppLocalizationsEs();
 
   test('M19: the ticket has the business, the branch address, day-old at '
