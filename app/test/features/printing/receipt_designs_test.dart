@@ -42,9 +42,10 @@ void main() {
     expect(text, isNot(contains(' x ')));
     expect(text, contains(r'Día anterior, antes $3.00'));
     final total = doc.singleWhere((l) => l.left == 'TOTAL');
-    expect(total.inverse && total.large && total.bold, isTrue);
-    // The band is solid to the edge: 24 large characters.
-    expect(total.rows.single, hasLength(24));
+    // Double height at the normal width: a step under the large size.
+    expect(total.inverse && total.tall && !total.large && total.bold, isTrue);
+    // The band is solid to the edge: 48 characters.
+    expect(total.rows.single, hasLength(48));
     expect(doc.where((l) => l.isRule && l.ruleChar == '='), isEmpty);
     final bytes = EscPos.document(doc);
     expect(escpos.contains(bytes, [0x1D, 0x42, 1]), isTrue);

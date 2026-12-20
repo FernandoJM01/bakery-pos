@@ -59,7 +59,7 @@ class _TicketPainter extends CustomPainter {
     if (l.image != null) return l.image!.height * k;
     if (l.qr != null) return (_qrDots + 24) * k;
     if (l.barcode != null) return (_barcodeDots + 24) * k;
-    return l.rows.length * (l.large ? 48 : 24) * k;
+    return l.rows.length * (l.large || l.tall ? 48 : 24) * k;
   }
 
   double get height => lines.fold(0.0, (a, l) => a + _lineHeight(l));
@@ -169,21 +169,29 @@ class _TicketPainter extends CustomPainter {
   }
 
   void _text(Canvas canvas, PrintLine l, double y, Paint ink) {
-    final rowH = (l.large ? 48 : 24) * k;
+    final rowH = (l.large || l.tall ? 48 : 24) * k;
     for (final (i, t) in l.rows.indexed) {
       final top = y + i * rowH;
       if (l.inverse) {
         canvas.drawRect(Rect.fromLTWH(0, top, 576 * k, rowH), ink);
       }
+      // Double height at the normal width: the row drawn normal, stretched.
+      if (l.tall) {
+        canvas
+          ..save()
+          ..translate(0, top)
+          ..scale(1, 2);
+      }
       _row(
         canvas,
         t,
-        top,
+        l.tall ? 0 : top,
         center: l.center && !l.isRule && !l.inverse,
         large: l.large,
         bold: l.bold,
         color: l.inverse ? Colors.white : _ink,
       );
+      if (l.tall) canvas.restore();
     }
   }
 

@@ -14,6 +14,7 @@ class PrintLine {
     this.bold = false,
     this.center = false,
     this.large = false,
+    this.tall = false,
     this.inverse = false,
   }) : barcode = null,
        qr = null,
@@ -27,6 +28,7 @@ class PrintLine {
       bold = false,
       center = false,
       large = false,
+      tall = false,
       inverse = false,
       barcode = null,
       qr = null,
@@ -40,6 +42,7 @@ class PrintLine {
       bold = false,
       center = true,
       large = false,
+      tall = false,
       inverse = false,
       barcode = data,
       qr = null,
@@ -53,6 +56,7 @@ class PrintLine {
       bold = false,
       center = true,
       large = false,
+      tall = false,
       inverse = false,
       barcode = null,
       qr = data,
@@ -65,6 +69,7 @@ class PrintLine {
       right = null,
       bold = false,
       large = false,
+      tall = false,
       inverse = false,
       barcode = null,
       qr = null,
@@ -76,6 +81,10 @@ class PrintLine {
   final bool bold;
   final bool center;
   final bool large;
+
+  /// Double height at the normal width: a step under [large], for the
+  /// total (M28: the owner found the large total too big).
+  final bool tall;
 
   /// White on black, across the whole line.
   final bool inverse;
@@ -133,7 +142,15 @@ class EscPos {
 
   static List<int> _align(bool center) => [0x1B, 0x61, center ? 1 : 0];
   static List<int> _bold(bool on) => [0x1B, 0x45, on ? 1 : 0];
-  static List<int> _size(bool large) => [0x1D, 0x21, large ? 0x11 : 0];
+  static List<int> _size(bool large, {bool tall = false}) => [
+    0x1D,
+    0x21,
+    large
+        ? 0x11
+        : tall
+        ? 0x01
+        : 0,
+  ];
   static List<int> _inverse(bool on) => [0x1D, 0x42, on ? 1 : 0];
 
   /// GS v 0, in bands of up to 128 rows: some printers' buffers take no
@@ -228,7 +245,7 @@ class EscPos {
       b
         ..add(_align(l.center))
         ..add(_bold(l.bold))
-        ..add(_size(l.large))
+        ..add(_size(l.large, tall: l.tall))
         ..add(_inverse(l.inverse));
       if (l.barcode != null) {
         b
