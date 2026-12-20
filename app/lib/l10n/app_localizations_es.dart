@@ -6670,4 +6670,55 @@ class AppLocalizationsEs extends AppLocalizations {
   String oaFilterCount(String label, int count) {
     return '$label  $count';
   }
+
+  @override
+  String get kioskTitle => 'Modo kiosko';
+
+  @override
+  String get kioskTooltip => 'Modo kiosko (bloquear la tableta)';
+
+  @override
+  String get kioskIntro =>
+      'Deja la tableta solo con esta app: sin Inicio, sin notificaciones y sin poder desinstalarla. Se abre sola al encender.';
+
+  @override
+  String get kioskNotOwner =>
+      'Esta tableta aún no está preparada para el modo kiosko completo: hay que restablecerla y conectarla una vez a la Mac. Mientras, puedes fijar la pantalla (se quita con el PIN de la tableta).';
+
+  @override
+  String get kioskStateOn => 'Activo: la tableta solo abre esta app.';
+
+  @override
+  String get kioskStateOff => 'Desactivado.';
+
+  @override
+  String get kioskStatePinned => 'Pantalla fijada en esta app.';
+
+  @override
+  String get kioskEnable => 'Activar modo kiosko';
+
+  @override
+  String get kioskPin => 'Fijar pantalla';
+
+  @override
+  String get kioskDisable => 'Desactivar';
+
+  @override
+  String get kioskMaintenance => 'Mantenimiento';
+
+  @override
+  String get kioskMaintenanceHint =>
+      'Libera la tableta y abre Ajustes de Android (por ejemplo, para cambiar el Wi-Fi). Al volver a la app se bloquea de nuevo.';
+
+  @override
+  String get kioskRelease => 'Quitar el control de la tableta';
+
+  @override
+  String get kioskReleaseConfirm =>
+      'La app dejará de administrar la tableta. Para volver a usar el modo kiosko habrá que restablecerla. ¿Continuar?';
+
+  @override
+  String kioskError(String message) {
+    return 'No se pudo: $message';
+  }
 }
