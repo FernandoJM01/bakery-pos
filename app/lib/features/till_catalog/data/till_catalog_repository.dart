@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -153,9 +155,16 @@ class TillCatalogRepository {
   Future<int> pull({int pageSize = 500}) async {
     var since = await lastSeq();
     var applied = 0;
+    final sw = Stopwatch()..start();
     for (;;) {
       final page = await _api.pullCatalog(since: since, limit: pageSize);
+      if (kDebugMode) {
+        debugPrint('sync: catalog page received +${sw.elapsedMilliseconds}ms');
+      }
       await applyPage(page);
+      if (kDebugMode) {
+        debugPrint('sync: catalog page saved +${sw.elapsedMilliseconds}ms');
+      }
       applied +=
           page.taxRates.length +
           page.categories.length +

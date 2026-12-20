@@ -137,6 +137,36 @@ void main() {
     );
   });
 
+  test('M28: a gold logo on cream paper prints its gold and drops the '
+      'paper', () {
+    // Cream paper, a gold frame (a mid tone) and a dark brown mark inside.
+    const w = 40, h = 40;
+    final rgba = Uint8List(w * h * 4);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final frame = x < 4 || x >= w - 4 || y < 4 || y >= h - 4;
+        final mark = x >= 16 && x < 24 && y >= 16 && y < 24;
+        final inPaper = x < 2 || x >= w - 2 || y < 2 || y >= h - 2;
+        final c = inPaper
+            ? const [245, 238, 222]
+            : mark
+            ? const [70, 35, 20]
+            : frame
+            ? const [196, 154, 72]
+            : const [245, 238, 222];
+        rgba.setAll((y * w + x) * 4, [...c, 255]);
+      }
+    }
+    final logo = logoFromRgba(rgba, w, h, width: 36)!;
+    // Trimmed to the frame: the cream margin is gone.
+    expect((logo.width, logo.height), (36, 36));
+    // The gold frame and the brown mark print; the cream inside does not.
+    expect(logo.dot(0, 0), isTrue);
+    expect(logo.dot(35, 18), isTrue);
+    expect(logo.dot(18, 18), isTrue);
+    expect(logo.dot(8, 8), isFalse);
+  });
+
   test('M28: the design, QR and logo are kept with the business details and '
       'read from the server', () {
     final info = BusinessInfo.demo.copyWith(
