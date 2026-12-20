@@ -4917,5 +4917,29 @@
         "type": "String"
       }
     }
+  },
+  "tkScopeCompany": "Empresa",
+  "tkScopeHint": "Empresa: lo que comparten todas las sucursales. Cada sucursal pone su dirección y teléfono, y si lo necesita, su propio nombre, pie, diseño, logo y QR.",
+  "tkCompanyAddressNote": "La dirección y el teléfono que imprime el ticket se capturan en cada sucursal.",
+  "tkBranchData": "Datos de la sucursal",
+  "tkBranchAddressMissing": "Falta la dirección: el ticket de esta sucursal no imprime ninguna hasta que la captures.",
+  "tkSameAsCompany": "Igual que la empresa",
+  "tkOwn": "Propio",
+  "tkStyle": "Diseño, logo y QR",
+  "tkCompanyValue": "De la empresa: {value}",
+  "tkBranchSaved": "Ticket de {branch} guardado",
+  "@tkCompanyValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@tkBranchSaved": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
   }
 }

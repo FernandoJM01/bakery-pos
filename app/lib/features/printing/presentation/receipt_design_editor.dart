@@ -36,11 +36,16 @@ class ReceiptDesignEditor extends ConsumerStatefulWidget {
     required this.value,
     required this.onChanged,
     this.branch,
+    this.showControls = true,
   });
 
   final BusinessInfo value;
   final ValueChanged<BusinessInfo> onChanged;
   final String? branch;
+
+  /// False shows only the ticket: a branch that takes the company's
+  /// design, logo and QR (M28).
+  final bool showControls;
 
   @override
   ConsumerState<ReceiptDesignEditor> createState() =>
@@ -215,6 +220,7 @@ class _ReceiptDesignEditorState extends ConsumerState<ReceiptDesignEditor> {
         ),
       ],
     );
+    if (!widget.showControls) return Center(child: preview);
     return LayoutBuilder(
       builder: (context, c) => c.maxWidth >= 720
           ? Row(

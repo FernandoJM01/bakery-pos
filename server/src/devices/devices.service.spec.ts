@@ -39,6 +39,7 @@ describe('DevicesService', () => {
     code: 'SUC1',
     name: 'Sucursal Centro',
     address: 'Av Juárez 100',
+    phone: null,
     timezone: 'America/Mexico_City',
     ovenEnabled: false,
     isActive: true,

@@ -1859,6 +1859,48 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/receipt/branches/{branchId}:
+    parameters:
+      - name: branchId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [receipt]
+      operationId: getBranchReceipt
+      summary: One branch's ticket and the company's it takes the rest from (M28)
+      description: The owner sees every branch, a branch manager only theirs.
+      x-permission: branches.ticket
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchReceipt' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [receipt]
+      operationId: saveBranchReceipt
+      summary: Save a branch's address, phone and what its ticket prints differently; writes `branch.ticket_changed`
+      x-permission: branches.ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchReceiptInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchReceipt' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /v1/oven/board:
     get:
       tags: [oven]
@@ -2782,6 +2824,7 @@ components:
         - staff.manage
         - devices.manage
         - branches.manage
+        - branches.ticket
         - reports.branch
         - reports.all
         - audit.view
@@ -3089,6 +3132,7 @@ components:
         - device.revoked
         - branch.created
         - branch.updated
+        - branch.ticket_changed
         - catalog.category_created
         - catalog.category_updated
         - catalog.product_created
@@ -5031,6 +5075,41 @@ components:
             - { $ref: '#/components/schemas/ReceiptLogo' }
             - { type: 'null' }
         updatedAt: { type: [string, 'null'], format: date-time }
+    BranchReceiptInput:
+      type: object
+      description: Null name or footer is the company's. With ownStyle, design, QR and logo are the branch's own.
+      required: [address, phone, tradeName, footer, ownStyle, design, qrUrl]
+      properties:
+        address: { type: string, maxLength: 300 }
+        phone: { type: string, maxLength: 30 }
+        tradeName: { type: [string, 'null'], maxLength: 80 }
+        footer: { type: [string, 'null'], maxLength: 160 }
+        ownStyle: { type: boolean }
+        design: { $ref: '#/components/schemas/ReceiptDesign' }
+        qrUrl: { type: string, maxLength: 300 }
+        logo:
+          description: Null takes the branch's logo away; left out keeps it.
+          oneOf:
+            - { $ref: '#/components/schemas/ReceiptLogo' }
+            - { type: 'null' }
+    BranchReceipt:
+      type: object
+      required: [branchId, name, address, phone, tradeName, footer, ownStyle, design, qrUrl, logo, company]
+      properties:
+        branchId: { type: string, format: uuid }
+        name: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        tradeName: { type: [string, 'null'] }
+        footer: { type: [string, 'null'] }
+        ownStyle: { type: boolean }
+        design: { $ref: '#/components/schemas/ReceiptDesign' }
+        qrUrl: { type: string }
+        logo:
+          oneOf:
+            - { $ref: '#/components/schemas/ReceiptLogo' }
+            - { type: 'null' }
+        company: { $ref: '#/components/schemas/ReceiptSettings' }
     OvenBoard:
       type: object
       required: [generatedAt, today, enabled, rules, tickets]

@@ -6869,4 +6869,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String kioskError(String message) {
     return 'No se pudo: $message';
   }
+
+  @override
+  String get tkScopeCompany => 'Empresa';
+
+  @override
+  String get tkScopeHint =>
+      'Empresa: lo que comparten todas las sucursales. Cada sucursal pone su dirección y teléfono, y si lo necesita, su propio nombre, pie, diseño, logo y QR.';
+
+  @override
+  String get tkCompanyAddressNote =>
+      'La dirección y el teléfono que imprime el ticket se capturan en cada sucursal.';
+
+  @override
+  String get tkBranchData => 'Datos de la sucursal';
+
+  @override
+  String get tkBranchAddressMissing =>
+      'Falta la dirección: el ticket de esta sucursal no imprime ninguna hasta que la captures.';
+
+  @override
+  String get tkSameAsCompany => 'Igual que la empresa';
+
+  @override
+  String get tkOwn => 'Propio';
+
+  @override
+  String get tkStyle => 'Diseño, logo y QR';
+
+  @override
+  String tkCompanyValue(String value) {
+    return 'De la empresa: $value';
+  }
+
+  @override
+  String tkBranchSaved(String branch) {
+    return 'Ticket de $branch guardado';
+  }
 }

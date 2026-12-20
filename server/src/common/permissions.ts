@@ -23,6 +23,7 @@ export const PERMISSION_KEYS = [
   'staff.manage',
   'devices.manage',
   'branches.manage',
+  'branches.ticket',
   'reports.branch',
   'reports.all',
   'audit.view',
@@ -61,6 +62,7 @@ export const PERMISSION_DEFINITIONS: Record<PermissionKey, string> = {
   'staff.manage': 'Create, edit, and deactivate staff members',
   'devices.manage': 'Enroll, list, and revoke POS till and production devices',
   'branches.manage': 'Create and manage bakery branches',
+  'branches.ticket': "Set what the branch's tickets print",
   'reports.branch': 'View branch-level sales and cash reports',
   'reports.all': 'View consolidated cross-branch enterprise reports',
   'audit.view': 'View tamper-evident security audit logs',
@@ -93,6 +95,7 @@ export const ROLE_PERMISSIONS: Record<
     'oven.board',
     'reports.branch',
     'catalog.cost',
+    'branches.ticket',
   ],
   CASHIER: [
     'sale.create',
