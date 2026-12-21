@@ -8,6 +8,8 @@ import type { AuthenticatedUser } from '../auth/interfaces/auth.interface';
 import { ClockService } from '../common/clock.service';
 import { localDay } from '../common/local-day';
 import { PrismaService } from '../prisma/prisma.service';
+import { format as receiptFormat, resolve } from '../receipt/receipt.service';
+import type { Letterhead } from './pdf';
 import { daysBefore, daysBetween } from '../stock/fifo-days';
 import { SalesGroup } from './dto/reports.dto';
 
@@ -57,6 +59,59 @@ export class ReportsService {
     private readonly prisma: PrismaService,
     private readonly clock: ClockService,
   ) {}
+
+  /**
+   * What a PDF export prints at the top and bottom (M29): the ticket's
+   * business details (the branch's own when one branch is asked for),
+   * which branch, who asked and when, in the business's time.
+   */
+  async letterhead(user: AuthenticatedUser, branchId?: string) {
+    const scope = this.branches(user, branchId);
+    const [company, branch, staff, first] = await Promise.all([
+      this.prisma.receiptSettings.findUnique({ where: { id: 'default' } }),
+      branchId
+        ? this.prisma.branch.findUnique({ where: { id: branchId } })
+        : null,
+      this.prisma.staff.findUnique({
+        where: { id: user.staffId },
+        select: { fullName: true },
+      }),
+      this.prisma.branch.findFirst({
+        where: scope ? { id: { in: scope } } : {},
+        orderBy: { code: 'asc' },
+      }),
+    ]);
+    const own = branch
+      ? await this.prisma.branchReceipt.findUnique({
+          where: { branchId: branch.id },
+        })
+      : null;
+    const r = branch ? resolve(company, branch, own) : receiptFormat(company);
+    const head: Letterhead = {
+      tradeName: r.tradeName,
+      legalName: r.legalName,
+      rfc: r.rfc,
+      address: r.address,
+      phone: r.phone,
+      logo: r.logo,
+    };
+    const timezone = (branch ?? first)?.timezone ?? 'America/Mexico_City';
+    const now = new Intl.DateTimeFormat('es-MX', {
+      timeZone: timezone,
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(this.clock.now());
+    return {
+      head,
+      branchName: branch?.name ?? null,
+      staffName: staff?.fullName ?? '',
+      generatedAt: now.replace(',', ''),
+    };
+  }
 
   /** Branches the caller may see, narrowed to [branchId] when given. */
   branches(user: AuthenticatedUser, branchId?: string): string[] | null {

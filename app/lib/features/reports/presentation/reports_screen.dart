@@ -22,6 +22,7 @@ String _day(DateTime d) =>
 const _mime = {
   'csv': 'text/csv',
   'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'pdf': 'application/pdf',
 };
 
 /// Downloads a report file (M9.4) as bytes: the generated client would read
@@ -206,6 +207,12 @@ Widget _exportButtons(
         icon: const Icon(Icons.description_outlined),
         label: Text(l10n.reportsExportCsv),
         onPressed: () => exportReport(context, ref, path, query, 'csv'),
+      ),
+      OutlinedButton.icon(
+        key: Key('export-$path-pdf'),
+        icon: const Icon(Icons.picture_as_pdf_outlined),
+        label: Text(l10n.reportsExportPdf),
+        onPressed: () => exportReport(context, ref, path, query, 'pdf'),
       ),
     ],
   );

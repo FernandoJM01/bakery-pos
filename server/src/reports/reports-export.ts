@@ -1,4 +1,5 @@
-import { Cell } from './xlsx';
+import type { PdfTable } from './pdf';
+import type { Cell } from './xlsx';
 import type { ReportsService } from './reports.service';
 
 type Sales = Awaited<ReturnType<ReportsService['sales']>>;
@@ -20,7 +21,7 @@ const GROUP_HEADER: Record<string, string> = {
 };
 
 /** The accountant's tables (M9.4), in Spanish like everything they read. */
-export function salesTable(r: Sales): { header: string[]; rows: Cell[][] } {
+export function salesTable(r: Sales): PdfTable {
   const tax = r.groupBy === 'taxRate';
   const header = tax
     ? ['Impuesto', 'Base', 'Impuesto cobrado', 'Ventas', 'Devoluciones']
@@ -57,10 +58,16 @@ export function salesTable(r: Sales): { header: string[]; rows: Cell[][] } {
           pesos(x.refundCents),
           pesos(x.netCents - x.refundCents),
         ];
-  return { header, rows: [...r.items.map(line), line(r.totals)] };
+  const first = tax ? 1 : r.groupBy === 'product' ? 3 : 2;
+  return {
+    header,
+    rows: [...r.items.map(line), line(r.totals)],
+    money: header.map((_, i) => i).filter((i) => i >= first),
+    totals: true,
+  };
 }
 
-export function stockTable(r: Stock): { header: string[]; rows: Cell[][] } {
+export function stockTable(r: Stock): PdfTable {
   return {
     header: [
       'Sucursal',
@@ -92,12 +99,14 @@ export function stockTable(r: Stock): { header: string[]; rows: Cell[][] } {
       x.adjusted,
       x.onHand,
     ]),
+    money: [8],
   };
 }
 
-export function balancesTable(r: Orders): { header: string[]; rows: Cell[][] } {
+export function balancesTable(r: Orders): PdfTable {
   return {
     header: ['Cliente', 'Teléfono', 'Saldo'],
     rows: r.balances.map((b) => [b.name, b.phone, pesos(b.balanceCents)]),
+    money: [2],
   };
 }

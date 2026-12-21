@@ -4650,6 +4650,12 @@ abstract class AppLocalizations {
   /// **'Excel'**
   String get reportsExportExcel;
 
+  /// No description provided for @reportsExportPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF'**
+  String get reportsExportPdf;
+
   /// No description provided for @reportsExportCsv.
   ///
   /// In es, this message translates to:

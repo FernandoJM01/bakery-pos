@@ -14,32 +14,17 @@ import {
 import { balancesTable, salesTable, stockTable } from './reports-export';
 import { InsightsService } from './insights.service';
 import { ReportsService } from './reports.service';
-import { Cell, csv, xlsx } from './xlsx';
+import { pdf, PdfTable } from './pdf';
+import { csv, xlsx } from './xlsx';
 
 const TYPES = {
   csv: 'text/csv; charset=utf-8',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pdf: 'application/pdf',
 };
 
-function send(
-  res: Response,
-  format: 'csv' | 'xlsx',
-  name: string,
-  table: { header: string[]; rows: Cell[][] },
-) {
-  const body =
-    format === 'csv'
-      ? csv(table.header, table.rows)
-      : xlsx(name, table.header, table.rows);
-  res
-    .status(200)
-    .setHeader('Content-Type', TYPES[format])
-    .setHeader(
-      'Content-Disposition',
-      `attachment; filename="${name}.${format}"`,
-    )
-    .send(body);
-}
+/** 2026-12-14 → 14/12/2026, as the business reads dates. */
+const dmy = (d: string) => d.split('-').reverse().join('/');
 
 @Controller('reports')
 export class ReportsController {
@@ -47,6 +32,51 @@ export class ReportsController {
     private readonly reports: ReportsService,
     private readonly insights: InsightsService,
   ) {}
+
+  /** One table as the file asked for; a PDF also gets the letterhead. */
+  private async send(
+    res: Response,
+    user: AuthenticatedUser,
+    q: {
+      format: 'csv' | 'xlsx' | 'pdf';
+      from?: string;
+      to: string;
+      branchId?: string;
+    },
+    name: string,
+    title: string,
+    table: PdfTable,
+  ) {
+    let body: Buffer;
+    if (q.format === 'pdf') {
+      const l = await this.reports.letterhead(user, q.branchId);
+      body = pdf({
+        title,
+        details: [
+          q.from && q.from !== q.to
+            ? `Periodo: ${dmy(q.from)} – ${dmy(q.to)}`
+            : `Fecha: ${dmy(q.to)}`,
+          `Sucursal: ${l.branchName ?? 'Todas las sucursales'}`,
+        ],
+        footer: `Generado el ${l.generatedAt}${l.staffName ? ` por ${l.staffName}` : ''} · Bakery POS`,
+        letterhead: l.head,
+        table,
+      });
+    } else {
+      body =
+        q.format === 'csv'
+          ? csv(table.header, table.rows)
+          : xlsx(name, table.header, table.rows);
+    }
+    res
+      .status(200)
+      .setHeader('Content-Type', TYPES[q.format])
+      .setHeader(
+        'Content-Disposition',
+        `attachment; filename="${name}.${q.format}"`,
+      )
+      .send(body);
+  }
 
   /** ¿Cómo vamos? (M28): today against a normal day, and what to look at. */
   @Get('pulse')
@@ -100,7 +130,14 @@ export class ReportsController {
     @Res() res: Response,
   ) {
     const r = await this.reports.sales(user, q);
-    send(res, q.format, `ventas-${q.groupBy}-${q.from}-${q.to}`, salesTable(r));
+    await this.send(
+      res,
+      user,
+      q,
+      `ventas-${q.groupBy}-${q.from}-${q.to}`,
+      'Reporte de ventas',
+      salesTable(r),
+    );
   }
 
   @Get('stock')
@@ -117,7 +154,14 @@ export class ReportsController {
     @Res() res: Response,
   ) {
     const r = await this.reports.stock(user, q);
-    send(res, q.format, `inventario-${q.from}-${q.to}`, stockTable(r));
+    await this.send(
+      res,
+      user,
+      q,
+      `inventario-${q.from}-${q.to}`,
+      'Reporte de inventario',
+      stockTable(r),
+    );
   }
 
   @Get('orders')
@@ -144,6 +188,13 @@ export class ReportsController {
     @Res() res: Response,
   ) {
     const r = await this.reports.orders(user, q);
-    send(res, q.format, `saldos-${q.to}`, balancesTable(r));
+    await this.send(
+      res,
+      user,
+      { ...q, from: undefined },
+      `saldos-${q.to}`,
+      'Saldos de clientes',
+      balancesTable(r),
+    );
   }
 }

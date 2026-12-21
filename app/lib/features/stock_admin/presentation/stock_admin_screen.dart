@@ -522,6 +522,13 @@ class _SummaryTab extends ConsumerWidget {
               onPressed: () =>
                   exportReport(context, ref, 'stock', exportQuery, 'csv'),
             ),
+            OutlinedButton.icon(
+              key: const Key('export-stock-pdf'),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              label: Text(l10n.reportsExportPdf),
+              onPressed: () =>
+                  exportReport(context, ref, 'stock', exportQuery, 'pdf'),
+            ),
           ],
         ),
         const SizedBox(height: 12),
