@@ -130,7 +130,7 @@ export class ReportsService {
     return scope;
   }
 
-  private range(from: string, to: string) {
+  range(from: string, to: string) {
     if (to < from) {
       throw new BadRequestException({
         code: 'VALIDATION_FAILED',
@@ -145,7 +145,7 @@ export class ReportsService {
     }
   }
 
-  private branchFilter(scope: string[] | null, column: string) {
+  branchFilter(scope: string[] | null, column: string) {
     return scope
       ? Prisma.sql`AND ${Prisma.raw(column)} = ANY(${scope}::uuid[])`
       : Prisma.empty;

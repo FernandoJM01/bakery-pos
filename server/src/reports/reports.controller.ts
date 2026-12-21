@@ -13,6 +13,7 @@ import {
 } from './dto/reports.dto';
 import { balancesTable, salesTable, stockTable } from './reports-export';
 import { InsightsService } from './insights.service';
+import { InventoryInsightsService } from './inventory-insights.service';
 import { ReportsService } from './reports.service';
 import { pdf, PdfTable } from './pdf';
 import { csv, xlsx } from './xlsx';
@@ -31,6 +32,7 @@ export class ReportsController {
   constructor(
     private readonly reports: ReportsService,
     private readonly insights: InsightsService,
+    private readonly inventory: InventoryInsightsService,
   ) {}
 
   /** One table as the file asked for; a PDF also gets the letterhead. */
@@ -138,6 +140,20 @@ export class ReportsController {
       'Reporte de ventas',
       salesTable(r),
     );
+  }
+
+  /** Merma (M29): what was thrown away, why, and against what was baked. */
+  @Get('waste')
+  @RequirePermission('reports.branch')
+  waste(@Query() q: RangeQueryDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.inventory.waste(user, q);
+  }
+
+  /** Conteos (M29): each count line, what keeps failing, what nobody counts. */
+  @Get('counts')
+  @RequirePermission('reports.branch')
+  counts(@Query() q: RangeQueryDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.inventory.counts(user, q);
   }
 
   @Get('stock')
