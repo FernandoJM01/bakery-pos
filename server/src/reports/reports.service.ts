@@ -113,6 +113,40 @@ export class ReportsService {
     };
   }
 
+  /** Costos export (M29): active sizes by category, with 30 days' sales. */
+  async costs() {
+    const since = new Date(this.clock.now().getTime() - 30 * 86_400_000);
+    const [rows, sold] = await Promise.all([
+      this.prisma.productVariant.findMany({
+        where: { isActive: true, product: { isActive: true } },
+        include: { product: { include: { category: true } } },
+      }),
+      this.prisma.$queryRaw<{ variant: string; units: bigint }[]>`
+        SELECT l.variant_id::text AS variant, SUM(l.quantity) AS units
+        FROM sale_line l JOIN sale s ON s.id = l.sale_id
+        WHERE s.occurred_at >= ${since}
+        GROUP BY 1`,
+    ]);
+    const soldBy = new Map(sold.map((x) => [x.variant, n(x.units)]));
+    rows.sort(
+      (a, b) =>
+        a.product.category.sortOrder - b.product.category.sortOrder ||
+        a.product.name.localeCompare(b.product.name) ||
+        a.sortOrder - b.sortOrder,
+    );
+    return {
+      date: this.clock.now().toISOString().slice(0, 10),
+      items: rows.map((v) => ({
+        categoryName: v.product.category.name,
+        productName: v.product.name,
+        variantName: v.name,
+        priceCents: v.priceCents,
+        costCents: v.costCents,
+        soldUnits30: soldBy.get(v.id) ?? 0,
+      })),
+    };
+  }
+
   /** Branches the caller may see, narrowed to [branchId] when given. */
   branches(user: AuthenticatedUser, branchId?: string): string[] | null {
     const scope = user.permissions.includes('reports.all')

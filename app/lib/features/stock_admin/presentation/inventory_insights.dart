@@ -6,6 +6,8 @@ import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/reports/presentation/pulse_tab.dart';
 import 'package:bakery_pos/features/reports/presentation/report_tabs.dart';
+import 'package:bakery_pos/features/reports/presentation/reports_screen.dart'
+    show exportReport;
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1388,6 +1390,33 @@ class _CostsTabState extends ConsumerState<CostsTab> {
       key: const Key('costs-list'),
       padding: const EdgeInsets.all(24),
       children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (format, icon, label) in [
+                ('xlsx', Icons.table_view_outlined, l10n.reportsExportExcel),
+                ('csv', Icons.description_outlined, l10n.reportsExportCsv),
+                ('pdf', Icons.picture_as_pdf_outlined, l10n.reportsExportPdf),
+              ])
+                OutlinedButton.icon(
+                  key: Key('export-costs-$format'),
+                  icon: Icon(icon),
+                  label: Text(label),
+                  onPressed: () => exportReport(
+                    context,
+                    ref,
+                    'costs',
+                    const <String, String>{},
+                    format,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, c) {
             final wide = c.maxWidth >= 900;

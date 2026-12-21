@@ -5,6 +5,7 @@ import type { ReportsService } from './reports.service';
 type Sales = Awaited<ReturnType<ReportsService['sales']>>;
 type Stock = Awaited<ReturnType<ReportsService['stock']>>;
 type Orders = Awaited<ReturnType<ReportsService['orders']>>;
+type Costs = Awaited<ReturnType<ReportsService['costs']>>;
 
 /** Pesos with two decimals, as a number the spreadsheet can add up. */
 const pesos = (cents: number | null) =>
@@ -108,5 +109,31 @@ export function balancesTable(r: Orders): PdfTable {
     header: ['Cliente', 'Teléfono', 'Saldo'],
     rows: r.balances.map((b) => [b.name, b.phone, pesos(b.balanceCents)]),
     money: [2],
+  };
+}
+
+export function costsTable(r: Costs): PdfTable {
+  return {
+    header: [
+      'Categoría',
+      'Producto',
+      'Presentación',
+      'Precio',
+      'Costo por pieza',
+      'Margen %',
+      'Vendidas 30 días',
+    ],
+    rows: r.items.map((x) => [
+      x.categoryName,
+      x.productName,
+      x.variantName,
+      pesos(x.priceCents),
+      pesos(x.costCents),
+      x.costCents == null || x.priceCents <= 0
+        ? null
+        : Math.round(((x.priceCents - x.costCents) * 1000) / x.priceCents) / 10,
+      x.soldUnits30,
+    ]),
+    money: [3, 4],
   };
 }

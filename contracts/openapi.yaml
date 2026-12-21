@@ -1985,6 +1985,21 @@ paths:
                         productName: { type: string }
                         variantName: { type: string }
                         onHand: { type: integer }
+  /v1/reports/costs/export:
+    get:
+      tags: [reports]
+      operationId: exportCostsReport
+      summary: "Costos (M29): every active size with price, cost, margin and 30 days' sales, as CSV, XLSX or a PDF with the letterhead"
+      x-permission: catalog.cost
+      parameters:
+        - { name: format, in: query, required: true, schema: { type: string, enum: [csv, xlsx, pdf] } }
+      responses:
+        '200':
+          description: The file
+          content:
+            text/csv: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
   /v1/reports/collections:
     get:
       tags: [reports]
