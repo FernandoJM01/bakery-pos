@@ -51,3 +51,48 @@ describe('inventory insights', () => {
     expect(r[1].pattern).toEqual([1, -1]);
   });
 });
+
+describe('merma and conteos exports', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const x = require('./reports-export') as typeof import('./reports-export');
+
+  it('prints instants in the business time zone', () => {
+    expect(
+      x.localStamp('2026-12-21T03:10:00.000Z', 'America/Mexico_City'),
+    ).toBe('20/12/2026 21:10');
+  });
+
+  it('waste rows read in Spanish and end with the totals', () => {
+    const t = x.wasteTable(
+      {
+        items: [
+          {
+            occurredAt: '2026-12-20T20:00:00.000Z',
+            branchName: 'Centro',
+            productName: 'Concha',
+            variantName: 'Pieza',
+            reason: 'UNSOLD',
+            quantity: 4,
+            costCents: 2800,
+            staffName: 'Ana',
+          },
+          {
+            occurredAt: '2026-12-20T21:00:00.000Z',
+            branchName: 'Centro',
+            productName: 'Bolillo',
+            variantName: 'Pieza',
+            reason: 'BURNT',
+            quantity: 2,
+            costCents: null,
+            staffName: 'Beto',
+          },
+        ],
+      } as never,
+      'America/Mexico_City',
+    );
+    expect(t.rows[0][4]).toBe('No se vendió');
+    expect(t.rows[1][6]).toBeNull();
+    expect(t.rows[2]).toEqual(['Total', '', '', '', '', 6, 28, '']);
+    expect(t.totals).toBe(true);
+  });
+});

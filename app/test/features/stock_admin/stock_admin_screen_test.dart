@@ -182,6 +182,7 @@ void main() {
       await t.tap(find.byKey(const Key('tab-counts')));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('counts-how')), findsOneWidget);
+      expect(find.byKey(const Key('export-counts-pdf')), findsOneWidget);
       final row = find.byKey(
         const Key('count-0192e2b0-7a00-7000-8000-000000000001-$_variant'),
       );
@@ -212,6 +213,7 @@ void main() {
     await t.pumpAndSettle();
     expect(t.widget<Text>(find.byKey(const Key('waste-total'))).data, r'$8.00');
     expect(find.byKey(const Key('waste-reasons')), findsOneWidget);
+    expect(find.byKey(const Key('export-waste-pdf')), findsOneWidget);
     expect(find.byKey(Key('waste-top-$_variant')), findsOneWidget);
     // One record with a cost, one with a dash.
     expect(

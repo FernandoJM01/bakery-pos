@@ -15,8 +15,10 @@ import {
 import {
   balancesTable,
   costsTable,
+  countsTable,
   salesTable,
   stockTable,
+  wasteTable,
 } from './reports-export';
 import { InsightsService } from './insights.service';
 import { InventoryInsightsService } from './inventory-insights.service';
@@ -184,6 +186,44 @@ export class ReportsController {
       `inventario-${q.from}-${q.to}`,
       'Reporte de inventario',
       stockTable(r),
+    );
+  }
+
+  @Get('waste/export')
+  @RequirePermission('reports.branch')
+  async wasteExport(
+    @Query() q: RangeExportQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Res() res: Response,
+  ) {
+    const r = await this.inventory.waste(user, q, 20_000);
+    const l = await this.reports.letterhead(user, q.branchId);
+    await this.send(
+      res,
+      user,
+      q,
+      `merma-${q.from}-${q.to}`,
+      'Reporte de merma',
+      wasteTable(r, l.timezone),
+    );
+  }
+
+  @Get('counts/export')
+  @RequirePermission('reports.branch')
+  async countsExport(
+    @Query() q: RangeExportQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Res() res: Response,
+  ) {
+    const r = await this.inventory.counts(user, q, 20_000);
+    const l = await this.reports.letterhead(user, q.branchId);
+    await this.send(
+      res,
+      user,
+      q,
+      `conteos-${q.from}-${q.to}`,
+      'Reporte de conteos',
+      countsTable(r, l.timezone),
     );
   }
 

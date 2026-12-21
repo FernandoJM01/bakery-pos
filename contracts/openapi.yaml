@@ -2000,6 +2000,42 @@ paths:
             text/csv: { schema: { type: string, format: binary } }
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
             application/pdf: { schema: { type: string, format: binary } }
+  /v1/reports/waste/export:
+    get:
+      tags: [reports]
+      operationId: exportWasteReport
+      summary: "Merma (M29): every waste record of the period with reason, pieces, cost and who, and the totals"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: format, in: query, required: true, schema: { type: string, enum: [csv, xlsx, pdf] } }
+      responses:
+        '200':
+          description: The file
+          content:
+            text/csv: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
+  /v1/reports/counts/export:
+    get:
+      tags: [reports]
+      operationId: exportCountsReport
+      summary: "Conteos (M29): every counted product of the period with expected, counted, the difference in pieces and pesos and who counted, and the totals"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: format, in: query, required: true, schema: { type: string, enum: [csv, xlsx, pdf] } }
+      responses:
+        '200':
+          description: The file
+          content:
+            text/csv: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
   /v1/reports/collections:
     get:
       tags: [reports]

@@ -210,6 +210,42 @@ Widget _split(Widget main, Widget side, {int mainFlex = 3, int sideFlex = 2}) =>
             ),
     );
 
+/// Excel, CSV and PDF of one Inventario report, on the right.
+Widget exportRow(
+  BuildContext context,
+  WidgetRef ref,
+  String path,
+  Map<String, String> query,
+) {
+  final l10n = AppLocalizations.of(context)!;
+  return Align(
+    alignment: Alignment.centerRight,
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final (format, icon, label) in [
+          ('xlsx', Icons.table_view_outlined, l10n.reportsExportExcel),
+          ('csv', Icons.description_outlined, l10n.reportsExportCsv),
+          ('pdf', Icons.picture_as_pdf_outlined, l10n.reportsExportPdf),
+        ])
+          OutlinedButton.icon(
+            key: Key('export-$path-$format'),
+            icon: Icon(icon),
+            label: Text(label),
+            onPressed: () => exportReport(context, ref, path, query, format),
+          ),
+      ],
+    ),
+  );
+}
+
+Map<String, String> _exportQuery(InvQuery q) => {
+  'from': q.from,
+  'to': q.to,
+  if (q.branchId != null) 'branchId': q.branchId!,
+};
+
 // ------------------------------------------------------------------ Merma
 
 class WasteTab extends ConsumerStatefulWidget {
@@ -255,6 +291,8 @@ class _WasteTabState extends ConsumerState<WasteTab> {
       key: const Key('waste-tab'),
       padding: const EdgeInsets.all(24),
       children: [
+        exportRow(context, ref, 'waste', _exportQuery(widget.query)),
+        const SizedBox(height: 12),
         tileGrid([
           Tile(
             label: l10n.ivWasteCost,
@@ -845,6 +883,8 @@ class _CountsTabState extends ConsumerState<CountsTab> {
       key: const Key('counts-tab'),
       padding: const EdgeInsets.all(24),
       children: [
+        exportRow(context, ref, 'counts', _exportQuery(widget.query)),
+        const SizedBox(height: 12),
         Container(
           key: const Key('counts-how'),
           padding: const EdgeInsets.all(14),
@@ -1390,32 +1430,7 @@ class _CostsTabState extends ConsumerState<CostsTab> {
       key: const Key('costs-list'),
       padding: const EdgeInsets.all(24),
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (format, icon, label) in [
-                ('xlsx', Icons.table_view_outlined, l10n.reportsExportExcel),
-                ('csv', Icons.description_outlined, l10n.reportsExportCsv),
-                ('pdf', Icons.picture_as_pdf_outlined, l10n.reportsExportPdf),
-              ])
-                OutlinedButton.icon(
-                  key: Key('export-costs-$format'),
-                  icon: Icon(icon),
-                  label: Text(label),
-                  onPressed: () => exportReport(
-                    context,
-                    ref,
-                    'costs',
-                    const <String, String>{},
-                    format,
-                  ),
-                ),
-            ],
-          ),
-        ),
+        exportRow(context, ref, 'costs', const {}),
         const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, c) {
