@@ -137,7 +137,7 @@ function money(n: number): string {
 }
 
 function number(n: number): string {
-  const s = Number.isInteger(n) ? String(Math.abs(n)) : Math.abs(n).toFixed(2);
+  const s = String(Number(Math.abs(n).toFixed(2)));
   const [int, dec] = s.split('.');
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return `${n < 0 ? '-' : ''}${grouped}${dec ? `.${dec}` : ''}`;
@@ -376,6 +376,9 @@ export function pdf(r: PdfReport): Buffer {
       color: MUTED,
     });
   }
+  const numericColumn = t.header.map((_, i) =>
+    t.rows.some((r) => typeof r[i] === 'number'),
+  );
   t.rows.forEach((row, ri) => {
     if (y - rowH < floor) startPage();
     const isTotal = t.totals === true && ri === t.rows.length - 1;
@@ -386,7 +389,8 @@ export function pdf(r: PdfReport): Buffer {
     }
     let x = MARGIN;
     row.forEach((v, i) => {
-      const [s, right] = cellText(v, isMoney(i));
+      const [s, numeric] = cellText(v, isMoney(i));
+      const right = numeric || numericColumn[i];
       const shown = fit(s, l.widths[i] - PAD * 2, size, isTotal);
       page.text(
         shown,
