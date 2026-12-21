@@ -26,6 +26,7 @@ import {
   SyncPushDto,
 } from './dto/sync.dto';
 import { QuarantineService } from './quarantine.service';
+import { SyncOverviewService } from './sync-overview.service';
 import { SyncPushService } from './sync-push.service';
 
 /**
@@ -50,6 +51,7 @@ export class SyncController {
     private readonly feed: CatalogFeedService,
     private readonly pushService: SyncPushService,
     private readonly quarantine: QuarantineService,
+    private readonly overviewService: SyncOverviewService,
   ) {}
 
   @Get('catalog')
@@ -70,6 +72,12 @@ export class SyncController {
   @Throttle({ default: { limit: 60, ttl: 60000, getTracker: deviceTracker } })
   push(@Body() dto: SyncPushDto, @CurrentDevice() device: Device) {
     return this.pushService.push(device, dto.records);
+  }
+
+  @Get('overview')
+  @RequirePermission('settings.manage')
+  overview() {
+    return this.overviewService.overview();
   }
 
   @Get('quarantine')

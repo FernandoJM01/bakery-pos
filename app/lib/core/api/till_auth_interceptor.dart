@@ -1,3 +1,4 @@
+import 'package:bakery_pos/core/sync/pending_report.dart';
 import 'package:dio/dio.dart';
 
 import '../../features/auth/domain/till_auth_exceptions.dart';
@@ -48,6 +49,10 @@ class TillAuthInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (isPublicOrDeviceRoute(options.path)) {
+      final pending = PendingReport.count;
+      if (pending != null) {
+        options.headers['X-Pending-Records'] = pending.toString();
+      }
       return handler.next(options);
     }
 

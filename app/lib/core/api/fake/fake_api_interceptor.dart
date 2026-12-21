@@ -1133,6 +1133,42 @@ class FakeApiInterceptor extends Interceptor {
     }
 
     // 8. /v1/devices (admin)
+    if (path.endsWith('/v1/sync/overview') && method == 'GET') {
+      return ok({
+        'at': DateTime.now().toUtc().toIso8601String(),
+        'tills': [
+          for (final d in devices)
+            if (d['status'] == 'ACTIVE')
+              {
+                'deviceId': d['id'],
+                'name': d['name'],
+                'type': d['type'] ?? 'TILL',
+                'branchId': d['branchId'],
+                'branchName': 'Sucursal Centro',
+                'health': 'ONLINE',
+                'lastSeenAt': d['lastSeenAt'],
+                'lastPushAt': d['lastSeenAt'],
+                'pendingRecords': 0,
+                'pendingReportedAt': d['lastSeenAt'],
+                ...?catalog.syncTills[d['id']],
+              },
+        ],
+        'last24h': {
+          'byType': [
+            {'type': 'sale.completed', 'applied': 12, 'quarantined': 0},
+          ],
+          'byHour': <Object>[],
+        },
+        'quarantine': {
+          'open': catalog.quarantine
+              .where((q) => q['resolvedAt'] == null)
+              .length,
+          'resolved': catalog.quarantine
+              .where((q) => q['resolvedAt'] != null)
+              .length,
+        },
+      });
+    }
     if (path.endsWith('/v1/devices') && method == 'GET') {
       final branch = options.queryParameters['branchId'];
       return ok([
@@ -1282,11 +1318,33 @@ class FakeApiInterceptor extends Interceptor {
     }
 
     // 10. /v1/audit-log, newest first, two entries per page
+    bool inScope(Map<String, dynamic> e, Map<String, dynamic> q) =>
+        (q['branchId'] == null || e['branchId'] == q['branchId']) &&
+        (q['staffId'] == null ||
+            e['actorStaffId'] == q['staffId'] ||
+            e['approverStaffId'] == q['staffId']);
+    if (path.endsWith('/v1/audit-log/summary') && method == 'GET') {
+      final counts = <String, int>{};
+      for (final e in auditLog) {
+        if (!inScope(e, options.queryParameters)) continue;
+        final a = e['action'] as String;
+        counts[a] = (counts[a] ?? 0) + 1;
+      }
+      return ok({
+        'items': [
+          for (final c in counts.entries) {'action': c.key, 'count': c.value},
+        ],
+      });
+    }
     if (path.endsWith('/v1/audit-log') && method == 'GET') {
       final q = options.queryParameters;
+      final only = q['actions']?.toString().split(',');
+      final without = q['excludeActions']?.toString().split(',') ?? const [];
       final filtered = [
         for (final e in auditLog)
-          if ((q['action'] == null || e['action'] == q['action'].toString()) &&
+          if ((only == null || only.contains(e['action'])) &&
+              !without.contains(e['action']) &&
+              (q['action'] == null || e['action'] == q['action'].toString()) &&
               (q['branchId'] == null || e['branchId'] == q['branchId']) &&
               (q['staffId'] == null ||
                   e['actorStaffId'] == q['staffId'] ||

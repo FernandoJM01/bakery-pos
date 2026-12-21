@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { v7 as uuidv7 } from 'uuid';
 import type { AuthenticatedUser } from '../auth/interfaces/auth.interface';
 import { ClockService } from '../common/clock.service';
+import { localDay } from '../common/local-day';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertDayOldRule } from './catalog.service';
 import { DayOldRuleSetDto } from './dto/rules.dto';
@@ -60,6 +61,78 @@ export class CatalogRulesService {
 
   listRules() {
     return this.rules();
+  }
+
+  /**
+   * What the day-old rules are doing today (M29): each product's price, the
+   * pieces now sold at the lower price and those that turn to waste
+   * tomorrow, per branch, and what day-old sales brought in the last 30
+   * days. A lot's age is today minus the day it was baked, in the branch's
+   * own time zone.
+   */
+  async overview() {
+    const now = this.clock.now();
+    const branches = await this.prisma.branch.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true, timezone: true },
+      orderBy: { code: 'asc' },
+    });
+    const tz = branches[0]?.timezone ?? 'America/Mexico_City';
+    const today = localDay(now, tz);
+    const prices = await this.prisma.$queryRaw<
+      { productId: string; priceCents: number }[]
+    >`
+      SELECT v.product_id::text AS "productId", MIN(v.price_cents)::int AS "priceCents"
+      FROM product_variant v
+      WHERE v.is_active
+      GROUP BY v.product_id`;
+    const lots = await this.prisma.$queryRaw<
+      {
+        branchId: string;
+        discounted: number;
+        wasteTomorrow: number;
+        wasteCostCents: number;
+      }[]
+    >`
+      WITH aged AS (
+        SELECT l.branch_id, l.quantity_left AS q, v.cost_cents,
+               p.day_old_discount_after_days AS after,
+               p.day_old_waste_after_days AS waste,
+               (${today}::date - l.produced_on) AS age
+        FROM stock_lot l
+        JOIN product_variant v ON v.id = l.variant_id
+        JOIN product p ON p.id = v.product_id
+        WHERE l.quantity_left > 0
+      )
+      SELECT branch_id::text AS "branchId",
+        COALESCE(SUM(q) FILTER (WHERE after IS NOT NULL AND age >= after
+          AND (waste IS NULL OR age < waste)), 0)::int AS discounted,
+        COALESCE(SUM(q) FILTER (WHERE waste IS NOT NULL AND age = waste - 1), 0)::int AS "wasteTomorrow",
+        COALESCE(SUM(q * COALESCE(cost_cents, 0)) FILTER (WHERE waste IS NOT NULL
+          AND age = waste - 1), 0)::int AS "wasteCostCents"
+      FROM aged GROUP BY branch_id`;
+    const since = new Date(now.getTime() - 30 * 86_400_000);
+    const [recovered] = await this.prisma.$queryRaw<
+      { cents: number; units: number }[]
+    >`
+      SELECT COALESCE(SUM(sl.net_cents - sl.refunded_cents), 0)::int AS cents,
+             COALESCE(SUM(sl.quantity - sl.refunded_quantity), 0)::int AS units
+      FROM sale_line sl JOIN sale s ON s.id = sl.sale_id
+      WHERE sl.day_old AND s.status <> 'VOIDED' AND s.occurred_at >= ${since}`;
+    const byBranch = new Map(lots.map((l) => [l.branchId, l]));
+    return {
+      date: today,
+      prices,
+      branches: branches.map((b) => ({
+        branchId: b.id,
+        branchName: b.name,
+        discountedUnits: byBranch.get(b.id)?.discounted ?? 0,
+        wasteTomorrowUnits: byBranch.get(b.id)?.wasteTomorrow ?? 0,
+        wasteTomorrowCostCents: byBranch.get(b.id)?.wasteCostCents ?? 0,
+      })),
+      recoveredCents: recovered?.cents ?? 0,
+      recoveredUnits: recovered?.units ?? 0,
+    };
   }
 
   async setRules(user: AuthenticatedUser, dto: DayOldRuleSetDto) {

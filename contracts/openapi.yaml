@@ -573,6 +573,37 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /v1/audit-log/summary:
+    get:
+      tags: [audit]
+      operationId: getAuditSummary
+      summary: "Auditoría (M29): how many entries each action has in the range"
+      x-permission: audit.view
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: branchId, in: query, schema: { type: string, format: uuid } }
+        - { name: staffId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Most frequent first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [action, count]
+                      properties:
+                        action: { type: string }
+                        count: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /v1/audit-log:
     get:
       tags: [audit]
@@ -596,6 +627,14 @@ paths:
         - name: action
           in: query
           schema: { $ref: '#/components/schemas/AuditAction' }
+        - name: actions
+          in: query
+          description: "M29: several actions, comma separated (a category)"
+          schema: { type: string }
+        - name: excludeActions
+          in: query
+          description: "M29: actions to leave out, comma separated (hide routine)"
+          schema: { type: string }
         - name: cursor
           in: query
           schema: { type: string }
@@ -1001,6 +1040,46 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StockCheck' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/day-old-rules/overview:
+    get:
+      tags: [catalog]
+      operationId: getDayOldOverview
+      summary: "Pan del día anterior (M29): prices, pieces discounted today and turning to waste tomorrow per branch, and 30 days of day-old sales"
+      x-permission: catalog.manage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, prices, branches, recoveredCents, recoveredUnits]
+                properties:
+                  date: { $ref: '#/components/schemas/LocalDate' }
+                  prices:
+                    type: array
+                    items:
+                      type: object
+                      required: [productId, priceCents]
+                      properties:
+                        productId: { type: string, format: uuid }
+                        priceCents: { type: integer, description: The lowest active variant price }
+                  branches:
+                    type: array
+                    items:
+                      type: object
+                      required: [branchId, branchName, discountedUnits, wasteTomorrowUnits, wasteTomorrowCostCents]
+                      properties:
+                        branchId: { type: string, format: uuid }
+                        branchName: { type: string }
+                        discountedUnits: { type: integer }
+                        wasteTomorrowUnits: { type: integer }
+                        wasteTomorrowCostCents: { type: integer }
+                  recoveredCents: { type: integer }
+                  recoveredUnits: { type: integer }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -2510,6 +2589,69 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/DeviceRejected' }
         '429': { $ref: '#/components/responses/RateLimited' }
+
+  /v1/sync/overview:
+    get:
+      tags: [sync]
+      operationId: getSyncOverview
+      summary: "Sincronización (M29): each active till's health and pending records, and the last 24 hours received"
+      description: Tills report what they still have to send in the X-Pending-Records header on any device request.
+      x-permission: settings.manage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [at, tills, last24h, quarantine]
+                properties:
+                  at: { type: string, format: date-time }
+                  tills:
+                    type: array
+                    items:
+                      type: object
+                      required: [deviceId, name, type, branchId, branchName, health, lastSeenAt, lastPushAt, pendingRecords, pendingReportedAt]
+                      properties:
+                        deviceId: { type: string, format: uuid }
+                        name: { type: string }
+                        type: { type: string }
+                        branchId: { type: string, format: uuid }
+                        branchName: { type: string }
+                        health: { type: string, enum: [ONLINE, LATE, OFFLINE, NEVER] }
+                        lastSeenAt: { type: [string, 'null'], format: date-time }
+                        lastPushAt: { type: [string, 'null'], format: date-time }
+                        pendingRecords: { type: [integer, 'null'] }
+                        pendingReportedAt: { type: [string, 'null'], format: date-time }
+                  last24h:
+                    type: object
+                    required: [byType, byHour]
+                    properties:
+                      byType:
+                        type: array
+                        items:
+                          type: object
+                          required: [type, applied, quarantined]
+                          properties:
+                            type: { type: string }
+                            applied: { type: integer }
+                            quarantined: { type: integer }
+                      byHour:
+                        type: array
+                        items:
+                          type: object
+                          required: [hour, count]
+                          properties:
+                            hour: { type: string, format: date-time }
+                            count: { type: integer }
+                  quarantine:
+                    type: object
+                    required: [open, resolved]
+                    properties:
+                      open: { type: integer }
+                      resolved: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /v1/sync/quarantine:
     get:

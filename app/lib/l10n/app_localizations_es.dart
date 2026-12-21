@@ -7039,4 +7039,579 @@ class AppLocalizationsEs extends AppLocalizations {
   String rrAgingLabel(String bucket, String customers) {
     return '$bucket · $customers';
   }
+
+  @override
+  String get auIntro =>
+      'Quién hizo qué, cuándo y en qué sucursal. Lo sensible aparece marcado.';
+
+  @override
+  String get auSensitiveWeek => 'Sensibles en el periodo';
+
+  @override
+  String auSensitiveSub(int refunds, int variances, int pins) {
+    return '$refunds devoluciones · $variances diferencias de caja · $pins PIN fallidos';
+  }
+
+  @override
+  String get auDiscounts => 'Descuentos fuera de límite';
+
+  @override
+  String get auDiscountsSub => 'Con autorización de un gerente';
+
+  @override
+  String get auRefunds => 'Devoluciones y cancelaciones';
+
+  @override
+  String get auRefundsSub => 'Tickets devueltos o descartados';
+
+  @override
+  String get auTotal => 'Eventos en el periodo';
+
+  @override
+  String auRoutineHidden(int count) {
+    return '$count de rutina ocultos';
+  }
+
+  @override
+  String get auCategory => 'Categoría';
+
+  @override
+  String get auCatAll => 'Todo';
+
+  @override
+  String get auCatSales => 'Ventas y pedidos';
+
+  @override
+  String get auCatCash => 'Caja y cortes';
+
+  @override
+  String get auCatAccess => 'Accesos y dispositivos';
+
+  @override
+  String get auCatStaff => 'Personal';
+
+  @override
+  String get auCatStock => 'Inventario';
+
+  @override
+  String get auCatSettings => 'Configuración';
+
+  @override
+  String get auOnlySensitive => 'Solo sensibles';
+
+  @override
+  String get auHideRoutine => 'Ocultar rutina';
+
+  @override
+  String get auRoutineHelp =>
+      'Rutina: producción capturada, merma registrada, entradas y salidas del sistema.';
+
+  @override
+  String get auSensitive => 'Sensible';
+
+  @override
+  String get auReview => 'Revisar';
+
+  @override
+  String get auToday => 'Hoy';
+
+  @override
+  String get auYesterday => 'Ayer';
+
+  @override
+  String get auExport => 'Exportar CSV';
+
+  @override
+  String auExported(String name) {
+    return 'Se descargó $name';
+  }
+
+  @override
+  String get auWhen => 'Fecha';
+
+  @override
+  String get auWho => 'Quién';
+
+  @override
+  String get auWhat => 'Qué';
+
+  @override
+  String get auWhere => 'Sucursal';
+
+  @override
+  String get auDetails => 'Detalle';
+
+  @override
+  String auActionName(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'branch_ticket_changed': 'Cambió el ticket de una sucursal',
+      'catalog_category_created': 'Categoría creada',
+      'catalog_cost_changed': 'Costo cambiado',
+      'catalog_product_updated': 'Producto modificado',
+      'customer_created': 'Cliente registrado',
+      'customer_updated': 'Cliente modificado',
+      'order_created': 'Pedido creado',
+      'order_updated': 'Pedido modificado',
+      'order_missed': 'Pedido no recogido',
+      'order_picked_up': 'Pedido entregado',
+      'order_prepaid': 'Anticipo de pedido',
+      'oven_branch_changed': 'Horno activado o desactivado',
+      'oven_fee_changed': 'Tarifa de horneado cambiada',
+      'oven_picked_up': 'Horneado entregado',
+      'oven_received': 'Horneado recibido',
+      'settings_receipt_changed': 'Cambió el ticket',
+      'stock_count_adjusted': 'Conteo de inventario ajustado',
+      'stock_production_entered': 'Producción capturada',
+      'stock_waste_recorded': 'Merma registrada',
+      'stock_ledger_mismatch': 'Diferencia en inventario',
+      'stock_transfer_mismatch': 'Traspaso con diferencia',
+      'stock_transfer_received': 'Traspaso recibido',
+      'stock_transfer_sent': 'Traspaso enviado',
+      'sync_quarantine_resolved': 'Registro de sincronización resuelto',
+      'customer_payment': 'Pago de cliente registrado',
+      'other': '-',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auField(String field) {
+    String _temp0 = intl.Intl.selectLogic(field, {
+      'reason': 'Motivo',
+      'quantity': 'Cantidad',
+      'folio': 'Ticket',
+      'totalCents': 'Total',
+      'amountCents': 'Monto',
+      'floatCents': 'Fondo',
+      'countedCents': 'Contado',
+      'expectedCents': 'Esperado',
+      'varianceCents': 'Diferencia',
+      'method': 'Método',
+      'kind': 'Tipo',
+      'note': 'Nota',
+      'name': 'Nombre',
+      'code': 'Clave',
+      'role': 'Puesto',
+      'attempts': 'Intentos',
+      'tag': 'Etiqueta',
+      'feeCents': 'Cobro',
+      'charged': 'Se cobró',
+      'producedOn': 'Horneado el',
+      'counted': 'Contado',
+      'expected': 'Esperado',
+      'difference': 'Diferencia',
+      'fields': 'Campos',
+      'appVersion': 'Versión',
+      'displayName': 'Nombre',
+      'fullName': 'Nombre completo',
+      'lines': 'Productos',
+      'zNumber': 'Corte Z',
+      'permission': 'Permiso',
+      'paid': 'Pagado',
+      'offline': 'Sin conexión',
+      'enabled': 'Activo',
+      'baseCents': 'Precio base',
+      'perKgCents': 'Precio por kg',
+      'chargedToStaff': 'Se cobró al empleado',
+      'design': 'Diseño',
+      'footer': 'Pie',
+      'address': 'Dirección',
+      'phone': 'Teléfono',
+      'rfc': 'RFC',
+      'effectiveFrom': 'Desde',
+      'ticket': 'Ticket',
+      'other': '-',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auValue(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'UNSOLD': 'No se vendió',
+      'QUALITY': 'Calidad',
+      'OTHER': 'Otro',
+      'DAMAGED': 'Dañado',
+      'EXPIRED': 'Caducado',
+      'invalid_pin': 'PIN incorrecto',
+      'invalid_password': 'Contraseña incorrecta',
+      'WRONG_CHANGE': 'Cambio mal dado',
+      'IN': 'Entrada',
+      'OUT': 'Salida',
+      'pin': 'PIN',
+      'password': 'Contraseña',
+      'ONE_OFF': 'Una vez',
+      'RECURRING': 'Recurrente',
+      'TILL': 'Caja',
+      'CASH': 'Efectivo',
+      'TRANSFER': 'Transferencia',
+      'CARD': 'Tarjeta',
+      'true': 'Sí',
+      'false': 'No',
+      'other': '-',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get doWithRule => 'Productos con regla';
+
+  @override
+  String doOf(int total) {
+    return 'de $total';
+  }
+
+  @override
+  String get doDiscountedToday => 'Rebajados hoy en vitrina';
+
+  @override
+  String get doWasteTomorrow => 'Pasan a merma mañana';
+
+  @override
+  String doWasteCost(String amount) {
+    return 'Costo estimado $amount';
+  }
+
+  @override
+  String get doRecovered => 'Recuperado con rebaja (30 días)';
+
+  @override
+  String doRecoveredSub(int units) {
+    return '$units piezas que iban a merma';
+  }
+
+  @override
+  String get doSearch => 'Buscar producto…';
+
+  @override
+  String doFilterAll(int count) {
+    return 'Todos $count';
+  }
+
+  @override
+  String doFilterWith(int count) {
+    return 'Con regla $count';
+  }
+
+  @override
+  String doFilterWithout(int count) {
+    return 'Sin regla $count';
+  }
+
+  @override
+  String get doAllCategories => 'Todas las categorías';
+
+  @override
+  String get doProduct => 'Producto';
+
+  @override
+  String get doPrice => 'Precio';
+
+  @override
+  String get doTimeline => 'Día 0 → 1 → 2 → 3';
+
+  @override
+  String get doReduced => 'Rebajado';
+
+  @override
+  String get doNormal => 'Normal';
+
+  @override
+  String get doWaste => 'Merma';
+
+  @override
+  String get doAlwaysNormal => 'Siempre a precio normal';
+
+  @override
+  String get doNoRule => 'Sin regla';
+
+  @override
+  String doDiscountShort(String percent) {
+    return '−$percent%';
+  }
+
+  @override
+  String doDayN(int n) {
+    return 'Día $n';
+  }
+
+  @override
+  String get doTodayCol => 'Hoy';
+
+  @override
+  String doEditor(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return 'Regla para $_temp0';
+  }
+
+  @override
+  String get doEditorHint =>
+      'Elige productos en la lista para ponerles una regla.';
+
+  @override
+  String get doTemplates => 'Plantillas';
+
+  @override
+  String get doTemplateSweet => 'Pan dulce · −30% día 1 · merma día 3';
+
+  @override
+  String get doTemplateBolillo => 'Bolillo · −50% día 1 · merma día 2';
+
+  @override
+  String get doTemplateWasteOnly => 'Solo merma día 2';
+
+  @override
+  String get doFrom => 'Rebaja desde el día';
+
+  @override
+  String get doDiscount => 'Descuento %';
+
+  @override
+  String get doWasteOn => 'Merma el día';
+
+  @override
+  String get doPreview => 'Así se verá en la caja';
+
+  @override
+  String doPreviewOf(String name) {
+    return 'Precios de $name.';
+  }
+
+  @override
+  String doApplyTo(int count) {
+    return 'Aplicar a $count';
+  }
+
+  @override
+  String get doClear => 'Quitar regla';
+
+  @override
+  String doSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos seleccionados',
+      one: '1 producto seleccionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get doClearSelection => 'Limpiar selección';
+
+  @override
+  String get syIntro =>
+      'Si cada caja está subiendo sus ventas al servidor, y qué hacer cuando algo no entra.';
+
+  @override
+  String get syAllGood => 'Todo está al día';
+
+  @override
+  String get syAllGoodSub =>
+      'Todas las cajas activas hablaron con el servidor en los últimos 10 minutos.';
+
+  @override
+  String syLateTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cajas no se han conectado',
+      one: 'Una caja no se ha conectado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syLateSub =>
+      'Lo que vendan se guarda en la tableta y se sube solo cuando vuelva el internet; nada se pierde.';
+
+  @override
+  String syReviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hay $count registros por revisar',
+      one: 'Hay 1 registro por revisar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syReviewSub =>
+      'El servidor no pudo guardar algo que mandó una caja. Revísalo abajo.';
+
+  @override
+  String get syTillsUp => 'cajas al día';
+
+  @override
+  String get syPendingLabel => 'por subir';
+
+  @override
+  String get syToReview => 'por revisar';
+
+  @override
+  String get syTills => 'Cajas';
+
+  @override
+  String get syOnline => 'En línea';
+
+  @override
+  String get syLate => 'Atrasada';
+
+  @override
+  String get syOffline => 'Sin conexión';
+
+  @override
+  String get syNever => 'Nunca se conectó';
+
+  @override
+  String get syLastSeen => 'Último contacto';
+
+  @override
+  String get syLastPush => 'Última subida';
+
+  @override
+  String get syPending => 'Pendientes';
+
+  @override
+  String get syPendingUnknown => 'sin dato';
+
+  @override
+  String get syNothing => 'nunca';
+
+  @override
+  String get syOfflineHelp =>
+      'Revisa el internet de la sucursal. Lo vendido sigue guardado en la tableta.';
+
+  @override
+  String get syLateHelp =>
+      'Puede ser una pausa normal; si sigue así, revisa la tableta.';
+
+  @override
+  String get syInbox => 'Por revisar';
+
+  @override
+  String syInboxOpen(int count) {
+    return 'Pendientes $count';
+  }
+
+  @override
+  String syInboxResolved(int count) {
+    return 'Resueltos $count';
+  }
+
+  @override
+  String get syRetry => 'Reintentar';
+
+  @override
+  String get syTechnical => 'Ver datos técnicos';
+
+  @override
+  String get syHideTechnical => 'Ocultar datos técnicos';
+
+  @override
+  String get sySuggestion => 'Sugerencia:';
+
+  @override
+  String get syLast24 => 'Últimas 24 horas';
+
+  @override
+  String get syByHour => 'Registros recibidos por hora';
+
+  @override
+  String syTypeName(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'sale_completed': 'Venta',
+      'sale_refunded': 'Devolución',
+      'oven_received': 'Horneado recibido',
+      'oven_status': 'Estado de horneado',
+      'oven_picked_up': 'Horneado entregado',
+      'order_prepaid': 'Anticipo de pedido',
+      'stock_produced': 'Producción',
+      'stock_wasted': 'Merma',
+      'stock_production_undone': 'Producción deshecha',
+      'stock_counted': 'Conteo',
+      'shift_opened': 'Apertura de turno',
+      'cash_movement': 'Movimiento de caja',
+      'shift_closed': 'Corte',
+      'audit_offline_event': 'Evento sin conexión',
+      'other': '-',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String syErrorTitle(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'NOT_FOUND': 'Se refiere a algo que ya no existe',
+      'VALIDATION_FAILED': 'Datos incompletos o inválidos',
+      'CONFLICT': 'Choca con otro registro',
+      'PERMISSION_DENIED': 'La persona no tenía permiso',
+      'SYNC_UNKNOWN_TYPE': 'La caja tiene una versión distinta',
+      'SYNC_INVALID_PAYLOAD': 'Datos dañados',
+      'other': 'No se pudo guardar',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String syErrorHint(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'NOT_FOUND': 'Si el producto, cliente o turno se borró a propósito, márcalo como resuelto con una nota.',
+      'VALIDATION_FAILED':
+          'Anota qué pasó y márcalo como resuelto; si se repite, avísanos.',
+      'CONFLICT': 'Revisa que no esté duplicado y márcalo como resuelto.',
+      'PERMISSION_DENIED':
+          'Revisa los permisos de esa persona y márcalo como resuelto.',
+      'SYNC_UNKNOWN_TYPE':
+          'Actualiza la app de esa caja y márcalo como resuelto.',
+      'SYNC_INVALID_PAYLOAD':
+          'Anota qué pasó y márcalo como resuelto; si se repite, avísanos.',
+      'other': 'Anota qué pasó y márcalo como resuelto.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String syRecordOf(String type, String device, String when) {
+    return '$type de $device · $when';
+  }
+
+  @override
+  String auPair(String a, String b) {
+    return '$a · $b';
+  }
+
+  @override
+  String auLabel(String label) {
+    return '$label: ';
+  }
+
+  @override
+  String get syNow => 'hace un momento';
+
+  @override
+  String syMinutesAgo(int n) {
+    return 'hace $n min';
+  }
+
+  @override
+  String syHoursAgo(int n) {
+    return 'hace $n h';
+  }
+
+  @override
+  String syOfTotal(int a, int b) {
+    return '$a/$b';
+  }
+
+  @override
+  String auRange(String from, String to) {
+    return '$from – $to';
+  }
 }

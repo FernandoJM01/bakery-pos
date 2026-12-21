@@ -351,6 +351,8 @@ describe('AuthService', () => {
       tokenHash: 'tok',
       lastSeenAt: null,
       appVersion: '1.0.0',
+      pendingRecords: null,
+      pendingReportedAt: null,
       createdBy: null,
       createdAt: new Date(),
       revokedAt: null,

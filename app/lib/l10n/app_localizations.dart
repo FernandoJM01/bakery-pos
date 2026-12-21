@@ -11891,6 +11891,690 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{bucket} · {customers}'**
   String rrAgingLabel(String bucket, String customers);
+
+  /// No description provided for @auIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién hizo qué, cuándo y en qué sucursal. Lo sensible aparece marcado.'**
+  String get auIntro;
+
+  /// No description provided for @auSensitiveWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Sensibles en el periodo'**
+  String get auSensitiveWeek;
+
+  /// No description provided for @auSensitiveSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{refunds} devoluciones · {variances} diferencias de caja · {pins} PIN fallidos'**
+  String auSensitiveSub(int refunds, int variances, int pins);
+
+  /// No description provided for @auDiscounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuentos fuera de límite'**
+  String get auDiscounts;
+
+  /// No description provided for @auDiscountsSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Con autorización de un gerente'**
+  String get auDiscountsSub;
+
+  /// No description provided for @auRefunds.
+  ///
+  /// In es, this message translates to:
+  /// **'Devoluciones y cancelaciones'**
+  String get auRefunds;
+
+  /// No description provided for @auRefundsSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Tickets devueltos o descartados'**
+  String get auRefundsSub;
+
+  /// No description provided for @auTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Eventos en el periodo'**
+  String get auTotal;
+
+  /// No description provided for @auRoutineHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de rutina ocultos'**
+  String auRoutineHidden(int count);
+
+  /// No description provided for @auCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get auCategory;
+
+  /// No description provided for @auCatAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get auCatAll;
+
+  /// No description provided for @auCatSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas y pedidos'**
+  String get auCatSales;
+
+  /// No description provided for @auCatCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja y cortes'**
+  String get auCatCash;
+
+  /// No description provided for @auCatAccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Accesos y dispositivos'**
+  String get auCatAccess;
+
+  /// No description provided for @auCatStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal'**
+  String get auCatStaff;
+
+  /// No description provided for @auCatStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario'**
+  String get auCatStock;
+
+  /// No description provided for @auCatSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración'**
+  String get auCatSettings;
+
+  /// No description provided for @auOnlySensitive.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo sensibles'**
+  String get auOnlySensitive;
+
+  /// No description provided for @auHideRoutine.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar rutina'**
+  String get auHideRoutine;
+
+  /// No description provided for @auRoutineHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Rutina: producción capturada, merma registrada, entradas y salidas del sistema.'**
+  String get auRoutineHelp;
+
+  /// No description provided for @auSensitive.
+  ///
+  /// In es, this message translates to:
+  /// **'Sensible'**
+  String get auSensitive;
+
+  /// No description provided for @auReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar'**
+  String get auReview;
+
+  /// No description provided for @auToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get auToday;
+
+  /// No description provided for @auYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get auYesterday;
+
+  /// No description provided for @auExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar CSV'**
+  String get auExport;
+
+  /// No description provided for @auExported.
+  ///
+  /// In es, this message translates to:
+  /// **'Se descargó {name}'**
+  String auExported(String name);
+
+  /// No description provided for @auWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get auWhen;
+
+  /// No description provided for @auWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién'**
+  String get auWho;
+
+  /// No description provided for @auWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué'**
+  String get auWhat;
+
+  /// No description provided for @auWhere.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal'**
+  String get auWhere;
+
+  /// No description provided for @auDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle'**
+  String get auDetails;
+
+  /// No description provided for @auActionName.
+  ///
+  /// In es, this message translates to:
+  /// **'{action, select, branch_ticket_changed{Cambió el ticket de una sucursal} catalog_category_created{Categoría creada} catalog_cost_changed{Costo cambiado} catalog_product_updated{Producto modificado} customer_created{Cliente registrado} customer_updated{Cliente modificado} order_created{Pedido creado} order_updated{Pedido modificado} order_missed{Pedido no recogido} order_picked_up{Pedido entregado} order_prepaid{Anticipo de pedido} oven_branch_changed{Horno activado o desactivado} oven_fee_changed{Tarifa de horneado cambiada} oven_picked_up{Horneado entregado} oven_received{Horneado recibido} settings_receipt_changed{Cambió el ticket} stock_count_adjusted{Conteo de inventario ajustado} stock_production_entered{Producción capturada} stock_waste_recorded{Merma registrada} stock_ledger_mismatch{Diferencia en inventario} stock_transfer_mismatch{Traspaso con diferencia} stock_transfer_received{Traspaso recibido} stock_transfer_sent{Traspaso enviado} sync_quarantine_resolved{Registro de sincronización resuelto} customer_payment{Pago de cliente registrado} other{-}}'**
+  String auActionName(String action);
+
+  /// No description provided for @auField.
+  ///
+  /// In es, this message translates to:
+  /// **'{field, select, reason{Motivo} quantity{Cantidad} folio{Ticket} totalCents{Total} amountCents{Monto} floatCents{Fondo} countedCents{Contado} expectedCents{Esperado} varianceCents{Diferencia} method{Método} kind{Tipo} note{Nota} name{Nombre} code{Clave} role{Puesto} attempts{Intentos} tag{Etiqueta} feeCents{Cobro} charged{Se cobró} producedOn{Horneado el} counted{Contado} expected{Esperado} difference{Diferencia} fields{Campos} appVersion{Versión} displayName{Nombre} fullName{Nombre completo} lines{Productos} zNumber{Corte Z} permission{Permiso} paid{Pagado} offline{Sin conexión} enabled{Activo} baseCents{Precio base} perKgCents{Precio por kg} chargedToStaff{Se cobró al empleado} design{Diseño} footer{Pie} address{Dirección} phone{Teléfono} rfc{RFC} effectiveFrom{Desde} ticket{Ticket} other{-}}'**
+  String auField(String field);
+
+  /// No description provided for @auValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{value, select, UNSOLD{No se vendió} QUALITY{Calidad} OTHER{Otro} DAMAGED{Dañado} EXPIRED{Caducado} invalid_pin{PIN incorrecto} invalid_password{Contraseña incorrecta} WRONG_CHANGE{Cambio mal dado} IN{Entrada} OUT{Salida} pin{PIN} password{Contraseña} ONE_OFF{Una vez} RECURRING{Recurrente} TILL{Caja} CASH{Efectivo} TRANSFER{Transferencia} CARD{Tarjeta} true{Sí} false{No} other{-}}'**
+  String auValue(String value);
+
+  /// No description provided for @doWithRule.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos con regla'**
+  String get doWithRule;
+
+  /// No description provided for @doOf.
+  ///
+  /// In es, this message translates to:
+  /// **'de {total}'**
+  String doOf(int total);
+
+  /// No description provided for @doDiscountedToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Rebajados hoy en vitrina'**
+  String get doDiscountedToday;
+
+  /// No description provided for @doWasteTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasan a merma mañana'**
+  String get doWasteTomorrow;
+
+  /// No description provided for @doWasteCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo estimado {amount}'**
+  String doWasteCost(String amount);
+
+  /// No description provided for @doRecovered.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperado con rebaja (30 días)'**
+  String get doRecovered;
+
+  /// No description provided for @doRecoveredSub.
+  ///
+  /// In es, this message translates to:
+  /// **'{units} piezas que iban a merma'**
+  String doRecoveredSub(int units);
+
+  /// No description provided for @doSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar producto…'**
+  String get doSearch;
+
+  /// No description provided for @doFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos {count}'**
+  String doFilterAll(int count);
+
+  /// No description provided for @doFilterWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Con regla {count}'**
+  String doFilterWith(int count);
+
+  /// No description provided for @doFilterWithout.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin regla {count}'**
+  String doFilterWithout(int count);
+
+  /// No description provided for @doAllCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las categorías'**
+  String get doAllCategories;
+
+  /// No description provided for @doProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get doProduct;
+
+  /// No description provided for @doPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get doPrice;
+
+  /// No description provided for @doTimeline.
+  ///
+  /// In es, this message translates to:
+  /// **'Día 0 → 1 → 2 → 3'**
+  String get doTimeline;
+
+  /// No description provided for @doReduced.
+  ///
+  /// In es, this message translates to:
+  /// **'Rebajado'**
+  String get doReduced;
+
+  /// No description provided for @doNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal'**
+  String get doNormal;
+
+  /// No description provided for @doWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma'**
+  String get doWaste;
+
+  /// No description provided for @doAlwaysNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre a precio normal'**
+  String get doAlwaysNormal;
+
+  /// No description provided for @doNoRule.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin regla'**
+  String get doNoRule;
+
+  /// No description provided for @doDiscountShort.
+  ///
+  /// In es, this message translates to:
+  /// **'−{percent}%'**
+  String doDiscountShort(String percent);
+
+  /// No description provided for @doDayN.
+  ///
+  /// In es, this message translates to:
+  /// **'Día {n}'**
+  String doDayN(int n);
+
+  /// No description provided for @doTodayCol.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get doTodayCol;
+
+  /// No description provided for @doEditor.
+  ///
+  /// In es, this message translates to:
+  /// **'Regla para {count, plural, =1{1 producto} other{{count} productos}}'**
+  String doEditor(int count);
+
+  /// No description provided for @doEditorHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige productos en la lista para ponerles una regla.'**
+  String get doEditorHint;
+
+  /// No description provided for @doTemplates.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantillas'**
+  String get doTemplates;
+
+  /// No description provided for @doTemplateSweet.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan dulce · −30% día 1 · merma día 3'**
+  String get doTemplateSweet;
+
+  /// No description provided for @doTemplateBolillo.
+  ///
+  /// In es, this message translates to:
+  /// **'Bolillo · −50% día 1 · merma día 2'**
+  String get doTemplateBolillo;
+
+  /// No description provided for @doTemplateWasteOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo merma día 2'**
+  String get doTemplateWasteOnly;
+
+  /// No description provided for @doFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Rebaja desde el día'**
+  String get doFrom;
+
+  /// No description provided for @doDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento %'**
+  String get doDiscount;
+
+  /// No description provided for @doWasteOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma el día'**
+  String get doWasteOn;
+
+  /// No description provided for @doPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Así se verá en la caja'**
+  String get doPreview;
+
+  /// No description provided for @doPreviewOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios de {name}.'**
+  String doPreviewOf(String name);
+
+  /// No description provided for @doApplyTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar a {count}'**
+  String doApplyTo(int count);
+
+  /// No description provided for @doClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar regla'**
+  String get doClear;
+
+  /// No description provided for @doSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto seleccionado} other{{count} productos seleccionados}}'**
+  String doSelected(int count);
+
+  /// No description provided for @doClearSelection.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar selección'**
+  String get doClearSelection;
+
+  /// No description provided for @syIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Si cada caja está subiendo sus ventas al servidor, y qué hacer cuando algo no entra.'**
+  String get syIntro;
+
+  /// No description provided for @syAllGood.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo está al día'**
+  String get syAllGood;
+
+  /// No description provided for @syAllGoodSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las cajas activas hablaron con el servidor en los últimos 10 minutos.'**
+  String get syAllGoodSub;
+
+  /// No description provided for @syLateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Una caja no se ha conectado} other{{count} cajas no se han conectado}}'**
+  String syLateTitle(int count);
+
+  /// No description provided for @syLateSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que vendan se guarda en la tableta y se sube solo cuando vuelva el internet; nada se pierde.'**
+  String get syLateSub;
+
+  /// No description provided for @syReviewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Hay 1 registro por revisar} other{Hay {count} registros por revisar}}'**
+  String syReviewTitle(int count);
+
+  /// No description provided for @syReviewSub.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor no pudo guardar algo que mandó una caja. Revísalo abajo.'**
+  String get syReviewSub;
+
+  /// No description provided for @syTillsUp.
+  ///
+  /// In es, this message translates to:
+  /// **'cajas al día'**
+  String get syTillsUp;
+
+  /// No description provided for @syPendingLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'por subir'**
+  String get syPendingLabel;
+
+  /// No description provided for @syToReview.
+  ///
+  /// In es, this message translates to:
+  /// **'por revisar'**
+  String get syToReview;
+
+  /// No description provided for @syTills.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajas'**
+  String get syTills;
+
+  /// No description provided for @syOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'En línea'**
+  String get syOnline;
+
+  /// No description provided for @syLate.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrasada'**
+  String get syLate;
+
+  /// No description provided for @syOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get syOffline;
+
+  /// No description provided for @syNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca se conectó'**
+  String get syNever;
+
+  /// No description provided for @syLastSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'Último contacto'**
+  String get syLastSeen;
+
+  /// No description provided for @syLastPush.
+  ///
+  /// In es, this message translates to:
+  /// **'Última subida'**
+  String get syLastPush;
+
+  /// No description provided for @syPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendientes'**
+  String get syPending;
+
+  /// No description provided for @syPendingUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'sin dato'**
+  String get syPendingUnknown;
+
+  /// No description provided for @syNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'nunca'**
+  String get syNothing;
+
+  /// No description provided for @syOfflineHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el internet de la sucursal. Lo vendido sigue guardado en la tableta.'**
+  String get syOfflineHelp;
+
+  /// No description provided for @syLateHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede ser una pausa normal; si sigue así, revisa la tableta.'**
+  String get syLateHelp;
+
+  /// No description provided for @syInbox.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar'**
+  String get syInbox;
+
+  /// No description provided for @syInboxOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendientes {count}'**
+  String syInboxOpen(int count);
+
+  /// No description provided for @syInboxResolved.
+  ///
+  /// In es, this message translates to:
+  /// **'Resueltos {count}'**
+  String syInboxResolved(int count);
+
+  /// No description provided for @syRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get syRetry;
+
+  /// No description provided for @syTechnical.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver datos técnicos'**
+  String get syTechnical;
+
+  /// No description provided for @syHideTechnical.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar datos técnicos'**
+  String get syHideTechnical;
+
+  /// No description provided for @sySuggestion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencia:'**
+  String get sySuggestion;
+
+  /// No description provided for @syLast24.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimas 24 horas'**
+  String get syLast24;
+
+  /// No description provided for @syByHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros recibidos por hora'**
+  String get syByHour;
+
+  /// No description provided for @syTypeName.
+  ///
+  /// In es, this message translates to:
+  /// **'{type, select, sale_completed{Venta} sale_refunded{Devolución} oven_received{Horneado recibido} oven_status{Estado de horneado} oven_picked_up{Horneado entregado} order_prepaid{Anticipo de pedido} stock_produced{Producción} stock_wasted{Merma} stock_production_undone{Producción deshecha} stock_counted{Conteo} shift_opened{Apertura de turno} cash_movement{Movimiento de caja} shift_closed{Corte} audit_offline_event{Evento sin conexión} other{-}}'**
+  String syTypeName(String type);
+
+  /// No description provided for @syErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{code, select, NOT_FOUND{Se refiere a algo que ya no existe} VALIDATION_FAILED{Datos incompletos o inválidos} CONFLICT{Choca con otro registro} PERMISSION_DENIED{La persona no tenía permiso} SYNC_UNKNOWN_TYPE{La caja tiene una versión distinta} SYNC_INVALID_PAYLOAD{Datos dañados} other{No se pudo guardar}}'**
+  String syErrorTitle(String code);
+
+  /// No description provided for @syErrorHint.
+  ///
+  /// In es, this message translates to:
+  /// **'{code, select, NOT_FOUND{Si el producto, cliente o turno se borró a propósito, márcalo como resuelto con una nota.} VALIDATION_FAILED{Anota qué pasó y márcalo como resuelto; si se repite, avísanos.} CONFLICT{Revisa que no esté duplicado y márcalo como resuelto.} PERMISSION_DENIED{Revisa los permisos de esa persona y márcalo como resuelto.} SYNC_UNKNOWN_TYPE{Actualiza la app de esa caja y márcalo como resuelto.} SYNC_INVALID_PAYLOAD{Anota qué pasó y márcalo como resuelto; si se repite, avísanos.} other{Anota qué pasó y márcalo como resuelto.}}'**
+  String syErrorHint(String code);
+
+  /// No description provided for @syRecordOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{type} de {device} · {when}'**
+  String syRecordOf(String type, String device, String when);
+
+  /// No description provided for @auPair.
+  ///
+  /// In es, this message translates to:
+  /// **'{a} · {b}'**
+  String auPair(String a, String b);
+
+  /// No description provided for @auLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{label}: '**
+  String auLabel(String label);
+
+  /// No description provided for @syNow.
+  ///
+  /// In es, this message translates to:
+  /// **'hace un momento'**
+  String get syNow;
+
+  /// No description provided for @syMinutesAgo.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {n} min'**
+  String syMinutesAgo(int n);
+
+  /// No description provided for @syHoursAgo.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {n} h'**
+  String syHoursAgo(int n);
+
+  /// No description provided for @syOfTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{a}/{b}'**
+  String syOfTotal(int a, int b);
+
+  /// No description provided for @auRange.
+  ///
+  /// In es, this message translates to:
+  /// **'{from} – {to}'**
+  String auRange(String from, String to);
 }
 
 class _AppLocalizationsDelegate

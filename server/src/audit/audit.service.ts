@@ -3,7 +3,10 @@ import { Prisma } from '@prisma/client';
 import { v7 as uuidv7 } from 'uuid';
 import { ClockService } from '../common/clock.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { ListAuditQueryDto } from './dto/list-audit-query.dto';
+import {
+  AuditSummaryQueryDto,
+  ListAuditQueryDto,
+} from './dto/list-audit-query.dto';
 
 export interface AuditEntry {
   action: string;
@@ -41,6 +44,39 @@ export class AuditService {
     });
   }
 
+  /** How many entries each action has in the range (M29). */
+  async summary(query: AuditSummaryQueryDto) {
+    const where: Prisma.AuditLogWhereInput = {
+      ...(query.from || query.to
+        ? {
+            occurredAt: {
+              ...(query.from ? { gte: new Date(query.from) } : {}),
+              ...(query.to ? { lte: new Date(query.to) } : {}),
+            },
+          }
+        : {}),
+      ...(query.branchId ? { branchId: query.branchId } : {}),
+      ...(query.staffId
+        ? {
+            OR: [
+              { actorStaffId: query.staffId },
+              { approverStaffId: query.staffId },
+            ],
+          }
+        : {}),
+    };
+    const rows = await this.prisma.auditLog.groupBy({
+      by: ['action'],
+      where,
+      _count: { _all: true },
+    });
+    return {
+      items: rows
+        .map((r) => ({ action: r.action, count: r._count._all }))
+        .sort((a, b) => b.count - a.count),
+    };
+  }
+
   async list(query: ListAuditQueryDto) {
     const andConditions: Prisma.AuditLogWhereInput[] = [];
 
@@ -64,6 +100,10 @@ export class AuditService {
     if (query.action) {
       andConditions.push({ action: query.action });
     }
+    const only = splitActions(query.actions);
+    if (only.length > 0) andConditions.push({ action: { in: only } });
+    const without = splitActions(query.excludeActions);
+    if (without.length > 0) andConditions.push({ action: { notIn: without } });
 
     if (query.cursor) {
       let cursorOccurredAt: Date | undefined;
@@ -136,4 +176,13 @@ export class AuditService {
       nextCursor,
     };
   }
+}
+
+/** A comma separated list of actions, without blanks. */
+export function splitActions(v?: string): string[] {
+  return (v ?? '')
+    .split(',')
+    .map((a) => a.trim())
+    .filter((a) => a.length > 0)
+    .slice(0, 100);
 }
