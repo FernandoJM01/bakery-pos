@@ -1154,6 +1154,30 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/costs/overview:
+    get:
+      tags: [catalog]
+      operationId: getCostsOverview
+      summary: "Costos (M29): the cost list plus when each cost last changed and the last 30 days' sales"
+      x-permission: catalog.cost
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/VariantCost'
+                        - type: object
+                          properties:
+                            costUpdatedAt: { type: string, format: date-time, nullable: true }
+                            soldUnits30: { type: integer }
   /v1/costs/{variantId}:
     put:
       tags: [catalog]
@@ -1816,6 +1840,151 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/reports/waste:
+    get:
+      tags: [reports]
+      operationId: getWasteOverview
+      summary: "Merma (M29): waste by day, reason, branch and product against what was baked and the period before, with its records (newest 500)"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, totals, previous, byBranch, byReason, byDay, top, items]
+                properties:
+                  from: { $ref: '#/components/schemas/LocalDate' }
+                  to: { $ref: '#/components/schemas/LocalDate' }
+                  totals:
+                    type: object
+                    required: [units, costCents, uncostedUnits, uncostedProducts, producedUnits]
+                    properties:
+                      units: { type: integer }
+                      costCents: { type: integer }
+                      uncostedUnits: { type: integer }
+                      uncostedProducts: { type: integer }
+                      producedUnits: { type: integer }
+                  previous:
+                    type: object
+                    properties:
+                      from: { $ref: '#/components/schemas/LocalDate' }
+                      to: { $ref: '#/components/schemas/LocalDate' }
+                      units: { type: integer }
+                      costCents: { type: integer }
+                  byBranch: { type: array, items: { type: object, properties: { name: { type: string }, units: { type: integer }, costCents: { type: integer } } } }
+                  byReason: { type: array, items: { type: object, properties: { reason: { type: string }, units: { type: integer }, costCents: { type: integer } } } }
+                  byDay:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date: { $ref: '#/components/schemas/LocalDate' }
+                        units: { type: integer }
+                        costCents: { type: integer }
+                        byReason: { type: object, additionalProperties: { type: integer }, description: "Cost in cents per reason" }
+                  top:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        variantId: { type: string, format: uuid }
+                        productId: { type: string, format: uuid }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        units: { type: integer }
+                        costCents: { type: integer }
+                        producedUnits: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        occurredAt: { type: string, format: date-time }
+                        branchName: { type: string }
+                        staffName: { type: string }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        quantity: { type: integer }
+                        reason: { type: string }
+                        costCents: { type: integer, nullable: true, description: "The record's total cost" }
+  /v1/reports/counts:
+    get:
+      tags: [reports]
+      operationId: getCountsOverview
+      summary: "Conteos (M29): each count line with expected, counted, who and the difference in pesos; products that keep missing; products with stock nobody counted in the 30 days up to `to`"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, totals, lines, repeat, uncounted]
+                properties:
+                  from: { $ref: '#/components/schemas/LocalDate' }
+                  to: { $ref: '#/components/schemas/LocalDate' }
+                  totals:
+                    type: object
+                    properties:
+                      counts: { type: integer }
+                      lines: { type: integer }
+                      exact: { type: integer }
+                      short: { type: integer }
+                      over: { type: integer }
+                      shortUnits: { type: integer }
+                      overUnits: { type: integer }
+                      netUnits: { type: integer }
+                      netCostCents: { type: integer }
+                  lines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        countId: { type: string, format: uuid }
+                        occurredAt: { type: string, format: date-time }
+                        branchName: { type: string }
+                        staffName: { type: string }
+                        variantId: { type: string, format: uuid }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        expected: { type: integer }
+                        counted: { type: integer }
+                        difference: { type: integer }
+                        costCents: { type: integer, nullable: true }
+                  repeat:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        branchName: { type: string }
+                        variantId: { type: string, format: uuid }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        counts: { type: integer }
+                        misses: { type: integer }
+                        netUnits: { type: integer }
+                        pattern: { type: array, items: { type: integer, enum: [-1, 0, 1] } }
+                  uncounted:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        branchName: { type: string }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        onHand: { type: integer }
   /v1/reports/collections:
     get:
       tags: [reports]

@@ -12581,6 +12581,522 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{from} – {to}'**
   String auRange(String from, String to);
+
+  /// No description provided for @ivChangeVs.
+  ///
+  /// In es, this message translates to:
+  /// **'{change} vs. periodo anterior'**
+  String ivChangeVs(Object change);
+
+  /// No description provided for @ivHowCountsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo se cuenta?'**
+  String get ivHowCountsTitle;
+
+  /// No description provided for @ivHowCountsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Los conteos se hacen en la tableta: Producción → Inventario → Contar inventario. Pueden contar el dueño y los gerentes de sucursal. Aquí ves cada producto contado: lo que el sistema esperaba, lo que se contó y quién lo contó.'**
+  String get ivHowCountsBody;
+
+  /// No description provided for @ivWasteCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo de la merma'**
+  String get ivWasteCost;
+
+  /// No description provided for @ivWasteUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas tiradas'**
+  String get ivWasteUnits;
+
+  /// No description provided for @ivWasteShare.
+  ///
+  /// In es, this message translates to:
+  /// **'% de lo horneado'**
+  String get ivWasteShare;
+
+  /// No description provided for @ivWasteShareNote.
+  ///
+  /// In es, this message translates to:
+  /// **'de {count} pzas horneadas · meta: menos de 5%'**
+  String ivWasteShareNote(Object count);
+
+  /// No description provided for @ivWasteNoProduction.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin producción registrada en el periodo'**
+  String get ivWasteNoProduction;
+
+  /// No description provided for @ivUncosted.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma sin costo'**
+  String get ivUncosted;
+
+  /// No description provided for @ivUncostedNote.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Todo lo tirado tiene costo} =1{1 producto sin costo} other{{count} productos sin costo}}'**
+  String ivUncostedNote(num count);
+
+  /// No description provided for @ivByDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma por día'**
+  String get ivByDay;
+
+  /// No description provided for @ivByDayHint.
+  ///
+  /// In es, this message translates to:
+  /// **'En pesos, por motivo'**
+  String get ivByDayHint;
+
+  /// No description provided for @ivByDayHintUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'En piezas, por motivo'**
+  String get ivByDayHintUnits;
+
+  /// No description provided for @ivByReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Por motivo'**
+  String get ivByReason;
+
+  /// No description provided for @ivTopWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos que más se tiran'**
+  String get ivTopWaste;
+
+  /// No description provided for @ivSortCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Por costo'**
+  String get ivSortCost;
+
+  /// No description provided for @ivSortShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Por % de lo horneado'**
+  String get ivSortShare;
+
+  /// No description provided for @ivColProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get ivColProduct;
+
+  /// No description provided for @ivColPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas'**
+  String get ivColPieces;
+
+  /// No description provided for @ivColCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo'**
+  String get ivColCost;
+
+  /// No description provided for @ivColShare.
+  ///
+  /// In es, this message translates to:
+  /// **'% de lo horneado'**
+  String get ivColShare;
+
+  /// No description provided for @ivRecords.
+  ///
+  /// In es, this message translates to:
+  /// **'Registros'**
+  String get ivRecords;
+
+  /// No description provided for @ivAllReasons.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get ivAllReasons;
+
+  /// No description provided for @ivRecordLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{reason} · {staff} · {branch}'**
+  String ivRecordLine(Object branch, Object reason, Object staff);
+
+  /// No description provided for @ivShowMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver {count} más'**
+  String ivShowMore(Object count);
+
+  /// No description provided for @ivNoWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'No se registró merma en este periodo.'**
+  String get ivNoWaste;
+
+  /// No description provided for @ivToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get ivToday;
+
+  /// No description provided for @ivYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get ivYesterday;
+
+  /// No description provided for @ivWasteTopInsight.
+  ///
+  /// In es, this message translates to:
+  /// **'{product} es lo que más cuesta en merma: {amount} en el periodo. Considera hornear menos o ponerle regla de pan del día anterior.'**
+  String ivWasteTopInsight(Object amount, Object product);
+
+  /// No description provided for @ivDayOldLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas del día anterior'**
+  String get ivDayOldLink;
+
+  /// No description provided for @ivAccuracy.
+  ///
+  /// In es, this message translates to:
+  /// **'Precisión del inventario'**
+  String get ivAccuracy;
+
+  /// No description provided for @ivAccuracyNote.
+  ///
+  /// In es, this message translates to:
+  /// **'{exact} de {lines} productos contados cuadraron'**
+  String ivAccuracyNote(Object exact, Object lines);
+
+  /// No description provided for @ivNetDiff.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia neta'**
+  String get ivNetDiff;
+
+  /// No description provided for @ivNetDiffNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltaron {short} · sobraron {over} pzas'**
+  String ivNetDiffNote(Object over, Object short);
+
+  /// No description provided for @ivNetCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Impacto en pesos'**
+  String get ivNetCost;
+
+  /// No description provided for @ivNetCostNote.
+  ///
+  /// In es, this message translates to:
+  /// **'a costo de producción'**
+  String get ivNetCostNote;
+
+  /// No description provided for @ivUncounted.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin contar en 30 días'**
+  String get ivUncounted;
+
+  /// No description provided for @ivUncountedNote.
+  ///
+  /// In es, this message translates to:
+  /// **'con existencia y sin contar'**
+  String get ivUncountedNote;
+
+  /// No description provided for @ivProductsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto} other{{count} productos}}'**
+  String ivProductsCount(num count);
+
+  /// No description provided for @ivCountsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos contados'**
+  String get ivCountsTitle;
+
+  /// No description provided for @ivFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos {count}'**
+  String ivFilterAll(Object count);
+
+  /// No description provided for @ivFilterShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltantes {count}'**
+  String ivFilterShort(Object count);
+
+  /// No description provided for @ivFilterOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobrantes {count}'**
+  String ivFilterOver(Object count);
+
+  /// No description provided for @ivFilterExact.
+  ///
+  /// In es, this message translates to:
+  /// **'Exactos {count}'**
+  String ivFilterExact(Object count);
+
+  /// No description provided for @ivColWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo'**
+  String get ivColWhen;
+
+  /// No description provided for @ivColExpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperado'**
+  String get ivColExpected;
+
+  /// No description provided for @ivColCounted.
+  ///
+  /// In es, this message translates to:
+  /// **'Contado'**
+  String get ivColCounted;
+
+  /// No description provided for @ivColDiff.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia'**
+  String get ivColDiff;
+
+  /// No description provided for @ivColPesos.
+  ///
+  /// In es, this message translates to:
+  /// **'Pesos'**
+  String get ivColPesos;
+
+  /// No description provided for @ivColWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién'**
+  String get ivColWho;
+
+  /// No description provided for @ivExact.
+  ///
+  /// In es, this message translates to:
+  /// **'Exacto'**
+  String get ivExact;
+
+  /// No description provided for @ivCountsLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'Rojo: faltó (se vendió sin cobrar, se tiró sin registrar o se perdió). Azul: sobró (producción sin registrar).'**
+  String get ivCountsLegend;
+
+  /// No description provided for @ivRepeat.
+  ///
+  /// In es, this message translates to:
+  /// **'Fallan seguido'**
+  String get ivRepeat;
+
+  /// No description provided for @ivRepeatHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos con diferencia en 2 o más conteos'**
+  String get ivRepeatHint;
+
+  /// No description provided for @ivRepeatNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún producto falla seguido.'**
+  String get ivRepeatNone;
+
+  /// No description provided for @ivRepeatLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{misses} de {counts} conteos'**
+  String ivRepeatLine(Object counts, Object misses);
+
+  /// No description provided for @ivUncountedNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo que tiene existencia se contó.'**
+  String get ivUncountedNone;
+
+  /// No description provided for @ivUncountedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienen existencia y nadie los ha contado.'**
+  String get ivUncountedHint;
+
+  /// No description provided for @ivNoCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'No hubo conteos en este periodo.'**
+  String get ivNoCounts;
+
+  /// No description provided for @ivCostsCaptured.
+  ///
+  /// In es, this message translates to:
+  /// **'Costos capturados'**
+  String get ivCostsCaptured;
+
+  /// No description provided for @ivCostsCapturedValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total}'**
+  String ivCostsCapturedValue(Object done, Object total);
+
+  /// No description provided for @ivCostsCapturedNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Los que faltan salen primero, ordenados por lo que más se vende.'**
+  String get ivCostsCapturedNote;
+
+  /// No description provided for @ivAvgMargin.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen promedio'**
+  String get ivAvgMargin;
+
+  /// No description provided for @ivAvgMarginNote.
+  ///
+  /// In es, this message translates to:
+  /// **'de lo que tiene costo'**
+  String get ivAvgMarginNote;
+
+  /// No description provided for @ivLowMargin.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen bajo'**
+  String get ivLowMargin;
+
+  /// No description provided for @ivLowMarginNote.
+  ///
+  /// In es, this message translates to:
+  /// **'menos de 30%: revisa precio o receta'**
+  String get ivLowMarginNote;
+
+  /// No description provided for @ivFilterMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin costo {count}'**
+  String ivFilterMissing(Object count);
+
+  /// No description provided for @ivFilterLow.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen bajo {count}'**
+  String ivFilterLow(Object count);
+
+  /// No description provided for @ivSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar producto'**
+  String get ivSearch;
+
+  /// No description provided for @ivAllCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las categorías'**
+  String get ivAllCategories;
+
+  /// No description provided for @ivSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 seleccionada} other{{count} seleccionadas}}'**
+  String ivSelected(num count);
+
+  /// No description provided for @ivCostForAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo para todas'**
+  String get ivCostForAll;
+
+  /// No description provided for @ivApply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get ivApply;
+
+  /// No description provided for @ivClearSelection.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar selección'**
+  String get ivClearSelection;
+
+  /// No description provided for @ivColCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get ivColCategory;
+
+  /// No description provided for @ivColPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get ivColPrice;
+
+  /// No description provided for @ivColCostPiece.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo por pieza'**
+  String get ivColCostPiece;
+
+  /// No description provided for @ivColMargin.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen'**
+  String get ivColMargin;
+
+  /// No description provided for @ivColUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizado'**
+  String get ivColUpdated;
+
+  /// No description provided for @ivColSold.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendidas 30 días'**
+  String get ivColSold;
+
+  /// No description provided for @ivNoCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin costo'**
+  String get ivNoCost;
+
+  /// No description provided for @ivCostsHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el costo y presiona Enter: se guarda solo. Vacío = sin costo. El margen usa el precio base.'**
+  String get ivCostsHelp;
+
+  /// No description provided for @ivCostsApplied.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Costo guardado en 1 presentación} other{Costo guardado en {count} presentaciones}}'**
+  String ivCostsApplied(num count);
+
+  /// No description provided for @ivDaysAgo.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {n} d'**
+  String ivDaysAgo(Object n);
+
+  /// No description provided for @ivNoMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada coincide con el filtro.'**
+  String get ivNoMatches;
+
+  /// No description provided for @ivCostInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un costo válido, por ejemplo 4.50'**
+  String get ivCostInvalid;
 }
 
 class _AppLocalizationsDelegate

@@ -12,9 +12,7 @@ import 'package:bakery_pos/core/api/generated/models/transfer.dart';
 import 'package:bakery_pos/core/api/generated/models/transfer_create.dart';
 import 'package:bakery_pos/core/api/generated/models/transfer_receive.dart';
 import 'package:bakery_pos/core/api/generated/models/transfer_status.dart';
-import 'package:bakery_pos/core/api/catalog_writes.dart';
 import 'package:bakery_pos/core/api/generated/models/variant_cost.dart';
-import 'package:bakery_pos/core/api/generated/models/waste_page.dart';
 import 'package:bakery_pos/core/money/money.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
@@ -27,6 +25,8 @@ import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'inventory_insights.dart';
 
 final _levelsProvider = FutureProvider.autoDispose<List<StockLevel>>((
   ref,
@@ -52,10 +52,6 @@ final _costsProvider = FutureProvider.autoDispose<List<VariantCost>>((
   final res = await ref.read(restClientProvider).catalog.listCosts();
   return res.items;
 });
-
-final _wasteProvider = FutureProvider.autoDispose<WastePage>(
-  (ref) => ref.read(restClientProvider).stock.listWaste(),
-);
 
 String stockEventLabel(StockEventKind kind, AppLocalizations l10n) =>
     switch (kind) {
@@ -251,13 +247,10 @@ class _StockAdminScreenState extends ConsumerState<StockAdminScreen> {
                   _SummaryTab(filter: f, moveBranch: moveBranch, costs: costs),
                   _LevelsTab(branchId: _branchId, costs: costs),
                   _MovesTab(branchId: moveBranch),
-                  const _WasteTab(),
+                  WasteTab(query: invQuery(_branchId, _days)),
                   const _TransfersTab(),
-                  _MovesTab(
-                    branchId: moveBranch,
-                    kind: StockEventKind.countAdjust,
-                  ),
-                  if (costs) const _CostsTab(),
+                  CountsTab(query: invQuery(_branchId, _days)),
+                  if (costs) const CostsTab(),
                 ],
               ),
             ),
@@ -1022,12 +1015,9 @@ class _MovesList extends ConsumerWidget {
 }
 
 class _MovesTab extends StatefulWidget {
-  const _MovesTab({required this.branchId, this.kind});
+  const _MovesTab({required this.branchId});
 
   final String? branchId;
-
-  /// Fixed for Conteos; otherwise the chips pick it.
-  final StockEventKind? kind;
 
   @override
   State<_MovesTab> createState() => _MovesTabState();
@@ -1040,40 +1030,34 @@ class _MovesTabState extends State<_MovesTab> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final branchId = widget.branchId;
-    final kind = widget.kind ?? _kind;
+    final kind = _kind;
     return ListView(
       padding: const EdgeInsets.fromLTRB(28, 20, 28, 28),
       children: [
-        if (widget.kind == null)
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final k in [
-                null,
-                StockEventKind.production,
-                StockEventKind.sale,
-                StockEventKind.waste,
-                StockEventKind.countAdjust,
-                StockEventKind.transferOut,
-                StockEventKind.transferIn,
-                StockEventKind.refundReturn,
-              ])
-                ChoiceChip(
-                  key: Key('moves-kind-${k?.json ?? 'all'}'),
-                  label: Text(
-                    k == null ? l10n.gridAll : stockEventLabel(k, l10n),
-                  ),
-                  selected: _kind == k,
-                  onSelected: (_) => setState(() => _kind = k),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final k in [
+              null,
+              StockEventKind.production,
+              StockEventKind.sale,
+              StockEventKind.waste,
+              StockEventKind.countAdjust,
+              StockEventKind.transferOut,
+              StockEventKind.transferIn,
+              StockEventKind.refundReturn,
+            ])
+              ChoiceChip(
+                key: Key('moves-kind-${k?.json ?? 'all'}'),
+                label: Text(
+                  k == null ? l10n.gridAll : stockEventLabel(k, l10n),
                 ),
-            ],
-          )
-        else
-          Text(
-            l10n.invCountsHint,
-            style: const TextStyle(color: BoColors.muted),
-          ),
+                selected: _kind == k,
+                onSelected: (_) => setState(() => _kind = k),
+              ),
+          ],
+        ),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
@@ -1457,158 +1441,6 @@ class _ReceiveDialogState extends ConsumerState<_ReceiveDialog> {
           key: const Key('receive-save'),
           onPressed: _receive,
           child: Text(l10n.stockReceive),
-        ),
-      ],
-    );
-  }
-}
-
-class _WasteTab extends ConsumerWidget {
-  const _WasteTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    return ref
-        .watch(_wasteProvider)
-        .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => AdminErrorBanner(message: commonAdminError(l10n, e)),
-          data: (page) => ListView(
-            padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-            children: [
-              Text(
-                l10n.stockWasteTotal(formatCents(page.totalCostCents)),
-                key: const Key('waste-total'),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              if (page.items.isEmpty) Center(child: Text(l10n.stockNoWaste)),
-              for (final w in page.items)
-                ListTile(
-                  key: Key('waste-${w.id}'),
-                  title: Text(l10n.saleLineTitle(w.productName, w.variantName)),
-                  subtitle: Text(
-                    l10n.stockWasteLine(
-                      _wasteReason(w.reason.json ?? w.reason.name, l10n),
-                      formatAdminDateTime(w.occurredAt),
-                      w.quantity,
-                    ),
-                  ),
-                  trailing: Text(
-                    w.costCents == null
-                        ? '—'
-                        : formatCents(w.costCents! * w.quantity),
-                  ),
-                ),
-            ],
-          ),
-        );
-  }
-}
-
-/// Branch managers enter the cost per piece for the waste report (decided
-/// 4 Nov 2026). An empty field clears it.
-class _CostsTab extends ConsumerWidget {
-  const _CostsTab();
-
-  Future<void> _edit(BuildContext context, WidgetRef ref, VariantCost v) async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final cents = await showDialog<int?>(
-      context: context,
-      builder: (_) => _CostDialog(variant: v),
-    );
-    if (cents == v.costCents || (cents != null && cents < 1)) return;
-    try {
-      await ref.read(catalogWritesProvider).setCost(v.variantId, cents);
-      ref.invalidate(_costsProvider);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.stockCostSaved)));
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(commonAdminError(l10n, e))),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    return ref
-        .watch(_costsProvider)
-        .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => AdminErrorBanner(message: commonAdminError(l10n, e)),
-          data: (rows) => ListView(
-            key: const Key('costs-list'),
-            padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-            children: [
-              Text(l10n.stockCostHint),
-              for (final v in rows)
-                ListTile(
-                  key: Key('cost-${v.variantId}'),
-                  title: Text(l10n.saleLineTitle(v.productName, v.variantName)),
-                  subtitle: Text(v.categoryName),
-                  trailing: Text(
-                    v.costCents == null ? '—' : formatCents(v.costCents!),
-                  ),
-                  onTap: () => _edit(context, ref, v),
-                ),
-            ],
-          ),
-        );
-  }
-}
-
-/// Owns its field, so the closing animation never reads a disposed one.
-class _CostDialog extends StatefulWidget {
-  const _CostDialog({required this.variant});
-
-  final VariantCost variant;
-
-  @override
-  State<_CostDialog> createState() => _CostDialogState();
-}
-
-class _CostDialogState extends State<_CostDialog> {
-  late final _field = TextEditingController(
-    text: widget.variant.costCents == null
-        ? ''
-        : centsToInput(widget.variant.costCents!),
-  );
-
-  @override
-  void dispose() {
-    _field.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final v = widget.variant;
-    return AlertDialog(
-      title: Text(
-        l10n.stockCostLabel(l10n.saleLineTitle(v.productName, v.variantName)),
-      ),
-      content: TextField(
-        key: const Key('cost-field'),
-        controller: _field,
-        autofocus: true,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          helperText: l10n.stockCostPrice(formatCents(v.priceCents)),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(v.costCents),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          key: const Key('cost-save'),
-          onPressed: () => Navigator.of(context)
-              .pop(_field.text.trim().isEmpty ? null : parseCents(_field.text)),
-          child: Text(l10n.commonSave),
         ),
       ],
     );

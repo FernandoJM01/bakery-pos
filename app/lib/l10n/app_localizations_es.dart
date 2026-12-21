@@ -7617,4 +7617,331 @@ class AppLocalizationsEs extends AppLocalizations {
   String auRange(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String ivChangeVs(Object change) {
+    return '$change vs. periodo anterior';
+  }
+
+  @override
+  String get ivHowCountsTitle => '¿Cómo se cuenta?';
+
+  @override
+  String get ivHowCountsBody =>
+      'Los conteos se hacen en la tableta: Producción → Inventario → Contar inventario. Pueden contar el dueño y los gerentes de sucursal. Aquí ves cada producto contado: lo que el sistema esperaba, lo que se contó y quién lo contó.';
+
+  @override
+  String get ivWasteCost => 'Costo de la merma';
+
+  @override
+  String get ivWasteUnits => 'Piezas tiradas';
+
+  @override
+  String get ivWasteShare => '% de lo horneado';
+
+  @override
+  String ivWasteShareNote(Object count) {
+    return 'de $count pzas horneadas · meta: menos de 5%';
+  }
+
+  @override
+  String get ivWasteNoProduction => 'Sin producción registrada en el periodo';
+
+  @override
+  String get ivUncosted => 'Merma sin costo';
+
+  @override
+  String ivUncostedNote(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos sin costo',
+      one: '1 producto sin costo',
+      zero: 'Todo lo tirado tiene costo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ivByDay => 'Merma por día';
+
+  @override
+  String get ivByDayHint => 'En pesos, por motivo';
+
+  @override
+  String get ivByDayHintUnits => 'En piezas, por motivo';
+
+  @override
+  String get ivByReason => 'Por motivo';
+
+  @override
+  String get ivTopWaste => 'Productos que más se tiran';
+
+  @override
+  String get ivSortCost => 'Por costo';
+
+  @override
+  String get ivSortShare => 'Por % de lo horneado';
+
+  @override
+  String get ivColProduct => 'Producto';
+
+  @override
+  String get ivColPieces => 'Piezas';
+
+  @override
+  String get ivColCost => 'Costo';
+
+  @override
+  String get ivColShare => '% de lo horneado';
+
+  @override
+  String get ivRecords => 'Registros';
+
+  @override
+  String get ivAllReasons => 'Todos';
+
+  @override
+  String ivRecordLine(Object branch, Object reason, Object staff) {
+    return '$reason · $staff · $branch';
+  }
+
+  @override
+  String ivShowMore(Object count) {
+    return 'Ver $count más';
+  }
+
+  @override
+  String get ivNoWaste => 'No se registró merma en este periodo.';
+
+  @override
+  String get ivToday => 'Hoy';
+
+  @override
+  String get ivYesterday => 'Ayer';
+
+  @override
+  String ivWasteTopInsight(Object amount, Object product) {
+    return '$product es lo que más cuesta en merma: $amount en el periodo. Considera hornear menos o ponerle regla de pan del día anterior.';
+  }
+
+  @override
+  String get ivDayOldLink => 'Reglas del día anterior';
+
+  @override
+  String get ivAccuracy => 'Precisión del inventario';
+
+  @override
+  String ivAccuracyNote(Object exact, Object lines) {
+    return '$exact de $lines productos contados cuadraron';
+  }
+
+  @override
+  String get ivNetDiff => 'Diferencia neta';
+
+  @override
+  String ivNetDiffNote(Object over, Object short) {
+    return 'Faltaron $short · sobraron $over pzas';
+  }
+
+  @override
+  String get ivNetCost => 'Impacto en pesos';
+
+  @override
+  String get ivNetCostNote => 'a costo de producción';
+
+  @override
+  String get ivUncounted => 'Sin contar en 30 días';
+
+  @override
+  String get ivUncountedNote => 'con existencia y sin contar';
+
+  @override
+  String ivProductsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ivCountsTitle => 'Productos contados';
+
+  @override
+  String ivFilterAll(Object count) {
+    return 'Todos $count';
+  }
+
+  @override
+  String ivFilterShort(Object count) {
+    return 'Faltantes $count';
+  }
+
+  @override
+  String ivFilterOver(Object count) {
+    return 'Sobrantes $count';
+  }
+
+  @override
+  String ivFilterExact(Object count) {
+    return 'Exactos $count';
+  }
+
+  @override
+  String get ivColWhen => 'Cuándo';
+
+  @override
+  String get ivColExpected => 'Esperado';
+
+  @override
+  String get ivColCounted => 'Contado';
+
+  @override
+  String get ivColDiff => 'Diferencia';
+
+  @override
+  String get ivColPesos => 'Pesos';
+
+  @override
+  String get ivColWho => 'Quién';
+
+  @override
+  String get ivExact => 'Exacto';
+
+  @override
+  String get ivCountsLegend =>
+      'Rojo: faltó (se vendió sin cobrar, se tiró sin registrar o se perdió). Azul: sobró (producción sin registrar).';
+
+  @override
+  String get ivRepeat => 'Fallan seguido';
+
+  @override
+  String get ivRepeatHint => 'Productos con diferencia en 2 o más conteos';
+
+  @override
+  String get ivRepeatNone => 'Ningún producto falla seguido.';
+
+  @override
+  String ivRepeatLine(Object counts, Object misses) {
+    return '$misses de $counts conteos';
+  }
+
+  @override
+  String get ivUncountedNone => 'Todo lo que tiene existencia se contó.';
+
+  @override
+  String get ivUncountedHint => 'Tienen existencia y nadie los ha contado.';
+
+  @override
+  String get ivNoCounts => 'No hubo conteos en este periodo.';
+
+  @override
+  String get ivCostsCaptured => 'Costos capturados';
+
+  @override
+  String ivCostsCapturedValue(Object done, Object total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get ivCostsCapturedNote =>
+      'Los que faltan salen primero, ordenados por lo que más se vende.';
+
+  @override
+  String get ivAvgMargin => 'Margen promedio';
+
+  @override
+  String get ivAvgMarginNote => 'de lo que tiene costo';
+
+  @override
+  String get ivLowMargin => 'Margen bajo';
+
+  @override
+  String get ivLowMarginNote => 'menos de 30%: revisa precio o receta';
+
+  @override
+  String ivFilterMissing(Object count) {
+    return 'Sin costo $count';
+  }
+
+  @override
+  String ivFilterLow(Object count) {
+    return 'Margen bajo $count';
+  }
+
+  @override
+  String get ivSearch => 'Buscar producto';
+
+  @override
+  String get ivAllCategories => 'Todas las categorías';
+
+  @override
+  String ivSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seleccionadas',
+      one: '1 seleccionada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ivCostForAll => 'Costo para todas';
+
+  @override
+  String get ivApply => 'Aplicar';
+
+  @override
+  String get ivClearSelection => 'Quitar selección';
+
+  @override
+  String get ivColCategory => 'Categoría';
+
+  @override
+  String get ivColPrice => 'Precio';
+
+  @override
+  String get ivColCostPiece => 'Costo por pieza';
+
+  @override
+  String get ivColMargin => 'Margen';
+
+  @override
+  String get ivColUpdated => 'Actualizado';
+
+  @override
+  String get ivColSold => 'Vendidas 30 días';
+
+  @override
+  String get ivNoCost => 'Sin costo';
+
+  @override
+  String get ivCostsHelp =>
+      'Escribe el costo y presiona Enter: se guarda solo. Vacío = sin costo. El margen usa el precio base.';
+
+  @override
+  String ivCostsApplied(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Costo guardado en $count presentaciones',
+      one: 'Costo guardado en 1 presentación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ivDaysAgo(Object n) {
+    return 'hace $n d';
+  }
+
+  @override
+  String get ivNoMatches => 'Nada coincide con el filtro.';
+
+  @override
+  String get ivCostInvalid => 'Escribe un costo válido, por ejemplo 4.50';
 }

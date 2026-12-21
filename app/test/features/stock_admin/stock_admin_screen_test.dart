@@ -85,12 +85,12 @@ void main() {
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
+    final dio = Dio()..interceptors.add(fake);
     await t.pumpWidget(
       ProviderScope(
         overrides: [
-          restClientProvider.overrideWithValue(
-            RestClient(Dio()..interceptors.add(fake)),
-          ),
+          dioProvider.overrideWithValue(dio),
+          restClientProvider.overrideWithValue(RestClient(dio)),
         ],
         child: const MaterialApp(
           locale: Locale('es', 'MX'),
@@ -161,20 +161,77 @@ void main() {
         findsOneWidget,
       );
 
+      fake.catalog.countLines.add({
+        'countId': '0192e2b0-7a00-7000-8000-000000000001',
+        'occurredAt': '2026-11-01T15:00:00.000Z',
+        'branchName': 'Sucursal Centro',
+        'staffName': 'Ana',
+        'variantId': _variant,
+        'productName': 'Concha',
+        'variantName': 'Pieza',
+        'expected': 18,
+        'counted': 15,
+        'costCents': -2100,
+      });
+      fake.catalog.uncounted.add({
+        'branchName': 'Sucursal Centro',
+        'productName': 'Oreja',
+        'variantName': 'Pieza',
+        'onHand': 9,
+      });
       await t.tap(find.byKey(const Key('tab-counts')));
       await t.pumpAndSettle();
-      expect(find.textContaining('Concha · Pieza · Ana'), findsOneWidget);
-      expect(find.text('Venta'), findsNothing);
+      expect(find.byKey(const Key('counts-how')), findsOneWidget);
+      final row = find.byKey(
+        const Key('count-0192e2b0-7a00-7000-8000-000000000001-$_variant'),
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('-3')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('Ana')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text(r'-$21.00')),
+        findsOneWidget,
+      );
+      expect(find.text('Oreja · Pieza · 9 pzas'), findsOneWidget);
+      await t.tap(find.byKey(const Key('counts-filter-over')));
+      await t.pumpAndSettle();
+      expect(row, findsNothing);
     },
   );
 
-  testWidgets('F5: waste shows its cost, and a dash with none', (t) async {
+  testWidgets('M29: Merma shows its cost, reasons, ranking and records', (
+    t,
+  ) async {
     await pump(t);
     await t.tap(find.byKey(const Key('tab-waste')));
     await t.pumpAndSettle();
-    expect(find.text(r'Costo de la merma: $8.00'), findsOneWidget);
-    expect(find.text(r'$8.00'), findsOneWidget);
-    expect(find.text('—'), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('waste-total'))).data, r'$8.00');
+    expect(find.byKey(const Key('waste-reasons')), findsOneWidget);
+    expect(find.byKey(Key('waste-top-$_variant')), findsOneWidget);
+    // One record with a cost, one with a dash.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('waste-0192e2b0-7900-7000-8000-000000000000')),
+        matching: find.text(r'$8.00'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('waste-0192e2b0-7900-7000-8000-000000000001')),
+        matching: find.text('—'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      t.widget<Text>(find.byKey(const Key('waste-uncosted'))).data,
+      '2 pzas',
+    );
   });
 
   testWidgets('F6: 9 received of 10 flags the transfer', (t) async {

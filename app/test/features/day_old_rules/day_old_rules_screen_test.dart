@@ -158,20 +158,33 @@ void main() {
     await t.tap(find.byKey(const Key('tab-costs')));
     await t.pumpAndSettle();
     final concha = fake.catalog.variants.first;
-    await t.tap(find.byKey(Key('cost-${concha['id']}')));
+    final id = concha['id'];
+    // Missing costs come first.
+    expect(find.byKey(const Key('costs-filter-missing')), findsOneWidget);
+    await t.tap(find.byKey(const Key('costs-filter-all')));
     await t.pumpAndSettle();
-    expect(find.text(r'Precio $12.00'), findsOneWidget);
-    await t.enterText(find.byKey(const Key('cost-field')), '4.50');
-    await t.tap(find.byKey(const Key('cost-save')));
+    await t.enterText(find.byKey(Key('cost-field-$id')), '4.50');
+    await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
     expect(concha['costCents'], 450);
-    expect(find.text(r'$4.50'), findsOneWidget);
+    expect(find.byKey(Key('cost-margin-$id')), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(Key('cost-margin-$id'))).data, '62.5%');
 
-    await t.tap(find.byKey(Key('cost-${concha['id']}')));
-    await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('cost-field')), '');
-    await t.tap(find.byKey(const Key('cost-save')));
+    await t.enterText(find.byKey(Key('cost-field-$id')), '');
+    await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
     expect(concha['costCents'], isNull);
+
+    // Several at once.
+    final others = fake.catalog.variants.skip(1).take(2).toList();
+    for (final v in others) {
+      await t.tap(find.byKey(Key('cost-select-${v['id']}')));
+      await t.pump();
+    }
+    await t.enterText(find.byKey(const Key('costs-bulk-field')), '3');
+    await t.tap(find.byKey(const Key('costs-bulk-apply')));
+    await t.pumpAndSettle();
+    expect(others.map((v) => v['costCents']), [300, 300]);
+    expect(find.byKey(const Key('costs-bulk')), findsNothing);
   });
 }
