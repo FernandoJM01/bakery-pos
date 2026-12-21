@@ -110,6 +110,7 @@ export class ReportsService {
       branchName: branch?.name ?? null,
       staffName: staff?.fullName ?? '',
       generatedAt: now.replace(',', ''),
+      timezone,
     };
   }
 

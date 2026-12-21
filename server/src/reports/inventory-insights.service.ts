@@ -77,6 +77,7 @@ export class InventoryInsightsService {
   async waste(
     user: AuthenticatedUser,
     q: { from: string; to: string; branchId?: string },
+    limit = 500,
   ) {
     this.reports.range(q.from, q.to);
     const scope = this.reports.branches(user, q.branchId);
@@ -188,7 +189,7 @@ export class InventoryInsightsService {
        LEFT JOIN staff s ON s.id = w.staff_id
        WHERE ${local('w.occurred_at')} BETWEEN $1::date AND $2::date
        ${scope ? 'AND w.branch_id = ANY($3::uuid[])' : ''}
-       ORDER BY w.occurred_at DESC, w.id DESC LIMIT 500`,
+       ORDER BY w.occurred_at DESC, w.id DESC LIMIT ${Math.trunc(limit)}`,
       q.from,
       q.to,
       ...(scope ? [scope] : []),
@@ -283,6 +284,7 @@ export class InventoryInsightsService {
   async counts(
     user: AuthenticatedUser,
     q: { from: string; to: string; branchId?: string },
+    limit = 500,
   ) {
     this.reports.range(q.from, q.to);
     const scope = this.reports.branches(user, q.branchId);
@@ -374,7 +376,7 @@ export class InventoryInsightsService {
         netUnits: lines.reduce((s, l) => s + l.difference, 0),
         netCostCents: lines.reduce((s, l) => s + (l.costCents ?? 0), 0),
       },
-      lines: lines.slice(0, 500),
+      lines: lines.slice(0, limit),
       repeat: repeatMisses(lines).slice(0, 10),
       uncounted: uncounted.map((u) => ({
         branchName: u.branch_name,
