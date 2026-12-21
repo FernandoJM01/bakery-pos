@@ -37,6 +37,12 @@ export class CatalogRulesController {
     return this.rules.setRules(user, dto);
   }
 
+  @Get('costs/overview')
+  @RequirePermission('catalog.cost')
+  costsOverview() {
+    return this.rules.costsOverview();
+  }
+
   @Get('costs')
   @RequirePermission('catalog.cost')
   listCosts() {

@@ -203,6 +203,42 @@ export class CatalogRulesService {
     return { items: rows.map((v) => this.costRow(v)) };
   }
 
+  /**
+   * The Costos screen (M29): every active size with its price, cost, when
+   * the cost last changed and how many sold in the last 30 days, so the
+   * missing costs that matter most come first.
+   */
+  async costsOverview() {
+    const { items } = await this.listCosts();
+    const since = new Date(this.clock.now().getTime() - 30 * 86_400_000);
+    const [changed, sold] = await Promise.all([
+      this.prisma.auditLog.groupBy({
+        by: ['entityId'],
+        where: { action: 'catalog.cost_changed', entityType: 'variant' },
+        _max: { occurredAt: true },
+      }),
+      this.prisma.$queryRaw<{ variant: string; units: bigint }[]>`
+        SELECT l.variant_id::text AS variant, SUM(l.quantity) AS units
+        FROM sale_line l JOIN sale s ON s.id = l.sale_id
+        WHERE s.occurred_at >= ${since}
+        GROUP BY 1`,
+    ]);
+    const changedAt = new Map(
+      changed.map((c) => [
+        c.entityId,
+        c._max.occurredAt?.toISOString() ?? null,
+      ]),
+    );
+    const soldBy = new Map(sold.map((x) => [x.variant, Number(x.units)]));
+    return {
+      items: items.map((i) => ({
+        ...i,
+        costUpdatedAt: changedAt.get(i.variantId) ?? null,
+        soldUnits30: soldBy.get(i.variantId) ?? 0,
+      })),
+    };
+  }
+
   async setCost(
     user: AuthenticatedUser,
     variantId: string,
