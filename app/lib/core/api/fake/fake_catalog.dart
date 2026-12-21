@@ -186,6 +186,12 @@ class FakeCatalog {
   final List<Map<String, dynamic>> stockEvents = [];
   final List<Map<String, dynamic>> waste = [];
   final List<Map<String, dynamic>> transfers = [];
+
+  /// Count lines for Conteos (M29), as GET reports/counts lists them.
+  final List<Map<String, dynamic>> countLines = [];
+
+  /// What GET reports/counts says has stock and nobody counted.
+  final List<Map<String, dynamic>> uncounted = [];
   Map<String, dynamic> stockCheck = {
     'checkedAt': null,
     'rowsChecked': 0,
@@ -273,6 +279,115 @@ class FakeCatalog {
       'dayOldDiscountAfterDays': p['dayOldDiscountAfterDays'],
       'dayOldDiscountBp': p['dayOldDiscountBp'],
       'dayOldWasteAfterDays': p['dayOldWasteAfterDays'],
+    };
+  }
+
+  Map<String, dynamic> _wasteOverview(Map<String, dynamic> q) {
+    final from = q['from'] as String;
+    final to = q['to'] as String;
+    int cost(Map<String, dynamic> w) =>
+        (w['quantity'] as int) * ((w['costCents'] as int?) ?? 0);
+    final reasons = <String, Map<String, dynamic>>{};
+    final top = <String, Map<String, dynamic>>{};
+    for (final w in waste) {
+      final r = reasons.putIfAbsent(
+        w['reason'] as String,
+        () => {'reason': w['reason'], 'units': 0, 'costCents': 0},
+      );
+      r['units'] += w['quantity'] as int;
+      r['costCents'] += cost(w);
+      final t = top.putIfAbsent(
+        w['variantId'] as String,
+        () => {
+          'variantId': w['variantId'],
+          'productId': null,
+          'productName': w['productName'],
+          'variantName': w['variantName'],
+          'units': 0,
+          'costCents': 0,
+          'producedUnits': 0,
+        },
+      );
+      t['units'] += w['quantity'] as int;
+      t['costCents'] += cost(w);
+    }
+    final units = waste.fold<int>(0, (a, w) => a + (w['quantity'] as int));
+    final uncosted = waste.where((w) => w['costCents'] == null);
+    return {
+      'from': from,
+      'to': to,
+      'totals': {
+        'units': units,
+        'costCents': waste.fold<int>(0, (a, w) => a + cost(w)),
+        'uncostedUnits': uncosted.fold<int>(
+          0,
+          (a, w) => a + (w['quantity'] as int),
+        ),
+        'uncostedProducts': {for (final w in uncosted) w['variantId']}.length,
+        'producedUnits': 0,
+      },
+      'previous': {'from': from, 'to': to, 'units': 0, 'costCents': 0},
+      'byBranch': [
+        if (units > 0)
+          {'name': 'Sucursal Centro', 'units': units, 'costCents': 0},
+      ],
+      'byReason': reasons.values.toList(),
+      'byDay': [
+        {
+          'date': to,
+          'units': units,
+          'costCents': waste.fold<int>(0, (a, w) => a + cost(w)),
+          'byReason': {
+            for (final r in reasons.values) r['reason']: r['costCents'],
+          },
+        },
+      ],
+      'top': top.values.toList(),
+      'items': [
+        for (final w in waste)
+          {
+            'id': w['id'],
+            'occurredAt': w['occurredAt'],
+            'branchName': 'Sucursal Centro',
+            'staffName': 'Ana',
+            'productName': w['productName'],
+            'variantName': w['variantName'],
+            'quantity': w['quantity'],
+            'reason': w['reason'],
+            'costCents': w['costCents'] == null ? null : cost(w),
+          },
+      ],
+    };
+  }
+
+  Map<String, dynamic> _countsOverview(Map<String, dynamic> q) {
+    int diff(Map<String, dynamic> l) =>
+        (l['counted'] as int) - (l['expected'] as int);
+    final lines = [
+      for (final l in countLines) {...l, 'difference': diff(l)},
+    ];
+    final short = lines.where((l) => diff(l) < 0);
+    final over = lines.where((l) => diff(l) > 0);
+    return {
+      'from': q['from'],
+      'to': q['to'],
+      'totals': {
+        'counts': {for (final l in lines) l['countId']}.length,
+        'lines': lines.length,
+        'exact': lines.length - short.length - over.length,
+        'short': short.length,
+        'over': over.length,
+        'shortUnits': short.fold<int>(0, (a, l) => a + diff(l)),
+        'overUnits': over.fold<int>(0, (a, l) => a + diff(l)),
+        'netUnits': lines.fold<int>(0, (a, l) => a + diff(l)),
+        'netCostCents': lines.fold<int>(
+          0,
+          (a, l) => a + ((l['costCents'] as int?) ?? 0),
+        ),
+      },
+      'lines': lines,
+      'repeat': <Object>[],
+      'uncounted': uncounted,
     };
   }
 
@@ -681,6 +796,18 @@ class FakeCatalog {
         return _ok(production);
       case ('GET', ['reports', 'production', 'item']):
         return _ok({...productionItem, 'variantId': query['variantId']});
+      case ('GET', ['reports', 'waste']):
+        return _ok(_wasteOverview(query));
+      case ('GET', ['reports', 'counts']):
+        return _ok(_countsOverview(query));
+      case ('GET', ['costs', 'overview']):
+        return _ok({
+          'items': [
+            for (final v in variants)
+              if (v['isActive'] != false)
+                {..._costView(v), 'costUpdatedAt': null, 'soldUnits30': 0},
+          ],
+        });
       case ('GET', ['reports', 'collections']):
         return _ok(collections);
       case ('GET', ['reports', 'sales']):
