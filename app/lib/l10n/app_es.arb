@@ -1694,6 +1694,7 @@
     }
   },
   "reportsExportExcel": "Excel",
+  "reportsExportPdf": "PDF",
   "reportsExportCsv": "CSV",
   "reportsByDay": "Día",
   "reportsHour": "Hora",

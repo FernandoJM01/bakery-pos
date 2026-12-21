@@ -2604,6 +2604,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportsExportExcel => 'Excel';
 
   @override
+  String get reportsExportPdf => 'PDF';
+
+  @override
   String get reportsExportCsv => 'CSV';
 
   @override

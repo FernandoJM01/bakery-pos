@@ -1652,7 +1652,7 @@ paths:
         - name: format
           in: query
           required: true
-          schema: { type: string, enum: [csv, xlsx] }
+          schema: { type: string, enum: [csv, xlsx, pdf] }
       responses:
         '200':
           description: The file
@@ -1715,7 +1715,7 @@ paths:
         - name: format
           in: query
           required: true
-          schema: { type: string, enum: [csv, xlsx] }
+          schema: { type: string, enum: [csv, xlsx, pdf] }
       responses:
         '200':
           description: The file
@@ -1835,7 +1835,7 @@ paths:
         - name: format
           in: query
           required: true
-          schema: { type: string, enum: [csv, xlsx] }
+          schema: { type: string, enum: [csv, xlsx, pdf] }
       responses:
         '200':
           description: The file
