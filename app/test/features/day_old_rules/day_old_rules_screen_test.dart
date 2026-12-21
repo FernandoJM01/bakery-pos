@@ -159,6 +159,7 @@ void main() {
     await t.pumpAndSettle();
     final concha = fake.catalog.variants.first;
     final id = concha['id'];
+    expect(find.byKey(const Key('export-costs-pdf')), findsOneWidget);
     // Missing costs come first.
     expect(find.byKey(const Key('costs-filter-missing')), findsOneWidget);
     await t.tap(find.byKey(const Key('costs-filter-all')));

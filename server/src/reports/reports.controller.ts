@@ -5,13 +5,19 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { RequirePermission } from '../common/decorators/require-permission.decorator';
 import {
   DashboardQueryDto,
+  ExportQueryDto,
   ProductionItemQueryDto,
   RangeExportQueryDto,
   RangeQueryDto,
   SalesExportQueryDto,
   SalesReportQueryDto,
 } from './dto/reports.dto';
-import { balancesTable, salesTable, stockTable } from './reports-export';
+import {
+  balancesTable,
+  costsTable,
+  salesTable,
+  stockTable,
+} from './reports-export';
 import { InsightsService } from './insights.service';
 import { InventoryInsightsService } from './inventory-insights.service';
 import { ReportsService } from './reports.service';
@@ -42,22 +48,23 @@ export class ReportsController {
     q: {
       format: 'csv' | 'xlsx' | 'pdf';
       from?: string;
-      to: string;
+      to?: string;
       branchId?: string;
     },
     name: string,
     title: string,
     table: PdfTable,
+    details?: string[],
   ) {
     let body: Buffer;
     if (q.format === 'pdf') {
       const l = await this.reports.letterhead(user, q.branchId);
       body = pdf({
         title,
-        details: [
-          q.from && q.from !== q.to
+        details: details ?? [
+          q.from && q.to && q.from !== q.to
             ? `Periodo: ${dmy(q.from)} – ${dmy(q.to)}`
-            : `Fecha: ${dmy(q.to)}`,
+            : `Fecha: ${dmy(q.to ?? '')}`,
           `Sucursal: ${l.branchName ?? 'Todas las sucursales'}`,
         ],
         footer: `Generado el ${l.generatedAt}${l.staffName ? ` por ${l.staffName}` : ''} · Bakery POS`,
@@ -177,6 +184,27 @@ export class ReportsController {
       `inventario-${q.from}-${q.to}`,
       'Reporte de inventario',
       stockTable(r),
+    );
+  }
+
+  /** Costos (M29): every active size with price, cost and margin. */
+  @Get('costs/export')
+  @RequirePermission('catalog.cost')
+  async costsExport(
+    @Query() q: ExportQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Res() res: Response,
+  ) {
+    const r = await this.reports.costs();
+    const l = await this.reports.letterhead(user);
+    await this.send(
+      res,
+      user,
+      q,
+      `costos-${r.date}`,
+      'Costos y márgenes',
+      costsTable(r),
+      [`Al ${l.generatedAt}`, 'Precio base de cada presentación'],
     );
   }
 
