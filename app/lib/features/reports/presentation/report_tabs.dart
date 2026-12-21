@@ -15,6 +15,10 @@ import 'package:go_router/go_router.dart';
 import 'bar_chart.dart';
 import 'pulse_tab.dart';
 
+/// [v], or 1 when it is not positive: a safe divisor. (`1 << 62` is 0 on
+/// the web, so an upper bound like that broke the clamp there.)
+int atLeastOne(int v) => v < 1 ? 1 : v;
+
 /// What a row sold after refunds.
 int _net(SalesReportRow r) => r.netCents - r.refundCents;
 
@@ -263,8 +267,8 @@ class _PeriodSummaryTabState extends ConsumerState<PeriodSummaryTab> {
       final bottom = products.length > 5
           ? products.reversed.take(5).toList()
           : <SalesReportRow>[];
-      final topNet = top.isEmpty ? 1 : _net(top.first).clamp(1, 1 << 62);
-      final branchTotal = _net(s.branches.totals).clamp(1, 1 << 62);
+      final topNet = top.isEmpty ? 1 : atLeastOne(_net(top.first));
+      final branchTotal = atLeastOne(_net(s.branches.totals));
 
       return ListView(
         key: const Key('summary'),
@@ -595,7 +599,7 @@ class _SalesTabState extends ConsumerState<SalesTab> {
         const SizedBox(height: 16),
         _load(l10n, _data, (SalesReport r) {
           if (r.groupBy == SalesGroup.taxRate) return _taxTable(l10n, r);
-          final total = _net(r.totals).clamp(1, 1 << 62);
+          final total = atLeastOne(_net(r.totals));
           var rows = [
             for (final x in r.items)
               if (_search.isEmpty ||
@@ -635,16 +639,19 @@ class _SalesTabState extends ConsumerState<SalesTab> {
           });
           final top = rows.isEmpty
               ? 1
-              : rows
-                    .map(_net)
-                    .reduce((a, b) => a > b ? a : b)
-                    .clamp(1, 1 << 62);
+              : atLeastOne(rows.map(_net).reduce((a, b) => a > b ? a : b));
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Card2(
-                child: _timeline
+                child: r.items.isEmpty
+                    ? Text(
+                        AppLocalizations.of(context)!.rrNoSales,
+                        key: const Key('sales-chart'),
+                        style: const TextStyle(color: BoColors.muted),
+                      )
+                    : _timeline
                     ? BarChart(
                         key: const Key('sales-chart'),
                         bars: [
