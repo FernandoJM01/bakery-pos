@@ -4911,5 +4911,364 @@
         "type": "String"
       }
     }
+  },
+  "auIntro": "Quién hizo qué, cuándo y en qué sucursal. Lo sensible aparece marcado.",
+  "auSensitiveWeek": "Sensibles en el periodo",
+  "auSensitiveSub": "{refunds} devoluciones · {variances} diferencias de caja · {pins} PIN fallidos",
+  "@auSensitiveSub": {
+    "placeholders": {
+      "refunds": {
+        "type": "int"
+      },
+      "variances": {
+        "type": "int"
+      },
+      "pins": {
+        "type": "int"
+      }
+    }
+  },
+  "auDiscounts": "Descuentos fuera de límite",
+  "auDiscountsSub": "Con autorización de un gerente",
+  "auRefunds": "Devoluciones y cancelaciones",
+  "auRefundsSub": "Tickets devueltos o descartados",
+  "auTotal": "Eventos en el periodo",
+  "auRoutineHidden": "{count} de rutina ocultos",
+  "@auRoutineHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auCategory": "Categoría",
+  "auCatAll": "Todo",
+  "auCatSales": "Ventas y pedidos",
+  "auCatCash": "Caja y cortes",
+  "auCatAccess": "Accesos y dispositivos",
+  "auCatStaff": "Personal",
+  "auCatStock": "Inventario",
+  "auCatSettings": "Configuración",
+  "auOnlySensitive": "Solo sensibles",
+  "auHideRoutine": "Ocultar rutina",
+  "auRoutineHelp": "Rutina: producción capturada, merma registrada, entradas y salidas del sistema.",
+  "auSensitive": "Sensible",
+  "auReview": "Revisar",
+  "auToday": "Hoy",
+  "auYesterday": "Ayer",
+  "auExport": "Exportar CSV",
+  "auExported": "Se descargó {name}",
+  "@auExported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auWhen": "Fecha",
+  "auWho": "Quién",
+  "auWhat": "Qué",
+  "auWhere": "Sucursal",
+  "auDetails": "Detalle",
+  "auActionName": "{action, select, branch_ticket_changed{Cambió el ticket de una sucursal} catalog_category_created{Categoría creada} catalog_cost_changed{Costo cambiado} catalog_product_updated{Producto modificado} customer_created{Cliente registrado} customer_updated{Cliente modificado} order_created{Pedido creado} order_updated{Pedido modificado} order_missed{Pedido no recogido} order_picked_up{Pedido entregado} order_prepaid{Anticipo de pedido} oven_branch_changed{Horno activado o desactivado} oven_fee_changed{Tarifa de horneado cambiada} oven_picked_up{Horneado entregado} oven_received{Horneado recibido} settings_receipt_changed{Cambió el ticket} stock_count_adjusted{Conteo de inventario ajustado} stock_production_entered{Producción capturada} stock_waste_recorded{Merma registrada} stock_ledger_mismatch{Diferencia en inventario} stock_transfer_mismatch{Traspaso con diferencia} stock_transfer_received{Traspaso recibido} stock_transfer_sent{Traspaso enviado} sync_quarantine_resolved{Registro de sincronización resuelto} customer_payment{Pago de cliente registrado} other{-}}",
+  "@auActionName": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "auField": "{field, select, reason{Motivo} quantity{Cantidad} folio{Ticket} totalCents{Total} amountCents{Monto} floatCents{Fondo} countedCents{Contado} expectedCents{Esperado} varianceCents{Diferencia} method{Método} kind{Tipo} note{Nota} name{Nombre} code{Clave} role{Puesto} attempts{Intentos} tag{Etiqueta} feeCents{Cobro} charged{Se cobró} producedOn{Horneado el} counted{Contado} expected{Esperado} difference{Diferencia} fields{Campos} appVersion{Versión} displayName{Nombre} fullName{Nombre completo} lines{Productos} zNumber{Corte Z} permission{Permiso} paid{Pagado} offline{Sin conexión} enabled{Activo} baseCents{Precio base} perKgCents{Precio por kg} chargedToStaff{Se cobró al empleado} design{Diseño} footer{Pie} address{Dirección} phone{Teléfono} rfc{RFC} effectiveFrom{Desde} ticket{Ticket} other{-}}",
+  "@auField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "auValue": "{value, select, UNSOLD{No se vendió} QUALITY{Calidad} OTHER{Otro} DAMAGED{Dañado} EXPIRED{Caducado} invalid_pin{PIN incorrecto} invalid_password{Contraseña incorrecta} WRONG_CHANGE{Cambio mal dado} IN{Entrada} OUT{Salida} pin{PIN} password{Contraseña} ONE_OFF{Una vez} RECURRING{Recurrente} TILL{Caja} CASH{Efectivo} TRANSFER{Transferencia} CARD{Tarjeta} true{Sí} false{No} other{-}}",
+  "@auValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "doWithRule": "Productos con regla",
+  "doOf": "de {total}",
+  "@doOf": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "doDiscountedToday": "Rebajados hoy en vitrina",
+  "doWasteTomorrow": "Pasan a merma mañana",
+  "doWasteCost": "Costo estimado {amount}",
+  "@doWasteCost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "doRecovered": "Recuperado con rebaja (30 días)",
+  "doRecoveredSub": "{units} piezas que iban a merma",
+  "@doRecoveredSub": {
+    "placeholders": {
+      "units": {
+        "type": "int"
+      }
+    }
+  },
+  "doSearch": "Buscar producto…",
+  "doFilterAll": "Todos {count}",
+  "@doFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doFilterWith": "Con regla {count}",
+  "@doFilterWith": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doFilterWithout": "Sin regla {count}",
+  "@doFilterWithout": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doAllCategories": "Todas las categorías",
+  "doProduct": "Producto",
+  "doPrice": "Precio",
+  "doTimeline": "Día 0 → 1 → 2 → 3",
+  "doReduced": "Rebajado",
+  "doNormal": "Normal",
+  "doWaste": "Merma",
+  "doAlwaysNormal": "Siempre a precio normal",
+  "doNoRule": "Sin regla",
+  "doDiscountShort": "−{percent}%",
+  "@doDiscountShort": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "doDayN": "Día {n}",
+  "@doDayN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "doTodayCol": "Hoy",
+  "doEditor": "Regla para {count, plural, =1{1 producto} other{{count} productos}}",
+  "@doEditor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doEditorHint": "Elige productos en la lista para ponerles una regla.",
+  "doTemplates": "Plantillas",
+  "doTemplateSweet": "Pan dulce · −30% día 1 · merma día 3",
+  "doTemplateBolillo": "Bolillo · −50% día 1 · merma día 2",
+  "doTemplateWasteOnly": "Solo merma día 2",
+  "doFrom": "Rebaja desde el día",
+  "doDiscount": "Descuento %",
+  "doWasteOn": "Merma el día",
+  "doPreview": "Así se verá en la caja",
+  "doPreviewOf": "Precios de {name}.",
+  "@doPreviewOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "doApplyTo": "Aplicar a {count}",
+  "@doApplyTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doClear": "Quitar regla",
+  "doSelected": "{count, plural, =1{1 producto seleccionado} other{{count} productos seleccionados}}",
+  "@doSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doClearSelection": "Limpiar selección",
+  "syIntro": "Si cada caja está subiendo sus ventas al servidor, y qué hacer cuando algo no entra.",
+  "syAllGood": "Todo está al día",
+  "syAllGoodSub": "Todas las cajas activas hablaron con el servidor en los últimos 10 minutos.",
+  "syLateTitle": "{count, plural, =1{Una caja no se ha conectado} other{{count} cajas no se han conectado}}",
+  "@syLateTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syLateSub": "Lo que vendan se guarda en la tableta y se sube solo cuando vuelva el internet; nada se pierde.",
+  "syReviewTitle": "{count, plural, =1{Hay 1 registro por revisar} other{Hay {count} registros por revisar}}",
+  "@syReviewTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syReviewSub": "El servidor no pudo guardar algo que mandó una caja. Revísalo abajo.",
+  "syTillsUp": "cajas al día",
+  "syPendingLabel": "por subir",
+  "syToReview": "por revisar",
+  "syTills": "Cajas",
+  "syOnline": "En línea",
+  "syLate": "Atrasada",
+  "syOffline": "Sin conexión",
+  "syNever": "Nunca se conectó",
+  "syLastSeen": "Último contacto",
+  "syLastPush": "Última subida",
+  "syPending": "Pendientes",
+  "syPendingUnknown": "sin dato",
+  "syNothing": "nunca",
+  "syOfflineHelp": "Revisa el internet de la sucursal. Lo vendido sigue guardado en la tableta.",
+  "syLateHelp": "Puede ser una pausa normal; si sigue así, revisa la tableta.",
+  "syInbox": "Por revisar",
+  "syInboxOpen": "Pendientes {count}",
+  "@syInboxOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syInboxResolved": "Resueltos {count}",
+  "@syInboxResolved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syRetry": "Reintentar",
+  "syTechnical": "Ver datos técnicos",
+  "syHideTechnical": "Ocultar datos técnicos",
+  "sySuggestion": "Sugerencia:",
+  "syLast24": "Últimas 24 horas",
+  "syByHour": "Registros recibidos por hora",
+  "syTypeName": "{type, select, sale_completed{Venta} sale_refunded{Devolución} oven_received{Horneado recibido} oven_status{Estado de horneado} oven_picked_up{Horneado entregado} order_prepaid{Anticipo de pedido} stock_produced{Producción} stock_wasted{Merma} stock_production_undone{Producción deshecha} stock_counted{Conteo} shift_opened{Apertura de turno} cash_movement{Movimiento de caja} shift_closed{Corte} audit_offline_event{Evento sin conexión} other{-}}",
+  "@syTypeName": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "syErrorTitle": "{code, select, NOT_FOUND{Se refiere a algo que ya no existe} VALIDATION_FAILED{Datos incompletos o inválidos} CONFLICT{Choca con otro registro} PERMISSION_DENIED{La persona no tenía permiso} SYNC_UNKNOWN_TYPE{La caja tiene una versión distinta} SYNC_INVALID_PAYLOAD{Datos dañados} other{No se pudo guardar}}",
+  "@syErrorTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "syErrorHint": "{code, select, NOT_FOUND{Si el producto, cliente o turno se borró a propósito, márcalo como resuelto con una nota.} VALIDATION_FAILED{Anota qué pasó y márcalo como resuelto; si se repite, avísanos.} CONFLICT{Revisa que no esté duplicado y márcalo como resuelto.} PERMISSION_DENIED{Revisa los permisos de esa persona y márcalo como resuelto.} SYNC_UNKNOWN_TYPE{Actualiza la app de esa caja y márcalo como resuelto.} SYNC_INVALID_PAYLOAD{Anota qué pasó y márcalo como resuelto; si se repite, avísanos.} other{Anota qué pasó y márcalo como resuelto.}}",
+  "@syErrorHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "syRecordOf": "{type} de {device} · {when}",
+  "@syRecordOf": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "auPair": "{a} · {b}",
+  "@auPair": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "auLabel": "{label}: ",
+  "@auLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "syNow": "hace un momento",
+  "syMinutesAgo": "hace {n} min",
+  "@syMinutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syHoursAgo": "hace {n} h",
+  "@syHoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "syOfTotal": "{a}/{b}",
+  "@syOfTotal": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "auRange": "{from} – {to}",
+  "@auRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
   }
 }

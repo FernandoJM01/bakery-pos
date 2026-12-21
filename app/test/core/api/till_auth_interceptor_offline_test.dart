@@ -1,13 +1,16 @@
 import 'package:bakery_pos/core/api/till_auth_interceptor.dart';
+import 'package:bakery_pos/core/sync/pending_report.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late List<String> sent;
+  late List<Object?> pending;
   late Dio dio;
 
   setUp(() {
     sent = [];
+    pending = [];
     dio = Dio(BaseOptions(baseUrl: 'http://till.test'));
     dio.interceptors
       ..add(
@@ -21,6 +24,7 @@ void main() {
         InterceptorsWrapper(
           onRequest: (o, h) {
             sent.add(o.path);
+            pending.add(o.headers['X-Pending-Records']);
             h.resolve(Response(requestOptions: o, statusCode: 200, data: {}));
           },
         ),
@@ -49,5 +53,14 @@ void main() {
       throwsA(isA<DioException>()),
     );
     expect(sent, isEmpty);
+  });
+
+  test('M29: device requests say how many records are still to send', () async {
+    addTearDown(() => PendingReport.count = null);
+    PendingReport.count = null;
+    await dio.get<Object>('/v1/sync/catalog?since=0');
+    PendingReport.count = 14;
+    await dio.get<Object>('/v1/sync/catalog?since=0');
+    expect(pending, [null, '14']);
   });
 }

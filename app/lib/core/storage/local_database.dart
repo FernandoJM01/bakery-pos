@@ -394,6 +394,17 @@ class AppDatabase extends _$AppDatabase {
     return row?.id;
   }
 
+  /// How many records still wait to be sent (M29).
+  Future<int> pendingOutboxCount() async {
+    final n = outboxEntries.id.count();
+    final row =
+        await (selectOnly(outboxEntries)
+              ..addColumns([n])
+              ..where(outboxEntries.status.equals('PENDING')))
+            .getSingle();
+    return row.read(n) ?? 0;
+  }
+
   /// Pending records, oldest first.
   Future<List<OutboxEntry>> pendingOutbox({int limit = 100}) =>
       (select(outboxEntries)

@@ -29,14 +29,19 @@ void main() {
     expect(find.byKey(const Key('audit-load-more')), findsNothing);
   });
 
-  testWidgets('filters by action', (tester) async {
+  testWidgets('M29: filters by category, with counts', (tester) async {
     await pumpAdminScreen(tester, const AuditScreen());
-
-    await tapKey(tester, 'audit-action-filter');
-    await tester.tap(find.text('Dispositivo registrado').last);
-    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const Key('audit-kpi-total'))).data,
+      '3',
+    );
+    await tapKey(tester, 'audit-cat-access');
     expect(find.text('Dispositivo registrado'), findsWidgets);
+    expect(find.text('Autorización de gerente concedida'), findsOneWidget);
     expect(find.text('PIN cambiado'), findsNothing);
+    await tapKey(tester, 'audit-cat-staff');
+    expect(find.text('PIN cambiado'), findsOneWidget);
+    expect(find.text('Dispositivo registrado'), findsNothing);
   });
 
   testWidgets('filters by person, as actor or approver', (tester) async {
@@ -53,7 +58,8 @@ void main() {
     await pumpAdminScreen(tester, const AuditScreen());
     await tester.tap(find.text('Autorización de gerente concedida'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('sale.refund'), findsOneWidget);
+    // Readable, not JSON.
+    expect(find.textContaining('Permiso: sale.refund'), findsOneWidget);
   });
 
   testWidgets('a slow earlier page never mixes into a newer filter', (
@@ -71,7 +77,7 @@ void main() {
           onRequest: (options, handler) async {
             final unfilteredAudit =
                 options.path.endsWith('/v1/audit-log') &&
-                options.queryParameters['action'] == null;
+                options.queryParameters['actions'] == null;
             if (unfilteredAudit) {
               await Future<void>.delayed(const Duration(seconds: 2));
             }
@@ -96,10 +102,9 @@ void main() {
     );
     await tester.pump();
 
-    // While the first page is still loading, filter by an action.
-    await tester.tap(find.byKey(const Key('audit-action-filter')));
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text('Dispositivo registrado').last);
+    // While the first page is still loading, pick a category.
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const Key('audit-cat-access')));
     await tester.pump(const Duration(milliseconds: 500));
 
     // Let the slow unfiltered response arrive after the filtered one.

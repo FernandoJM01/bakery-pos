@@ -60,6 +60,27 @@ class FakeCatalog {
   final inbox = <String, Object>{};
   final quarantine = <Map<String, dynamic>>[];
 
+  /// Pan del día anterior's figures per branch (M29).
+  List<Map<String, dynamic>> dayOldBranches = [
+    {
+      'branchId': '0192e2b0-0000-7000-8000-0000000000b1',
+      'branchName': 'Centro',
+      'discountedUnits': 11,
+      'wasteTomorrowUnits': 9,
+      'wasteTomorrowCostCents': 6400,
+    },
+    {
+      'branchId': '0192e2b0-0000-7000-8000-0000000000b2',
+      'branchName': 'Norte',
+      'discountedUnits': 7,
+      'wasteTomorrowUnits': 0,
+      'wasteTomorrowCostCents': 0,
+    },
+  ];
+
+  /// What each till last reported, by device id (M29).
+  final syncTills = <String, Map<String, dynamic>>{};
+
   /// `sale.completed` payloads the fake server applied, with their id.
   final sales = <Map<String, dynamic>>[];
 
@@ -474,6 +495,24 @@ class FakeCatalog {
         final p = _find(products, id);
         if (p == null) return _err(404, 'NOT_FOUND', 'Product not found');
         return _ok(_productView(p));
+      case ('GET', ['day-old-rules', 'overview']):
+        final prices = <String, int>{};
+        for (final v in variants) {
+          if (v['isActive'] == false) continue;
+          final id = v['productId'] as String;
+          final c = v['priceCents'] as int;
+          if (prices[id] == null || c < prices[id]!) prices[id] = c;
+        }
+        return _ok({
+          'date': '2026-12-21',
+          'prices': [
+            for (final e in prices.entries)
+              {'productId': e.key, 'priceCents': e.value},
+          ],
+          'branches': dayOldBranches,
+          'recoveredCents': 124000,
+          'recoveredUnits': 96,
+        });
       case ('GET', ['day-old-rules']):
         return _ok({
           'items': [for (final p in products) _ruleView(p)],

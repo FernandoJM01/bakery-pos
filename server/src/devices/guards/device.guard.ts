@@ -80,16 +80,29 @@ export class DeviceGuard implements CanActivate {
     request.device = device;
 
     const now = this.clock.now();
-    if (
+    const pending = pendingHeader(request.headers['x-pending-records']);
+    const stale =
       !device.lastSeenAt ||
-      now.getTime() - device.lastSeenAt.getTime() >= 60000
-    ) {
+      now.getTime() - device.lastSeenAt.getTime() >= 60000;
+    if (stale || (pending !== null && pending !== device.pendingRecords)) {
       await this.prisma.device.update({
         where: { id: device.id },
-        data: { lastSeenAt: now },
+        data: {
+          lastSeenAt: now,
+          ...(pending === null
+            ? {}
+            : { pendingRecords: pending, pendingReportedAt: now }),
+        },
       });
     }
 
     return true;
   }
+}
+
+/** The till's "X-Pending-Records" count (M29), or null when absent or odd. */
+export function pendingHeader(v: string | string[] | undefined): number | null {
+  const raw = Array.isArray(v) ? v[0] : v;
+  if (raw === undefined || !/^\d{1,7}$/.test(raw.trim())) return null;
+  return Number(raw.trim());
 }

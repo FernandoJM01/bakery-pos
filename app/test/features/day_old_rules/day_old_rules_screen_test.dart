@@ -84,9 +84,7 @@ void main() {
       expect(find.text('Sin regla'), findsNWidgets(3));
       await t.tap(find.byKey(const Key('dayold-category-Pan dulce')));
       await t.pumpAndSettle();
-      expect(find.text('2 seleccionados'), findsOneWidget);
-      await t.tap(find.byKey(const Key('dayold-apply')));
-      await t.pumpAndSettle();
+      expect(find.text('Regla para 2 productos'), findsOneWidget);
       await t.enterText(find.byKey(const Key('dayold-after')), '1');
       await t.enterText(find.byKey(const Key('dayold-percent')), '30');
       await t.enterText(find.byKey(const Key('dayold-waste')), '3');
@@ -104,11 +102,42 @@ void main() {
     },
   );
 
+  testWidgets('M29: figures up top, filters, and a template with prices', (
+    t,
+  ) async {
+    await pump(t, const DayOldRulesScreen());
+    expect(
+      t.widget<Text>(find.byKey(const Key('dayold-kpi-discounted'))).data,
+      '18 pzas',
+    );
+    expect(
+      t.widget<Text>(find.byKey(const Key('dayold-kpi-recovered'))).data,
+      r'$1,240.00',
+    );
+    await t.tap(find.text('Cuerno'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('dayold-template-sweet')));
+    await t.pumpAndSettle();
+    // $12.00 → $8.40 from day 1, waste on day 3.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('dayold-preview-prices')),
+        matching: find.text(r'$8.40'),
+      ),
+      findsNWidgets(2),
+    );
+    await t.tap(find.byKey(const Key('dayold-save')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('dayold-filter-withRule')));
+    await t.pumpAndSettle();
+    expect(find.text('Cuerno'), findsOneWidget);
+    expect(find.text('Concha'), findsNothing);
+    expect(find.text(r'$8.40'), findsOneWidget);
+  });
+
   testWidgets('waste before the discount is refused before sending', (t) async {
     await pump(t, const DayOldRulesScreen());
     await t.tap(find.text('Concha'));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('dayold-apply')));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('dayold-after')), '3');
     await t.enterText(find.byKey(const Key('dayold-waste')), '2');

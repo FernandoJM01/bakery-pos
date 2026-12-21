@@ -22,6 +22,12 @@ export class CatalogRulesController {
     return this.rules.listRules();
   }
 
+  @Get('day-old-rules/overview')
+  @RequirePermission('catalog.manage')
+  overview() {
+    return this.rules.overview();
+  }
+
   @Put('day-old-rules')
   @RequirePermission('catalog.manage')
   setRules(

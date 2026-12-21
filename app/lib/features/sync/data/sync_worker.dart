@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:bakery_pos/core/sync/pending_report.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -139,7 +140,9 @@ class SyncWorker extends ChangeNotifier {
   Future<bool> _cycle() async {
     try {
       _step = 'push';
+      PendingReport.count = await db.pendingOutboxCount();
       await _pushAll();
+      PendingReport.count = await db.pendingOutboxCount();
       _step = 'catalog';
       final applied = await catalog.pull();
       if (applied > 0) onCatalogUpdated?.call();
