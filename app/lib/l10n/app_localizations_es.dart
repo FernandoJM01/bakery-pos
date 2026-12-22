@@ -6866,7 +6866,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get kioskReleaseConfirm =>
-      'La app dejará de administrar la tableta. Para volver a usar el modo kiosko habrá que restablecerla. ¿Continuar?';
+      'Se apaga el modo kiosko y la tableta queda libre: se puede desinstalar apps, entrar a Ajustes y agregar cuentas. Puedes volver a activarlo cuando quieras desde aquí. ¿Continuar?';
+
+  @override
+  String get kioskReleaseForever => 'Liberar para siempre';
+
+  @override
+  String get kioskReleaseForeverConfirm =>
+      'La app dejará de administrar la tableta por completo. Ya no podrá volver a activar el modo kiosko desde aquí: habrá que conectarla por USB a la computadora (o restablecerla). Úsalo solo para retirar la tableta. ¿Continuar?';
 
   @override
   String kioskError(String message) {
@@ -7944,4 +7951,98 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ivCostInvalid => 'Escribe un costo válido, por ejemplo 4.50';
+
+  @override
+  String get updOpen => 'Actualizaciones de la Caja';
+
+  @override
+  String get updTitle => 'Actualizaciones de la Caja';
+
+  @override
+  String get updHow =>
+      'Sube aquí la nueva versión de la Caja (archivo .apk). Cada tableta la descarga sola por Tailscale y la instala cuando no hay nadie vendiendo (sin cajero con sesión abierta, o entre 1:00 y 5:00). Luego se abre sola y vuelve al modo kiosko.';
+
+  @override
+  String get updNone => 'Aún no has subido ninguna versión.';
+
+  @override
+  String updLatest(String name, String code) {
+    return 'Versión que se instala: $name ($code)';
+  }
+
+  @override
+  String get updUpload => 'Subir nueva versión (.apk)';
+
+  @override
+  String get updUploaded =>
+      'Versión subida. Las tabletas la instalarán en los próximos minutos.';
+
+  @override
+  String get updExists =>
+      'Esa versión ya estaba subida. Sube una con número mayor.';
+
+  @override
+  String get updNotApk => 'El archivo no es la app de la Caja (.apk).';
+
+  @override
+  String get updTablets => 'Tabletas';
+
+  @override
+  String get updNoTablets => 'No hay tabletas activas.';
+
+  @override
+  String updDeviceTitle(String name, String branch) {
+    return '$name · $branch';
+  }
+
+  @override
+  String updDeviceLine(String version, String when) {
+    return 'Versión $version · última conexión $when';
+  }
+
+  @override
+  String get updUpToDate => 'Al día';
+
+  @override
+  String get updPending => 'Por actualizar';
+
+  @override
+  String get updDownloading => 'Descargando…';
+
+  @override
+  String get updWaiting => 'Esperando a que no haya venta';
+
+  @override
+  String get updInstalling => 'Instalando…';
+
+  @override
+  String updFailed(String message) {
+    return 'Falló: $message';
+  }
+
+  @override
+  String get updVersions => 'Versiones subidas';
+
+  @override
+  String updVersionLine(String name, String code, String mb) {
+    return '$name ($code) · $mb MB';
+  }
+
+  @override
+  String get updWithdraw => 'Retirar';
+
+  @override
+  String get updRestore => 'Volver a ofrecer';
+
+  @override
+  String get updWithdrawn => 'Retirada: ya no se ofrece';
+
+  @override
+  String updWithdrawTitle(String name) {
+    return '¿Retirar la versión $name?';
+  }
+
+  @override
+  String get updWithdrawMessage =>
+      'Las tabletas que no la tengan ya no la instalarán. Las que ya la tienen se quedan con ella (Android no permite regresar a una versión anterior).';
 }

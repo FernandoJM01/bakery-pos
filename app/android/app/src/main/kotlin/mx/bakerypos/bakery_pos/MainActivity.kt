@@ -22,9 +22,31 @@ class MainActivity : FlutterActivity() {
                             return@setMethodCallHandler
                         }
                     }
-                    result.success(Kiosk.status(this))
+                    val unlocking = call.method in setOf("maintenance", "disable", "release")
+                    result.success(Kiosk.status(this, unlocking))
                 } catch (e: Exception) {
                     result.error("kiosk", e.message, null)
+                }
+            }
+
+        // App updates (M30).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "bakery_pos/updater")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "version" -> result.success(Updater.version(this))
+                        "takeError" -> result.success(Updater.takeError(this))
+                        "verify" -> result.success(
+                            Updater.verify(call.argument<String>("path")!!, call.argument<String>("sha256")!!),
+                        )
+                        "install" -> {
+                            Updater.install(this, call.argument<String>("path")!!)
+                            result.success(null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("updater", e.message, null)
                 }
             }
     }

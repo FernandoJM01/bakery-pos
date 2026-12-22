@@ -154,6 +154,12 @@ model Device {
   /// Records the till still had to send when it last said (M29).
   pendingRecords      Int?         @map("pending_records")
   pendingReportedAt   DateTime?    @map("pending_reported_at") @db.Timestamptz(6)
+  /// Where the till is with installing an app update (M30): downloading,
+  /// installing, installed or failed, with the reason when it failed.
+  updateStatus        String?      @map("update_status") @db.VarChar(20)
+  updateMessage       String?      @map("update_message") @db.VarChar(200)
+  updateVersionCode   Int?         @map("update_version_code")
+  updateReportedAt    DateTime?    @map("update_reported_at") @db.Timestamptz(6)
   createdBy           String?      @map("created_by") @db.Uuid
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   revokedAt           DateTime?    @map("revoked_at") @db.Timestamptz(6)
@@ -1173,4 +1179,21 @@ model BranchReceipt {
   branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
 
   @@map("branch_receipt")
+}
+
+/// A version of the till app the tablets install by themselves (M30). The
+/// APK lives in RELEASE_DIR as <id>.apk; the row says what it is.
+model AppRelease {
+  id          String   @id @db.Uuid
+  versionCode Int      @unique @map("version_code")
+  versionName String   @map("version_name") @db.VarChar(40)
+  sizeBytes   Int      @map("size_bytes")
+  sha256      String   @db.Char(64)
+  notes       String   @default("") @db.VarChar(300)
+  /// Withdrawn versions are no longer offered; tablets that have it keep it.
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdById String?  @map("created_by_id") @db.Uuid
+
+  @@map("app_release")
 }

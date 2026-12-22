@@ -41,27 +41,58 @@ class _KioskDialogState extends ConsumerState<KioskDialog> {
     }
   }
 
+  /// "Quitar el control": everything off but the app stays the device
+  /// owner, so kiosk mode can come back. Giving the tablet up for good is
+  /// a second, separate confirmation.
   Future<void> _release() async {
     final l10n = AppLocalizations.of(context)!;
-    final ok = await showDialog<bool>(
+    final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.kioskRelease),
         content: Text(l10n.kioskReleaseConfirm),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            key: const Key('kiosk-release-forever'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.alertRed),
+            onPressed: () => Navigator.pop(ctx, 'forever'),
+            child: Text(l10n.kioskReleaseForever),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
             child: Text(l10n.commonCancel),
           ),
           FilledButton(
             key: const Key('kiosk-release-confirm'),
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () => Navigator.pop(ctx, 'off'),
             child: Text(l10n.kioskRelease),
           ),
         ],
       ),
     );
-    if (ok == true) await _run((k) => k.release());
+    if (!mounted) return;
+    if (choice == 'off') return _run((k) => k.disable());
+    if (choice != 'forever') return;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.kioskReleaseForever),
+        content: Text(l10n.kioskReleaseForeverConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            key: const Key('kiosk-release-forever-confirm'),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.alertRed),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.kioskReleaseForever),
+          ),
+        ],
+      ),
+    );
+    if (sure == true) await _run((k) => k.release());
   }
 
   @override
@@ -72,7 +103,9 @@ class _KioskDialogState extends ConsumerState<KioskDialog> {
         ? null
         : s.enabled
         ? l10n.kioskStateOn
-        : s.locked
+        // Only plain screen pinning (no device owner) is "pinned"; with
+        // device owner a lock without kiosk mode is the moment it lets go.
+        : s.locked && !s.owner
         ? l10n.kioskStatePinned
         : l10n.kioskStateOff;
 
@@ -149,7 +182,7 @@ class _KioskDialogState extends ConsumerState<KioskDialog> {
             onPressed: _busy ? null : () => _run((k) => k.disable()),
             child: Text(l10n.kioskDisable),
           )
-        else if (s != null && !s.locked)
+        else if (s != null && (s.owner || !s.locked))
           FilledButton(
             key: const Key('kiosk-enable'),
             onPressed: _busy ? null : () => _run((k) => k.enable()),

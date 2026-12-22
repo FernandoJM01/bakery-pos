@@ -48,10 +48,15 @@ object Kiosk {
         return am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
     }
 
-    fun status(c: Context) = mapOf(
+    /**
+     * [unlocking]: right after stopLockTask() Android still reports the
+     * screen as locked for a moment, so disable/maintenance/release say
+     * "not locked" themselves instead of showing "pinned" by mistake.
+     */
+    fun status(c: Context, unlocking: Boolean = false) = mapOf(
         "owner" to isOwner(c),
         "enabled" to isEnabled(c),
-        "locked" to isLocked(c),
+        "locked" to (!unlocking && isLocked(c)),
     )
 
     /** Turns kiosk mode on and locks the screen to the app. */
@@ -83,6 +88,8 @@ object Kiosk {
         val d = dpm(a)
         val ad = admin(a)
         setHome(a, true)
+        // Back after an update (M30), which lifts the unknown-sources block.
+        restrictions.forEach { d.addUserRestriction(ad, it) }
         d.setStatusBarDisabled(ad, true)
         d.setKeyguardDisabled(ad, true)
         if (!isLocked(a)) a.startLockTask()

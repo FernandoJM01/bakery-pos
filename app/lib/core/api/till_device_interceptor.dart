@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../update/app_version.dart';
+
 /// Interceptor applied to till HTTP requests.
 ///
 /// Sends `X-Device-Token` on every request if present.
@@ -27,6 +29,8 @@ class TillDeviceInterceptor extends Interceptor {
         options.headers['X-Device-Token'] = token;
       }
     }
+    final version = AppVersion.header;
+    if (version != null) options.headers['X-App-Version'] = version;
     handler.next(options);
   }
 

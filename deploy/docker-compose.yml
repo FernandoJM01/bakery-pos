@@ -45,9 +45,11 @@ services:
       BACKOFFICE_ORIGIN: ${BACKOFFICE_ORIGIN:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       PHOTO_DIR: /data/photos
+      RELEASE_DIR: /data/releases
       TZ: ${TZ:-America/Mexico_City}
     volumes:
       - pos-photos:/data/photos
+      - pos-releases:/data/releases
     depends_on:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
@@ -87,3 +89,4 @@ services:
 volumes:
   pos-db:
   pos-photos:
+  pos-releases:

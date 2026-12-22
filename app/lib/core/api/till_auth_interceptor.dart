@@ -43,7 +43,9 @@ class TillAuthInterceptor extends Interceptor {
 
   static bool isPublicOrDeviceRoute(String path) {
     final cleanPath = path.split('?').first;
-    return _deviceRoutes.any(cleanPath.endsWith);
+    // App updates (M30) run on the device token, signed in or not.
+    return _deviceRoutes.any(cleanPath.endsWith) ||
+        cleanPath.contains('/v1/app-update');
   }
 
   @override

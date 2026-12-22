@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
+import { AppReleasesModule } from './app-releases/app-releases.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthGuard } from './auth/guards/auth.guard';
@@ -89,6 +90,7 @@ import { StockModule } from './stock/stock.module';
     ReportsModule,
     OvenModule,
     ReceiptModule,
+    AppReleasesModule,
     HealthModule,
   ],
   providers: [
