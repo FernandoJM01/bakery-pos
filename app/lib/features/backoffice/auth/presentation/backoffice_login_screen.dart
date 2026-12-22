@@ -4,6 +4,7 @@ import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service
 import 'package:bakery_pos/features/backoffice/auth/domain/backoffice_auth_exceptions.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:bakery_pos/core/theme/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BackofficeLoginScreen extends ConsumerStatefulWidget {
@@ -108,6 +109,8 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const Center(child: BrandLogo(size: 72)),
+                      const SizedBox(height: AppDimensions.paddingMedium),
                       Text(
                         l10n.appTitle,
                         textAlign: TextAlign.center,

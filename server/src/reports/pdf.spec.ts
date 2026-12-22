@@ -55,7 +55,7 @@ describe('pdf', () => {
     const file = pdf({
       title: 'Reporte de inventario',
       details: ['Periodo: 14/12/2026 – 20/12/2026'],
-      footer: 'Generado el 20/12/2026 19:45 por Fernando · Bakery POS',
+      footer: 'Generado el 20/12/2026 19:45 por Fernando · Cowbread POS',
       letterhead: head,
       table: { header: ['Producto', 'Piezas', 'Costo'], rows, money: [2] },
     });

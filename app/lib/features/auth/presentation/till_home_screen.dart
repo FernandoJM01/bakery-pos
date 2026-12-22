@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:bakery_pos/core/theme/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -316,18 +317,10 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                   const SizedBox(height: 16),
                   Tooltip(
                     message: l10n.appTitle,
-                    child: Container(
-                      key: const Key('mode-label'),
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: scheme.primary,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(
-                        Icons.bakery_dining_rounded,
-                        color: scheme.onPrimary,
-                      ),
+                    child: const BrandLogo(
+                      key: Key('mode-label'),
+                      size: 48,
+                      radius: 14,
                     ),
                   ),
                   const SizedBox(height: 16),

@@ -8,6 +8,7 @@ import 'package:bakery_pos/features/onboarding/presentation/web_tours.dart';
 import 'package:bakery_pos/features/staff/presentation/staff_labels.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:bakery_pos/core/theme/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -278,15 +279,7 @@ class _Sidebar extends StatelessWidget {
                     width: 34,
                     height: 34,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: BoColors.accent,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: const Icon(
-                      Icons.bakery_dining,
-                      color: Colors.white,
-                      size: 20,
-                    ),
+                    child: const BrandLogo(size: 34, radius: 9),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
