@@ -34,7 +34,7 @@ COPY package.json ./
 # The bakery's price list and its photos, for dist/cli/load-catalog.js.
 COPY catalog ./catalog
 # A new named volume copies this folder's owner, so node can write photos.
-RUN mkdir -p /data/photos && chown node:node /data/photos
+RUN mkdir -p /data/photos /data/releases && chown node:node /data/photos /data/releases
 ENV PHOTO_DIR=/data/photos
 USER node
 EXPOSE 3000
