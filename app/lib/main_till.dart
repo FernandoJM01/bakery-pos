@@ -10,6 +10,7 @@ import 'core/router/app_router.dart';
 import 'core/storage/local_database.dart';
 import 'core/storage/secure_storage.dart';
 import 'core/theme/appearance_settings.dart';
+import 'core/update/app_updater.dart';
 import 'features/standalone/presentation/standalone_setup_screen.dart';
 import 'features/auth/data/till_auth_service.dart';
 import 'features/auth/data/till_revocation_handler.dart';
@@ -22,6 +23,7 @@ import 'features/settings/data/till_appearance_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppVersion.load();
   final storage = SecureStorageService(
     const FlutterSecureStorage(aOptions: AndroidOptions()),
   );

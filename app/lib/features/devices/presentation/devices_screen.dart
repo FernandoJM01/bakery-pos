@@ -8,6 +8,7 @@ import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/devices/data/devices_admin_service.dart';
+import 'package:bakery_pos/features/devices/presentation/app_updates_dialog.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -80,6 +81,18 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       appBar: AppBar(
         title: Text(l10n.devicesTitle),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: AppDimensions.paddingSmall),
+            child: OutlinedButton.icon(
+              key: const Key('app-updates-button'),
+              icon: const Icon(Icons.system_update_alt),
+              label: Text(l10n.updOpen),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => const AppUpdatesDialog(),
+              ),
+            ),
+          ),
           IconButton(
             key: const Key('refresh-devices-button'),
             icon: const Icon(Icons.refresh),

@@ -12857,6 +12857,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Escribe un costo válido, por ejemplo 4.50'**
   String get ivCostInvalid;
+
+  /// No description provided for @updOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizaciones de la Caja'**
+  String get updOpen;
+
+  /// No description provided for @updTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizaciones de la Caja'**
+  String get updTitle;
+
+  /// No description provided for @updHow.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube aquí la nueva versión de la Caja (archivo .apk). Cada tableta la descarga sola por Tailscale y la instala cuando no hay nadie vendiendo (sin cajero con sesión abierta, o entre 1:00 y 5:00). Luego se abre sola y vuelve al modo kiosko.'**
+  String get updHow;
+
+  /// No description provided for @updNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no has subido ninguna versión.'**
+  String get updNone;
+
+  /// No description provided for @updLatest.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión que se instala: {name} ({code})'**
+  String updLatest(String name, String code);
+
+  /// No description provided for @updUpload.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir nueva versión (.apk)'**
+  String get updUpload;
+
+  /// No description provided for @updUploaded.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión subida. Las tabletas la instalarán en los próximos minutos.'**
+  String get updUploaded;
+
+  /// No description provided for @updExists.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa versión ya estaba subida. Sube una con número mayor.'**
+  String get updExists;
+
+  /// No description provided for @updNotApk.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no es la app de la Caja (.apk).'**
+  String get updNotApk;
+
+  /// No description provided for @updTablets.
+  ///
+  /// In es, this message translates to:
+  /// **'Tabletas'**
+  String get updTablets;
+
+  /// No description provided for @updNoTablets.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay tabletas activas.'**
+  String get updNoTablets;
+
+  /// No description provided for @updDeviceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · {branch}'**
+  String updDeviceTitle(String name, String branch);
+
+  /// No description provided for @updDeviceLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} · última conexión {when}'**
+  String updDeviceLine(String version, String when);
+
+  /// No description provided for @updUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Al día'**
+  String get updUpToDate;
+
+  /// No description provided for @updPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Por actualizar'**
+  String get updPending;
+
+  /// No description provided for @updDownloading.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargando…'**
+  String get updDownloading;
+
+  /// No description provided for @updWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando a que no haya venta'**
+  String get updWaiting;
+
+  /// No description provided for @updInstalling.
+  ///
+  /// In es, this message translates to:
+  /// **'Instalando…'**
+  String get updInstalling;
+
+  /// No description provided for @updFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Falló: {message}'**
+  String updFailed(String message);
+
+  /// No description provided for @updVersions.
+  ///
+  /// In es, this message translates to:
+  /// **'Versiones subidas'**
+  String get updVersions;
+
+  /// No description provided for @updVersionLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ({code}) · {mb} MB'**
+  String updVersionLine(String name, String code, String mb);
+
+  /// No description provided for @updWithdraw.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar'**
+  String get updWithdraw;
+
+  /// No description provided for @updRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a ofrecer'**
+  String get updRestore;
+
+  /// No description provided for @updWithdrawn.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirada: ya no se ofrece'**
+  String get updWithdrawn;
+
+  /// No description provided for @updWithdrawTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Retirar la versión {name}?'**
+  String updWithdrawTitle(String name);
+
+  /// No description provided for @updWithdrawMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Las tabletas que no la tengan ya no la instalarán. Las que ya la tienen se quedan con ella (Android no permite regresar a una versión anterior).'**
+  String get updWithdrawMessage;
 }
 
 class _AppLocalizationsDelegate

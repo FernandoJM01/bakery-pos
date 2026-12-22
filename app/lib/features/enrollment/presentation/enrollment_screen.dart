@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+
+import '../../../core/update/app_version.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -63,7 +66,10 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
 
       final client = ref.read(restClientProvider);
       final response = await client.devices.activateDevice(
-        body: DeviceActivateRequest(enrollmentCode: code, appVersion: '1.0.0'),
+        body: DeviceActivateRequest(
+          enrollmentCode: code,
+          appVersion: AppVersion.header ?? '1.0.0',
+        ),
       );
 
       final secureStorage = ref.read(secureStorageProvider);

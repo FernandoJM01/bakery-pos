@@ -88,6 +88,8 @@ object Kiosk {
         val d = dpm(a)
         val ad = admin(a)
         setHome(a, true)
+        // Back after an update (M30), which lifts the unknown-sources block.
+        restrictions.forEach { d.addUserRestriction(ad, it) }
         d.setStatusBarDisabled(ad, true)
         d.setKeyguardDisabled(ad, true)
         if (!isLocked(a)) a.startLockTask()

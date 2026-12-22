@@ -5359,5 +5359,88 @@
   "ivCostsApplied": "{count, plural, =1{Costo guardado en 1 presentación} other{Costo guardado en {count} presentaciones}}",
   "ivDaysAgo": "hace {n} d",
   "ivNoMatches": "Nada coincide con el filtro.",
-  "ivCostInvalid": "Escribe un costo válido, por ejemplo 4.50"
+  "ivCostInvalid": "Escribe un costo válido, por ejemplo 4.50",
+  "updOpen": "Actualizaciones de la Caja",
+  "updTitle": "Actualizaciones de la Caja",
+  "updHow": "Sube aquí la nueva versión de la Caja (archivo .apk). Cada tableta la descarga sola por Tailscale y la instala cuando no hay nadie vendiendo (sin cajero con sesión abierta, o entre 1:00 y 5:00). Luego se abre sola y vuelve al modo kiosko.",
+  "updNone": "Aún no has subido ninguna versión.",
+  "updLatest": "Versión que se instala: {name} ({code})",
+  "@updLatest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "updUpload": "Subir nueva versión (.apk)",
+  "updUploaded": "Versión subida. Las tabletas la instalarán en los próximos minutos.",
+  "updExists": "Esa versión ya estaba subida. Sube una con número mayor.",
+  "updNotApk": "El archivo no es la app de la Caja (.apk).",
+  "updTablets": "Tabletas",
+  "updNoTablets": "No hay tabletas activas.",
+  "updDeviceTitle": "{name} · {branch}",
+  "@updDeviceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "updDeviceLine": "Versión {version} · última conexión {when}",
+  "@updDeviceLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "updUpToDate": "Al día",
+  "updPending": "Por actualizar",
+  "updDownloading": "Descargando…",
+  "updWaiting": "Esperando a que no haya venta",
+  "updInstalling": "Instalando…",
+  "updFailed": "Falló: {message}",
+  "@updFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "updVersions": "Versiones subidas",
+  "updVersionLine": "{name} ({code}) · {mb} MB",
+  "@updVersionLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "updWithdraw": "Retirar",
+  "updRestore": "Volver a ofrecer",
+  "updWithdrawn": "Retirada: ya no se ofrece",
+  "updWithdrawTitle": "¿Retirar la versión {name}?",
+  "@updWithdrawTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "updWithdrawMessage": "Las tabletas que no la tengan ya no la instalarán. Las que ya la tienen se quedan con ella (Android no permite regresar a una versión anterior)."
 }

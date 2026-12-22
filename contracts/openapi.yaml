@@ -1948,6 +1948,91 @@ paths:
             text/csv: { schema: { type: string, format: binary } }
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
             application/pdf: { schema: { type: string, format: binary } }
+  /v1/app-releases:
+    get:
+      tags: [devices]
+      operationId: listAppReleases
+      summary: "Till app updates (M30): uploaded versions and each active tablet's version and update progress"
+      x-permission: devices.manage
+      responses:
+        '200': { description: Versions and tablets, content: { application/json: { schema: { type: object } } } }
+    post:
+      tags: [devices]
+      operationId: uploadAppRelease
+      summary: "Uploads a till APK (multipart 'file', up to 200 MB). Package and version are read from the APK; 409 RELEASE_EXISTS when that versionCode was uploaded"
+      x-permission: devices.manage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                notes: { type: string, maxLength: 300 }
+      responses:
+        '201': { description: The new version, content: { application/json: { schema: { type: object } } } }
+  /v1/app-releases/{releaseId}/active:
+    post:
+      tags: [devices]
+      operationId: setAppReleaseActive
+      summary: "Withdraws a version (no longer offered) or offers it again"
+      x-permission: devices.manage
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [active], properties: { active: { type: boolean } } }
+      responses:
+        '200': { description: The version, content: { application/json: { schema: { type: object } } } }
+  /v1/app-update:
+    get:
+      tags: [devices]
+      operationId: checkAppUpdate
+      summary: "The newest offered version above the tablet's versionCode, or update: null"
+      x-device: required
+      x-public: true
+      parameters:
+        - { name: versionCode, in: query, required: true, schema: { type: integer, minimum: 0 } }
+      responses:
+        '200': { description: The update or null, content: { application/json: { schema: { type: object } } } }
+  /v1/app-update/{releaseId}/apk:
+    get:
+      tags: [devices]
+      operationId: downloadAppUpdate
+      summary: "The APK of an offered version"
+      x-device: required
+      x-public: true
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The APK
+          content:
+            application/vnd.android.package-archive: { schema: { type: string, format: binary } }
+  /v1/app-update/report:
+    post:
+      tags: [devices]
+      operationId: reportAppUpdate
+      summary: "Where the tablet is with an update: downloading, waiting, installing, installed or failed"
+      x-device: required
+      x-public: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, versionCode]
+              properties:
+                status: { type: string, enum: [downloading, waiting, installing, installed, failed] }
+                versionCode: { type: integer, minimum: 0 }
+                message: { type: string, maxLength: 200 }
+      responses:
+        '200': { description: Noted, content: { application/json: { schema: { type: object } } } }
   /v1/reports/collections:
     get:
       tags: [reports]
