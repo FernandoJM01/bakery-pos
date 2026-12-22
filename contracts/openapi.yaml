@@ -534,6 +534,28 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: |
+            `LICENSE_LIMIT`: the licence has no free place for this type (sales tills, or production phones when the
+            licence limits them). Revoking a device frees its place. Activation answers the same.
+
+  /v1/devices/license:
+    get:
+      tags: [devices]
+      operationId: getLicense
+      summary: The licence and the places in use
+      description: |
+        Signed by the vendor (POS_LICENSE). Without a valid one a production server allows one sales till; `tills`
+        or `productionDevices` null means no limit.
+      x-permission: devices.manage
+      responses:
+        '200':
+          description: Licence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LicenseStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /v1/devices/{deviceId}/enrollment-code:
     parameters:
@@ -3488,10 +3510,13 @@ components:
           items: { $ref: '#/components/schemas/StaffBundleEntry' }
         roles:
           type: object
-          description: Permission keys per role, so the till can check permissions offline.
+          description: |
+            Permission keys per role, so the till can check permissions offline. On a PRODUCTION device they are
+            limited to production (production entry, waste, oven), whoever signs in; the server enforces the same.
           additionalProperties:
             type: array
             items: { $ref: '#/components/schemas/PermissionKey' }
+        deviceType: { $ref: '#/components/schemas/DeviceType' }
     StaffBundleEntry:
       type: object
       required: [id, displayName, role, offlinePinVerifier, pinUpdatedAt]
@@ -3544,6 +3569,17 @@ components:
         branchId: { type: string, format: uuid }
         name: { type: string, minLength: 1, maxLength: 40 }
         type: { $ref: '#/components/schemas/DeviceType' }
+    LicenseStatus:
+      type: object
+      required: [valid, problem, customer, tills, tillsUsed, productionDevices, productionUsed]
+      properties:
+        valid: { type: boolean }
+        problem: { type: [string, 'null'], enum: [missing, invalid, null] }
+        customer: { type: [string, 'null'] }
+        tills: { type: [integer, 'null'] }
+        tillsUsed: { type: integer }
+        productionDevices: { type: [integer, 'null'] }
+        productionUsed: { type: integer }
     DeviceEnrollment:
       type: object
       required: [device, enrollmentCode, expiresAt]

@@ -988,6 +988,24 @@ class FakeApiInterceptor extends Interceptor {
       );
     }
 
+    // The licence (device places).
+    if (path.endsWith('/v1/devices/license') && method == 'GET') {
+      return handler.resolve(
+        Response(
+          requestOptions: options,
+          data: {
+            'valid': true,
+            'problem': null,
+            'customer': 'Panadería de prueba',
+            'tills': 2,
+            'tillsUsed': 1,
+            'productionDevices': null,
+            'productionUsed': 0,
+          },
+        ),
+      );
+    }
+
     // Tutorials (M31).
     if (path.endsWith('/v1/me/tutorials') && method == 'GET') {
       return handler.resolve(

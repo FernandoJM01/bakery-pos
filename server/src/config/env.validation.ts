@@ -37,6 +37,11 @@ export class EnvironmentVariables {
   @IsString()
   RELEASE_DIR?: string;
 
+  /** The signed licence (src/license); without it production allows one till. */
+  @IsOptional()
+  @IsString()
+  POS_LICENSE?: string;
+
   @IsOptional()
   @IsString()
   NODE_ENV?: string = 'development';
