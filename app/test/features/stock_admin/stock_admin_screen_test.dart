@@ -19,6 +19,8 @@ void main() {
 
   setUp(() {
     fake = FakeApiInterceptor();
+    // Its first-time tour (M31) is already seen here.
+    fake.fakeTutorials['web.stock'] = '2026-12-22T12:00:00Z';
     fake.catalog.stockLevels.add({
       'branchId': _branch,
       'variantId': _variant,

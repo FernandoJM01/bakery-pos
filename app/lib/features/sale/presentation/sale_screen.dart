@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/onboarding/tour.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/storage/local_database.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -172,6 +173,7 @@ class SaleScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
+          key: TourTargets.of('till.grid'),
           child: ProductGridScreen(
             onProductTap: (p, {required dayOld}) =>
                 _onProduct(context, ref, p, dayOld: dayOld),
@@ -194,7 +196,11 @@ class SaleScreen extends ConsumerWidget {
           ),
         ),
         const VerticalDivider(width: 1, color: AppColors.surfaceHighlight),
-        const SizedBox(width: 380, child: TicketPanel()),
+        SizedBox(
+          key: TourTargets.of('till.ticket'),
+          width: 380,
+          child: const TicketPanel(),
+        ),
       ],
     );
   }
@@ -459,6 +465,7 @@ class TicketPanel extends ConsumerWidget {
             Row(
               children: [
                 SizedBox(
+                  key: TourTargets.of('till.discount'),
                   height: AppDimensions.preferredTouchTarget,
                   child: OutlinedButton.icon(
                     key: const Key('ticket-discount'),
@@ -472,6 +479,7 @@ class TicketPanel extends ConsumerWidget {
                 const SizedBox(width: AppDimensions.paddingSmall),
                 Expanded(
                   child: SizedBox(
+                    key: TourTargets.of('till.pay'),
                     height: AppDimensions.largeTouchTarget,
                     child: FilledButton(
                       key: const Key('ticket-pay'),

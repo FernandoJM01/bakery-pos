@@ -83,6 +83,8 @@ model Staff {
   failedPasswordAttempts     Int       @default(0) @map("failed_password_attempts")
   passwordFailureWindowStart DateTime? @map("password_failure_window_start") @db.Timestamptz(6)
   passwordLockedUntil        DateTime? @map("password_locked_until") @db.Timestamptz(6)
+  /// Tutorials this person has seen or skipped (M31): `{ key: ISO time }`.
+  tutorials                  Json      @default("{}")
   createdAt                  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
