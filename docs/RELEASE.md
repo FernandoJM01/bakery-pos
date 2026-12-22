@@ -41,7 +41,8 @@ re-enrolling each tablet over USB.
 
 ## What the tablet does
 
-- Asks the server every 15 minutes (with the sync) for a newer version.
+- Asks the server every 5 minutes, signed in or not, and whenever the
+  screen wakes up, for a newer version.
 - Downloads it and checks its SHA-256 against the server's.
 - Installs it when no cashier is signed in, or between 1:00 and 5:00.
 - As device owner it installs without anyone touching the screen, then

@@ -71,6 +71,19 @@ class _TillAppRootState extends ConsumerState<TillAppRoot> {
     };
     _loadAppearance();
     _loadBusiness();
+    // App updates (M30): on their own clock, signed in or not.
+    if (ref.read(capabilitiesProvider).usesServer && AppVersion.code > 0) {
+      _updates = AppUpdateScheduler(() => ref.read(appUpdaterProvider).run())
+        ..start();
+    }
+  }
+
+  AppUpdateScheduler? _updates;
+
+  @override
+  void dispose() {
+    _updates?.stop();
+    super.dispose();
   }
 
   /// The ticket's business details (M27), kept on the till.

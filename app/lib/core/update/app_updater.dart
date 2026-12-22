@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -58,7 +60,7 @@ class AppUpdater {
     required this.currentCode,
     required this.isSelling,
     DateTime Function()? clock,
-    this.checkEvery = const Duration(minutes: 15),
+    this.checkEvery = const Duration(minutes: 5),
   }) : _clock = clock ?? DateTime.now;
 
   final Dio dio;
@@ -162,3 +164,45 @@ final appUpdaterProvider = Provider<AppUpdater>(
     isSelling: () => ref.read(tillSessionProvider) != null,
   ),
 );
+
+/// Runs the updater on its own clock (M30), signed in or not: the sync only
+/// runs while someone is signed in, and an update installs precisely when
+/// nobody is. A first check shortly after start, then every [every], and
+/// again whenever the app comes back to the screen (the tablet woke up).
+class AppUpdateScheduler with WidgetsBindingObserver {
+  AppUpdateScheduler(
+    this._run, {
+    this.firstAfter = const Duration(seconds: 30),
+    this.every = const Duration(minutes: 5),
+  });
+
+  final Future<void> Function() _run;
+  final Duration firstAfter;
+  final Duration every;
+  Timer? _first;
+  Timer? _timer;
+  Future<void>? _running;
+
+  void start() {
+    WidgetsBinding.instance.addObserver(this);
+    _first = Timer(firstAfter, tick);
+    _timer = Timer.periodic(every, (_) => tick());
+  }
+
+  void stop() {
+    WidgetsBinding.instance.removeObserver(this);
+    _first?.cancel();
+    _timer?.cancel();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) tick();
+  }
+
+  /// One run at a time; errors (no network, not enrolled yet) wait for the
+  /// next tick.
+  Future<void> tick() => _running ??= _run()
+      .catchError((Object e) => debugPrint('update: ${e.runtimeType}'))
+      .whenComplete(() => _running = null);
+}
