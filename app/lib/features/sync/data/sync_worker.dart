@@ -291,7 +291,11 @@ final syncWorkerProvider = Provider<SyncWorker>((ref) {
     orders: ref.watch(ordersRepositoryProvider),
     onOrdersUpdated: () => ref.invalidate(todayTicketsProvider),
     oven: ref.watch(ovenRepositoryProvider),
-    onOvenUpdated: () => ref.invalidate(ovenDishesProvider),
+    onOvenUpdated: () {
+      ref.invalidate(ovenDishesProvider);
+      ref.invalidate(ovenEnabledProvider);
+      ref.invalidate(ovenRulesProvider);
+    },
     receipt: () => pullReceiptSettings(ref),
   );
   ref.onDispose(worker.dispose);
