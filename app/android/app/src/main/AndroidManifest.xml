@@ -8,7 +8,7 @@
     <!-- App updates (M30): the device owner installs its own new version. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
-        android:label="bakery_pos"
+        android:label="Cowbread POS"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

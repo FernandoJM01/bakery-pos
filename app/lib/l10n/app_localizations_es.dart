@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Bakery POS';
+  String get appTitle => 'Cowbread POS';
 
   @override
   String get commonConfirm => 'Confirmar';

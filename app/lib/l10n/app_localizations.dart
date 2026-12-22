@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// Nombre de la aplicación
   ///
   /// In es, this message translates to:
-  /// **'Bakery POS'**
+  /// **'Cowbread POS'**
   String get appTitle;
 
   /// No description provided for @commonConfirm.
