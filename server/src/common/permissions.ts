@@ -109,3 +109,26 @@ export const ROLE_PERMISSIONS: Record<
   ],
   BAKER: ['stock.production_entry', 'stock.waste', 'oven.board'],
 };
+
+/**
+ * What a production station (a baker's phone, `Device.type` PRODUCTION) may
+ * do, whoever signs in on it: record production, waste and the oven. Selling,
+ * cash, orders and administration need a till or the back office.
+ */
+export const PRODUCTION_DEVICE_PERMISSIONS: readonly PermissionKey[] = [
+  'stock.production_entry',
+  'stock.waste',
+  'oven.intake_pickup',
+  'oven.board',
+];
+
+/** [permissions] limited to what the device they were signed in on allows. */
+export function permissionsOnDevice<T extends string>(
+  permissions: readonly T[],
+  deviceType: 'TILL' | 'PRODUCTION' | null | undefined,
+): T[] {
+  if (deviceType !== 'PRODUCTION') return [...permissions];
+  return permissions.filter((p) =>
+    (PRODUCTION_DEVICE_PERMISSIONS as readonly string[]).includes(p),
+  );
+}

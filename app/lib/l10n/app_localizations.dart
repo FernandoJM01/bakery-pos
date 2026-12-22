@@ -13343,6 +13343,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión.'**
   String get tourProfileBody;
+
+  /// No description provided for @licenseTills.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajas: {used} de {total}'**
+  String licenseTills(int used, int total);
+
+  /// No description provided for @licenseTillsUnlimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajas: {used}'**
+  String licenseTillsUnlimited(int used);
+
+  /// No description provided for @licensePhones.
+  ///
+  /// In es, this message translates to:
+  /// **'Celulares de producción: {used} de {total}'**
+  String licensePhones(int used, int total);
+
+  /// No description provided for @licensePhonesUnlimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Celulares de producción: {used} (sin límite)'**
+  String licensePhonesUnlimited(int used);
+
+  /// No description provided for @licenseCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia de {customer}'**
+  String licenseCustomer(String customer);
+
+  /// No description provided for @licenseMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin licencia válida: solo se permite 1 caja. Contacta a tu proveedor.'**
+  String get licenseMissing;
+
+  /// No description provided for @licenseTillsFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya usas todas las cajas de tu licencia. Para agregar otra, revoca una que ya no uses o contacta a tu proveedor.'**
+  String get licenseTillsFull;
+
+  /// No description provided for @licenseLimitTill.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu licencia no permite más cajas. Revoca una que ya no uses o contacta a tu proveedor.'**
+  String get licenseLimitTill;
+
+  /// No description provided for @licenseLimitPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu licencia no permite más celulares de producción.'**
+  String get licenseLimitPhone;
+
+  /// No description provided for @enrollmentLicenseLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.'**
+  String get enrollmentLicenseLimit;
 }
 
 class _AppLocalizationsDelegate

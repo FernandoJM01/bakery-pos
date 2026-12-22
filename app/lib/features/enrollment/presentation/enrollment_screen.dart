@@ -91,7 +91,10 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
         errorCode = data['code'] as String?;
       }
 
-      if (e.response?.statusCode == 410 || errorCode == 'DEVICE_CODE_INVALID') {
+      if (errorCode == 'LICENSE_LIMIT') {
+        setState(() => _errorMessage = l10n.enrollmentLicenseLimit);
+      } else if (e.response?.statusCode == 410 ||
+          errorCode == 'DEVICE_CODE_INVALID') {
         setState(() => _errorMessage = l10n.enrollmentCodeInvalid);
       } else if (e.response?.statusCode == 429 || errorCode == 'RATE_LIMITED') {
         setState(() => _errorMessage = l10n.enrollmentRateLimited);

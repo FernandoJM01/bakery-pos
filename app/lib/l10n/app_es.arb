@@ -5524,5 +5524,56 @@
   "tourNavTicket": "Nombre, datos fiscales, logo y mensaje que salen en el ticket impreso.",
   "tourNavSync": "¿Está todo en el servidor? Una tarjeta por tableta y lo que el servidor no pudo guardar.",
   "tourProfile": "Tu perfil",
-  "tourProfileBody": "Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión."
+  "tourProfileBody": "Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión.",
+  "licenseTills": "Cajas: {used} de {total}",
+  "@licenseTills": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "licenseTillsUnlimited": "Cajas: {used}",
+  "@licenseTillsUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      }
+    }
+  },
+  "licensePhones": "Celulares de producción: {used} de {total}",
+  "@licensePhones": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "licensePhonesUnlimited": "Celulares de producción: {used} (sin límite)",
+  "@licensePhonesUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      }
+    }
+  },
+  "licenseCustomer": "Licencia de {customer}",
+  "@licenseCustomer": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseMissing": "Sin licencia válida: solo se permite 1 caja. Contacta a tu proveedor.",
+  "licenseTillsFull": "Ya usas todas las cajas de tu licencia. Para agregar otra, revoca una que ya no uses o contacta a tu proveedor.",
+  "licenseLimitTill": "Tu licencia no permite más cajas. Revoca una que ya no uses o contacta a tu proveedor.",
+  "licenseLimitPhone": "Tu licencia no permite más celulares de producción.",
+  "enrollmentLicenseLimit": "La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos."
 }

@@ -8096,4 +8096,49 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tourProfileBody =>
       'Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión.';
+
+  @override
+  String licenseTills(int used, int total) {
+    return 'Cajas: $used de $total';
+  }
+
+  @override
+  String licenseTillsUnlimited(int used) {
+    return 'Cajas: $used';
+  }
+
+  @override
+  String licensePhones(int used, int total) {
+    return 'Celulares de producción: $used de $total';
+  }
+
+  @override
+  String licensePhonesUnlimited(int used) {
+    return 'Celulares de producción: $used (sin límite)';
+  }
+
+  @override
+  String licenseCustomer(String customer) {
+    return 'Licencia de $customer';
+  }
+
+  @override
+  String get licenseMissing =>
+      'Sin licencia válida: solo se permite 1 caja. Contacta a tu proveedor.';
+
+  @override
+  String get licenseTillsFull =>
+      'Ya usas todas las cajas de tu licencia. Para agregar otra, revoca una que ya no uses o contacta a tu proveedor.';
+
+  @override
+  String get licenseLimitTill =>
+      'Tu licencia no permite más cajas. Revoca una que ya no uses o contacta a tu proveedor.';
+
+  @override
+  String get licenseLimitPhone =>
+      'Tu licencia no permite más celulares de producción.';
+
+  @override
+  String get enrollmentLicenseLimit =>
+      'La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.';
 }

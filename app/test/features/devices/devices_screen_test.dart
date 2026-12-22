@@ -65,4 +65,14 @@ void main() {
     expect(find.text('Sucursal Centro'), findsWidgets);
     expect(find.text('Sucursal Norte'), findsNothing);
   });
+
+  testWidgets('shows how much of the licence is in use', (tester) async {
+    await pumpAdminScreen(tester, const DevicesScreen());
+    expect(find.byKey(const Key('devices-license')), findsOneWidget);
+    expect(find.textContaining('Cajas: 1 de 2'), findsOneWidget);
+    expect(
+      find.textContaining('Celulares de producción: 0 (sin límite)'),
+      findsOneWidget,
+    );
+  });
 }

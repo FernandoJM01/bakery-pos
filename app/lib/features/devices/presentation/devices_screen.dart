@@ -11,6 +11,9 @@ import 'package:bakery_pos/features/devices/data/devices_admin_service.dart';
 import 'package:bakery_pos/features/devices/presentation/app_updates_dialog.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+
+import '../data/license_api.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -64,6 +67,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
     if (!ok) return;
     try {
       await ref.read(devicesAdminProvider.notifier).revoke(d.id);
+      ref.invalidate(licenseProvider);
       _snack(l10n.deviceRevoked);
     } catch (e) {
       _snack(commonAdminError(l10n, e));
@@ -110,6 +114,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                   context: context,
                   builder: (_) => const DeviceCreateDialog(),
                 );
+                ref.invalidate(licenseProvider);
                 if (enrollment != null && context.mounted) {
                   await showEnrollmentCode(context, enrollment);
                 }
@@ -154,6 +159,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               ],
             ),
           ),
+          const _LicenseBanner(),
           Expanded(
             child: devicesState.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -328,7 +334,11 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
       if (mounted) {
         setState(() {
           // The server answers 400 for an inactive branch.
-          _error = apiErrorCode(e) == 'VALIDATION_FAILED'
+          _error = isLicenseLimit(e)
+              ? (_type == DeviceType.till
+                    ? l10n.licenseLimitTill
+                    : l10n.licenseLimitPhone)
+              : apiErrorCode(e) == 'VALIDATION_FAILED'
               ? l10n.deviceBranchInactive
               : commonAdminError(l10n, e);
         });
@@ -467,4 +477,72 @@ Future<void> showEnrollmentCode(
       ],
     ),
   );
+}
+
+/// How much of the licence is in use: tills (and production phones).
+class _LicenseBanner extends ConsumerWidget {
+  const _LicenseBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final license = ref.watch(licenseProvider).value;
+    if (license == null) return const SizedBox.shrink();
+    final warn = !license.valid || license.tillsFull;
+    final parts = [
+      if (license.customer != null) l10n.licenseCustomer(license.customer!),
+      if (license.tills != null)
+        l10n.licenseTills(license.tillsUsed, license.tills!)
+      else
+        l10n.licenseTillsUnlimited(license.tillsUsed),
+      if (license.productionDevices != null)
+        l10n.licensePhones(license.productionUsed, license.productionDevices!)
+      else
+        l10n.licensePhonesUnlimited(license.productionUsed),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimensions.paddingMedium,
+        0,
+        AppDimensions.paddingMedium,
+        AppDimensions.paddingMedium,
+      ),
+      child: Container(
+        key: const Key('devices-license'),
+        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+        decoration: BoxDecoration(
+          color: warn
+              ? BoColors.warning.withValues(alpha: 0.10)
+              : BoColors.accent.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              warn ? Icons.info_outline : Icons.verified_outlined,
+              color: warn ? BoColors.warning : BoColors.accent,
+              size: 20,
+            ),
+            const SizedBox(width: AppDimensions.paddingSmall),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    parts.join('  ·  '),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  if (!license.valid)
+                    Text(l10n.licenseMissing)
+                  else if (license.tillsFull)
+                    Text(l10n.licenseTillsFull),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
