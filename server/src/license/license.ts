@@ -17,8 +17,8 @@ export interface LicensePayload {
   v: 1;
   id: string;
   customer: string;
-  /** Sales tills (kiosk tablets) allowed. */
-  tills: number;
+  /** Sales tills allowed; null means no limit. */
+  tills: number | null;
   /** Production phones allowed; null or missing means no limit. */
   productionDevices?: number | null;
   issuedAt: string;
@@ -75,15 +75,17 @@ export function readLicense(
     const payload = JSON.parse(
       Buffer.from(body, 'base64url').toString('utf8'),
     ) as Partial<LicensePayload>;
-    const tills = payload.tills;
+    const tills = payload.tills ?? null;
     const phones = payload.productionDevices ?? null;
+    const count = (n: unknown) =>
+      n === null || (Number.isInteger(n) && (n as number) >= 0);
     if (
       payload.v !== 1 ||
       typeof payload.id !== 'string' ||
       typeof payload.customer !== 'string' ||
-      !Number.isInteger(tills) ||
-      (tills as number) < 0 ||
-      (phones !== null && (!Number.isInteger(phones) || phones < 0))
+      !('tills' in payload) ||
+      !count(tills) ||
+      !count(phones)
     ) {
       return fallbackLicense(production, 'invalid');
     }
@@ -91,7 +93,7 @@ export function readLicense(
       valid: true,
       id: payload.id,
       customer: payload.customer,
-      tills: tills as number,
+      tills,
       productionDevices: phones,
       problem: null,
     };

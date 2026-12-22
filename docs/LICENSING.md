@@ -25,4 +25,4 @@ On a production phone the server limits every session to production, even for th
 node tools/license/firmar-licencia.mjs --cliente "Panadería X" --cajas 2
 ```
 
-Add `--celulares N` to limit production phones. The command prints the licence. On the client's server, put it in `deploy/.env` as `POS_LICENSE=...`, then restart the server (`docker compose up -d server`).
+`--cajas sin-limite` gives no till limit. Add `--celulares N` to limit production phones. The command prints the licence. On the client's server, put it in `deploy/.env` as `POS_LICENSE=...`, then restart the server (`docker compose up -d server`).
