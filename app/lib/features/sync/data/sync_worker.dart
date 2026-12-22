@@ -7,7 +7,6 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/update/app_updater.dart';
 import '../../../core/api/api_client_provider.dart';
 import '../../../core/edition/edition.dart';
 import '../../../core/api/generated/models/sync_push_request.dart';
@@ -41,7 +40,6 @@ class SyncWorker extends ChangeNotifier {
     this.onOrdersUpdated,
     this.onOvenUpdated,
     this.receipt,
-    this.update,
     this.cycleLimit = defaultCycleLimit,
     this.stepLimit = defaultStepLimit,
   }) : _clock = clock ?? DateTime.now;
@@ -62,9 +60,6 @@ class SyncWorker extends ChangeNotifier {
   /// the cycle: a server without it, or a hiccup, leaves the ticket as it
   /// was.
   final Future<void> Function()? receipt;
-
-  /// Checks for, downloads and installs a new version of the app (M30).
-  final Future<void> Function()? update;
 
   static const interval = Duration(seconds: 15);
   static const _backoff = [
@@ -168,8 +163,6 @@ class SyncWorker extends ChangeNotifier {
         await oven?.pull();
         onOvenUpdated?.call();
       });
-      // Last: a new version of the app (M30), when there is one.
-      await _side('update', () async => update?.call());
       _step = 'idle';
       _failures = 0;
       _lastSuccessAt = _clock();
@@ -304,7 +297,6 @@ final syncWorkerProvider = Provider<SyncWorker>((ref) {
       ref.invalidate(ovenRulesProvider);
     },
     receipt: () => pullReceiptSettings(ref),
-    update: () => ref.read(appUpdaterProvider).run(),
   );
   ref.onDispose(worker.dispose);
   return worker;
