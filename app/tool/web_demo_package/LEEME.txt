@@ -1,0 +1,12 @@
+Demo del POS (datos inventados, no se conecta a ningún servidor real)
+
+En este Mac:
+  Doble clic en "Abrir demo.command" (la primera vez: clic derecho > Abrir).
+  O en Terminal:  cd demo-pos/web && python3 -m http.server 8080
+  Luego abre http://localhost:8080
+  Otros equipos en la misma red Wi-Fi: http://<IP-de-tu-Mac>:8080
+
+En un servidor: sube la carpeta "web" a cualquier hosting de páginas
+estáticas, o usa el Dockerfile:  docker build -t demo-pos . && docker run -d -p 8080:80 demo-pos
+
+Entrar: Ana, Carlos o Beto, PIN 1234. Al recargar la página empieza de cero.
