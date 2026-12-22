@@ -194,6 +194,25 @@ GoRouter createAppRouter(
     initialLocation: initialLocation,
     refreshListenable: refreshListenable,
     redirect: (context, state) async {
+      // An address no screen has ("/", an old bookmark, a section that was
+      // removed): the app's start, not "Page Not Found".
+      final path = state.uri.path;
+      final known = mode == AppMode.till
+          ? path == AppRoutes.tillEnrollment ||
+                path == AppRoutes.tillSetup ||
+                path == AppRoutes.tillLogin ||
+                path == AppRoutes.tillHome ||
+                path == AppRoutes.tillSettings ||
+                tillSectionRoutes.contains(path)
+          : path == AppRoutes.backofficeLogin ||
+                path == AppRoutes.backofficeDashboard ||
+                backofficeSectionRoutes.contains(path);
+      if (!known) {
+        return mode == AppMode.till
+            ? AppRoutes.tillHome
+            : AppRoutes.backofficeDashboard;
+      }
+
       if (mode == AppMode.till) {
         final storage =
             secureStorage ??
