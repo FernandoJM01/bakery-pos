@@ -913,7 +913,7 @@ class FakeApiInterceptor extends Interceptor {
       );
     }
 
-    // Tutorials and the setup list (M31).
+    // Tutorials (M31).
     if (path.endsWith('/v1/me/tutorials') && method == 'GET') {
       return handler.resolve(
         Response(requestOptions: options, data: {'seen': fakeTutorials}),
@@ -929,33 +929,6 @@ class FakeApiInterceptor extends Interceptor {
       }
       return handler.resolve(
         Response(requestOptions: options, data: {'seen': fakeTutorials}),
-      );
-    }
-    if (path.endsWith('/v1/setup-status') && method == 'GET') {
-      return handler.resolve(
-        Response(
-          requestOptions: options,
-          data: {
-            'trained': 4,
-            'staff': 6,
-            'steps': [
-              {'key': 'business', 'done': true},
-              {'key': 'branches', 'done': true},
-              {'key': 'products', 'done': true},
-              {'key': 'costs', 'done': false, 'missing': 58},
-              {'key': 'staff', 'done': true},
-              {'key': 'device', 'done': false},
-              {
-                'key': 'printer',
-                'done': fakeTutorials.containsKey('setup.printer'),
-              },
-              {
-                'key': 'kiosk',
-                'done': fakeTutorials.containsKey('setup.kiosk'),
-              },
-            ],
-          },
-        ),
       );
     }
 

@@ -24,6 +24,7 @@ import '../../orders/presentation/orders_screen.dart';
 import '../../sales_history/presentation/sales_history_screen.dart';
 import '../../standalone/presentation/local_admin_screen.dart';
 import '../../oven/presentation/oven_screen.dart';
+import '../../settings/presentation/appearance_settings_screen.dart';
 import '../../stock/presentation/production_screen.dart';
 import '../../sync/data/sync_worker.dart';
 import '../../sync/presentation/sync_indicator.dart';
@@ -262,6 +263,7 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
 
     // The cashier's tour (M31), once per person, on the sale screen.
     final onSale =
+        currentRoute != AppRoutes.tillSettings &&
         currentSection == TillSection.sales &&
         session != null &&
         session.hasPermission('sale.create') &&
@@ -280,7 +282,10 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
               .clamp(0, permittedSections.length - 1);
 
     final scheme = Theme.of(context).colorScheme;
-    final activeLabel = permittedSections.isEmpty
+    final onSettings = currentRoute == AppRoutes.tillSettings;
+    final activeLabel = onSettings
+        ? l10n.settingsAppearance
+        : permittedSections.isEmpty
         ? l10n.appTitle
         : permittedSections[selectedIndex].getLabel(l10n);
 
@@ -339,7 +344,7 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                                   key: Key('nav-icon-${config.section.name}'),
                                 ),
                                 label: config.getLabel(l10n),
-                                selected: i == selectedIndex,
+                                selected: !onSettings && i == selectedIndex,
                                 onTap: () => goTo(config),
                               ),
                             ),
@@ -667,6 +672,9 @@ class TillSectionPlaceholder extends ConsumerWidget {
         return const SalesHistoryScreen(key: Key('section-reports'));
       case AppRoutes.tillAdmin:
         return const LocalAdminScreen(key: Key('section-admin'));
+      // The palette button: accent colour, text size, button style.
+      case AppRoutes.tillSettings:
+        return const AppearanceSettingsScreen(key: Key('section-settings'));
       default:
         return const SizedBox.shrink();
     }

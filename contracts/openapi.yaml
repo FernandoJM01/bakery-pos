@@ -2053,7 +2053,7 @@ paths:
     put:
       tags: [auth]
       operationId: markMyTutorial
-      summary: "Marks a tutorial seen (or, with seen false, shows it again). Also the hand-ticked setup steps (setup.printer, setup.kiosk)"
+      summary: "Marks a tutorial seen (or, with seen false, shows it again)."
       x-permission: authenticated
       parameters:
         - { name: key, in: path, required: true, schema: { type: string, pattern: '^[a-z][a-z0-9-]{0,19}(\.[a-z0-9-]{1,20}){1,2}$' } }
@@ -2075,32 +2075,6 @@ paths:
                 required: [seen]
                 properties:
                   seen: { type: object, additionalProperties: { type: string, format: date-time } }
-  /v1/setup-status:
-    get:
-      tags: [auth]
-      operationId: getSetupStatus
-      summary: "Pon en marcha tu panadería (M31): which setup steps are done, read from the data"
-      x-permission: settings.manage
-      responses:
-        '200':
-          description: The steps in order
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [steps, trained, staff]
-                properties:
-                  trained: { type: integer, description: "People who use the tablet and did its tour" }
-                  staff: { type: integer, description: "Active people other than the owner" }
-                  steps:
-                    type: array
-                    items:
-                      type: object
-                      required: [key, done]
-                      properties:
-                        key: { type: string, enum: [business, branches, products, costs, staff, device, printer, kiosk] }
-                        done: { type: boolean }
-                        missing: { type: integer, description: "Branches without address, or variants without cost" }
   /v1/reports/collections:
     get:
       tags: [reports]

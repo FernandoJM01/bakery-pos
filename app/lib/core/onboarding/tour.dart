@@ -16,6 +16,8 @@ class TourTargets {
   static GlobalKey of(String id) =>
       _keys.putIfAbsent(id, () => GlobalKey(debugLabel: 'tour-$id'));
 
+  static BuildContext? contextOf(String id) => _keys[id]?.currentContext;
+
   /// Where [id] is on screen now, or null when it isn't showing.
   static Rect? rectOf(String id) {
     final box = _keys[id]?.currentContext?.findRenderObject();
@@ -93,6 +95,32 @@ class _TourState extends State<_Tour> {
   int _i = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  /// Scrolls the step's part into view (a menu item further down), then
+  /// rings it where it ends up.
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final target = TourTargets.contextOf(widget.steps[_i].target);
+      if (target == null || !target.mounted) return;
+      await Scrollable.ensureVisible(
+        target,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 200),
+      );
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _go(int i) {
+    setState(() => _i = i);
+    _reveal();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final size = MediaQuery.sizeOf(context);
@@ -102,13 +130,20 @@ class _TourState extends State<_Tour> {
     final cardW = math.min(widget.large ? 420.0 : 380.0, size.width - 32);
     final scale = widget.large ? 1.15 : 1.0;
 
-    // Below the part if there is room, else above, else beside it.
+    // Beside a narrow part, else below it if there is room, else above,
+    // else beside it anyway.
     double left;
     double top;
-    const cardH = 260.0;
+    final cardH = widget.large ? 380.0 : 320.0;
     if (hole == null) {
       left = (size.width - cardW) / 2;
       top = math.max(16, (size.height - cardH) / 2);
+    } else if (hole.width < size.width / 3 &&
+        size.width - hole.right > cardW + 32) {
+      // A narrow part on the side (a menu item): the card beside it, at
+      // the same height for every item, so "Siguiente" stays put.
+      left = hole.right + 16;
+      top = (size.height - cardH) / 3;
     } else if (size.height - hole.bottom > cardH + 16) {
       left = hole.left;
       top = hole.bottom + 14;
@@ -203,7 +238,7 @@ class _TourState extends State<_Tour> {
                     if (_i > 0) ...[
                       OutlinedButton(
                         key: const Key('tour-back'),
-                        onPressed: () => setState(() => _i--),
+                        onPressed: () => _go(_i - 1),
                         style: OutlinedButton.styleFrom(
                           minimumSize: Size(0, 44 * scale),
                         ),
@@ -218,7 +253,7 @@ class _TourState extends State<_Tour> {
                       key: const Key('tour-next'),
                       onPressed: () => last
                           ? Navigator.of(context).pop(TourEnd.finished)
-                          : setState(() => _i++),
+                          : _go(_i + 1),
                       style: FilledButton.styleFrom(
                         minimumSize: Size(0, 44 * scale),
                       ),

@@ -1,9 +1,10 @@
-import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/onboarding/tour.dart';
 import 'package:bakery_pos/core/onboarding/tutorials_api.dart';
 import 'package:bakery_pos/core/router/app_router.dart';
 import 'package:bakery_pos/core/storage/local_database.dart';
-import 'package:bakery_pos/features/onboarding/presentation/backoffice_home_screen.dart';
+import 'package:bakery_pos/features/auth/presentation/till_home_screen.dart';
+import 'package:bakery_pos/features/onboarding/presentation/web_tours.dart';
+import 'package:bakery_pos/features/settings/presentation/appearance_settings_screen.dart';
 import 'package:bakery_pos/features/onboarding/presentation/till_tours.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
@@ -17,16 +18,6 @@ import 'package:flutter_test/flutter_test.dart';
 class _Server extends Interceptor {
   final seen = <String, String>{};
   var failing = false;
-  final steps = <Map<String, Object>>[
-    {'key': 'business', 'done': true},
-    {'key': 'branches', 'done': true},
-    {'key': 'products', 'done': true},
-    {'key': 'costs', 'done': false, 'missing': 58},
-    {'key': 'staff', 'done': true},
-    {'key': 'device', 'done': true},
-    {'key': 'printer', 'done': false},
-    {'key': 'kiosk', 'done': false},
-  ];
 
   @override
   void onRequest(RequestOptions o, RequestInterceptorHandler h) {
@@ -44,19 +35,7 @@ class _Server extends Interceptor {
       } else {
         seen[key] = '2026-12-22T12:00:00Z';
       }
-      final step = key.replaceFirst('setup.', '');
-      for (final s in steps) {
-        if (s['key'] == step) s['done'] = seen.containsKey(key);
-      }
       return h.resolve(Response(requestOptions: o, data: {'seen': seen}));
-    }
-    if (path == '/v1/setup-status') {
-      return h.resolve(
-        Response(
-          requestOptions: o,
-          data: {'steps': steps, 'trained': 4, 'staff': 6},
-        ),
-      );
     }
     h.reject(DioException(requestOptions: o));
   }
@@ -81,14 +60,32 @@ void main() {
     dio = Dio()..interceptors.add(server);
   });
 
-  test('M31: the owner starts on Inicio; others keep their first section', () {
+  test(
+    'M31: the panel tour covers only the sections this person sees',
+    () async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('es'));
+      final steps = webTourSteps(
+        Tutorials.webWelcome,
+        l10n,
+        sections: [
+          (AppRoutes.backofficeReports, 'Reportes'),
+          (AppRoutes.backofficeStock, 'Inventario'),
+        ],
+      );
+      expect(steps.map((s) => s.target), [
+        'web.nav.${AppRoutes.backofficeReports}',
+        'web.nav.${AppRoutes.backofficeStock}',
+        'web.profile',
+      ]);
+      expect(steps.first.title, 'Reportes');
+      expect(steps.first.body, l10n.tourNavReports);
+    },
+  );
+
+  test('M31: the tablet palette button opens Apariencia', () {
     expect(
-      getPermittedBackofficeRoutes(['settings.manage', 'reports.branch']).first,
-      AppRoutes.backofficeHome,
-    );
-    expect(
-      getPermittedBackofficeRoutes(['reports.branch']),
-      isNot(contains(AppRoutes.backofficeHome)),
+      TillSectionPlaceholder.forRoute(AppRoutes.tillSettings),
+      isA<AppearanceSettingsScreen>(),
     );
   });
 
@@ -175,57 +172,5 @@ void main() {
     // The server down: the tablet still decides.
     server.failing = true;
     expect(await t.due('pedro', Tutorials.tillSale), isTrue);
-  });
-
-  testWidgets('M31: Inicio lists the setup and ticks the tablet steps', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 1400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    // Already seen: no welcome tour over the list.
-    server.seen[Tutorials.webWelcome] = 'x';
-    await tester.pumpWidget(
-      _app(const BackofficeHomeScreen(), [dioProvider.overrideWithValue(dio)]),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Pon en marcha tu panadería'), findsOneWidget);
-    expect(find.text('5 de 8'), findsOneWidget);
-    expect(
-      find.text(
-        'Falta el costo de 58 presentaciones: su margen no se puede calcular.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('setup-go-costs')), findsOneWidget);
-    expect(find.byKey(const Key('setup-go-business')), findsNothing);
-    expect(find.text('4 de 6'), findsOneWidget);
-    expect(find.byKey(const Key('tour-card')), findsNothing);
-
-    await tester.tap(find.byKey(const Key('setup-mark-printer')));
-    await tester.pumpAndSettle();
-    expect(server.seen, contains(Tutorials.setupPrinter));
-    expect(find.text('6 de 8'), findsOneWidget);
-    expect(find.text('Desmarcar'), findsOneWidget);
-  });
-
-  testWidgets('M31: the first time, Inicio opens the welcome tour, once', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 1400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
-      _app(const BackofficeHomeScreen(), [dioProvider.overrideWithValue(dio)]),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tour-card')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('tour-skip')));
-    await tester.pumpAndSettle();
-    expect(server.seen, contains(Tutorials.webWelcome));
-    expect(find.byKey(const Key('tour-card')), findsNothing);
   });
 }

@@ -28,11 +28,4 @@ export class OnboardingController {
       seen: await this.onboarding.mark(user.staffId, key, dto.seen ?? true),
     };
   }
-
-  /** "Pon en marcha tu panadería": what is already set up. */
-  @Get('setup-status')
-  @RequirePermission('settings.manage')
-  async setup(@CurrentUser() user: AuthenticatedUser) {
-    return this.onboarding.setup(user.staffId);
-  }
 }
