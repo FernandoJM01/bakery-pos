@@ -11361,8 +11361,20 @@ abstract class AppLocalizations {
   /// No description provided for @kioskReleaseConfirm.
   ///
   /// In es, this message translates to:
-  /// **'La app dejará de administrar la tableta. Para volver a usar el modo kiosko habrá que restablecerla. ¿Continuar?'**
+  /// **'Se apaga el modo kiosko y la tableta queda libre: se puede desinstalar apps, entrar a Ajustes y agregar cuentas. Puedes volver a activarlo cuando quieras desde aquí. ¿Continuar?'**
   String get kioskReleaseConfirm;
+
+  /// No description provided for @kioskReleaseForever.
+  ///
+  /// In es, this message translates to:
+  /// **'Liberar para siempre'**
+  String get kioskReleaseForever;
+
+  /// No description provided for @kioskReleaseForeverConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'La app dejará de administrar la tableta por completo. Ya no podrá volver a activar el modo kiosko desde aquí: habrá que conectarla por USB a la computadora (o restablecerla). Úsalo solo para retirar la tableta. ¿Continuar?'**
+  String get kioskReleaseForeverConfirm;
 
   /// No description provided for @kioskError.
   ///

@@ -4793,7 +4793,9 @@
   "kioskMaintenance": "Mantenimiento",
   "kioskMaintenanceHint": "Libera la tableta y abre Ajustes de Android (por ejemplo, para cambiar el Wi-Fi). Al volver a la app se bloquea de nuevo.",
   "kioskRelease": "Quitar el control de la tableta",
-  "kioskReleaseConfirm": "La app dejará de administrar la tableta. Para volver a usar el modo kiosko habrá que restablecerla. ¿Continuar?",
+  "kioskReleaseConfirm": "Se apaga el modo kiosko y la tableta queda libre: se puede desinstalar apps, entrar a Ajustes y agregar cuentas. Puedes volver a activarlo cuando quieras desde aquí. ¿Continuar?",
+  "kioskReleaseForever": "Liberar para siempre",
+  "kioskReleaseForeverConfirm": "La app dejará de administrar la tableta por completo. Ya no podrá volver a activar el modo kiosko desde aquí: habrá que conectarla por USB a la computadora (o restablecerla). Úsalo solo para retirar la tableta. ¿Continuar?",
   "kioskError": "No se pudo: {message}",
   "@kioskError": {
     "placeholders": {

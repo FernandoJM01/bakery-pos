@@ -6718,7 +6718,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get kioskReleaseConfirm =>
-      'La app dejará de administrar la tableta. Para volver a usar el modo kiosko habrá que restablecerla. ¿Continuar?';
+      'Se apaga el modo kiosko y la tableta queda libre: se puede desinstalar apps, entrar a Ajustes y agregar cuentas. Puedes volver a activarlo cuando quieras desde aquí. ¿Continuar?';
+
+  @override
+  String get kioskReleaseForever => 'Liberar para siempre';
+
+  @override
+  String get kioskReleaseForeverConfirm =>
+      'La app dejará de administrar la tableta por completo. Ya no podrá volver a activar el modo kiosko desde aquí: habrá que conectarla por USB a la computadora (o restablecerla). Úsalo solo para retirar la tableta. ¿Continuar?';
 
   @override
   String kioskError(String message) {

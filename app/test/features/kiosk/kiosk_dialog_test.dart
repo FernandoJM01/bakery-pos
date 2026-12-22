@@ -93,12 +93,36 @@ void main() {
     expect(find.byKey(const Key('kiosk-release')), findsNothing);
   });
 
-  testWidgets('giving the tablet back asks first', (tester) async {
+  testWidgets(
+    '"Quitar el control" keeps the device owner so it can come back',
+    (tester) async {
+      state = {'owner': true, 'enabled': true, 'locked': true};
+      await open(tester);
+      await tester.tap(find.byKey(const Key('kiosk-release')));
+      await tester.pumpAndSettle();
+      expect(calls, ['status']);
+      await tester.tap(find.byKey(const Key('kiosk-release-confirm')));
+      await tester.pumpAndSettle();
+      expect(calls.last, 'disable');
+      expect(find.text('Desactivado.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('kiosk-enable')));
+      await tester.pumpAndSettle();
+      expect(calls.last, 'enable');
+      expect(
+        find.text('Activo: la tableta solo abre esta app.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('giving the tablet up for good asks twice', (tester) async {
     await open(tester);
     await tester.tap(find.byKey(const Key('kiosk-release')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('kiosk-release-forever')));
+    await tester.pumpAndSettle();
     expect(calls, ['status']);
-    await tester.tap(find.byKey(const Key('kiosk-release-confirm')));
+    await tester.tap(find.byKey(const Key('kiosk-release-forever-confirm')));
     await tester.pumpAndSettle();
     expect(calls.last, 'release');
     expect(find.text('Fijar pantalla'), findsOneWidget);
