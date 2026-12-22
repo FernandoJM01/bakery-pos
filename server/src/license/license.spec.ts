@@ -50,4 +50,9 @@ describe('readLicense', () => {
     const l = readLicense(signed({ ...good, productionDevices: 5 }), true, pub);
     expect(l.productionDevices).toBe(5);
   });
+
+  it('reads a licence with no till limit', () => {
+    const l = readLicense(signed({ ...good, tills: null }), true, pub);
+    expect(l).toMatchObject({ valid: true, tills: null });
+  });
 });

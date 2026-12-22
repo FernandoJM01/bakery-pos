@@ -3,6 +3,8 @@
 //
 //   node tools/license/firmar-licencia.mjs --cliente "Panadería X" --cajas 2 [--celulares 5]
 //
+// --cajas sin-limite (or --celulares sin-limite) means no limit.
+//
 // The key is read from ~/.bakery-pos/license-private.pem (or LICENSE_KEY) and
 // never goes in the repo. Prints the licence: put it in the server's
 // deploy/.env as POS_LICENSE=... and restart the server.
@@ -17,12 +19,14 @@ const opt = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const customer = opt('cliente');
-const tills = Number(opt('cajas'));
-const phonesRaw = opt('celulares');
-const phones = phonesRaw === undefined ? null : Number(phonesRaw);
-if (!customer || !Number.isInteger(tills) || tills < 0 ||
-    (phones !== null && (!Number.isInteger(phones) || phones < 0))) {
-  console.error('Uso: --cliente "Nombre" --cajas N [--celulares N]');
+const count = (raw) =>
+  raw === undefined || raw === 'sin-limite' ? null : Number(raw);
+const ok = (n) => n === null || (Number.isInteger(n) && n >= 0);
+const tillsRaw = opt('cajas');
+const tills = count(tillsRaw);
+const phones = count(opt('celulares'));
+if (!customer || tillsRaw === undefined || !ok(tills) || !ok(phones)) {
+  console.error('Uso: --cliente "Nombre" --cajas N|sin-limite [--celulares N|sin-limite]');
   process.exit(1);
 }
 const keyPath = process.env.LICENSE_KEY ??
@@ -38,6 +42,7 @@ const payload = {
 };
 const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
 const signature = sign(null, Buffer.from(body), key).toString('base64url');
-console.error(`Licencia ${payload.id}: ${customer}, ${tills} caja(s), ` +
+console.error(`Licencia ${payload.id}: ${customer}, ` +
+  `${tills === null ? 'cajas sin límite' : `${tills} caja(s)`}, ` +
   `${phones === null ? 'celulares sin límite' : `${phones} celular(es)`}`);
 console.log(`${body}.${signature}`);
