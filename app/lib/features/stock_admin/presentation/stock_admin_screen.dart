@@ -18,7 +18,10 @@ import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
+import 'package:bakery_pos/core/onboarding/tour.dart';
+import 'package:bakery_pos/core/onboarding/tutorials_api.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
+import 'package:bakery_pos/features/onboarding/presentation/web_tours.dart';
 import 'package:bakery_pos/features/reports/presentation/reports_screen.dart'
     show exportReport;
 import 'package:bakery_pos/l10n/app_localizations.dart';
@@ -115,8 +118,22 @@ class _StockAdminScreenState extends ConsumerState<StockAdminScreen> {
   int _days = 7;
 
   @override
+  void initState() {
+    super.initState();
+    // Its short tour the first time (M31), or when asked from the help.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) startWebTourIfDue(context, ref, Tutorials.webStock);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    ref.listen(pendingTourProvider, (_, next) {
+      if (next == Tutorials.webStock) {
+        startWebTourIfDue(context, ref, Tutorials.webStock);
+      }
+    });
     final costs =
         ref
             .watch(backofficeAuthServiceProvider)
@@ -189,6 +206,7 @@ class _StockAdminScreenState extends ConsumerState<StockAdminScreen> {
                         ),
                       ),
                       Wrap(
+                        key: TourTargets.of('web.stock.filters'),
                         spacing: 10,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
@@ -217,6 +235,7 @@ class _StockAdminScreenState extends ConsumerState<StockAdminScreen> {
                   ),
                   const SizedBox(height: 8),
                   TabBar(
+                    key: TourTargets.of('web.stock.tabs'),
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     labelColor: BoColors.ink,
@@ -243,6 +262,7 @@ class _StockAdminScreenState extends ConsumerState<StockAdminScreen> {
             const Divider(height: 1, color: BoColors.border),
             Expanded(
               child: TabBarView(
+                key: TourTargets.of('web.stock.content'),
                 children: [
                   _SummaryTab(filter: f, moveBranch: moveBranch, costs: costs),
                   _LevelsTab(branchId: _branchId, costs: costs),

@@ -7,6 +7,9 @@ class FakeApiInterceptor extends Interceptor {
 
   final Duration latency;
 
+  /// Tutorials seen (M31).
+  final Map<String, String> fakeTutorials = {};
+
   // In-memory mock state
   final String branchId1 = '0192e2b0-0001-7000-8000-000000000001';
   final String branchId2 = '0192e2b0-0002-7000-8000-000000000002';
@@ -905,6 +908,52 @@ class FakeApiInterceptor extends Interceptor {
                 .toIso8601String(),
             'approverStaffId': approverStaffId,
             'action': action,
+          },
+        ),
+      );
+    }
+
+    // Tutorials and the setup list (M31).
+    if (path.endsWith('/v1/me/tutorials') && method == 'GET') {
+      return handler.resolve(
+        Response(requestOptions: options, data: {'seen': fakeTutorials}),
+      );
+    }
+    if (path.contains('/v1/me/tutorials/') && method == 'PUT') {
+      final key = path.split('/').last;
+      final body = options.data as Map<String, dynamic>? ?? {};
+      if (body['seen'] == false) {
+        fakeTutorials.remove(key);
+      } else {
+        fakeTutorials[key] = DateTime.now().toUtc().toIso8601String();
+      }
+      return handler.resolve(
+        Response(requestOptions: options, data: {'seen': fakeTutorials}),
+      );
+    }
+    if (path.endsWith('/v1/setup-status') && method == 'GET') {
+      return handler.resolve(
+        Response(
+          requestOptions: options,
+          data: {
+            'trained': 4,
+            'staff': 6,
+            'steps': [
+              {'key': 'business', 'done': true},
+              {'key': 'branches', 'done': true},
+              {'key': 'products', 'done': true},
+              {'key': 'costs', 'done': false, 'missing': 58},
+              {'key': 'staff', 'done': true},
+              {'key': 'device', 'done': false},
+              {
+                'key': 'printer',
+                'done': fakeTutorials.containsKey('setup.printer'),
+              },
+              {
+                'key': 'kiosk',
+                'done': fakeTutorials.containsKey('setup.kiosk'),
+              },
+            ],
           },
         ),
       );

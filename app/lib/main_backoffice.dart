@@ -15,6 +15,7 @@ import 'features/devices/presentation/devices_screen.dart';
 import 'features/staff/presentation/staff_screen.dart';
 import 'features/day_old_rules/presentation/day_old_rules_screen.dart';
 import 'features/orders_admin/presentation/orders_admin_screen.dart';
+import 'features/onboarding/presentation/backoffice_home_screen.dart';
 import 'features/oven_admin/presentation/oven_settings_screen.dart';
 import 'features/receipt_admin/presentation/receipt_settings_screen.dart';
 import 'features/reports/presentation/reports_screen.dart';
@@ -51,6 +52,9 @@ class BackofficeAppRoot extends ConsumerWidget {
       backofficeShellBuilder: (context, state, child) =>
           BackofficeShell(child: child),
       backofficeSectionBuilder: (context, route) {
+        if (route == AppRoutes.backofficeHome) {
+          return const BackofficeHomeScreen();
+        }
         if (route == AppRoutes.backofficeBranches) {
           return const BranchesScreen();
         }

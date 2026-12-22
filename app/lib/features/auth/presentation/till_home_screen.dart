@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/kiosk/kiosk.dart';
+import '../../../core/onboarding/tour.dart';
 import '../../../core/update/app_version.dart';
 import '../../../core/update/update_check_dialog.dart';
 import '../../kiosk/presentation/kiosk_dialog.dart';
+import '../../onboarding/presentation/till_tours.dart';
 import '../../../core/edition/edition.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -153,6 +155,9 @@ class TillHomeScreen extends ConsumerStatefulWidget {
 class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
   TillSection? _selectedSection;
 
+  /// Whose first-time tour was already looked at (M31).
+  String? _tourCheckedFor;
+
   @override
   void initState() {
     super.initState();
@@ -253,6 +258,19 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
       currentSection = permittedSections.first.section;
     } else {
       currentSection = TillSection.sales;
+    }
+
+    // The cashier's tour (M31), once per person, on the sale screen.
+    final onSale =
+        currentSection == TillSection.sales &&
+        session != null &&
+        session.hasPermission('sale.create') &&
+        permittedSections.any((s) => s.section == TillSection.sales);
+    if (onSale && _tourCheckedFor != session.staff.id) {
+      _tourCheckedFor = session.staff.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) startTillSaleTourIfDue(context, ref);
+      });
     }
 
     final selectedIndex = permittedSections.isEmpty
@@ -445,6 +463,14 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                               context: context,
                               builder: (_) => const KioskDialog(),
                             ),
+                          ),
+                        // Help (M31): the sale screen's tour again.
+                        if (onSale)
+                          IconButton(
+                            key: TourTargets.of('till.help'),
+                            icon: const Icon(Icons.help_outline_rounded),
+                            tooltip: l10n.tillHelpTooltip,
+                            onPressed: () => runTillSaleTour(context, ref),
                           ),
                         // App updates (M30): check and install right now.
                         if ((session?.staff.role == 'OWNER' ||

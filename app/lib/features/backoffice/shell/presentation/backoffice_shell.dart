@@ -1,7 +1,9 @@
+import 'package:bakery_pos/core/onboarding/tour.dart';
 import 'package:bakery_pos/core/router/app_router.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
+import 'package:bakery_pos/features/onboarding/presentation/backoffice_help.dart';
 import 'package:bakery_pos/features/staff/presentation/staff_labels.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +26,9 @@ class BackofficeShell extends ConsumerWidget {
   ) {
     bool has(String p) => permissions.contains(p);
     final groups = <_NavGroup>[
-      _NavGroup(l10n.navGroupGeneral, [
+      _NavGroup('general', l10n.navGroupGeneral, [
+        if (has('settings.manage'))
+          _NavItem(AppRoutes.backofficeHome, l10n.navHome, Icons.home_outlined),
         if (has('reports.branch'))
           _NavItem(
             AppRoutes.backofficeReports,
@@ -32,7 +36,7 @@ class BackofficeShell extends ConsumerWidget {
             Icons.insights_outlined,
           ),
       ]),
-      _NavGroup(l10n.navGroupOperations, [
+      _NavGroup('operations', l10n.navGroupOperations, [
         if (has('reports.branch')) ...[
           _NavItem(
             AppRoutes.backofficeSales,
@@ -58,7 +62,7 @@ class BackofficeShell extends ConsumerWidget {
             Icons.inventory_2_outlined,
           ),
       ]),
-      _NavGroup(l10n.navGroupCatalog, [
+      _NavGroup('catalog', l10n.navGroupCatalog, [
         if (has('catalog.manage')) ...[
           _NavItem(
             AppRoutes.backofficeCatalog,
@@ -77,7 +81,7 @@ class BackofficeShell extends ConsumerWidget {
           ),
         ],
       ]),
-      _NavGroup(l10n.navGroupAdmin, [
+      _NavGroup('admin', l10n.navGroupAdmin, [
         if (has('branches.manage'))
           _NavItem(
             AppRoutes.backofficeBranches,
@@ -267,25 +271,52 @@ class _Sidebar extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                 children: [
-                  for (final g in groups) ...[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 14, 10, 6),
-                      child: Text(
-                        g.label.toUpperCase(),
-                        style: Theme.of(context).textTheme.labelSmall,
+                  for (final g in groups)
+                    KeyedSubtree(
+                      key: inDrawer ? null : TourTargets.of('web.nav.${g.id}'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 14, 10, 6),
+                            child: Text(
+                              g.label.toUpperCase(),
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                          for (final item in g.items)
+                            _NavTile(
+                              item: item,
+                              selected: current == item.route,
+                              onTap: () {
+                                if (inDrawer) Navigator.of(context).maybePop();
+                                context.go(item.route);
+                              },
+                            ),
+                        ],
                       ),
                     ),
-                    for (final item in g.items)
-                      _NavTile(
-                        item: item,
-                        selected: current == item.route,
-                        onTap: () {
-                          if (inDrawer) Navigator.of(context).maybePop();
-                          context.go(item.route);
-                        },
-                      ),
-                  ],
                 ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+              child: KeyedSubtree(
+                key: inDrawer ? null : TourTargets.of('web.help'),
+                child: OutlinedButton.icon(
+                  key: const Key('backoffice-help-button'),
+                  icon: const Icon(Icons.help_outline, size: 18),
+                  label: Text(l10n.helpButton),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: BoColors.body,
+                    side: const BorderSide(color: BoColors.border),
+                    minimumSize: const Size(0, 42),
+                  ),
+                  onPressed: () {
+                    if (inDrawer) Navigator.of(context).maybePop();
+                    showBackofficeHelp(context);
+                  },
+                ),
               ),
             ),
             if (name != null)
@@ -408,8 +439,10 @@ class _NavTile extends StatelessWidget {
 }
 
 class _NavGroup {
-  const _NavGroup(this.label, this.items);
+  const _NavGroup(this.id, this.label, this.items);
 
+  /// What the welcome tour points at: `web.nav.<id>`.
+  final String id;
   final String label;
   final List<_NavItem> items;
 }
@@ -456,6 +489,8 @@ class BackofficeSectionPlaceholder extends StatelessWidget {
           title = l10n.navDayOld;
         } else if (route == AppRoutes.backofficeOven) {
           title = l10n.navOven;
+        } else if (route == AppRoutes.backofficeHome) {
+          title = l10n.navHome;
         } else if (route == AppRoutes.backofficeStock) {
           title = l10n.stockInventory;
         } else {

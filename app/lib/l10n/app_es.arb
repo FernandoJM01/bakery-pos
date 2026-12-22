@@ -5458,5 +5458,151 @@
   "updCheckUpToDate": "Ya tienes la versión más reciente que hay en el servidor.",
   "updCheckInstalling": "Instalando… la app se cerrará y se abrirá sola.",
   "updCheckFailed": "No se pudo instalar. Revisa el detalle en Administración → Dispositivos → Actualizaciones de la Caja.",
-  "updCheckError": "No hay conexión con el servidor. Intenta de nuevo."
+  "updCheckError": "No hay conexión con el servidor. Intenta de nuevo.",
+  "tourStepOf": "{header} · PASO {n} DE {total}",
+  "@tourStepOf": {
+    "placeholders": {
+      "header": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tourBack": "Atrás",
+  "tourNext": "Siguiente",
+  "tourDone": "Terminar",
+  "tourSkip": "Saltar recorrido",
+  "tourLater": "Ahora no",
+  "navHome": "Inicio",
+  "homeWelcome": "Bienvenido, {name}",
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeIntro": "Deja tu panadería lista en unos pasos. Puedes hacerlos en cualquier orden.",
+  "setupTitle": "Pon en marcha tu panadería",
+  "setupSubtitle": "Cada paso se marca solo cuando ya está hecho.",
+  "setupProgress": "{done} de {total}",
+  "@setupProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setupAllDone": "¡Todo listo! Tu panadería ya está configurada.",
+  "setupHide": "Ocultar",
+  "setupShow": "Ver la lista de inicio",
+  "setupGo": "Ir →",
+  "setupMarkDone": "Ya lo hice",
+  "setupUnmark": "Desmarcar",
+  "setupBusiness": "Datos del negocio y logo del ticket",
+  "setupBusinessHint": "Nombre, dirección, RFC y logo que salen en el ticket y en los PDF.",
+  "setupBranches": "Sucursales",
+  "setupBranchesHint": "Dirección y teléfono de cada sucursal.",
+  "setupBranchesMissing": "{n, plural, =1{Falta la dirección de 1 sucursal.} other{Falta la dirección de {n} sucursales.}}",
+  "@setupBranchesMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setupProducts": "Productos y precios",
+  "setupProductsHint": "Lo que vendes, con su precio.",
+  "setupCosts": "Costos",
+  "setupCostsHint": "El costo de cada presentación, para ver el margen.",
+  "setupCostsMissing": "{n, plural, =1{Falta el costo de 1 presentación: su margen no se puede calcular.} other{Falta el costo de {n} presentaciones: su margen no se puede calcular.}}",
+  "@setupCostsMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setupStaff": "Personal y sus PIN",
+  "setupStaffHint": "Cada persona entra a la Caja con su PIN.",
+  "setupDevice": "Dar de alta la tableta",
+  "setupDeviceHint": "Genera un código en Dispositivos y escríbelo en la tableta.",
+  "setupPrinter": "Impresora de tickets",
+  "setupPrinterHint": "Se conecta desde la tableta: Ajustes → Impresora. Márcalo cuando ya imprima.",
+  "setupKiosk": "Modo kiosko",
+  "setupKioskHint": "La tableta solo abre la Caja. Se activa en la tableta, como Dueño, con el candado de arriba.",
+  "trainingTitle": "Capacitación del personal",
+  "trainingValue": "{trained} de {staff}",
+  "@trainingValue": {
+    "placeholders": {
+      "trained": {
+        "type": "int"
+      },
+      "staff": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingHint": "ya hicieron su recorrido en la Caja.",
+  "newsTitle": "Novedades",
+  "newsUpdates": "Actualizaciones automáticas de la Caja",
+  "newsUpdatesBody": "Sube la nueva versión en Dispositivos y las tabletas se actualizan solas.",
+  "firstTimeTitle": "¿Primera vez aquí?",
+  "firstTimeBody": "Un recorrido de un minuto por el panel.",
+  "firstTimeStart": "Empezar recorrido",
+  "helpButton": "Ayuda y recorridos",
+  "helpIntro": "Repite un recorrido cuando quieras.",
+  "helpTourWelcome": "Recorrido del panel",
+  "helpTourStock": "Inventario",
+  "helpTourWatch": "Ver",
+  "tourWebHeader": "PANEL",
+  "tourWebNavGeneral": "Inicio y Reportes",
+  "tourWebNavGeneralBody": "Inicio es esta página. Reportes te dice cómo va el negocio: ventas, margen y lo más vendido, por día y por sucursal.",
+  "tourWebNavOps": "Operación",
+  "tourWebNavOpsBody": "Ventas, turnos de caja, pedidos e inventario de cada sucursal.",
+  "tourWebNavCatalog": "Catálogo",
+  "tourWebNavCatalogBody": "Productos, precios, costos, pan del día anterior y el horno.",
+  "tourWebNavAdmin": "Administración",
+  "tourWebNavAdminBody": "Sucursales, personal y sus PIN, tabletas, el ticket y la bitácora.",
+  "tourWebSetup": "Tu lista de inicio",
+  "tourWebSetupBody": "Sigue estos pasos para dejar todo listo. Cada uno se marca solo cuando ya está hecho.",
+  "tourWebHelp": "Ayuda",
+  "tourWebHelpBody": "Aquí repites este recorrido o el de Inventario cuando quieras.",
+  "tourStockHeader": "INVENTARIO",
+  "tourStockFilters": "Sucursal y periodo",
+  "tourStockFiltersBody": "Todo lo que ves en Inventario usa estos dos filtros. Con \"Últimos 30 días\" ves más datos.",
+  "tourStockTabs": "Las pestañas",
+  "tourStockTabsBody": "Resumen da las cifras clave; Existencias, lo que hay hoy; Movimientos, entradas y salidas; Merma, lo que se tiró; Transferencias, lo que va entre sucursales; Conteos, lo que se contó en la tableta; Costos, el costo de cada pieza.",
+  "tourStockContent": "El detalle",
+  "tourStockContentBody": "Cada pestaña muestra aquí sus cifras. Donde veas los botones Excel, CSV o PDF, exportas lo que estás viendo.",
+  "tourTillHeader": "HOLA, {name}",
+  "@tourTillHeader": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tourTillGrid": "Toca un producto",
+  "tourTillGridBody": "Cada toque agrega una pieza al ticket. Mantén presionado para escribir la cantidad.",
+  "tourTillTicket": "El ticket",
+  "tourTillTicketBody": "Aquí ves lo que lleva el cliente y el total.",
+  "tourTillDiscount": "Descuentos",
+  "tourTillDiscountBody": "Si el descuento pasa de tu límite, la Caja pide que un gerente lo autorice con su PIN.",
+  "tourTillPay": "Cobrar",
+  "tourTillPayBody": "Elige efectivo o tarjeta. Con efectivo la Caja te dice el cambio y se imprime el ticket.",
+  "tourTillHelp": "¿Dudas?",
+  "tourTillHelpBody": "Con este botón repites el recorrido cuando quieras.",
+  "tourTillStart": "Empezar a vender",
+  "tillHelpTooltip": "Ayuda: ver el recorrido",
+  "homeLoadFailed": "No se pudo cargar la lista. Revisa la conexión y vuelve a intentar.",
+  "homeSaveFailed": "No se pudo guardar. Inténtalo de nuevo."
 }
