@@ -8101,211 +8101,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tourLater => 'Ahora no';
 
   @override
-  String get navHome => 'Inicio';
-
-  @override
-  String homeWelcome(String name) {
-    return 'Bienvenido, $name';
-  }
-
-  @override
-  String get homeIntro =>
-      'Deja tu panadería lista en unos pasos. Puedes hacerlos en cualquier orden.';
-
-  @override
-  String get setupTitle => 'Pon en marcha tu panadería';
-
-  @override
-  String get setupSubtitle => 'Cada paso se marca solo cuando ya está hecho.';
-
-  @override
-  String setupProgress(int done, int total) {
-    return '$done de $total';
-  }
-
-  @override
-  String get setupAllDone => '¡Todo listo! Tu panadería ya está configurada.';
-
-  @override
-  String get setupHide => 'Ocultar';
-
-  @override
-  String get setupShow => 'Ver la lista de inicio';
-
-  @override
-  String get setupGo => 'Ir →';
-
-  @override
-  String get setupMarkDone => 'Ya lo hice';
-
-  @override
-  String get setupUnmark => 'Desmarcar';
-
-  @override
-  String get setupBusiness => 'Datos del negocio y logo del ticket';
-
-  @override
-  String get setupBusinessHint =>
-      'Nombre, dirección, RFC y logo que salen en el ticket y en los PDF.';
-
-  @override
-  String get setupBranches => 'Sucursales';
-
-  @override
-  String get setupBranchesHint => 'Dirección y teléfono de cada sucursal.';
-
-  @override
-  String setupBranchesMissing(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: 'Falta la dirección de $n sucursales.',
-      one: 'Falta la dirección de 1 sucursal.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get setupProducts => 'Productos y precios';
-
-  @override
-  String get setupProductsHint => 'Lo que vendes, con su precio.';
-
-  @override
-  String get setupCosts => 'Costos';
-
-  @override
-  String get setupCostsHint =>
-      'El costo de cada presentación, para ver el margen.';
-
-  @override
-  String setupCostsMissing(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other:
-          'Falta el costo de $n presentaciones: su margen no se puede calcular.',
-      one: 'Falta el costo de 1 presentación: su margen no se puede calcular.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get setupStaff => 'Personal y sus PIN';
-
-  @override
-  String get setupStaffHint => 'Cada persona entra a la Caja con su PIN.';
-
-  @override
-  String get setupDevice => 'Dar de alta la tableta';
-
-  @override
-  String get setupDeviceHint =>
-      'Genera un código en Dispositivos y escríbelo en la tableta.';
-
-  @override
-  String get setupPrinter => 'Impresora de tickets';
-
-  @override
-  String get setupPrinterHint =>
-      'Se conecta desde la tableta: Ajustes → Impresora. Márcalo cuando ya imprima.';
-
-  @override
-  String get setupKiosk => 'Modo kiosko';
-
-  @override
-  String get setupKioskHint =>
-      'La tableta solo abre la Caja. Se activa en la tableta, como Dueño, con el candado de arriba.';
-
-  @override
-  String get trainingTitle => 'Capacitación del personal';
-
-  @override
-  String trainingValue(int trained, int staff) {
-    return '$trained de $staff';
-  }
-
-  @override
-  String get trainingHint => 'ya hicieron su recorrido en la Caja.';
-
-  @override
-  String get newsTitle => 'Novedades';
-
-  @override
-  String get newsUpdates => 'Actualizaciones automáticas de la Caja';
-
-  @override
-  String get newsUpdatesBody =>
-      'Sube la nueva versión en Dispositivos y las tabletas se actualizan solas.';
-
-  @override
-  String get firstTimeTitle => '¿Primera vez aquí?';
-
-  @override
-  String get firstTimeBody => 'Un recorrido de un minuto por el panel.';
-
-  @override
-  String get firstTimeStart => 'Empezar recorrido';
-
-  @override
-  String get helpButton => 'Ayuda y recorridos';
-
-  @override
-  String get helpIntro => 'Repite un recorrido cuando quieras.';
-
-  @override
-  String get helpTourWelcome => 'Recorrido del panel';
-
-  @override
-  String get helpTourStock => 'Inventario';
-
-  @override
-  String get helpTourWatch => 'Ver';
-
-  @override
   String get tourWebHeader => 'PANEL';
-
-  @override
-  String get tourWebNavGeneral => 'Inicio y Reportes';
-
-  @override
-  String get tourWebNavGeneralBody =>
-      'Inicio es esta página. Reportes te dice cómo va el negocio: ventas, margen y lo más vendido, por día y por sucursal.';
-
-  @override
-  String get tourWebNavOps => 'Operación';
-
-  @override
-  String get tourWebNavOpsBody =>
-      'Ventas, turnos de caja, pedidos e inventario de cada sucursal.';
-
-  @override
-  String get tourWebNavCatalog => 'Catálogo';
-
-  @override
-  String get tourWebNavCatalogBody =>
-      'Productos, precios, costos, pan del día anterior y el horno.';
-
-  @override
-  String get tourWebNavAdmin => 'Administración';
-
-  @override
-  String get tourWebNavAdminBody =>
-      'Sucursales, personal y sus PIN, tabletas, el ticket y la bitácora.';
-
-  @override
-  String get tourWebSetup => 'Tu lista de inicio';
-
-  @override
-  String get tourWebSetupBody =>
-      'Sigue estos pasos para dejar todo listo. Cada uno se marca solo cuando ya está hecho.';
-
-  @override
-  String get tourWebHelp => 'Ayuda';
-
-  @override
-  String get tourWebHelpBody =>
-      'Aquí repites este recorrido o el de Inventario cuando quieras.';
 
   @override
   String get tourStockHeader => 'INVENTARIO';
@@ -8378,9 +8174,74 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tillHelpTooltip => 'Ayuda: ver el recorrido';
 
   @override
-  String get homeLoadFailed =>
-      'No se pudo cargar la lista. Revisa la conexión y vuelve a intentar.';
+  String get profileMenu => 'Tu perfil y ayuda';
 
   @override
-  String get homeSaveFailed => 'No se pudo guardar. Inténtalo de nuevo.';
+  String get helpTourPanel => 'Recorrido del panel';
+
+  @override
+  String get helpTourStockMenu => 'Recorrido de Inventario';
+
+  @override
+  String get tourNavReports =>
+      'Lo más importante: cómo va el negocio. Ventas, ticket promedio, margen y lo más vendido, por periodo y sucursal; exporta a Excel o PDF.';
+
+  @override
+  String get tourNavSales =>
+      'Cada venta con su folio, cajero y forma de pago. Busca por folio y abre una para ver su detalle o sus devoluciones.';
+
+  @override
+  String get tourNavShifts =>
+      'Las aperturas y cortes de caja: lo esperado contra lo contado y las diferencias de cada cajero.';
+
+  @override
+  String get tourNavOrders =>
+      'Los pedidos por encargo: qué se entrega, cuándo y cuánto falta por cobrar.';
+
+  @override
+  String get tourNavStock =>
+      'Lo que hay en cada sucursal, la merma, las transferencias, los conteos y los costos. Tiene su propio recorrido al entrar.';
+
+  @override
+  String get tourNavCatalog =>
+      'Productos, presentaciones, precios y costos. Lo que cambias aquí llega solo a las tabletas.';
+
+  @override
+  String get tourNavDayOld =>
+      'Cómo baja el precio del pan de días anteriores hasta volverse merma, y cuánto se vendió así.';
+
+  @override
+  String get tourNavOven =>
+      'El servicio de horno para clientes: qué sucursales reciben platillos y cuánto se cobra (base más precio por kilo).';
+
+  @override
+  String get tourNavBranches =>
+      'Tus sucursales con su dirección y teléfono, que salen en el ticket.';
+
+  @override
+  String get tourNavStaff =>
+      'Cada persona, su puesto y su PIN de la tableta. El puesto decide qué puede hacer.';
+
+  @override
+  String get tourNavDevices =>
+      'Da de alta tabletas con un código, ve qué versión tiene cada una y sube las actualizaciones de la Caja.';
+
+  @override
+  String get tourNavAudit =>
+      'Quién hizo qué y cuándo: descuentos, devoluciones, cambios de precio y más.';
+
+  @override
+  String get tourNavTicket =>
+      'Nombre, datos fiscales, logo y mensaje que salen en el ticket impreso.';
+
+  @override
+  String get tourNavSync =>
+      '¿Está todo en el servidor? Una tarjeta por tableta y lo que el servidor no pudo guardar.';
+
+  @override
+  String get tourProfile => 'Tu perfil';
+
+  @override
+  String get tourProfileBody =>
+      'Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión.';
 }

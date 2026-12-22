@@ -13356,347 +13356,11 @@ abstract class AppLocalizations {
   /// **'Ahora no'**
   String get tourLater;
 
-  /// No description provided for @navHome.
-  ///
-  /// In es, this message translates to:
-  /// **'Inicio'**
-  String get navHome;
-
-  /// No description provided for @homeWelcome.
-  ///
-  /// In es, this message translates to:
-  /// **'Bienvenido, {name}'**
-  String homeWelcome(String name);
-
-  /// No description provided for @homeIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'Deja tu panadería lista en unos pasos. Puedes hacerlos en cualquier orden.'**
-  String get homeIntro;
-
-  /// No description provided for @setupTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Pon en marcha tu panadería'**
-  String get setupTitle;
-
-  /// No description provided for @setupSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Cada paso se marca solo cuando ya está hecho.'**
-  String get setupSubtitle;
-
-  /// No description provided for @setupProgress.
-  ///
-  /// In es, this message translates to:
-  /// **'{done} de {total}'**
-  String setupProgress(int done, int total);
-
-  /// No description provided for @setupAllDone.
-  ///
-  /// In es, this message translates to:
-  /// **'¡Todo listo! Tu panadería ya está configurada.'**
-  String get setupAllDone;
-
-  /// No description provided for @setupHide.
-  ///
-  /// In es, this message translates to:
-  /// **'Ocultar'**
-  String get setupHide;
-
-  /// No description provided for @setupShow.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver la lista de inicio'**
-  String get setupShow;
-
-  /// No description provided for @setupGo.
-  ///
-  /// In es, this message translates to:
-  /// **'Ir →'**
-  String get setupGo;
-
-  /// No description provided for @setupMarkDone.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya lo hice'**
-  String get setupMarkDone;
-
-  /// No description provided for @setupUnmark.
-  ///
-  /// In es, this message translates to:
-  /// **'Desmarcar'**
-  String get setupUnmark;
-
-  /// No description provided for @setupBusiness.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos del negocio y logo del ticket'**
-  String get setupBusiness;
-
-  /// No description provided for @setupBusinessHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Nombre, dirección, RFC y logo que salen en el ticket y en los PDF.'**
-  String get setupBusinessHint;
-
-  /// No description provided for @setupBranches.
-  ///
-  /// In es, this message translates to:
-  /// **'Sucursales'**
-  String get setupBranches;
-
-  /// No description provided for @setupBranchesHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Dirección y teléfono de cada sucursal.'**
-  String get setupBranchesHint;
-
-  /// No description provided for @setupBranchesMissing.
-  ///
-  /// In es, this message translates to:
-  /// **'{n, plural, =1{Falta la dirección de 1 sucursal.} other{Falta la dirección de {n} sucursales.}}'**
-  String setupBranchesMissing(int n);
-
-  /// No description provided for @setupProducts.
-  ///
-  /// In es, this message translates to:
-  /// **'Productos y precios'**
-  String get setupProducts;
-
-  /// No description provided for @setupProductsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo que vendes, con su precio.'**
-  String get setupProductsHint;
-
-  /// No description provided for @setupCosts.
-  ///
-  /// In es, this message translates to:
-  /// **'Costos'**
-  String get setupCosts;
-
-  /// No description provided for @setupCostsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'El costo de cada presentación, para ver el margen.'**
-  String get setupCostsHint;
-
-  /// No description provided for @setupCostsMissing.
-  ///
-  /// In es, this message translates to:
-  /// **'{n, plural, =1{Falta el costo de 1 presentación: su margen no se puede calcular.} other{Falta el costo de {n} presentaciones: su margen no se puede calcular.}}'**
-  String setupCostsMissing(int n);
-
-  /// No description provided for @setupStaff.
-  ///
-  /// In es, this message translates to:
-  /// **'Personal y sus PIN'**
-  String get setupStaff;
-
-  /// No description provided for @setupStaffHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Cada persona entra a la Caja con su PIN.'**
-  String get setupStaffHint;
-
-  /// No description provided for @setupDevice.
-  ///
-  /// In es, this message translates to:
-  /// **'Dar de alta la tableta'**
-  String get setupDevice;
-
-  /// No description provided for @setupDeviceHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Genera un código en Dispositivos y escríbelo en la tableta.'**
-  String get setupDeviceHint;
-
-  /// No description provided for @setupPrinter.
-  ///
-  /// In es, this message translates to:
-  /// **'Impresora de tickets'**
-  String get setupPrinter;
-
-  /// No description provided for @setupPrinterHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Se conecta desde la tableta: Ajustes → Impresora. Márcalo cuando ya imprima.'**
-  String get setupPrinterHint;
-
-  /// No description provided for @setupKiosk.
-  ///
-  /// In es, this message translates to:
-  /// **'Modo kiosko'**
-  String get setupKiosk;
-
-  /// No description provided for @setupKioskHint.
-  ///
-  /// In es, this message translates to:
-  /// **'La tableta solo abre la Caja. Se activa en la tableta, como Dueño, con el candado de arriba.'**
-  String get setupKioskHint;
-
-  /// No description provided for @trainingTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Capacitación del personal'**
-  String get trainingTitle;
-
-  /// No description provided for @trainingValue.
-  ///
-  /// In es, this message translates to:
-  /// **'{trained} de {staff}'**
-  String trainingValue(int trained, int staff);
-
-  /// No description provided for @trainingHint.
-  ///
-  /// In es, this message translates to:
-  /// **'ya hicieron su recorrido en la Caja.'**
-  String get trainingHint;
-
-  /// No description provided for @newsTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Novedades'**
-  String get newsTitle;
-
-  /// No description provided for @newsUpdates.
-  ///
-  /// In es, this message translates to:
-  /// **'Actualizaciones automáticas de la Caja'**
-  String get newsUpdates;
-
-  /// No description provided for @newsUpdatesBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Sube la nueva versión en Dispositivos y las tabletas se actualizan solas.'**
-  String get newsUpdatesBody;
-
-  /// No description provided for @firstTimeTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Primera vez aquí?'**
-  String get firstTimeTitle;
-
-  /// No description provided for @firstTimeBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Un recorrido de un minuto por el panel.'**
-  String get firstTimeBody;
-
-  /// No description provided for @firstTimeStart.
-  ///
-  /// In es, this message translates to:
-  /// **'Empezar recorrido'**
-  String get firstTimeStart;
-
-  /// No description provided for @helpButton.
-  ///
-  /// In es, this message translates to:
-  /// **'Ayuda y recorridos'**
-  String get helpButton;
-
-  /// No description provided for @helpIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'Repite un recorrido cuando quieras.'**
-  String get helpIntro;
-
-  /// No description provided for @helpTourWelcome.
-  ///
-  /// In es, this message translates to:
-  /// **'Recorrido del panel'**
-  String get helpTourWelcome;
-
-  /// No description provided for @helpTourStock.
-  ///
-  /// In es, this message translates to:
-  /// **'Inventario'**
-  String get helpTourStock;
-
-  /// No description provided for @helpTourWatch.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver'**
-  String get helpTourWatch;
-
   /// No description provided for @tourWebHeader.
   ///
   /// In es, this message translates to:
   /// **'PANEL'**
   String get tourWebHeader;
-
-  /// No description provided for @tourWebNavGeneral.
-  ///
-  /// In es, this message translates to:
-  /// **'Inicio y Reportes'**
-  String get tourWebNavGeneral;
-
-  /// No description provided for @tourWebNavGeneralBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Inicio es esta página. Reportes te dice cómo va el negocio: ventas, margen y lo más vendido, por día y por sucursal.'**
-  String get tourWebNavGeneralBody;
-
-  /// No description provided for @tourWebNavOps.
-  ///
-  /// In es, this message translates to:
-  /// **'Operación'**
-  String get tourWebNavOps;
-
-  /// No description provided for @tourWebNavOpsBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Ventas, turnos de caja, pedidos e inventario de cada sucursal.'**
-  String get tourWebNavOpsBody;
-
-  /// No description provided for @tourWebNavCatalog.
-  ///
-  /// In es, this message translates to:
-  /// **'Catálogo'**
-  String get tourWebNavCatalog;
-
-  /// No description provided for @tourWebNavCatalogBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Productos, precios, costos, pan del día anterior y el horno.'**
-  String get tourWebNavCatalogBody;
-
-  /// No description provided for @tourWebNavAdmin.
-  ///
-  /// In es, this message translates to:
-  /// **'Administración'**
-  String get tourWebNavAdmin;
-
-  /// No description provided for @tourWebNavAdminBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Sucursales, personal y sus PIN, tabletas, el ticket y la bitácora.'**
-  String get tourWebNavAdminBody;
-
-  /// No description provided for @tourWebSetup.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu lista de inicio'**
-  String get tourWebSetup;
-
-  /// No description provided for @tourWebSetupBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Sigue estos pasos para dejar todo listo. Cada uno se marca solo cuando ya está hecho.'**
-  String get tourWebSetupBody;
-
-  /// No description provided for @tourWebHelp.
-  ///
-  /// In es, this message translates to:
-  /// **'Ayuda'**
-  String get tourWebHelp;
-
-  /// No description provided for @tourWebHelpBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Aquí repites este recorrido o el de Inventario cuando quieras.'**
-  String get tourWebHelpBody;
 
   /// No description provided for @tourStockHeader.
   ///
@@ -13818,17 +13482,119 @@ abstract class AppLocalizations {
   /// **'Ayuda: ver el recorrido'**
   String get tillHelpTooltip;
 
-  /// No description provided for @homeLoadFailed.
+  /// No description provided for @profileMenu.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo cargar la lista. Revisa la conexión y vuelve a intentar.'**
-  String get homeLoadFailed;
+  /// **'Tu perfil y ayuda'**
+  String get profileMenu;
 
-  /// No description provided for @homeSaveFailed.
+  /// No description provided for @helpTourPanel.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo guardar. Inténtalo de nuevo.'**
-  String get homeSaveFailed;
+  /// **'Recorrido del panel'**
+  String get helpTourPanel;
+
+  /// No description provided for @helpTourStockMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorrido de Inventario'**
+  String get helpTourStockMenu;
+
+  /// No description provided for @tourNavReports.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo más importante: cómo va el negocio. Ventas, ticket promedio, margen y lo más vendido, por periodo y sucursal; exporta a Excel o PDF.'**
+  String get tourNavReports;
+
+  /// No description provided for @tourNavSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada venta con su folio, cajero y forma de pago. Busca por folio y abre una para ver su detalle o sus devoluciones.'**
+  String get tourNavSales;
+
+  /// No description provided for @tourNavShifts.
+  ///
+  /// In es, this message translates to:
+  /// **'Las aperturas y cortes de caja: lo esperado contra lo contado y las diferencias de cada cajero.'**
+  String get tourNavShifts;
+
+  /// No description provided for @tourNavOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Los pedidos por encargo: qué se entrega, cuándo y cuánto falta por cobrar.'**
+  String get tourNavOrders;
+
+  /// No description provided for @tourNavStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que hay en cada sucursal, la merma, las transferencias, los conteos y los costos. Tiene su propio recorrido al entrar.'**
+  String get tourNavStock;
+
+  /// No description provided for @tourNavCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos, presentaciones, precios y costos. Lo que cambias aquí llega solo a las tabletas.'**
+  String get tourNavCatalog;
+
+  /// No description provided for @tourNavDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo baja el precio del pan de días anteriores hasta volverse merma, y cuánto se vendió así.'**
+  String get tourNavDayOld;
+
+  /// No description provided for @tourNavOven.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio de horno para clientes: qué sucursales reciben platillos y cuánto se cobra (base más precio por kilo).'**
+  String get tourNavOven;
+
+  /// No description provided for @tourNavBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus sucursales con su dirección y teléfono, que salen en el ticket.'**
+  String get tourNavBranches;
+
+  /// No description provided for @tourNavStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada persona, su puesto y su PIN de la tableta. El puesto decide qué puede hacer.'**
+  String get tourNavStaff;
+
+  /// No description provided for @tourNavDevices.
+  ///
+  /// In es, this message translates to:
+  /// **'Da de alta tabletas con un código, ve qué versión tiene cada una y sube las actualizaciones de la Caja.'**
+  String get tourNavDevices;
+
+  /// No description provided for @tourNavAudit.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién hizo qué y cuándo: descuentos, devoluciones, cambios de precio y más.'**
+  String get tourNavAudit;
+
+  /// No description provided for @tourNavTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre, datos fiscales, logo y mensaje que salen en el ticket impreso.'**
+  String get tourNavTicket;
+
+  /// No description provided for @tourNavSync.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Está todo en el servidor? Una tarjeta por tableta y lo que el servidor no pudo guardar.'**
+  String get tourNavSync;
+
+  /// No description provided for @tourProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu perfil'**
+  String get tourProfile;
+
+  /// No description provided for @tourProfileBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión.'**
+  String get tourProfileBody;
 }
 
 class _AppLocalizationsDelegate

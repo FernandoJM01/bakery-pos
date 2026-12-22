@@ -5595,104 +5595,7 @@
   "tourDone": "Terminar",
   "tourSkip": "Saltar recorrido",
   "tourLater": "Ahora no",
-  "navHome": "Inicio",
-  "homeWelcome": "Bienvenido, {name}",
-  "@homeWelcome": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeIntro": "Deja tu panadería lista en unos pasos. Puedes hacerlos en cualquier orden.",
-  "setupTitle": "Pon en marcha tu panadería",
-  "setupSubtitle": "Cada paso se marca solo cuando ya está hecho.",
-  "setupProgress": "{done} de {total}",
-  "@setupProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "setupAllDone": "¡Todo listo! Tu panadería ya está configurada.",
-  "setupHide": "Ocultar",
-  "setupShow": "Ver la lista de inicio",
-  "setupGo": "Ir →",
-  "setupMarkDone": "Ya lo hice",
-  "setupUnmark": "Desmarcar",
-  "setupBusiness": "Datos del negocio y logo del ticket",
-  "setupBusinessHint": "Nombre, dirección, RFC y logo que salen en el ticket y en los PDF.",
-  "setupBranches": "Sucursales",
-  "setupBranchesHint": "Dirección y teléfono de cada sucursal.",
-  "setupBranchesMissing": "{n, plural, =1{Falta la dirección de 1 sucursal.} other{Falta la dirección de {n} sucursales.}}",
-  "@setupBranchesMissing": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "setupProducts": "Productos y precios",
-  "setupProductsHint": "Lo que vendes, con su precio.",
-  "setupCosts": "Costos",
-  "setupCostsHint": "El costo de cada presentación, para ver el margen.",
-  "setupCostsMissing": "{n, plural, =1{Falta el costo de 1 presentación: su margen no se puede calcular.} other{Falta el costo de {n} presentaciones: su margen no se puede calcular.}}",
-  "@setupCostsMissing": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "setupStaff": "Personal y sus PIN",
-  "setupStaffHint": "Cada persona entra a la Caja con su PIN.",
-  "setupDevice": "Dar de alta la tableta",
-  "setupDeviceHint": "Genera un código en Dispositivos y escríbelo en la tableta.",
-  "setupPrinter": "Impresora de tickets",
-  "setupPrinterHint": "Se conecta desde la tableta: Ajustes → Impresora. Márcalo cuando ya imprima.",
-  "setupKiosk": "Modo kiosko",
-  "setupKioskHint": "La tableta solo abre la Caja. Se activa en la tableta, como Dueño, con el candado de arriba.",
-  "trainingTitle": "Capacitación del personal",
-  "trainingValue": "{trained} de {staff}",
-  "@trainingValue": {
-    "placeholders": {
-      "trained": {
-        "type": "int"
-      },
-      "staff": {
-        "type": "int"
-      }
-    }
-  },
-  "trainingHint": "ya hicieron su recorrido en la Caja.",
-  "newsTitle": "Novedades",
-  "newsUpdates": "Actualizaciones automáticas de la Caja",
-  "newsUpdatesBody": "Sube la nueva versión en Dispositivos y las tabletas se actualizan solas.",
-  "firstTimeTitle": "¿Primera vez aquí?",
-  "firstTimeBody": "Un recorrido de un minuto por el panel.",
-  "firstTimeStart": "Empezar recorrido",
-  "helpButton": "Ayuda y recorridos",
-  "helpIntro": "Repite un recorrido cuando quieras.",
-  "helpTourWelcome": "Recorrido del panel",
-  "helpTourStock": "Inventario",
-  "helpTourWatch": "Ver",
   "tourWebHeader": "PANEL",
-  "tourWebNavGeneral": "Inicio y Reportes",
-  "tourWebNavGeneralBody": "Inicio es esta página. Reportes te dice cómo va el negocio: ventas, margen y lo más vendido, por día y por sucursal.",
-  "tourWebNavOps": "Operación",
-  "tourWebNavOpsBody": "Ventas, turnos de caja, pedidos e inventario de cada sucursal.",
-  "tourWebNavCatalog": "Catálogo",
-  "tourWebNavCatalogBody": "Productos, precios, costos, pan del día anterior y el horno.",
-  "tourWebNavAdmin": "Administración",
-  "tourWebNavAdminBody": "Sucursales, personal y sus PIN, tabletas, el ticket y la bitácora.",
-  "tourWebSetup": "Tu lista de inicio",
-  "tourWebSetupBody": "Sigue estos pasos para dejar todo listo. Cada uno se marca solo cuando ya está hecho.",
-  "tourWebHelp": "Ayuda",
-  "tourWebHelpBody": "Aquí repites este recorrido o el de Inventario cuando quieras.",
   "tourStockHeader": "INVENTARIO",
   "tourStockFilters": "Sucursal y periodo",
   "tourStockFiltersBody": "Todo lo que ves en Inventario usa estos dos filtros. Con \"Últimos 30 días\" ves más datos.",
@@ -5720,6 +5623,23 @@
   "tourTillHelpBody": "Con este botón repites el recorrido cuando quieras.",
   "tourTillStart": "Empezar a vender",
   "tillHelpTooltip": "Ayuda: ver el recorrido",
-  "homeLoadFailed": "No se pudo cargar la lista. Revisa la conexión y vuelve a intentar.",
-  "homeSaveFailed": "No se pudo guardar. Inténtalo de nuevo."
+  "profileMenu": "Tu perfil y ayuda",
+  "helpTourPanel": "Recorrido del panel",
+  "helpTourStockMenu": "Recorrido de Inventario",
+  "tourNavReports": "Lo más importante: cómo va el negocio. Ventas, ticket promedio, margen y lo más vendido, por periodo y sucursal; exporta a Excel o PDF.",
+  "tourNavSales": "Cada venta con su folio, cajero y forma de pago. Busca por folio y abre una para ver su detalle o sus devoluciones.",
+  "tourNavShifts": "Las aperturas y cortes de caja: lo esperado contra lo contado y las diferencias de cada cajero.",
+  "tourNavOrders": "Los pedidos por encargo: qué se entrega, cuándo y cuánto falta por cobrar.",
+  "tourNavStock": "Lo que hay en cada sucursal, la merma, las transferencias, los conteos y los costos. Tiene su propio recorrido al entrar.",
+  "tourNavCatalog": "Productos, presentaciones, precios y costos. Lo que cambias aquí llega solo a las tabletas.",
+  "tourNavDayOld": "Cómo baja el precio del pan de días anteriores hasta volverse merma, y cuánto se vendió así.",
+  "tourNavOven": "El servicio de horno para clientes: qué sucursales reciben platillos y cuánto se cobra (base más precio por kilo).",
+  "tourNavBranches": "Tus sucursales con su dirección y teléfono, que salen en el ticket.",
+  "tourNavStaff": "Cada persona, su puesto y su PIN de la tableta. El puesto decide qué puede hacer.",
+  "tourNavDevices": "Da de alta tabletas con un código, ve qué versión tiene cada una y sube las actualizaciones de la Caja.",
+  "tourNavAudit": "Quién hizo qué y cuándo: descuentos, devoluciones, cambios de precio y más.",
+  "tourNavTicket": "Nombre, datos fiscales, logo y mensaje que salen en el ticket impreso.",
+  "tourNavSync": "¿Está todo en el servidor? Una tarjeta por tableta y lo que el servidor no pudo guardar.",
+  "tourProfile": "Tu perfil",
+  "tourProfileBody": "Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión."
 }

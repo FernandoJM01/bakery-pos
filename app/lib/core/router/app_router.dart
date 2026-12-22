@@ -26,7 +26,6 @@ class AppRoutes {
 
   static const String backofficeLogin = '/backoffice/login';
   static const String backofficeDashboard = '/backoffice/dashboard';
-  static const String backofficeHome = '/backoffice/inicio';
   static const String backofficeBranches = '/backoffice/branches';
   static const String backofficeStaff = '/backoffice/staff';
   static const String backofficeDevices = '/backoffice/devices';
@@ -54,7 +53,6 @@ const tillSectionRoutes = [
 ];
 
 const backofficeSectionRoutes = [
-  AppRoutes.backofficeHome,
   AppRoutes.backofficeBranches,
   AppRoutes.backofficeCatalog,
   AppRoutes.backofficeStaff,
@@ -110,9 +108,12 @@ List<String> getPermittedTillRoutes(
 
 List<String> getPermittedBackofficeRoutes(List<String> permissions) {
   final permitted = <String>[];
-  // The owner starts on Inicio (M31): the setup list and the help.
-  if (permissions.contains('settings.manage')) {
-    permitted.add(AppRoutes.backofficeHome);
+  // Reportes first: where the owner and managers land after signing in.
+  if (permissions.contains('reports.branch')) {
+    permitted.add(AppRoutes.backofficeReports);
+    permitted.add(AppRoutes.backofficeSales);
+    permitted.add(AppRoutes.backofficeShifts);
+    permitted.add(AppRoutes.backofficeStock);
   }
   if (permissions.contains('branches.manage')) {
     permitted.add(AppRoutes.backofficeBranches);
@@ -140,12 +141,6 @@ List<String> getPermittedBackofficeRoutes(List<String> permissions) {
   }
   if (permissions.contains('orders.manage')) {
     permitted.add(AppRoutes.backofficeOrders);
-  }
-  if (permissions.contains('reports.branch')) {
-    permitted.add(AppRoutes.backofficeReports);
-    permitted.add(AppRoutes.backofficeSales);
-    permitted.add(AppRoutes.backofficeShifts);
-    permitted.add(AppRoutes.backofficeStock);
   }
   return permitted;
 }
@@ -419,15 +414,6 @@ GoRouter createAppRouter(
                   AppRoutes.backofficeDashboard,
                 ) ??
                 const SizedBox.shrink(),
-          ),
-          GoRoute(
-            path: AppRoutes.backofficeHome,
-            builder: (context, state) =>
-                backofficeSectionBuilder?.call(
-                  context,
-                  AppRoutes.backofficeHome,
-                ) ??
-                BackofficeSectionPlaceholder.forRoute(AppRoutes.backofficeHome),
           ),
           GoRoute(
             path: AppRoutes.backofficeBranches,
