@@ -46,6 +46,9 @@ class _ChannelNative implements UpdaterNative {
 const updateTargetKey = 'update.target';
 const updateWaitingKey = 'update.waiting';
 
+/// What one run of the updater came to; the "check now" button shows it.
+enum UpdateOutcome { skipped, upToDate, waiting, installing, failed }
+
 /// Till app updates (M30). After each sync the till asks the server whether
 /// there is a newer version. If so it downloads it, checks it is exactly
 /// the file the server offered, and installs it when nobody is selling: no
@@ -87,9 +90,12 @@ class AppUpdater {
     return h >= 1 && h < 5;
   }
 
-  Future<void> run() async {
+  /// [force] is the owner pressing "check now" on the tablet: no waiting for
+  /// the next check, and it installs even with someone signed in (the app
+  /// closes and opens again by itself).
+  Future<UpdateOutcome> run({bool force = false}) async {
     final current = currentCode();
-    if (current <= 0) return;
+    if (current <= 0) return UpdateOutcome.skipped;
 
     // How the last install went.
     final target = int.tryParse(
@@ -107,7 +113,11 @@ class AppUpdater {
     }
 
     final now = _clock();
-    if (_lastCheck != null && now.difference(_lastCheck!) < checkEvery) return;
+    if (!force &&
+        _lastCheck != null &&
+        now.difference(_lastCheck!) < checkEvery) {
+      return UpdateOutcome.skipped;
+    }
     _lastCheck = now;
 
     final res = await dio.get<Map<String, dynamic>>(
@@ -115,7 +125,7 @@ class AppUpdater {
       queryParameters: {'versionCode': current},
     );
     final u = res.data?['update'] as Map<String, dynamic>?;
-    if (u == null) return;
+    if (u == null) return UpdateOutcome.upToDate;
     final id = u['id'] as String;
     final code = (u['versionCode'] as num).toInt();
     final sha = u['sha256'] as String;
@@ -130,25 +140,27 @@ class AppUpdater {
       if (!await native.verify(path, sha)) {
         await File(path).delete();
         await _report('failed', code, 'download corrupted');
-        return;
+        return UpdateOutcome.failed;
       }
     }
 
-    if (isSelling() && !_quietHours()) {
+    if (!force && isSelling() && !_quietHours()) {
       if (await db.getSessionValue(updateWaitingKey) != '$code') {
         await _report('waiting', code);
         await db.setSessionValue(updateWaitingKey, '$code');
       }
-      return;
+      return UpdateOutcome.waiting;
     }
 
     await _report('installing', code);
     await db.setSessionValue(updateTargetKey, '$code');
     try {
       await native.install(path);
+      return UpdateOutcome.installing;
     } on PlatformException catch (e) {
       await db.setSessionValue(updateTargetKey, '');
       await _report('failed', code, e.message ?? e.code);
+      return UpdateOutcome.failed;
     }
   }
 }
@@ -176,7 +188,7 @@ class AppUpdateScheduler with WidgetsBindingObserver {
     this.every = const Duration(minutes: 5),
   });
 
-  final Future<void> Function() _run;
+  final Future<Object?> Function() _run;
   final Duration firstAfter;
   final Duration every;
   Timer? _first;
@@ -203,6 +215,7 @@ class AppUpdateScheduler with WidgetsBindingObserver {
   /// One run at a time; errors (no network, not enrolled yet) wait for the
   /// next tick.
   Future<void> tick() => _running ??= _run()
+      .then<void>((_) {})
       .catchError((Object e) => debugPrint('update: ${e.runtimeType}'))
       .whenComplete(() => _running = null);
 }

@@ -158,6 +158,21 @@ void main() {
     expect(native.installs, hasLength(1));
   });
 
+  test(
+    'M30: "check now" skips the wait and installs while signed in',
+    () async {
+      final u = updater();
+      expect(await u.run(), UpdateOutcome.upToDate);
+
+      // Uploaded a minute later: the timer would wait, the button does not.
+      server.update = Map.of(v2);
+      selling = true;
+      expect(await u.run(), UpdateOutcome.skipped);
+      expect(await u.run(force: true), UpdateOutcome.installing);
+      expect(native.installs, ['${dir.path}/2.apk']);
+    },
+  );
+
   test('M30: a failed install is reported with its reason', () async {
     server.update = Map.of(v2);
     native.failInstall = true;

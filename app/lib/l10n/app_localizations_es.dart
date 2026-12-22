@@ -7897,4 +7897,38 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get updWithdrawMessage =>
       'Las tabletas que no la tengan ya no la instalarán. Las que ya la tienen se quedan con ella (Android no permite regresar a una versión anterior).';
+
+  @override
+  String get updCheckTooltip => 'Actualizar la app';
+
+  @override
+  String get updCheckTitle => 'Actualizar la app de la Caja';
+
+  @override
+  String updCheckCurrent(String version) {
+    return 'Versión instalada: $version';
+  }
+
+  @override
+  String get updCheckHow =>
+      'La tableta busca actualizaciones sola cada 5 minutos y las instala cuando nadie tiene sesión abierta. Este botón lo hace ahora mismo: si hay una versión nueva en el servidor, la app se cierra, se instala y se abre sola en menos de un minuto.';
+
+  @override
+  String get updCheckNow => 'Buscar e instalar ahora';
+
+  @override
+  String get updCheckUpToDate =>
+      'Ya tienes la versión más reciente que hay en el servidor.';
+
+  @override
+  String get updCheckInstalling =>
+      'Instalando… la app se cerrará y se abrirá sola.';
+
+  @override
+  String get updCheckFailed =>
+      'No se pudo instalar. Revisa el detalle en Administración → Dispositivos → Actualizaciones de la Caja.';
+
+  @override
+  String get updCheckError =>
+      'No hay conexión con el servidor. Intenta de nuevo.';
 }

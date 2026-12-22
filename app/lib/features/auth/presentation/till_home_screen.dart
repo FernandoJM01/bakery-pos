@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/kiosk/kiosk.dart';
+import '../../../core/update/app_version.dart';
+import '../../../core/update/update_check_dialog.dart';
 import '../../kiosk/presentation/kiosk_dialog.dart';
 import '../../../core/edition/edition.dart';
 import '../../../core/router/app_router.dart';
@@ -442,6 +444,20 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                             onPressed: () => showDialog<void>(
                               context: context,
                               builder: (_) => const KioskDialog(),
+                            ),
+                          ),
+                        // App updates (M30): check and install right now.
+                        if ((session?.staff.role == 'OWNER' ||
+                                session?.staff.role == 'BRANCH_MANAGER') &&
+                            AppVersion.code > 0 &&
+                            !light)
+                          IconButton(
+                            key: const Key('home-update-button'),
+                            icon: const Icon(Icons.system_update_rounded),
+                            tooltip: l10n.updCheckTooltip,
+                            onPressed: () => showDialog<void>(
+                              context: context,
+                              builder: (_) => const UpdateCheckDialog(),
                             ),
                           ),
                         if (light)

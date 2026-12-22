@@ -48,3 +48,6 @@ re-enrolling each tablet over USB.
 - As device owner it installs without anyone touching the screen, then
   opens the app again; kiosk mode locks again by itself.
 - Only tablets where the app is the device owner update by themselves.
+- To update right away, the owner or a branch manager taps the update
+  button (top bar, from 1.1.3) and then "Buscar e instalar ahora". It
+  installs even while signed in; the app closes and opens again.

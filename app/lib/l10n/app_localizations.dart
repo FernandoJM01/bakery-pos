@@ -13013,6 +13013,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las tabletas que no la tengan ya no la instalarán. Las que ya la tienen se quedan con ella (Android no permite regresar a una versión anterior).'**
   String get updWithdrawMessage;
+
+  /// No description provided for @updCheckTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar la app'**
+  String get updCheckTooltip;
+
+  /// No description provided for @updCheckTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar la app de la Caja'**
+  String get updCheckTitle;
+
+  /// No description provided for @updCheckCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión instalada: {version}'**
+  String updCheckCurrent(String version);
+
+  /// No description provided for @updCheckHow.
+  ///
+  /// In es, this message translates to:
+  /// **'La tableta busca actualizaciones sola cada 5 minutos y las instala cuando nadie tiene sesión abierta. Este botón lo hace ahora mismo: si hay una versión nueva en el servidor, la app se cierra, se instala y se abre sola en menos de un minuto.'**
+  String get updCheckHow;
+
+  /// No description provided for @updCheckNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar e instalar ahora'**
+  String get updCheckNow;
+
+  /// No description provided for @updCheckUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes la versión más reciente que hay en el servidor.'**
+  String get updCheckUpToDate;
+
+  /// No description provided for @updCheckInstalling.
+  ///
+  /// In es, this message translates to:
+  /// **'Instalando… la app se cerrará y se abrirá sola.'**
+  String get updCheckInstalling;
+
+  /// No description provided for @updCheckFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo instalar. Revisa el detalle en Administración → Dispositivos → Actualizaciones de la Caja.'**
+  String get updCheckFailed;
+
+  /// No description provided for @updCheckError.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión con el servidor. Intenta de nuevo.'**
+  String get updCheckError;
 }
 
 class _AppLocalizationsDelegate
