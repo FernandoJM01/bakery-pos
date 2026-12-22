@@ -5575,5 +5575,25 @@
   "licenseTillsFull": "Ya usas todas las cajas de tu licencia. Para agregar otra, revoca una que ya no uses o contacta a tu proveedor.",
   "licenseLimitTill": "Tu licencia no permite más cajas. Revoca una que ya no uses o contacta a tu proveedor.",
   "licenseLimitPhone": "Tu licencia no permite más celulares de producción.",
-  "enrollmentLicenseLimit": "La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos."
+  "enrollmentLicenseLimit": "La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.",
+  "dlTitle": "Descargar Cowbread POS",
+  "dlVersion": "Versión {version}",
+  "@dlVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "dlNone": "Todavía no hay una versión para descargar. El administrador la sube en Dispositivos.",
+  "dlError": "No se pudo consultar la versión. Revisa la conexión.",
+  "dlButton": "Descargar la app",
+  "dlScan": "¿Desde otro dispositivo? Escanea este código con su cámara:",
+  "dlStepsTitle": "Cómo instalarla",
+  "dlStep1": "Descarga el archivo y ábrelo. Si Android lo pide, permite instalar apps de este origen.",
+  "dlStep2": "Toca Instalar y abre Cowbread POS.",
+  "dlStep3": "Pide al administrador un código en Dispositivos: de caja o de celular de producción.",
+  "dlStep4": "Escribe el código en la app. Cada persona entra con su PIN.",
+  "dlKioskNote": "Para una caja con modo kiosco, el administrador genera el QR de kiosco en Dispositivos; no hace falta descargar nada aquí.",
+  "devicesDownload": "Descargar app"
 }

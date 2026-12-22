@@ -8141,4 +8141,51 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get enrollmentLicenseLimit =>
       'La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.';
+
+  @override
+  String get dlTitle => 'Descargar Cowbread POS';
+
+  @override
+  String dlVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get dlNone =>
+      'Todavía no hay una versión para descargar. El administrador la sube en Dispositivos.';
+
+  @override
+  String get dlError => 'No se pudo consultar la versión. Revisa la conexión.';
+
+  @override
+  String get dlButton => 'Descargar la app';
+
+  @override
+  String get dlScan =>
+      '¿Desde otro dispositivo? Escanea este código con su cámara:';
+
+  @override
+  String get dlStepsTitle => 'Cómo instalarla';
+
+  @override
+  String get dlStep1 =>
+      'Descarga el archivo y ábrelo. Si Android lo pide, permite instalar apps de este origen.';
+
+  @override
+  String get dlStep2 => 'Toca Instalar y abre Cowbread POS.';
+
+  @override
+  String get dlStep3 =>
+      'Pide al administrador un código en Dispositivos: de caja o de celular de producción.';
+
+  @override
+  String get dlStep4 =>
+      'Escribe el código en la app. Cada persona entra con su PIN.';
+
+  @override
+  String get dlKioskNote =>
+      'Para una caja con modo kiosco, el administrador genera el QR de kiosco en Dispositivos; no hace falta descargar nada aquí.';
+
+  @override
+  String get devicesDownload => 'Descargar app';
 }

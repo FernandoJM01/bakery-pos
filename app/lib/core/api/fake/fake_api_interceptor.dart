@@ -913,6 +913,24 @@ class FakeApiInterceptor extends Interceptor {
       );
     }
 
+    // The free download page.
+    if (path.endsWith('/v1/app-update/latest') && method == 'GET') {
+      return handler.resolve(
+        Response(
+          requestOptions: options,
+          data: {
+            'latest': {
+              'versionName': '1.1.7',
+              'versionCode': 9,
+              'sizeBytes': 29000000,
+              'sha256': 'a' * 64,
+              'createdAt': '2026-12-22T20:00:00Z',
+            },
+          },
+        ),
+      );
+    }
+
     // The licence (device places).
     if (path.endsWith('/v1/devices/license') && method == 'GET') {
       return handler.resolve(

@@ -11,8 +11,10 @@ import 'package:bakery_pos/features/devices/data/devices_admin_service.dart';
 import 'package:bakery_pos/features/devices/presentation/app_updates_dialog.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/license_api.dart';
+import '../../../core/router/app_router.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,6 +97,15 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                 context: context,
                 builder: (_) => const AppUpdatesDialog(),
               ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: AppDimensions.paddingSmall),
+            child: OutlinedButton.icon(
+              key: const Key('devices-download-button'),
+              icon: const Icon(Icons.qr_code_2_rounded),
+              label: Text(l10n.devicesDownload),
+              onPressed: () => context.go(AppRoutes.download),
             ),
           ),
           IconButton(

@@ -2021,6 +2021,45 @@ paths:
         - { name: versionCode, in: query, required: true, schema: { type: integer, minimum: 0 } }
       responses:
         '200': { description: The update or null, content: { application/json: { schema: { type: object } } } }
+  /v1/app-update/latest:
+    get:
+      tags: [devices]
+      operationId: getLatestApp
+      summary: "The newest active version, for the free download page"
+      description: No sign-in. The file alone enrolls nothing; it needs an enrollment code from the owner.
+      x-public: true
+      responses:
+        '200':
+          description: Newest version, or null before the first upload
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [latest]
+                properties:
+                  latest:
+                    oneOf:
+                      - type: 'null'
+                      - type: object
+                        required: [versionName, versionCode, sizeBytes, sha256, createdAt]
+                        properties:
+                          versionName: { type: string }
+                          versionCode: { type: integer }
+                          sizeBytes: { type: integer }
+                          sha256: { type: string }
+                          createdAt: { type: string, format: date-time }
+  /v1/app-update/latest/caja.apk:
+    get:
+      tags: [devices]
+      operationId: downloadLatestApp
+      summary: "The APK of the newest active version (free download, also the kiosk QR's download)"
+      x-public: true
+      responses:
+        '200':
+          description: The APK
+          content:
+            application/vnd.android.package-archive: { schema: { type: string, format: binary } }
+        '404': { description: No version uploaded yet }
   /v1/app-update/{releaseId}/apk:
     get:
       tags: [devices]
