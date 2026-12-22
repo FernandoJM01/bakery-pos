@@ -184,4 +184,27 @@ void main() {
       router.dispose();
     });
   });
+
+  for (final address in ['/', '/backoffice/inicio']) {
+    testWidgets('an unknown address ($address) goes to the sign-in, not '
+        '"Page Not Found"', (tester) async {
+      final router = createAppRouter(
+        AppMode.backoffice,
+        hasSession: () => false,
+        backofficeLoginBuilder: (context) => const Text('LOGIN'),
+      );
+      await tester.pumpWidget(
+        MaterialApp.router(
+          locale: const Locale('es', 'MX'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      router.go(address);
+      await tester.pumpAndSettle();
+      expect(find.text('LOGIN'), findsOneWidget);
+      expect(router.state.uri.path, AppRoutes.backofficeLogin);
+    });
+  }
 }
