@@ -1,13 +1,7 @@
-import 'dart:io';
-
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/sqlite3.dart' show Database;
 import 'package:uuid/uuid.dart';
 
 import 'cash_tables.dart';
@@ -15,6 +9,9 @@ import 'catalog_tables.dart';
 import 'order_tables.dart';
 import 'sale_tables.dart';
 import 'secure_storage.dart';
+import 'till_database_open.dart';
+
+export 'till_database_open.dart';
 
 export 'catalog_tables.dart';
 export 'cash_tables.dart';
@@ -531,46 +528,7 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
-  static Future<void> deleteDatabaseFile() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final base = p.join(dbFolder.path, _fileName);
-    for (final path in [base, '$base-wal', '$base-shm', '$base-journal']) {
-      final file = File(path);
-      if (file.existsSync()) {
-        file.deleteSync();
-      }
-    }
-  }
-}
-
-const _fileName = 'bakery_pos_local.sqlite';
-
-/// Keys the connection and refuses to continue unless SQLCipher is the
-/// loaded engine: plain SQLite ignores `PRAGMA key`, which would silently
-/// store the offline PIN verifiers unencrypted.
-void applyEncryptionKey(Database rawDb, String hexKey) {
-  if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hexKey)) {
-    throw ArgumentError('Database key must be 32 bytes as lowercase hex');
-  }
-  final cipher = rawDb.select('PRAGMA cipher_version;');
-  if (cipher.isEmpty || '${cipher.first.values.first}'.isEmpty) {
-    throw StateError(
-      'SQLCipher is not available; refusing to open the database',
-    );
-  }
-  rawDb.execute("PRAGMA key = \"x'$hexKey'\";");
-}
-
-LazyDatabase openEncryptedTillDatabase(Future<String> Function() getKey) {
-  return LazyDatabase(() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dbFolder.path, _fileName));
-    final key = await getKey();
-    return NativeDatabase.createInBackground(
-      file,
-      setup: (rawDb) => applyEncryptionKey(rawDb, key),
-    );
-  });
+  static Future<void> deleteDatabaseFile() => deleteTillDatabaseFiles();
 }
 
 /// Till-only database provider, encrypted via SQLCipher using a key kept in

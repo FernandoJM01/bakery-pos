@@ -6,6 +6,7 @@ import '../edition/edition.dart';
 import '../router/app_router.dart';
 import '../storage/secure_storage.dart';
 import 'fake/fake_api_interceptor.dart';
+import 'fake/fake_demo_catalog.dart';
 import 'fake/fake_demo_sales.dart';
 import 'generated/rest_client.dart';
 import 'till_device_interceptor.dart';
@@ -112,7 +113,13 @@ final dioProvider = Provider<Dio>((ref) {
   );
 
   if (useFakeApi) {
-    dio.interceptors.add(FakeApiInterceptor()..seedDemoSales());
+    dio.interceptors.add(
+      FakeApiInterceptor()
+        ..seedDemoBusiness()
+        ..seedDemoCatalog()
+        ..seedDemoOven()
+        ..seedDemoSales(),
+    );
   }
 
   ref.listen<String>(serverBaseUrlProvider, (_, url) {

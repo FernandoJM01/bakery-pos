@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -5,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app.dart';
 import 'core/api/api_client_provider.dart';
+import 'core/demo/web_demo.dart';
 import 'core/edition/edition.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/local_database.dart';
@@ -27,6 +29,8 @@ Future<void> main() async {
   final storage = SecureStorageService(
     const FlutterSecureStorage(aOptions: AndroidOptions()),
   );
+  // Browser demo: fake data only, fresh on every visit.
+  if (kIsWeb && useFakeApi) await prepareWebDemo(storage);
   final savedServerUrl = await storage.getServerUrl();
   final edition = Edition.parse(await storage.getEdition());
 

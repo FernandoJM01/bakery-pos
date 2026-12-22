@@ -2,11 +2,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/api/api_client_provider.dart';
+import '../../../core/api/fake/fake_demo_catalog.dart';
 
 /// Product photos, downloaded once by id and kept on disk (M2 brief 4.2).
 /// Photos are public and not sensitive, so they sit outside the encrypted
@@ -61,9 +63,38 @@ class DiskPhotoCache implements PhotoCache {
   }
 }
 
+/// Browser demo: the demo bakery's photos are files served beside the
+/// page (`demo-photos/`, copied by `tool/build_web_demo.sh`), kept in
+/// memory once loaded.
+class WebDemoPhotoCache implements PhotoCache {
+  WebDemoPhotoCache([Dio? dio]) : _dio = dio ?? Dio();
+
+  final Dio _dio;
+  final _loaded = <String, Future<Uint8List?>>{};
+
+  @override
+  Future<Uint8List?> get(String photoId) {
+    final file = demoPhotoFiles[photoId];
+    if (file == null) return Future.value(null);
+    return _loaded.putIfAbsent(photoId, () async {
+      try {
+        final res = await _dio.get<List<int>>(
+          'demo-photos/$file.jpg',
+          options: Options(responseType: ResponseType.bytes),
+        );
+        return Uint8List.fromList(res.data ?? const []);
+      } on DioException {
+        return null;
+      }
+    });
+  }
+}
+
 final photoCacheProvider = Provider<PhotoCache>(
-  (ref) => DiskPhotoCache(ref.watch(dioProvider), () async {
-    final base = await getApplicationSupportDirectory();
-    return Directory(p.join(base.path, 'photos'));
-  }),
+  (ref) => kIsWeb
+      ? WebDemoPhotoCache()
+      : DiskPhotoCache(ref.watch(dioProvider), () async {
+          final base = await getApplicationSupportDirectory();
+          return Directory(p.join(base.path, 'photos'));
+        }),
 );

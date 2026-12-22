@@ -170,17 +170,28 @@ class BusinessInfo {
   bool get showPhone => branchPhone.isNotEmpty;
 
   // The bakery's details for the demo (Fernando, 11 Dec 2026). RFC, legal
-  // name and phone are not known yet, so they stay off the ticket.
-  static const demo = BusinessInfo(
-    tradeName: 'Panadería Los Hermanos',
-    legalName: '',
-    rfc: '',
-    branchAddress:
-        'Av. Alfredo del Mazo y Norte 4, Niños Héroes I, C.P. 56610, '
-        'Valle de Chalco, Estado de México',
-    branchPhone: '',
-    footer: 'Conserve su ticket para cualquier aclaración',
-  );
+  // name and phone are not known yet, so they stay off the ticket. The
+  // fake-API build (the browser demo shown to anyone) uses a made-up
+  // bakery instead, so the client's details are not in it.
+  static const demo = bool.fromEnvironment('USE_FAKE_API')
+      ? BusinessInfo(
+          tradeName: 'Panadería La Espiga',
+          legalName: '',
+          rfc: '',
+          branchAddress: 'Av. Juárez 100, Centro',
+          branchPhone: '',
+          footer: 'Conserve su ticket para cualquier aclaración',
+        )
+      : BusinessInfo(
+          tradeName: 'Panadería Los Hermanos',
+          legalName: '',
+          rfc: '',
+          branchAddress:
+              'Av. Alfredo del Mazo y Norte 4, Niños Héroes I, C.P. 56610, '
+              'Valle de Chalco, Estado de México',
+          branchPhone: '',
+          footer: 'Conserve su ticket para cualquier aclaración',
+        );
 }
 
 /// Where the till keeps its business details (session value, JSON).

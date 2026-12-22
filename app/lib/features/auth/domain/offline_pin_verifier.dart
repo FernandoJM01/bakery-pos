@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:argon2/argon2.dart';
+import '../../../core/crypto/argon2id.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final offlinePinVerifierProvider = Provider<OfflinePinVerifier>((ref) {
@@ -54,18 +55,14 @@ class OfflinePinVerifier {
       final salt = _decodeBase64(parts[4]);
       final expectedHash = _decodeBase64(parts[5]);
 
-      final params = Argon2Parameters(
-        Argon2Parameters.ARGON2_id,
+      final out = argon2idHash(
+        pin,
         salt,
-        version: Argon2Parameters.ARGON2_VERSION_13,
         iterations: iterations!,
         memory: memory!,
         lanes: parallelism!,
+        length: expectedHash.length,
       );
-
-      final generator = Argon2BytesGenerator()..init(params);
-      final out = Uint8List(expectedHash.length);
-      generator.generateBytesFromString(pin, out);
 
       if (out.length != expectedHash.length) return false;
       var diff = 0;
@@ -87,17 +84,13 @@ class OfflinePinVerifier {
     int memory = 65536,
     int parallelism = 1,
   }) {
-    final params = Argon2Parameters(
-      Argon2Parameters.ARGON2_id,
+    final hash = argon2idHash(
+      pin,
       salt,
-      version: Argon2Parameters.ARGON2_VERSION_13,
       iterations: iterations,
       memory: memory,
       lanes: parallelism,
     );
-    final generator = Argon2BytesGenerator()..init(params);
-    final hash = Uint8List(32);
-    generator.generateBytesFromString(pin, hash);
 
     final saltB64 = base64Url.encode(salt).replaceAll('=', '');
     final hashB64 = base64Url.encode(hash).replaceAll('=', '');

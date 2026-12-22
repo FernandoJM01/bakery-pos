@@ -3,7 +3,7 @@ import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:argon2/argon2.dart';
+import '../../../core/crypto/argon2id.dart';
 
 /// Makes a PIN verifier on the tablet in the server's format (Argon2id,
 /// v=19, m=65536, t=3, p=1, PHC string), so OfflinePinVerifier accepts it
@@ -19,17 +19,7 @@ class PinHasher {
   }
 
   static String hashWithSalt(String pin, Uint8List salt) {
-    final params = Argon2Parameters(
-      Argon2Parameters.ARGON2_id,
-      salt,
-      version: Argon2Parameters.ARGON2_VERSION_13,
-      iterations: 3,
-      memory: 65536,
-      lanes: 1,
-    );
-    final generator = Argon2BytesGenerator()..init(params);
-    final out = Uint8List(32);
-    generator.generateBytesFromString(pin, out);
+    final out = argon2idHash(pin, salt, iterations: 3, memory: 65536, lanes: 1);
     String b64(List<int> b) => base64Encode(b).replaceAll('=', '');
     return '\$argon2id\$v=19\$m=65536,t=3,p=1\$${b64(salt)}\$${b64(out)}';
   }
