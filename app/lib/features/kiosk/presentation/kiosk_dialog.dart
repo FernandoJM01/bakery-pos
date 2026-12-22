@@ -72,7 +72,9 @@ class _KioskDialogState extends ConsumerState<KioskDialog> {
         ? null
         : s.enabled
         ? l10n.kioskStateOn
-        : s.locked
+        // Only plain screen pinning (no device owner) is "pinned"; with
+        // device owner a lock without kiosk mode is the moment it lets go.
+        : s.locked && !s.owner
         ? l10n.kioskStatePinned
         : l10n.kioskStateOff;
 
@@ -149,7 +151,7 @@ class _KioskDialogState extends ConsumerState<KioskDialog> {
             onPressed: _busy ? null : () => _run((k) => k.disable()),
             child: Text(l10n.kioskDisable),
           )
-        else if (s != null && !s.locked)
+        else if (s != null && (s.owner || !s.locked))
           FilledButton(
             key: const Key('kiosk-enable'),
             onPressed: _busy ? null : () => _run((k) => k.enable()),

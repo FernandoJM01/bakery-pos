@@ -63,6 +63,27 @@ void main() {
     expect(find.text('Desactivado.'), findsOneWidget);
   });
 
+  testWidgets('turning kiosk mode off never reads "pinned" on a device owner', (
+    tester,
+  ) async {
+    state = {'owner': true, 'enabled': true, 'locked': true};
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call.method);
+          // Android still says "locked" a moment after stopLockTask().
+          if (call.method == 'disable') {
+            state = {'owner': true, 'enabled': false, 'locked': true};
+          }
+          return state;
+        });
+    await open(tester);
+    await tester.tap(find.byKey(const Key('kiosk-disable')));
+    await tester.pumpAndSettle();
+    expect(find.text('Desactivado.'), findsOneWidget);
+    expect(find.text('Pantalla fijada en esta app.'), findsNothing);
+    expect(find.byKey(const Key('kiosk-enable')), findsOneWidget);
+  });
+
   testWidgets('a tablet that is not prepared offers screen pinning only', (
     tester,
   ) async {

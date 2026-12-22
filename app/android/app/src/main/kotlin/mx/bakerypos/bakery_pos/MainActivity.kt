@@ -22,7 +22,8 @@ class MainActivity : FlutterActivity() {
                             return@setMethodCallHandler
                         }
                     }
-                    result.success(Kiosk.status(this))
+                    val unlocking = call.method in setOf("maintenance", "disable", "release")
+                    result.success(Kiosk.status(this, unlocking))
                 } catch (e: Exception) {
                     result.error("kiosk", e.message, null)
                 }
