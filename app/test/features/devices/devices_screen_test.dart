@@ -27,8 +27,7 @@ void main() {
       find.byKey(const Key('device-name-input')),
       'Caja 2',
     );
-    // Without kiosk: installed normally with the 8-letter code.
-    await tapKey(tester, 'device-kiosk-input');
+    // Without kiosk (the default): installed with the 8-letter code.
     await tapKey(tester, 'save-device-button');
 
     expect(find.text('Código para Caja 2'), findsOneWidget);
@@ -88,6 +87,7 @@ void main() {
       find.byKey(const Key('device-name-input')),
       'Caja 3',
     );
+    await tapKey(tester, 'device-kiosk-input');
     await tapKey(tester, 'save-device-button');
     expect(find.text('QR de kiosco para Caja 3'), findsOneWidget);
     expect(find.byKey(const Key('kiosk-qr')), findsOneWidget);
