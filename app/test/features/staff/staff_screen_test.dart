@@ -114,6 +114,29 @@ void main() {
       find.byKey(const Key('staff-password-input')),
       'SociaPass123!',
     );
+    await tester.pump();
+    // Typed twice: a slip in the second one stops the save.
+    await tester.enterText(
+      find.byKey(const Key('staff-password-confirm-input')),
+      'SociaPass124!',
+    );
+    await tapKey(tester, 'save-staff-button');
+    expect(find.text('Las contraseñas no coinciden'), findsOneWidget);
+    // Hidden until "Mostrar contraseña" is ticked.
+    EditableText field() => tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const Key('staff-password-input')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field().obscureText, isTrue);
+    await tapKey(tester, 'staff-show-password');
+    expect(field().obscureText, isFalse);
+
+    await tester.enterText(
+      find.byKey(const Key('staff-password-confirm-input')),
+      'SociaPass123!',
+    );
     await tapKey(tester, 'save-staff-button');
     expect(find.text('Ese correo ya lo usa otra persona'), findsOneWidget);
   });

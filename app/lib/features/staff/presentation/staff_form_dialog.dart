@@ -40,6 +40,8 @@ class _StaffFormDialogState extends ConsumerState<StaffFormDialog> {
   );
   late final _email = TextEditingController(text: widget.staff?.email);
   final _password = TextEditingController();
+  final _passwordConfirm = TextEditingController();
+  bool _showPassword = false;
   final _pin = TextEditingController();
   final _pinConfirm = TextEditingController();
   late Role _role = widget.staff?.role ?? Role.cashier;
@@ -59,6 +61,7 @@ class _StaffFormDialogState extends ConsumerState<StaffFormDialog> {
       _displayName,
       _email,
       _password,
+      _passwordConfirm,
       _pin,
       _pinConfirm,
     ]) {
@@ -239,7 +242,8 @@ class _StaffFormDialogState extends ConsumerState<StaffFormDialog> {
                   TextFormField(
                     key: const Key('staff-password-input'),
                     controller: _password,
-                    obscureText: true,
+                    obscureText: !_showPassword,
+                    onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: _isEdit
                           ? l10n.staffNewPasswordOptional
@@ -255,6 +259,30 @@ class _StaffFormDialogState extends ConsumerState<StaffFormDialog> {
                       }
                       return t.length < 10 ? l10n.staffPasswordTooShort : null;
                     },
+                  ),
+                  if (_password.text.isNotEmpty) ...[
+                    const SizedBox(height: AppDimensions.paddingMedium),
+                    TextFormField(
+                      key: const Key('staff-password-confirm-input'),
+                      controller: _passwordConfirm,
+                      obscureText: !_showPassword,
+                      decoration: InputDecoration(
+                        labelText: l10n.staffPasswordConfirm,
+                      ),
+                      validator: (v) => (v ?? '') == _password.text
+                          ? null
+                          : l10n.staffPasswordMismatch,
+                    ),
+                  ],
+                  CheckboxListTile(
+                    key: const Key('staff-show-password'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    dense: true,
+                    value: _showPassword,
+                    onChanged: (v) =>
+                        setState(() => _showPassword = v ?? false),
+                    title: Text(l10n.showPassword),
                   ),
                 ],
                 if (!_isEdit) ...[

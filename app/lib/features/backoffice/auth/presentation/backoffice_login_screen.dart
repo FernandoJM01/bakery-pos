@@ -19,6 +19,7 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _showPassword = false;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -156,7 +157,7 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                       TextFormField(
                         key: const Key('backoffice-password-input'),
                         controller: _passwordController,
-                        obscureText: true,
+                        obscureText: !_showPassword,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _handleLogin(),
                         decoration: InputDecoration(
@@ -169,6 +170,16 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                           }
                           return null;
                         },
+                      ),
+                      CheckboxListTile(
+                        key: const Key('backoffice-show-password'),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        dense: true,
+                        value: _showPassword,
+                        onChanged: (v) =>
+                            setState(() => _showPassword = v ?? false),
+                        title: Text(l10n.showPassword),
                       ),
                       const SizedBox(height: AppDimensions.paddingLarge),
                       SizedBox(

@@ -8250,4 +8250,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get deviceTillHint =>
       'Orden en la tableta: 1) Tailscale, 2) la app desde «Descargar app», 3) este código, 4) el dueño activa el kiosco desde la app.';
+
+  @override
+  String get staffPasswordConfirm => 'Confirmar contraseña';
+
+  @override
+  String get staffPasswordMismatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
 }
