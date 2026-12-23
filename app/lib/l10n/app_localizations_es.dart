@@ -69,9 +69,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commonLogout => 'Cerrar sesión';
 
   @override
-  String get tillSwitchUser => 'Cambiar de persona';
-
-  @override
   String get commonRetry => 'Reintentar';
 
   @override
@@ -8266,19 +8263,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get devicePhoneHint =>
-      'Para el celular de un panadero: sin kiosco y solo producción. No necesita Tailscale: entra por la dirección pública, que solo sirve para producción.';
-
-  @override
-  String get devicePhoneAddressTitle => 'En el celular, sin Tailscale';
-
-  @override
-  String devicePhoneAddressSteps(String download, String address) {
-    return '1) En el navegador del celular abre $download e instala la app.\n2) En «URL del servidor» escribe $address\n3) Escribe este código y entra con el NIP.';
-  }
-
-  @override
-  String get enrollmentPublicTillRefused =>
-      'Esta dirección es solo para celulares de producción. Las cajas se registran por Tailscale.';
+      'Para el celular de un panadero: sin kiosco y solo producción. Se descarga en /descargar y se da de alta con el código.';
 
   @override
   String kioskQrTitle(String name) {

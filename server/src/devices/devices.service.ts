@@ -29,7 +29,6 @@ import { SALE_SETTINGS } from '../sales/sale-settings';
 import { License, readLicense } from '../license/license';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivateDeviceDto } from './dto/activate-device.dto';
-import { publicEntryForbidden } from '../common/public-entry';
 import { CreateDeviceDto } from './dto/create-device.dto';
 
 export function serializeDevice(device: Device) {
@@ -262,15 +261,7 @@ export class DevicesService {
     };
   }
 
-  /**
-   * [productionOnly]: the code came through the public entry (M31), where
-   * only a production phone may enroll; a till's code is refused there
-   * before it is used, so it still works over Tailscale.
-   */
-  async activateDevice(
-    dto: ActivateDeviceDto,
-    { productionOnly = false }: { productionOnly?: boolean } = {},
-  ) {
+  async activateDevice(dto: ActivateDeviceDto) {
     const codeHash = hashTokenWithPepper(dto.enrollmentCode, this.pepper);
     const device = await this.prisma.device.findFirst({
       where: {
@@ -294,10 +285,6 @@ export class DevicesService {
         },
         HttpStatus.GONE,
       );
-    }
-
-    if (productionOnly && device.type !== DeviceType.PRODUCTION) {
-      throw publicEntryForbidden();
     }
 
     // Codes made before the licence was installed: still within it to start.

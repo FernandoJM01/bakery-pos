@@ -125,9 +125,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
         errorCode = data['code'] as String?;
       }
 
-      if (errorCode == 'PUBLIC_ENTRY_PRODUCTION_ONLY') {
-        setState(() => _errorMessage = l10n.enrollmentPublicTillRefused);
-      } else if (errorCode == 'LICENSE_LIMIT') {
+      if (errorCode == 'LICENSE_LIMIT') {
         setState(() => _errorMessage = l10n.enrollmentLicenseLimit);
       } else if (e.response?.statusCode == 410 ||
           errorCode == 'DEVICE_CODE_INVALID') {
