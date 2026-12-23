@@ -224,82 +224,109 @@ class _ProductionGridState extends ConsumerState<ProductionGrid> {
             .where((e) => e.variantId == variantId && e.undoneAt == null)
             .firstOrNull;
 
+        // A phone (M31): figures and filters scroll sideways in one row.
+        final compact = MediaQuery.sizeOf(context).width < 600;
+        final stats = [
+          _Stat(
+            key: const Key('prod-stat-baked'),
+            title: l10n.prodBakedToday,
+            value: bakedToday.toString(),
+            sub: l10n.prodBakedTodaySub(entriesToday),
+          ),
+          _Stat(
+            key: const Key('prod-stat-low'),
+            title: l10n.prodLow,
+            value: low.toString(),
+            sub: l10n.prodLowSub(lowStockAt),
+            color: _red,
+            background: const Color(0xFFFDF1EF),
+          ),
+          _Stat(
+            key: const Key('prod-stat-orders'),
+            title: l10n.prodOrders,
+            value: ordered.toString(),
+            sub: l10n.prodOrdersSub(orders.length),
+            color: _blue,
+            background: const Color(0xFFEEF2FC),
+          ),
+        ];
+        final search = TextField(
+          key: const Key('prod-search'),
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            hintText: l10n.prodSearch,
+            isDense: true,
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          onChanged: (v) => setState(() => _query = v),
+        );
+        final pills = [
+          for (final cat in [null, ...c.categories])
+            _Pill(
+              key: Key('prod-cat-${cat?.id ?? 'all'}'),
+              label: cat?.name ?? l10n.gridAll,
+              selected: _categoryId == cat?.id,
+              onTap: () => setState(() => _categoryId = cat?.id),
+            ),
+          _Pill(
+            key: const Key('prod-only-low'),
+            label: l10n.prodOnlyLow,
+            selected: _onlyLow,
+            color: _red,
+            onTap: () => setState(() => _onlyLow = !_onlyLow),
+          ),
+        ];
+
         return ListView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          padding: compact
+              ? const EdgeInsets.fromLTRB(12, 12, 12, 24)
+              : const EdgeInsets.fromLTRB(24, 16, 24, 24),
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _Stat(
-                    key: const Key('prod-stat-baked'),
-                    title: l10n.prodBakedToday,
-                    value: bakedToday.toString(),
-                    sub: l10n.prodBakedTodaySub(entriesToday),
-                  ),
+            if (compact) ...[
+              SizedBox(
+                height: 112,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: stats.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder: (_, i) => SizedBox(width: 160, child: stats[i]),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _Stat(
-                    key: const Key('prod-stat-low'),
-                    title: l10n.prodLow,
-                    value: low.toString(),
-                    sub: l10n.prodLowSub(lowStockAt),
-                    color: _red,
-                    background: const Color(0xFFFDF1EF),
-                  ),
+              ),
+              const SizedBox(height: 12),
+              search,
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 44,
+                child: ListView.separated(
+                  key: const Key('prod-pills-row'),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: pills.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (_, i) => Center(child: pills[i]),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _Stat(
-                    key: const Key('prod-stat-orders'),
-                    title: l10n.prodOrders,
-                    value: ordered.toString(),
-                    sub: l10n.prodOrdersSub(orders.length),
-                    color: _blue,
-                    background: const Color(0xFFEEF2FC),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SizedBox(
-                  width: 280,
-                  child: TextField(
-                    key: const Key('prod-search'),
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: l10n.prodSearch,
-                      isDense: true,
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onChanged: (v) => setState(() => _query = v),
-                  ),
-                ),
-                for (final cat in [null, ...c.categories])
-                  _Pill(
-                    key: Key('prod-cat-${cat?.id ?? 'all'}'),
-                    label: cat?.name ?? l10n.gridAll,
-                    selected: _categoryId == cat?.id,
-                    onTap: () => setState(() => _categoryId = cat?.id),
-                  ),
-                _Pill(
-                  key: const Key('prod-only-low'),
-                  label: l10n.prodOnlyLow,
-                  selected: _onlyLow,
-                  color: _red,
-                  onTap: () => setState(() => _onlyLow = !_onlyLow),
-                ),
-              ],
-            ),
+              ),
+            ] else ...[
+              Row(
+                children: [
+                  for (final (i, st) in stats.indexed) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    Expanded(child: st),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SizedBox(width: 280, child: search),
+                  ...pills,
+                ],
+              ),
+            ],
             const SizedBox(height: 14),
             if (shown.isEmpty)
               Padding(
@@ -311,10 +338,10 @@ class _ProductionGridState extends ConsumerState<ProductionGrid> {
                 key: const Key('production-grid'),
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 230,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
+                  mainAxisSpacing: compact ? 10 : 12,
+                  crossAxisSpacing: compact ? 10 : 12,
                   mainAxisExtent: 228,
                 ),
                 itemCount: shown.length,

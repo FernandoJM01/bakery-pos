@@ -196,6 +196,12 @@ abstract class AppLocalizations {
   /// **'Cerrar sesión'**
   String get commonLogout;
 
+  /// No description provided for @tillSwitchUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar de persona'**
+  String get tillSwitchUser;
+
   /// No description provided for @commonRetry.
   ///
   /// In es, this message translates to:
@@ -13749,8 +13755,26 @@ abstract class AppLocalizations {
   /// No description provided for @devicePhoneHint.
   ///
   /// In es, this message translates to:
-  /// **'Para el celular de un panadero: sin kiosco y solo producción. Se descarga en /descargar y se da de alta con el código.'**
+  /// **'Para el celular de un panadero: sin kiosco y solo producción. No necesita Tailscale: entra por la dirección pública, que solo sirve para producción.'**
   String get devicePhoneHint;
+
+  /// No description provided for @devicePhoneAddressTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'En el celular, sin Tailscale'**
+  String get devicePhoneAddressTitle;
+
+  /// No description provided for @devicePhoneAddressSteps.
+  ///
+  /// In es, this message translates to:
+  /// **'1) En el navegador del celular abre {download} e instala la app.\n2) En «URL del servidor» escribe {address}\n3) Escribe este código y entra con el NIP.'**
+  String devicePhoneAddressSteps(String download, String address);
+
+  /// No description provided for @enrollmentPublicTillRefused.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta dirección es solo para celulares de producción. Las cajas se registran por Tailscale.'**
+  String get enrollmentPublicTillRefused;
 
   /// No description provided for @kioskQrTitle.
   ///

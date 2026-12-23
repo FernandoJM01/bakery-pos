@@ -208,6 +208,34 @@ void main() {
       expect(find.text(l10n.navHistory), findsNothing);
     });
 
+    testWidgets('On a phone the baker gets a bottom bar and a person menu', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final bakerSession = TillSession(
+        staff: bakerEntry,
+        permissions: const ['stock.production_entry', 'oven.board'],
+        isOffline: false,
+      );
+      await tester.pumpWidget(createTillShellTestWidget(session: bakerSession));
+      await tester.pumpAndSettle();
+      final l10n = await AppLocalizations.delegate.load(
+        const Locale('es', 'MX'),
+      );
+
+      expect(find.byKey(const Key('till-navigation-rail')), findsNothing);
+      expect(find.byKey(const Key('till-navigation-bar')), findsOneWidget);
+      expect(find.text(l10n.navOven), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('home-person-menu')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-logout-button')), findsOneWidget);
+      expect(find.byKey(const Key('switch-user-button')), findsOneWidget);
+    });
+
     testWidgets('Manager sees all till sections, but no owner-only sections', (
       tester,
     ) async {
