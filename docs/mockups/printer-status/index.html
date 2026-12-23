@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impresora en Ventas</title>
+<meta name="claude:search" content="Maqueta interactiva de la caja de una panadería: un ícono de impresora en la barra de Ventas cambia de color según el estado, y al tocarlo abre un panel para reconectar e imprimir una prueba. Incluye el aviso de error al cobrar con un botón para reconectar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+:root{--page:#F7F7F8;--card:#fff;--ink:#1C1917;--mute:#57534E;--line:#E7E5E4;--acc:#C2410C;--accS:#FFF1E8;--ok:#067647;--okB:#ECFDF3;--okD:#17B26A;--bad:#B42318;--badB:#FEF3F2;--gray:#A8A29E}
+*{box-sizing:border-box;min-width:0}button{font-family:Roboto,system-ui,sans-serif}
+body{margin:0;background:#e9e7e4;color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pick button{font:inherit;font-size:15px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab{background:var(--page);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px #0002;position:relative;aspect-ratio:16/10;display:grid;grid-template-columns:72px 1fr 300px;grid-template-rows:64px 1fr}
+@media(max-width:760px){.tab{grid-template-columns:52px 1fr;aspect-ratio:auto;min-height:560px}.tk{display:none}}
+.rail{grid-row:1/3;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:14px}
+.logo{width:42px;height:42px;border-radius:11px;background:#0d0d0f url(logo.png) center/170%}
+.ri{width:40px;height:34px;border-radius:10px;background:var(--line)}.ri.on{background:var(--accS)}
+.top{grid-column:2/4;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 18px}
+.top b{font-size:20px}.top small{color:var(--mute)}
+.sp{flex:1}
+.net{color:var(--ok);font-weight:500;font-size:14px}
+.pr{position:relative;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px 6px 8px;font:500 14px Roboto;cursor:pointer;min-height:40px}
+.pr svg{width:22px;height:22px}
+.dot{position:absolute;left:24px;top:6px;width:10px;height:10px;border-radius:50%;border:2px solid #fff}
+.grid{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;align-content:start;overflow:hidden}
+.p{background:#fff;border-radius:14px;padding:8px;border:1px solid var(--line)}
+.p i{display:block;aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#f3d9b8,#d9a066)}
+.p span{display:block;font-size:13px;margin-top:6px}.p em{font-style:normal;color:var(--acc);font-weight:700;font-size:13px}
+.tk{background:#fff;border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px}
+.tk h3{margin:0;font-size:18px}.row{display:flex;justify-content:space-between;font-size:14px}
+.tot{margin-top:auto;display:flex;justify-content:space-between;font-size:22px;font-weight:700}
+.pay{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:14px;font:700 17px Roboto}
+.pop{position:absolute;top:58px;right:120px;width:min(360px,calc(100% - 24px));background:#fff;border-radius:18px;box-shadow:0 18px 40px #0003;padding:18px;display:none;z-index:3}
+@media(max-width:760px){.pop{right:12px}}
+.pop.open{display:block}
+.pop h4{margin:0 0 2px;font-size:18px}.pop .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.st{display:flex;gap:10px;align-items:center;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.btn{width:100%;border:0;border-radius:12px;padding:13px;font:700 16px Roboto;cursor:pointer;min-height:48px}
+.b1{background:var(--acc);color:#fff}.b2{background:#fff;border:1px solid var(--line);color:var(--ink);margin-top:8px}
+.tips{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.tips li{padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px}
+.tips li::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--bad)}
+.spin{width:18px;height:18px;border:3px solid #fff7;border-top-color:#fff;border-radius:50%;display:inline-block;vertical-align:-3px;animation:r 1s linear infinite;margin-right:8px}
+@keyframes r{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.rc{position:absolute;inset:0;background:#0006;display:none;place-items:center;z-index:4;padding:16px}
+.rc.open{display:grid}
+.rd{background:#fff;border-radius:20px;padding:24px;width:min(440px,100%)}
+.rd h4{margin:0 0 4px;font-size:22px}
+.bar2{display:flex;gap:8px;align-items:center;background:var(--badB);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin:14px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px}
+.notes div{background:#fff;border-radius:14px;padding:14px 16px;font-size:15px}
+.notes b{display:block;margin-bottom:4px}
+.mk{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Probar la impresora sin salir de la venta</h1>
+<p class="lead">Un ícono de impresora junto a "En línea" muestra si la última impresión salió bien. Al tocarlo se puede reconectar e imprimir una prueba, con la caja abierta. Elige un estado y toca el ícono.</p>
+<div class="pick" id="pick"></div>
+<div class="tab" id="tab">
+ <nav class="rail"><span class="logo"></span><span class="ri on"></span><span class="ri"></span><span class="ri"></span><span class="ri"></span></nav>
+ <header class="top"><b>Ventas</b><small>Sucursal Centro</small><span class="sp"></span>
+  <button class="pr" id="pr" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg><span class="dot" id="dot"></span><span id="prl">Impresora</span></button>
+  <span class="net">● En línea</span></header>
+ <section class="grid" id="prods"></section>
+ <aside class="tk"><h3>Ticket</h3><div class="row"><span>2 × Concha vainilla</span><span>$19.00</span></div><div class="row"><span>1 × Pay de queso</span><span>$18.00</span></div><div class="tot"><span>Total</span><span>$37.00</span></div><button class="pay" id="pay">Cobrar</button></aside>
+ <div class="pop" id="pop" role="dialog" aria-label="Impresora"></div>
+ <div class="rc" id="rc"><div class="rd"><h4>Venta cobrada</h4><div style="color:var(--mute)">Total $37.00 · Efectivo</div>
+  <div class="bar2">✕ No se pudo imprimir el ticket.</div>
+  <div class="two"><button class="btn b1" id="rcon">Reconectar e imprimir</button><button class="btn b2" style="margin:0" id="rclose">Nueva venta</button></div></div></div>
+</div>
+<p class="mk">Maqueta: productos e importes de ejemplo.</p>
+<div class="notes">
+ <div><b>El ícono dice el estado</b>Verde: la última impresión salió. Rojo: falló. Gris: esta caja no tiene impresora configurada.</div>
+ <div><b>"Reconectar y probar"</b>Cierra la conexión, la abre otra vez e imprime una línea corta. No toca la venta ni el turno.</div>
+ <div><b>Si falla, qué revisar</b>Según el error: impresora apagada, sin papel, Bluetooth apagado en la tableta o impresora no encontrada en la red.</div>
+ <div><b>Al cobrar</b>Si el ticket no sale, el aviso rojo ofrece "Reconectar e imprimir", que reconecta y vuelve a imprimir ese mismo ticket.</div>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const S={
+ ok:{lbl:'Lista',dot:'var(--okD)',name:'Funciona'},
+ bad:{lbl:'Revisar',dot:'var(--bad)',name:'Falló'},
+ none:{lbl:'Sin impresora',dot:'var(--gray)',name:'Sin configurar'}
+};
+let st='ok',busy=false;
+$('prods').innerHTML=['Concha','Pay de queso','Rollito de jamón','Empanada','Mil hojas','Integral','Pay de elote','Oreja'].map((n,i)=>`<div class="p"><i></i><span>${n}</span><em>$${[9.5,18,12,17,18,9.5,20,9.5][i].toFixed(2)}</em></div>`).join('');
+$('pick').innerHTML=Object.entries(S).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join('')+'<button data-k="pay">Error al cobrar</button>';
+function paint(){
+ $('dot').style.background=S[st].dot;$('prl').textContent=S[st].lbl;
+ document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st));
+ const p=$('pop');
+ const head=`<h4>Impresora</h4><p class="sub">Bluetooth · MTP-II (de ejemplo)</p>`;
+ if(busy){p.innerHTML=head+`<button class="btn b1"><span class="spin"></span>Reconectando…</button>`;return}
+ if(st==='ok')p.innerHTML=head+`<div class="st" style="background:var(--okB);color:var(--ok)">✓ Última impresión: hace 2 min</div><button class="btn b1" id="go">Reconectar y probar</button><button class="btn b2" id="cl">Cerrar</button>`;
+ if(st==='bad')p.innerHTML=head+`<div class="st" style="background:var(--badB);color:var(--bad)">✕ No se pudo conectar con la impresora</div><button class="btn b1" id="go">Reconectar y probar</button><ul class="tips"><li>¿Está prendida y con luz azul?</li><li>¿Tiene papel y la tapa cerrada?</li><li>¿El Bluetooth de la tableta está prendido?</li></ul><button class="btn b2" id="cl">Cerrar</button>`;
+ if(st==='none')p.innerHTML=`<h4>Impresora</h4><p class="sub">Esta caja no tiene impresora.</p><div class="st" style="background:var(--page);color:var(--mute)">Los tickets no se imprimen; puedes mandarlos por WhatsApp.</div><button class="btn b1" id="cfg">Configurar impresora</button><button class="btn b2" id="cl">Cerrar</button>`;
+}
+function test(after){busy=true;paint();setTimeout(()=>{busy=false;st='ok';paint();after&&after()},1400)}
+$('pr').onclick=()=>{$('pop').classList.toggle('open');paint()};
+$('pop').onclick=e=>{const id=e.target.id;if(id==='cl')$('pop').classList.remove('open');if(id==='go')test();if(id==='cfg'){st='ok';paint()}};
+$('pick').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(k==='pay'){st='bad';$('pop').classList.remove('open');$('rc').classList.add('open')}else{st=k;$('rc').classList.remove('open');$('pop').classList.add('open')}paint()};
+$('pay').onclick=()=>{st='bad';paint();$('rc').classList.add('open')};
+$('rcon').onclick=e=>{e.target.innerHTML='<span class="spin"></span>Reconectando…';setTimeout(()=>{$('rc').classList.remove('open');e.target.textContent='Reconectar e imprimir';st='ok';paint()},1400)};
+$('rclose').onclick=()=>$('rc').classList.remove('open');
+paint();
+}
+</script>
+</body>
+</html>

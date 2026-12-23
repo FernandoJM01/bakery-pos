@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cowbread POS · Producción</title>
+<style>
+body{margin:0;background:#F7F7F8;color:#1C1917;font:17px/1.5 system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 18px;color:#57534E}
+a.dl{display:block;text-align:center;background:#C2410C;color:#fff;text-decoration:none;font-weight:700;border-radius:14px;padding:16px;font-size:18px}
+ol{padding-left:22px;margin:22px 0}
+li{margin:0 0 12px}
+code{background:#fff;border:1px solid #E7E5E4;border-radius:8px;padding:2px 6px;word-break:break-all}
+small{color:#57534E}
+</style>
+</head>
+<body>
+<main>
+<h1>App de producción</h1>
+<p>Para registrar lo que sale del horno desde tu celular Android.</p>
+<a class="dl" href="/v1/app-update/latest/caja.apk">Descargar la app</a>
+<ol>
+<li>Abre el archivo descargado e instálalo. Si Android lo pide, permite instalar apps de este navegador.</li>
+<li>Abre la app. En <b>Dirección del servidor</b> escribe:<br><code id="addr"></code></li>
+<li>Escribe el <b>código de registro</b> que te da el encargado (sirve 30 minutos y una sola vez).</li>
+<li>Entra con tu NIP.</li>
+</ol>
+<small>Esta dirección solo sirve para celulares de producción.</small>
+</main>
+<script>document.getElementById('addr').textContent=location.origin;</script>
+</body>
+</html>
