@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/license_api.dart';
+import 'kiosk_qr_dialog.dart';
 import '../../../core/router/app_router.dart';
 
 import 'package:flutter/services.dart';
@@ -121,13 +122,21 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               icon: const Icon(Icons.add),
               label: Text(l10n.deviceNew),
               onPressed: () async {
-                final enrollment = await showDialog<DeviceEnrollment>(
+                final created = await showDialog<CreatedDevice>(
                   context: context,
                   builder: (_) => const DeviceCreateDialog(),
                 );
                 ref.invalidate(licenseProvider);
-                if (enrollment != null && context.mounted) {
-                  await showEnrollmentCode(context, enrollment);
+                if (created == null || !context.mounted) return;
+                if (created.kiosk) {
+                  await showDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) =>
+                        KioskQrDialog(enrollment: created.enrollment),
+                  );
+                } else {
+                  await showEnrollmentCode(context, created.enrollment);
                 }
               },
             ),
@@ -302,6 +311,14 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   }
 }
 
+/// What the create dialog made, and whether to show the kiosk QR for it.
+class CreatedDevice {
+  const CreatedDevice(this.enrollment, {required this.kiosk});
+
+  final DeviceEnrollment enrollment;
+  final bool kiosk;
+}
+
 class DeviceCreateDialog extends ConsumerStatefulWidget {
   const DeviceCreateDialog({super.key});
 
@@ -314,6 +331,7 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
   final _name = TextEditingController();
   String? _branchId;
   DeviceType _type = DeviceType.till;
+  bool _kiosk = true;
   bool _saving = false;
   String? _error;
 
@@ -340,7 +358,11 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
               type: _type,
             ),
           );
-      if (mounted) Navigator.of(context).pop(enrollment);
+      if (mounted) {
+        Navigator.of(context).pop(
+          CreatedDevice(enrollment, kiosk: _type == DeviceType.till && _kiosk),
+        );
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -416,6 +438,25 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
                 selected: {_type},
                 onSelectionChanged: (s) => setState(() => _type = s.first),
               ),
+              if (_type == DeviceType.till)
+                CheckboxListTile(
+                  key: const Key('device-kiosk-input'),
+                  contentPadding: EdgeInsets.zero,
+                  value: _kiosk,
+                  onChanged: (v) => setState(() => _kiosk = v ?? false),
+                  title: Text(l10n.kioskQrOption),
+                  subtitle: Text(l10n.kioskQrOptionHint),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppDimensions.paddingSmall,
+                  ),
+                  child: Text(
+                    l10n.devicePhoneHint,
+                    style: const TextStyle(color: BoColors.muted),
+                  ),
+                ),
             ],
           ),
         ),

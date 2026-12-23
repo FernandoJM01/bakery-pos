@@ -27,6 +27,8 @@ void main() {
       find.byKey(const Key('device-name-input')),
       'Caja 2',
     );
+    // Without kiosk: installed normally with the 8-letter code.
+    await tapKey(tester, 'device-kiosk-input');
     await tapKey(tester, 'save-device-button');
 
     expect(find.text('Código para Caja 2'), findsOneWidget);
@@ -74,5 +76,22 @@ void main() {
       find.textContaining('Celulares de producción: 0 (sin límite)'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a till with kiosk mode shows the kiosk QR', (tester) async {
+    await pumpAdminScreen(tester, const DevicesScreen());
+    await tapKey(tester, 'create-device-button');
+    await tapKey(tester, 'device-branch-input');
+    await tester.tap(find.text('Sucursal Norte').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('device-name-input')),
+      'Caja 3',
+    );
+    await tapKey(tester, 'save-device-button');
+    expect(find.text('QR de kiosco para Caja 3'), findsOneWidget);
+    expect(find.byKey(const Key('kiosk-qr')), findsOneWidget);
+    await tapKey(tester, 'kiosk-qr-done');
+    expect(find.byKey(const Key('kiosk-qr')), findsNothing);
   });
 }

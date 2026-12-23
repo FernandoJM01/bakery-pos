@@ -29,6 +29,15 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        // Kiosk by QR: the server and enrollment code the QR carried, once.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "bakery_pos/provisioning")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "take" -> result.success(Provisioning.take(this))
+                    else -> result.notImplemented()
+                }
+            }
+
         // App updates (M30).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "bakery_pos/updater")
             .setMethodCallHandler { call, result ->

@@ -5595,5 +5595,33 @@
   "dlStep3": "Pide al administrador un código en Dispositivos: de caja o de celular de producción.",
   "dlStep4": "Escribe el código en la app. Cada persona entra con su PIN.",
   "dlKioskNote": "Para una caja con modo kiosco, el administrador genera el QR de kiosco en Dispositivos; no hace falta descargar nada aquí.",
-  "devicesDownload": "Descargar app"
+  "devicesDownload": "Descargar app",
+  "kioskQrOption": "Con modo kiosco (QR)",
+  "kioskQrOptionHint": "Para una tableta nueva o reseteada de fábrica: escanea un QR y queda bloqueada en la app. Sin esta opción se instala normal con el código de 8 letras.",
+  "devicePhoneHint": "Para el celular de un panadero: sin kiosco y solo producción. Se descarga en /descargar y se da de alta con el código.",
+  "kioskQrTitle": "QR de kiosco para {name}",
+  "kioskQrExpires": "Válido hasta {time}, para una sola tableta.",
+  "kioskQrStep1": "Resetea la tableta de fábrica (o usa una nueva) y enciéndela.",
+  "kioskQrStep2": "En la primera pantalla de bienvenida, toca 6 veces en el mismo lugar: se abre la cámara.",
+  "kioskQrStep3": "Escanea este código. La tableta se conecta, descarga Cowbread POS y la deja como administradora del equipo.",
+  "kioskQrStep4": "Al terminar, la app se da de alta sola y queda en modo kiosco. Cada persona entra con su PIN.",
+  "kioskQrWarning": "Resetear de fábrica borra todo lo que tenga la tableta.",
+  "kioskQrWifi": "Red Wi-Fi (opcional)",
+  "kioskQrWifiPassword": "Contraseña del Wi-Fi",
+  "kioskQrServer": "Dirección del servidor",
+  "kioskQrServerHint": "La tableta nueva debe poder abrir esta dirección desde su Wi-Fi, sin Tailscale: por ejemplo, la de la laptop en la red de la panadería.",
+  "@kioskQrTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@kioskQrExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }
