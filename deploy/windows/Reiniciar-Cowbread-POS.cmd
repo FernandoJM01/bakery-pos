@@ -8,10 +8,11 @@ title Cowbread POS
 echo.
 echo   Arrancando Cowbread POS, espera un momento...
 echo.
-wsl -d Ubuntu -u pos -- sh -c "mkdir -p /tmp/pos-docker-nocreds && cd /opt/bakery-pos/deploy && DOCKER_CONFIG=/tmp/pos-docker-nocreds docker compose up -d" >nul 2>&1
+wsl -d Ubuntu -u pos -- mkdir -p /tmp/pos-docker-nocreds >nul 2>&1
+wsl -d Ubuntu -u pos --cd /opt/bakery-pos/deploy -- env DOCKER_CONFIG=/tmp/pos-docker-nocreds docker compose up -d >nul 2>&1
 for /L %%i in (1,1,36) do (
-  wsl -d Ubuntu -u pos -- curl -fsS -o /dev/null http://127.0.0.1:8080/health >nul 2>&1 && goto ok
-  timeout /t 5 /nobreak >nul
+  wsl -d Ubuntu -u pos -- docker inspect -f {{.State.Health.Status}} bakery-pos-server-1 2>nul | findstr /b healthy >nul && goto ok
+  ping -n 6 127.0.0.1 >nul
 )
 echo   No arranco. Reinicia la computadora y vuelve a intentar;
 echo   si sigue igual, llama a soporte.
@@ -21,5 +22,5 @@ exit /b 1
 :ok
 echo   Listo: Cowbread POS esta funcionando.
 echo.
-if /I not "%~1"=="/auto" timeout /t 15
+if /I not "%~1"=="/auto" pause
 exit /b 0
