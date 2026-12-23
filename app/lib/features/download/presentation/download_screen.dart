@@ -103,6 +103,7 @@ class DownloadScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppDimensions.paddingSmall),
                     for (final (i, step) in [
+                      l10n.dlStepTailscale,
                       l10n.dlStep1,
                       l10n.dlStep2,
                       l10n.dlStep3,

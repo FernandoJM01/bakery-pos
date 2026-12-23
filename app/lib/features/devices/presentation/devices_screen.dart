@@ -331,7 +331,8 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
   final _name = TextEditingController();
   String? _branchId;
   DeviceType _type = DeviceType.till;
-  bool _kiosk = true;
+  // The kiosk QR is still being tried out; the code is the usual way.
+  bool _kiosk = false;
   bool _saving = false;
   String? _error;
 
@@ -438,6 +439,16 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
                 selected: {_type},
                 onSelectionChanged: (s) => setState(() => _type = s.first),
               ),
+              if (_type == DeviceType.till)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppDimensions.paddingSmall,
+                  ),
+                  child: Text(
+                    l10n.deviceTillHint,
+                    style: const TextStyle(color: BoColors.muted),
+                  ),
+                ),
               if (_type == DeviceType.till)
                 CheckboxListTile(
                   key: const Key('device-kiosk-input'),

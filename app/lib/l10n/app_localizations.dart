@@ -13449,7 +13449,7 @@ abstract class AppLocalizations {
   /// No description provided for @dlStep1.
   ///
   /// In es, this message translates to:
-  /// **'Descarga el archivo y ábrelo. Si Android lo pide, permite instalar apps de este origen.'**
+  /// **'Descarga el archivo desde esta página y ábrelo. Si Android lo pide, permite instalar apps de este origen.'**
   String get dlStep1;
 
   /// No description provided for @dlStep2.
@@ -13461,19 +13461,19 @@ abstract class AppLocalizations {
   /// No description provided for @dlStep3.
   ///
   /// In es, this message translates to:
-  /// **'Pide al administrador un código en Dispositivos: de caja o de celular de producción.'**
+  /// **'Pide al administrador un código en Dispositivos: de caja (sin kiosco) o de celular de producción.'**
   String get dlStep3;
 
   /// No description provided for @dlStep4.
   ///
   /// In es, this message translates to:
-  /// **'Escribe el código en la app. Cada persona entra con su PIN.'**
+  /// **'Escribe el código en la app. Cada persona entra con su PIN. En una caja, el dueño activa el modo kiosco desde la app.'**
   String get dlStep4;
 
   /// No description provided for @dlKioskNote.
   ///
   /// In es, this message translates to:
-  /// **'Para una caja con modo kiosco, el administrador genera el QR de kiosco en Dispositivos; no hace falta descargar nada aquí.'**
+  /// **'El kiosco se activa desde la app al final, por eso Tailscale va primero: con el kiosco puesto ya no se puede instalar.'**
   String get dlKioskNote;
 
   /// No description provided for @devicesDownload.
@@ -13491,7 +13491,7 @@ abstract class AppLocalizations {
   /// No description provided for @kioskQrOptionHint.
   ///
   /// In es, this message translates to:
-  /// **'Para una tableta nueva o reseteada de fábrica: escanea un QR y queda bloqueada en la app. Sin esta opción se instala normal con el código de 8 letras.'**
+  /// **'En prueba: solo para una tableta reseteada de fábrica que llegue al servidor sin Tailscale. Por ahora deja esta opción sin marcar: instala Tailscale y la app (página Descargar app) y usa el código de 8 letras.'**
   String get kioskQrOptionHint;
 
   /// No description provided for @devicePhoneHint.
@@ -13565,6 +13565,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La tableta nueva debe poder abrir esta dirección desde su Wi-Fi, sin Tailscale: por ejemplo, la de la laptop en la red de la panadería.'**
   String get kioskQrServerHint;
+
+  /// No description provided for @dlStepTailscale.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero instala Tailscale desde la Play Store, entra con la cuenta de la panadería y activa «VPN siempre activa» en Ajustes → Red → VPN. Sin Tailscale la app no llega al servidor.'**
+  String get dlStepTailscale;
+
+  /// No description provided for @deviceTillHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden en la tableta: 1) Tailscale, 2) la app desde «Descargar app», 3) este código, 4) el dueño activa el kiosco desde la app.'**
+  String get deviceTillHint;
 }
 
 class _AppLocalizationsDelegate
