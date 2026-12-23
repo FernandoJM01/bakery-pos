@@ -279,32 +279,6 @@ describe('DevicesService', () => {
       });
     });
 
-    it('refuses a till code on the public entry, without using it', async () => {
-      const code = 'ABCDEFGH';
-      const baseTime = new Date('2026-10-21T10:00:00Z');
-      clock.setNow(baseTime);
-      findFirstDeviceMock.mockResolvedValue({
-        id: uuidv7(),
-        branchId: mockBranch.id,
-        type: DeviceType.TILL,
-        status: DeviceStatus.PENDING,
-        enrollmentCodeHash: hashTokenWithPepper(code, pepper),
-        enrollmentExpiresAt: new Date(baseTime.getTime() + 60_000),
-        branch: mockBranch,
-      });
-
-      await expect(
-        service.activateDevice(
-          { enrollmentCode: code, appVersion: '1.0.0' },
-          { productionOnly: true },
-        ),
-      ).rejects.toMatchObject({
-        response: { code: 'PUBLIC_ENTRY_PRODUCTION_ONLY' },
-      });
-      expect(updateManyDeviceMock).not.toHaveBeenCalled();
-      expect(createAuditLogMock).not.toHaveBeenCalled();
-    });
-
     it('throws 410 when a concurrent activation already claimed the code', async () => {
       const code = 'ABCDEFGH';
       const baseTime = new Date('2026-10-21T10:00:00Z');

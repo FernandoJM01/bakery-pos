@@ -32,10 +32,6 @@ class _TillLoginScreenState extends ConsumerState<TillLoginScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  /// On a phone (M31) the keypad sits below the names: picking a name
-  /// scrolls it into view.
-  final _pinCardKey = GlobalKey();
-
   @override
   void initState() {
     super.initState();
@@ -338,17 +334,6 @@ class _TillLoginScreenState extends ConsumerState<TillLoginScreen> {
                       _pin = '';
                       _errorMessage = null;
                     });
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      final card = _pinCardKey.currentContext;
-                      if (card == null || !card.mounted) return;
-                      Scrollable.ensureVisible(
-                        card,
-                        alignment: 1,
-                        duration: const Duration(milliseconds: 250),
-                        alignmentPolicy:
-                            ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-                      );
-                    });
                   },
                 ),
             ],
@@ -357,7 +342,7 @@ class _TillLoginScreenState extends ConsumerState<TillLoginScreen> {
           // A compact card: the PIN line and dots above the keypad.
           Center(
             child: Container(
-              key: _pinCardKey,
+              key: const Key('login-pin-card'),
               constraints: const BoxConstraints(maxWidth: 400),
               padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
               decoration: BoxDecoration(

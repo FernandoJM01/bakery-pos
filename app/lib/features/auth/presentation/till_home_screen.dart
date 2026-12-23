@@ -299,171 +299,6 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
       }
     }
 
-    void switchUser() {
-      final uri = GoRouterState.of(context).uri.toString();
-      ref
-          .read(sessionLockManagerProvider)
-          .lockCurrentSession(currentRoute: uri);
-    }
-
-    Future<void> logout() async {
-      // A ticket being rung up is not left for the next person.
-      if (!await confirmDiscardTicket(context, ref)) return;
-      ref.read(sessionLockManagerProvider).clearLockedState();
-      await ref.read(tillSessionProvider.notifier).logout();
-    }
-
-    // A phone (M31, the baker's production phone): the menu goes to the
-    // bottom and the person to the top bar, so the screen keeps its width.
-    final compact = MediaQuery.sizeOf(context).width < 600;
-
-    final content = permittedSections.isEmpty
-        ? Center(
-            child: Text(
-              l10n.placeholderSectionMessage,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          )
-        : widget.child ??
-              (currentSection == TillSection.sales
-                  ? const SaleScreen(key: Key('section-sales'))
-                  : TillSectionPlaceholder(
-                      key: Key('section-${currentSection.name}'),
-                      section: currentSection,
-                    ));
-
-    if (compact) {
-      return Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: 60,
-                padding: const EdgeInsets.only(left: 16, right: 4),
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  border: Border(
-                    bottom: BorderSide(color: scheme.outlineVariant),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        activeLabel,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    if (light)
-                      _LightPill(label: l10n.ltPill)
-                    else ...[
-                      const SyncIndicator(),
-                      IconButton(
-                        key: const Key('home-sync-button'),
-                        icon: _syncing
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.sync_rounded),
-                        tooltip: l10n.commonRetry,
-                        onPressed: _syncing ? null : () => _handleSync(context),
-                      ),
-                    ],
-                    if (session != null)
-                      PopupMenuButton<String>(
-                        key: const Key('home-person-menu'),
-                        tooltip: session.staff.displayName,
-                        position: PopupMenuPosition.under,
-                        onSelected: (v) => switch (v) {
-                          'settings' => context.go(AppRoutes.tillSettings),
-                          'switch' => switchUser(),
-                          _ => logout(),
-                        },
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            enabled: false,
-                            child: Text(
-                              session.staff.displayName,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          PopupMenuItem(
-                            value: 'settings',
-                            child: ListTile(
-                              leading: const Icon(Icons.palette_outlined),
-                              title: Text(l10n.settingsAppearance),
-                            ),
-                          ),
-                          PopupMenuItem(
-                            key: const Key('switch-user-button'),
-                            value: 'switch',
-                            child: ListTile(
-                              leading: const Icon(Icons.lock_outline_rounded),
-                              title: Text(l10n.tillSwitchUser),
-                            ),
-                          ),
-                          PopupMenuItem(
-                            key: const Key('home-logout-button'),
-                            value: 'logout',
-                            child: ListTile(
-                              leading: const Icon(Icons.logout_rounded),
-                              title: Text(l10n.commonLogout),
-                            ),
-                          ),
-                        ],
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: CircleAvatar(
-                            radius: 18,
-                            backgroundColor: scheme.primary,
-                            child: Text(
-                              _initials(session.staff.displayName),
-                              style: TextStyle(
-                                color: scheme.onPrimary,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(child: content),
-            ],
-          ),
-        ),
-        bottomNavigationBar: permittedSections.length < 2
-            ? null
-            : NavigationBar(
-                key: const Key('till-navigation-bar'),
-                selectedIndex: onSettings ? 0 : selectedIndex,
-                indicatorColor: onSettings ? Colors.transparent : null,
-                onDestinationSelected: (i) => goTo(permittedSections[i]),
-                destinations: [
-                  for (final config in permittedSections)
-                    NavigationDestination(
-                      icon: Icon(
-                        config.icon,
-                        key: Key('nav-icon-${config.section.name}'),
-                      ),
-                      label: config.getLabel(l10n),
-                    ),
-                ],
-              ),
-      );
-    }
-
     return Scaffold(
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -525,7 +360,13 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                         child: InkWell(
                           key: const Key('switch-user-button'),
                           customBorder: const CircleBorder(),
-                          onTap: switchUser,
+                          onTap: () {
+                            final uri = GoRouterState.of(context).uri
+                                .toString();
+                            ref
+                                .read(sessionLockManagerProvider)
+                                .lockCurrentSession(currentRoute: uri);
+                          },
                           child: Column(
                             children: [
                               CircleAvatar(
@@ -563,7 +404,12 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                     key: const Key('home-logout-button'),
                     icon: const Icon(Icons.logout_rounded),
                     tooltip: l10n.commonLogout,
-                    onPressed: logout,
+                    onPressed: () async {
+                      // A ticket being rung up is not left for the next person.
+                      if (!await confirmDiscardTicket(context, ref)) return;
+                      ref.read(sessionLockManagerProvider).clearLockedState();
+                      await ref.read(tillSessionProvider.notifier).logout();
+                    },
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -666,7 +512,24 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                       ],
                     ),
                   ),
-                  Expanded(child: content),
+                  Expanded(
+                    child: permittedSections.isEmpty
+                        ? Center(
+                            child: Text(
+                              l10n.placeholderSectionMessage,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                          )
+                        : widget.child ??
+                              (currentSection == TillSection.sales
+                                  ? const SaleScreen(key: Key('section-sales'))
+                                  : TillSectionPlaceholder(
+                                      key: Key(
+                                        'section-${currentSection.name}',
+                                      ),
+                                      section: currentSection,
+                                    )),
+                  ),
                 ],
               ),
             ),

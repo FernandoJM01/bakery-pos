@@ -8,16 +8,13 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
-  Req,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Device } from '@prisma/client';
-import type { Request } from 'express';
 import type { AuthenticatedUser } from '../auth/interfaces/auth.interface';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { Public } from '../common/decorators/public.decorator';
 import { RequirePermission } from '../common/decorators/require-permission.decorator';
-import { OpenOnPublicEntry, isPublicEntry } from '../common/public-entry';
 import { CurrentDevice } from './decorators/current-device.decorator';
 import { RequireDevice } from './decorators/require-device.decorator';
 import { DevicesService } from './devices.service';
@@ -53,13 +50,10 @@ export class DevicesController {
 
   @Post('activate')
   @Public()
-  @OpenOnPublicEntry()
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 10, ttl: 60000 } })
-  async activateDevice(@Body() dto: ActivateDeviceDto, @Req() req: Request) {
-    return this.devicesService.activateDevice(dto, {
-      productionOnly: isPublicEntry(req),
-    });
+  async activateDevice(@Body() dto: ActivateDeviceDto) {
+    return this.devicesService.activateDevice(dto);
   }
 
   @Get('me/staff')
