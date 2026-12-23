@@ -5,6 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import '../admin_test_harness.dart';
 
 void main() {
+  test('a phone reaches the public entry only from a Tailscale address', () {
+    expect(
+      publicPhoneAddress(Uri.parse('https://pos-laptop.tail1.ts.net/#/x')),
+      'https://pos-laptop.tail1.ts.net:8443',
+    );
+    expect(publicPhoneAddress(Uri.parse('http://localhost:8090/')), isNull);
+    expect(publicPhoneAddress(Uri.parse('https://example.com/')), isNull);
+  });
+
   testWidgets('A6: registers a till, shows its code once, then revokes it', (
     tester,
   ) async {

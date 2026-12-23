@@ -76,6 +76,19 @@ Abre `https://panaderia.tu-red.ts.net/health`. Debe decir
   `./restore.sh backups/pos-AAAAMMDD-HHMM.dump` y escribe `RESTAURAR`.
   También restaura las fotos de esa misma fecha y hora.
 
+### 6. Celulares de producción sin Tailscale (opcional)
+Los celulares de los panaderos pueden entrar desde internet por una puerta
+aparte que **solo deja pasar producción** (registrar el celular, NIP,
+catálogo, fotos, producción, merma y horno). Administración, ventas, caja,
+personal y reportes siguen solo por Tailscale, y el servidor solo acepta ahí
+celulares dados de alta como «Celular de producción».
+- Encender (una sola vez): `sudo tailscale funnel --bg --https=8443 http://127.0.0.1:8091`.
+  Si dice que Funnel no está permitido, actívalo en el panel de Tailscale
+  (Access controls → Funnel) para esta computadora.
+- Revisar: `tailscale funnel status`; desde un celular sin Tailscale,
+  `https://panaderia.tu-red.ts.net:8443/descargar` muestra la página de descarga.
+- Apagar: `sudo tailscale funnel --https=8443 off`.
+
 ### Solo para pruebas: red local sin Tailscale
 En `.env` pon `WEB_BIND=0.0.0.0` y `REQUIRE_HTTPS=false`, y abre
 `http://IP-de-la-computadora:8080`. Así viaja todo sin cifrar: no lo uses con
@@ -149,6 +162,19 @@ as `healthy`.
 - **Real restore** (replaces all data):
   `./restore.sh backups/pos-YYYYMMDD-HHMM.dump`, then type `RESTAURAR`. It
   restores the photos with the same time stamp too.
+
+### 6. Production phones without Tailscale (optional)
+Bakers' phones can come in from the internet through a separate door that
+**only passes production** (enrolling the phone, PIN, catalog, photos,
+production, waste and the oven). The back office, sales, cash, staff and
+reports stay on Tailscale only, and through that door the server accepts
+only devices registered as production phones.
+- Turn on (once): `sudo tailscale funnel --bg --https=8443 http://127.0.0.1:8091`.
+  If Funnel is not allowed, enable it for this computer in the Tailscale
+  admin console (Access controls → Funnel).
+- Check: `tailscale funnel status`; from a phone without Tailscale,
+  `https://panaderia.your-tailnet.ts.net:8443/descargar` shows the download page.
+- Turn off: `sudo tailscale funnel --https=8443 off`.
 
 ### Testing only: plain LAN without Tailscale
 Set `WEB_BIND=0.0.0.0` and `REQUIRE_HTTPS=false` in `.env` and open

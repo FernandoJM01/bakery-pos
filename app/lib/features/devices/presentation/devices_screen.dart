@@ -488,6 +488,14 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
   }
 }
 
+/// Where a baker's phone reaches the server without Tailscale (M31): the
+/// public entry, Tailscale Funnel on port 8443 of the address the back office
+/// is open on. Null when the back office is not on a Tailscale address.
+String? publicPhoneAddress(Uri backoffice) =>
+    backoffice.scheme == 'https' && backoffice.host.endsWith('.ts.net')
+    ? 'https://${backoffice.host}:8443'
+    : null;
+
 /// Shows an enrollment code once. The code is never stored in the back office.
 Future<void> showEnrollmentCode(
   BuildContext context,
@@ -497,6 +505,7 @@ Future<void> showEnrollmentCode(
   final code = enrollment.enrollmentCode;
   final pretty = '${code.substring(0, 4)} ${code.substring(4)}';
   final expires = formatAdminTime(enrollment.expiresAt);
+  final phoneAddress = publicPhoneAddress(Uri.base);
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -522,6 +531,35 @@ Future<void> showEnrollmentCode(
               l10n.deviceCodeInstructions(expires),
               textAlign: TextAlign.center,
             ),
+            if (enrollment.device.type == DeviceType.production &&
+                phoneAddress != null) ...[
+              const SizedBox(height: AppDimensions.paddingMedium),
+              Container(
+                key: const Key('enrollment-phone-address'),
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+                decoration: BoxDecoration(
+                  color: BoColors.accentSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.devicePhoneAddressTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 6),
+                    SelectableText(
+                      l10n.devicePhoneAddressSteps(
+                        '$phoneAddress/descargar',
+                        phoneAddress,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
