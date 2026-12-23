@@ -278,6 +278,18 @@ class LocalCatalogRepository {
       )..where((p) => p.categoryId.equals(categoryId))).get();
       for (final p in (c['products'] as List).cast<Map<String, dynamic>>()) {
         final pName = (p['name'] as String).trim();
+        if (p['variants'] != null) {
+          onList.add(
+            await _loadFlavors(
+              categoryId: categoryId,
+              name: pName,
+              variants: (p['variants'] as List).cast<Map<String, dynamic>>(),
+              ivaRateId: iva0,
+              result: r,
+            ),
+          );
+          continue;
+        }
         final cents = priceCents(p['price'] as String);
         if (cents == null || cents <= 0) {
           throw FormatException('Bad price for $pName');
@@ -360,6 +372,149 @@ class LocalCatalogRepository {
     }
     return r;
   });
+
+  /// A product with flavors: one variant each. Flavors that were products of
+  /// their own ("was": "Concha vainilla") move onto it with their piece, so
+  /// their sales stay; the emptied products are turned off.
+  Future<String> _loadFlavors({
+    required String categoryId,
+    required String name,
+    required List<Map<String, dynamic>> variants,
+    required String ivaRateId,
+    required PriceListResult result,
+  }) async {
+    Future<List<CatalogProduct>> inCategory() => (_db.select(
+      _db.catalogProducts,
+    )..where((p) => p.categoryId.equals(categoryId))).get();
+    final products = await inCategory();
+    CatalogProduct? byName(String n) =>
+        products.where((x) => sameName(x.name) == sameName(n)).firstOrNull;
+    final was = {
+      for (final v in variants)
+        v['name'] as String: v['was'] == null
+            ? null
+            : byName(v['was'] as String),
+    };
+    var target = byName(name);
+    if (target != null &&
+        !target.isActive &&
+        was.values.any((x) => x?.isActive ?? false)) {
+      target = null;
+    }
+    target ??= was.values.whereType<CatalogProduct>().firstOrNull;
+    if (target == null) {
+      result.created++;
+      final id = await saveProduct(
+        name: name,
+        categoryId: categoryId,
+        ivaRateId: ivaRateId,
+        variants: [
+          for (final v in variants)
+            VariantDraft(
+              name: (v['name'] as String).trim(),
+              priceCents: priceCents(v['price'] as String)!,
+            ),
+        ],
+      );
+      await (_db.update(_db.catalogProducts)..where((x) => x.id.equals(id)))
+          .write(const CatalogProductsCompanion(optionKind: Value('FLAVOR')));
+      return id;
+    }
+    final targetId = target.id;
+    Future<String> snapshot() async {
+      final row = await (_db.select(
+        _db.catalogProducts,
+      )..where((x) => x.id.equals(targetId))).getSingle();
+      final vs = await (_db.select(
+        _db.catalogVariants,
+      )..where((x) => x.productId.equals(targetId))).get();
+      return [
+        row.name,
+        row.optionKind,
+        row.isActive,
+        for (final v in vs..sort((a, b) => a.id.compareTo(b.id)))
+          '${v.id}${v.name}${v.priceCents}${v.sortOrder}${v.isActive}',
+      ].join('|');
+    }
+
+    final before = await snapshot();
+    await (_db.update(
+      _db.catalogProducts,
+    )..where((x) => x.id.equals(targetId))).write(
+      CatalogProductsCompanion(
+        name: Value(name),
+        optionKind: const Value('FLAVOR'),
+        isActive: const Value(true),
+      ),
+    );
+    final kept = <String>{};
+    for (final (i, v) in variants.indexed) {
+      final vName = (v['name'] as String).trim();
+      final cents = priceCents(v['price'] as String)!;
+      final own = (await (_db.select(
+        _db.catalogVariants,
+      )..where((x) => x.productId.equals(targetId))).get());
+      var pick = own
+          .where(
+            (x) => !kept.contains(x.id) && sameName(x.name) == sameName(vName),
+          )
+          .firstOrNull;
+      final from = was[v['name']];
+      if (pick == null && from != null) {
+        final fromVariants =
+            await (_db.select(_db.catalogVariants)..where(
+                  (x) => x.productId.equals(from.id) & x.isActive.equals(true),
+                ))
+                .get();
+        pick = fromVariants
+            .where(
+              (x) =>
+                  !kept.contains(x.id) &&
+                  (fromVariants.length == 1 ||
+                      sameName(x.name) == sameName('Pieza')),
+            )
+            .firstOrNull;
+        if (pick != null && from.id != targetId) {
+          await setProductActive(from.id, fromVariants.length > 1);
+        }
+      }
+      if (pick == null) {
+        final id = _uuid.v7();
+        await _db
+            .into(_db.catalogVariants)
+            .insert(
+              CatalogVariantsCompanion.insert(
+                id: id,
+                productId: targetId,
+                name: vName,
+                priceCents: cents,
+                sortOrder: i,
+                isActive: true,
+              ),
+            );
+        kept.add(id);
+        continue;
+      }
+      await (_db.update(
+        _db.catalogVariants,
+      )..where((x) => x.id.equals(pick!.id))).write(
+        CatalogVariantsCompanion(
+          productId: Value(targetId),
+          name: Value(vName),
+          priceCents: Value(cents),
+          sortOrder: Value(i),
+          isActive: const Value(true),
+        ),
+      );
+      kept.add(pick.id);
+    }
+    if (await snapshot() == before) {
+      result.same++;
+    } else {
+      result.updated++;
+    }
+    return targetId;
+  }
 
   Future<void> setProductActive(String id, bool active) =>
       (_db.update(_db.catalogProducts)..where((p) => p.id.equals(id))).write(
