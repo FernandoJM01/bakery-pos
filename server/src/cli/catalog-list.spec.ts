@@ -49,6 +49,41 @@ describe('catalog list', () => {
     ]);
   });
 
+  it('checks flavors', () => {
+    const list: CatalogList = {
+      categories: [
+        {
+          name: 'Pan dulce',
+          products: [
+            {
+              name: 'Concha',
+              optionKind: 'FLAVOR',
+              variants: [
+                { name: 'Vainilla', price: '9.50', was: 'Concha vainilla' },
+                { name: 'Chocolate', price: '9.50' },
+              ],
+            },
+            { name: 'Concha vainilla', price: '9.50' },
+            { name: 'Mordida', variants: [{ name: 'Vainilla', price: '10' }] },
+            {
+              name: 'Muffin',
+              variants: [
+                { name: 'Vainilla', price: '12' },
+                { name: 'vainilla', price: 'x' },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    expect(listProblems(list)).toEqual([
+      '"Concha vainilla" is on the list twice.',
+      '"Mordida" needs at least two variants.',
+      '"Muffin vainilla" has a bad price "x".',
+      '"Muffin vainilla" is twice.',
+    ]);
+  });
+
   it("the client's list loads as it is", () => {
     const list = JSON.parse(
       readFileSync(
@@ -58,6 +93,12 @@ describe('catalog list', () => {
     ) as CatalogList;
     expect(listProblems(list)).toEqual([]);
     const count = list.categories.reduce((n, c) => n + c.products.length, 0);
-    expect(count).toBe(61);
+    expect(count).toBe(57);
+    const concha = list.categories[0].products[0];
+    expect(concha.name).toBe('Concha');
+    expect(concha.variants?.map((v) => v.name)).toEqual([
+      'Vainilla',
+      'Chocolate',
+    ]);
   });
 });
