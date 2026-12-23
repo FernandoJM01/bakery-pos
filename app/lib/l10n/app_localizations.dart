@@ -3510,6 +3510,120 @@ abstract class AppLocalizations {
   /// **'Impresora'**
   String get printerTitle;
 
+  /// No description provided for @prStateOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista'**
+  String get prStateOk;
+
+  /// No description provided for @prStateFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar'**
+  String get prStateFailed;
+
+  /// No description provided for @prStateNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin impresora'**
+  String get prStateNone;
+
+  /// No description provided for @prLastOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Última impresión: {time}'**
+  String prLastOk(String time);
+
+  /// No description provided for @prNotTried.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no se ha impreso nada en esta sesión.'**
+  String get prNotTried;
+
+  /// No description provided for @prFailedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo imprimir'**
+  String get prFailedTitle;
+
+  /// No description provided for @prReconnect.
+  ///
+  /// In es, this message translates to:
+  /// **'Reconectar y probar'**
+  String get prReconnect;
+
+  /// No description provided for @prReconnecting.
+  ///
+  /// In es, this message translates to:
+  /// **'Reconectando…'**
+  String get prReconnecting;
+
+  /// No description provided for @prReconnectPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Reconectar e imprimir'**
+  String get prReconnectPrint;
+
+  /// No description provided for @prConfigure.
+  ///
+  /// In es, this message translates to:
+  /// **'Configurar impresora'**
+  String get prConfigure;
+
+  /// No description provided for @prChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get prChange;
+
+  /// No description provided for @prNoneBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta caja no tiene impresora. Los tickets no se imprimen.'**
+  String get prNoneBody;
+
+  /// No description provided for @prTestLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba de conexión: {time}'**
+  String prTestLine(String time);
+
+  /// No description provided for @prTipOn.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Está prendida y con luz?'**
+  String get prTipOn;
+
+  /// No description provided for @prTipPaper.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Tiene papel y la tapa cerrada?'**
+  String get prTipPaper;
+
+  /// No description provided for @prTipBtOff.
+  ///
+  /// In es, this message translates to:
+  /// **'El Bluetooth de la tableta está apagado: préndelo.'**
+  String get prTipBtOff;
+
+  /// No description provided for @prTipBtPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'La app no tiene permiso de Bluetooth: dáselo en Ajustes de Android.'**
+  String get prTipBtPermission;
+
+  /// No description provided for @prTipBtNear.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Está cerca de la tableta y vinculada en Bluetooth?'**
+  String get prTipBtNear;
+
+  /// No description provided for @prTipNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'No encuentro la impresora en la red: ¿está conectada al mismo Wi-Fi o cable?'**
+  String get prTipNetwork;
+
   /// No description provided for @printerHost.
   ///
   /// In es, this message translates to:

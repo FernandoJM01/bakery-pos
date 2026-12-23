@@ -1945,6 +1945,71 @@ class AppLocalizationsEs extends AppLocalizations {
   String get printerTitle => 'Impresora';
 
   @override
+  String get prStateOk => 'Lista';
+
+  @override
+  String get prStateFailed => 'Revisar';
+
+  @override
+  String get prStateNone => 'Sin impresora';
+
+  @override
+  String prLastOk(String time) {
+    return 'Última impresión: $time';
+  }
+
+  @override
+  String get prNotTried => 'Aún no se ha impreso nada en esta sesión.';
+
+  @override
+  String get prFailedTitle => 'No se pudo imprimir';
+
+  @override
+  String get prReconnect => 'Reconectar y probar';
+
+  @override
+  String get prReconnecting => 'Reconectando…';
+
+  @override
+  String get prReconnectPrint => 'Reconectar e imprimir';
+
+  @override
+  String get prConfigure => 'Configurar impresora';
+
+  @override
+  String get prChange => 'Cambiar';
+
+  @override
+  String get prNoneBody =>
+      'Esta caja no tiene impresora. Los tickets no se imprimen.';
+
+  @override
+  String prTestLine(String time) {
+    return 'Prueba de conexión: $time';
+  }
+
+  @override
+  String get prTipOn => '¿Está prendida y con luz?';
+
+  @override
+  String get prTipPaper => '¿Tiene papel y la tapa cerrada?';
+
+  @override
+  String get prTipBtOff => 'El Bluetooth de la tableta está apagado: préndelo.';
+
+  @override
+  String get prTipBtPermission =>
+      'La app no tiene permiso de Bluetooth: dáselo en Ajustes de Android.';
+
+  @override
+  String get prTipBtNear =>
+      '¿Está cerca de la tableta y vinculada en Bluetooth?';
+
+  @override
+  String get prTipNetwork =>
+      'No encuentro la impresora en la red: ¿está conectada al mismo Wi-Fi o cable?';
+
+  @override
   String get printerHost => 'Dirección IP';
 
   @override

@@ -31,6 +31,7 @@ import '../../sync/data/sync_worker.dart';
 import '../../sync/presentation/sync_indicator.dart';
 import '../../sale/presentation/sale_screen.dart';
 import '../../till_catalog/presentation/product_grid_screen.dart';
+import '../../printing/presentation/printer_status.dart';
 import 'approval_dialog.dart';
 
 enum TillSection {
@@ -638,6 +639,10 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                               builder: (_) => const UpdateCheckDialog(),
                             ),
                           ),
+                        // The printer (M31): its state and a reconnect,
+                        // with the shift open, for whoever prints tickets.
+                        if (session?.hasPermission('sale.create') ?? false)
+                          const PrinterStatusButton(),
                         if (light)
                           _LightPill(label: l10n.ltPill)
                         else ...[

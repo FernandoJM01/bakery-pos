@@ -54,6 +54,21 @@ class BluetoothPrinter {
     _connectedTo = address;
   }
 
+  /// Drops the link so the next print connects afresh ("Reconectar", M31).
+  /// Also says why a print cannot work: permission missing or Bluetooth off.
+  Future<void> reset() async {
+    if (!await PrintBluetoothThermal.isPermissionBluetoothGranted) {
+      throw const BluetoothPrinterException('permission');
+    }
+    if (!await PrintBluetoothThermal.bluetoothEnabled) {
+      throw const BluetoothPrinterException('off');
+    }
+    try {
+      await PrintBluetoothThermal.disconnect;
+    } catch (_) {}
+    _connectedTo = null;
+  }
+
   /// The plugin reads a plain list of ints on Android: a Uint8List reaches
   /// it as a byte array, which it turns down without a word, so the printer
   /// connected but nothing was ever written.
