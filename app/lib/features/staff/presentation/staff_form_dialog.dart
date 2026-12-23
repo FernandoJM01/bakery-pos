@@ -249,6 +249,20 @@ class _StaffFormDialogState extends ConsumerState<StaffFormDialog> {
                           ? l10n.staffNewPasswordOptional
                           : l10n.staffPassword,
                       helperText: l10n.staffPasswordHelp,
+                      // The eye in the field (M31); it shows both fields.
+                      suffixIcon: IconButton(
+                        key: const Key('staff-show-password'),
+                        tooltip: _showPassword
+                            ? l10n.hidePassword
+                            : l10n.showPassword,
+                        icon: Icon(
+                          _showPassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                        onPressed: () =>
+                            setState(() => _showPassword = !_showPassword),
+                      ),
                     ),
                     validator: (v) {
                       final t = v ?? '';
@@ -268,22 +282,25 @@ class _StaffFormDialogState extends ConsumerState<StaffFormDialog> {
                       obscureText: !_showPassword,
                       decoration: InputDecoration(
                         labelText: l10n.staffPasswordConfirm,
+                        suffixIcon: IconButton(
+                          key: const Key('staff-show-password-confirm'),
+                          tooltip: _showPassword
+                              ? l10n.hidePassword
+                              : l10n.showPassword,
+                          icon: Icon(
+                            _showPassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                          onPressed: () =>
+                              setState(() => _showPassword = !_showPassword),
+                        ),
                       ),
                       validator: (v) => (v ?? '') == _password.text
                           ? null
                           : l10n.staffPasswordMismatch,
                     ),
                   ],
-                  CheckboxListTile(
-                    key: const Key('staff-show-password'),
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    dense: true,
-                    value: _showPassword,
-                    onChanged: (v) =>
-                        setState(() => _showPassword = v ?? false),
-                    title: Text(l10n.showPassword),
-                  ),
                 ],
                 if (!_isEdit) ...[
                   const SizedBox(height: AppDimensions.paddingMedium),
