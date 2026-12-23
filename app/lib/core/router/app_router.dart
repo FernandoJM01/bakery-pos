@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app.dart';
 import '../../features/backoffice/shell/presentation/backoffice_shell.dart';
 import '../../features/branches/presentation/branches_screen.dart';
+import '../../features/download/presentation/download_screen.dart';
 import '../../features/enrollment/presentation/enrollment_screen.dart';
 import '../edition/edition.dart';
 import '../../features/settings/presentation/appearance_settings_screen.dart';
@@ -24,6 +25,8 @@ class AppRoutes {
   static const String tillSettings = '/till/ajustes';
   static const String tillAdmin = '/till/administrar';
 
+  /// The free download page for the till app (no sign-in).
+  static const String download = '/descargar';
   static const String backofficeLogin = '/backoffice/login';
   static const String backofficeDashboard = '/backoffice/dashboard';
   static const String backofficeBranches = '/backoffice/branches';
@@ -204,7 +207,8 @@ GoRouter createAppRouter(
                 path == AppRoutes.tillHome ||
                 path == AppRoutes.tillSettings ||
                 tillSectionRoutes.contains(path)
-          : path == AppRoutes.backofficeLogin ||
+          : path == AppRoutes.download ||
+                path == AppRoutes.backofficeLogin ||
                 path == AppRoutes.backofficeDashboard ||
                 backofficeSectionRoutes.contains(path);
       if (!known) {
@@ -265,6 +269,8 @@ GoRouter createAppRouter(
       }
 
       if (mode == AppMode.backoffice) {
+        // Anyone may open the download page, signed in or not.
+        if (path == AppRoutes.download) return null;
         final isLogin = state.matchedLocation == AppRoutes.backofficeLogin;
         if (hasSession != null) {
           final sessionActive = hasSession();
@@ -407,6 +413,10 @@ GoRouter createAppRouter(
                 const AppearanceSettingsScreen(),
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.download,
+        builder: (context, state) => const DownloadScreen(),
       ),
       GoRoute(
         path: AppRoutes.backofficeLogin,

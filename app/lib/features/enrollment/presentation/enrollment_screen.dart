@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_client_provider.dart';
+import '../../../core/kiosk/kiosk.dart';
 import '../../../core/api/generated/models/device_activate_request.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -39,6 +40,31 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     super.initState();
     final currentBaseUrl = ref.read(serverBaseUrlProvider);
     _urlController = TextEditingController(text: currentBaseUrl);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fromKioskQr());
+  }
+
+  /// Set up by the kiosk QR: Android handed over the server and the code;
+  /// enroll right away and turn kiosk mode on, with nobody typing.
+  bool _provisioned = false;
+
+  Future<void> _fromKioskQr() async {
+    Map<Object?, Object?>? extras;
+    try {
+      extras = await provisioningChannel.invokeMethod<Map<Object?, Object?>>(
+        'take',
+      );
+    } on MissingPluginException {
+      return; // Not Android.
+    } on PlatformException {
+      return;
+    }
+    final server = extras?['serverUrl'] as String?;
+    final code = extras?['enrollmentCode'] as String?;
+    if (server == null || code == null || !mounted) return;
+    _urlController.text = server;
+    _codeController.text = code;
+    _provisioned = true;
+    await _submit();
   }
 
   @override
@@ -80,6 +106,14 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
         branchJson: jsonEncode(response.branch.toJson()),
       );
 
+      if (_provisioned) {
+        // The QR made this app the device owner: lock the tablet to it.
+        try {
+          await ref.read(kioskProvider).enable();
+        } catch (_) {
+          // The owner can still turn it on from the till.
+        }
+      }
       if (mounted) {
         context.go(AppRoutes.tillLogin);
       }
@@ -332,3 +366,6 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     );
   }
 }
+
+/// The Android side of the kiosk QR (Provisioning.kt).
+const provisioningChannel = MethodChannel('bakery_pos/provisioning');

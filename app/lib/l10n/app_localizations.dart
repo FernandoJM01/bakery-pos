@@ -13655,6 +13655,168 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.'**
   String get enrollmentLicenseLimit;
+
+  /// No description provided for @dlTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar Cowbread POS'**
+  String get dlTitle;
+
+  /// No description provided for @dlVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String dlVersion(String version);
+
+  /// No description provided for @dlNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay una versión para descargar. El administrador la sube en Dispositivos.'**
+  String get dlNone;
+
+  /// No description provided for @dlError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo consultar la versión. Revisa la conexión.'**
+  String get dlError;
+
+  /// No description provided for @dlButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar la app'**
+  String get dlButton;
+
+  /// No description provided for @dlScan.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desde otro dispositivo? Escanea este código con su cámara:'**
+  String get dlScan;
+
+  /// No description provided for @dlStepsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo instalarla'**
+  String get dlStepsTitle;
+
+  /// No description provided for @dlStep1.
+  ///
+  /// In es, this message translates to:
+  /// **'Descarga el archivo y ábrelo. Si Android lo pide, permite instalar apps de este origen.'**
+  String get dlStep1;
+
+  /// No description provided for @dlStep2.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca Instalar y abre Cowbread POS.'**
+  String get dlStep2;
+
+  /// No description provided for @dlStep3.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide al administrador un código en Dispositivos: de caja o de celular de producción.'**
+  String get dlStep3;
+
+  /// No description provided for @dlStep4.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el código en la app. Cada persona entra con su PIN.'**
+  String get dlStep4;
+
+  /// No description provided for @dlKioskNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Para una caja con modo kiosco, el administrador genera el QR de kiosco en Dispositivos; no hace falta descargar nada aquí.'**
+  String get dlKioskNote;
+
+  /// No description provided for @devicesDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar app'**
+  String get devicesDownload;
+
+  /// No description provided for @kioskQrOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Con modo kiosco (QR)'**
+  String get kioskQrOption;
+
+  /// No description provided for @kioskQrOptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para una tableta nueva o reseteada de fábrica: escanea un QR y queda bloqueada en la app. Sin esta opción se instala normal con el código de 8 letras.'**
+  String get kioskQrOptionHint;
+
+  /// No description provided for @devicePhoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para el celular de un panadero: sin kiosco y solo producción. Se descarga en /descargar y se da de alta con el código.'**
+  String get devicePhoneHint;
+
+  /// No description provided for @kioskQrTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'QR de kiosco para {name}'**
+  String kioskQrTitle(String name);
+
+  /// No description provided for @kioskQrExpires.
+  ///
+  /// In es, this message translates to:
+  /// **'Válido hasta {time}, para una sola tableta.'**
+  String kioskQrExpires(String time);
+
+  /// No description provided for @kioskQrStep1.
+  ///
+  /// In es, this message translates to:
+  /// **'Resetea la tableta de fábrica (o usa una nueva) y enciéndela.'**
+  String get kioskQrStep1;
+
+  /// No description provided for @kioskQrStep2.
+  ///
+  /// In es, this message translates to:
+  /// **'En la primera pantalla de bienvenida, toca 6 veces en el mismo lugar: se abre la cámara.'**
+  String get kioskQrStep2;
+
+  /// No description provided for @kioskQrStep3.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanea este código. La tableta se conecta, descarga Cowbread POS y la deja como administradora del equipo.'**
+  String get kioskQrStep3;
+
+  /// No description provided for @kioskQrStep4.
+  ///
+  /// In es, this message translates to:
+  /// **'Al terminar, la app se da de alta sola y queda en modo kiosco. Cada persona entra con su PIN.'**
+  String get kioskQrStep4;
+
+  /// No description provided for @kioskQrWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Resetear de fábrica borra todo lo que tenga la tableta.'**
+  String get kioskQrWarning;
+
+  /// No description provided for @kioskQrWifi.
+  ///
+  /// In es, this message translates to:
+  /// **'Red Wi-Fi (opcional)'**
+  String get kioskQrWifi;
+
+  /// No description provided for @kioskQrWifiPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña del Wi-Fi'**
+  String get kioskQrWifiPassword;
+
+  /// No description provided for @kioskQrServer.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección del servidor'**
+  String get kioskQrServer;
+
+  /// No description provided for @kioskQrServerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'La tableta nueva debe poder abrir esta dirección desde su Wi-Fi, sin Tailscale: por ejemplo, la de la laptop en la red de la panadería.'**
+  String get kioskQrServerHint;
 }
 
 class _AppLocalizationsDelegate

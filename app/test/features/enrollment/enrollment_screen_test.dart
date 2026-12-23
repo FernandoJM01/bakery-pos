@@ -11,6 +11,7 @@ import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -293,6 +294,78 @@ void main() {
           contains('Sucursal Centro'),
         );
         expect(await secureStorage.getServerUrl(), 'http://localhost:3000');
+      },
+    );
+
+    testWidgets(
+      'kiosk QR: enrolls with the code Android handed over and locks kiosk',
+      (tester) async {
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        final kioskCalls = <String>[];
+        messenger.setMockMethodCallHandler(provisioningChannel, (call) async {
+          return call.method == 'take'
+              ? {
+                  'serverUrl': 'http://localhost:3000',
+                  'enrollmentCode': 'ABCD2345',
+                }
+              : null;
+        });
+        messenger.setMockMethodCallHandler(
+          const MethodChannel('bakery_pos/kiosk'),
+          (call) async {
+            kioskCalls.add(call.method);
+            return {'deviceOwner': true, 'enabled': true, 'locked': true};
+          },
+        );
+        addTearDown(() {
+          messenger.setMockMethodCallHandler(provisioningChannel, null);
+          messenger.setMockMethodCallHandler(
+            const MethodChannel('bakery_pos/kiosk'),
+            null,
+          );
+        });
+
+        final secureStorage = SecureStorageService(fakeStore);
+        final fakeDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
+          ..interceptors.add(FakeApiInterceptor());
+        final router = GoRouter(
+          initialLocation: AppRoutes.tillEnrollment,
+          routes: [
+            GoRoute(
+              path: AppRoutes.tillEnrollment,
+              builder: (context, state) => const EnrollmentScreen(),
+            ),
+            GoRoute(
+              path: AppRoutes.tillLogin,
+              builder: (context, state) => const Scaffold(
+                body: Text('till-login-screen', key: Key('till-login-screen')),
+              ),
+            ),
+          ],
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              secureStorageProvider.overrideWithValue(secureStorage),
+              restClientProvider.overrideWithValue(RestClient(fakeDio)),
+            ],
+            child: MaterialApp.router(
+              locale: const Locale('es', 'MX'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('till-login-screen')), findsOneWidget);
+        expect(
+          await secureStorage.getDeviceToken(),
+          'fake-device-token-secret-32-bytes',
+        );
+        expect(kioskCalls, contains('enable'));
       },
     );
 

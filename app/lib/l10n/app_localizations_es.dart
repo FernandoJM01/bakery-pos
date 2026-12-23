@@ -8289,4 +8289,105 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get enrollmentLicenseLimit =>
       'La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.';
+
+  @override
+  String get dlTitle => 'Descargar Cowbread POS';
+
+  @override
+  String dlVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get dlNone =>
+      'Todavía no hay una versión para descargar. El administrador la sube en Dispositivos.';
+
+  @override
+  String get dlError => 'No se pudo consultar la versión. Revisa la conexión.';
+
+  @override
+  String get dlButton => 'Descargar la app';
+
+  @override
+  String get dlScan =>
+      '¿Desde otro dispositivo? Escanea este código con su cámara:';
+
+  @override
+  String get dlStepsTitle => 'Cómo instalarla';
+
+  @override
+  String get dlStep1 =>
+      'Descarga el archivo y ábrelo. Si Android lo pide, permite instalar apps de este origen.';
+
+  @override
+  String get dlStep2 => 'Toca Instalar y abre Cowbread POS.';
+
+  @override
+  String get dlStep3 =>
+      'Pide al administrador un código en Dispositivos: de caja o de celular de producción.';
+
+  @override
+  String get dlStep4 =>
+      'Escribe el código en la app. Cada persona entra con su PIN.';
+
+  @override
+  String get dlKioskNote =>
+      'Para una caja con modo kiosco, el administrador genera el QR de kiosco en Dispositivos; no hace falta descargar nada aquí.';
+
+  @override
+  String get devicesDownload => 'Descargar app';
+
+  @override
+  String get kioskQrOption => 'Con modo kiosco (QR)';
+
+  @override
+  String get kioskQrOptionHint =>
+      'Para una tableta nueva o reseteada de fábrica: escanea un QR y queda bloqueada en la app. Sin esta opción se instala normal con el código de 8 letras.';
+
+  @override
+  String get devicePhoneHint =>
+      'Para el celular de un panadero: sin kiosco y solo producción. Se descarga en /descargar y se da de alta con el código.';
+
+  @override
+  String kioskQrTitle(String name) {
+    return 'QR de kiosco para $name';
+  }
+
+  @override
+  String kioskQrExpires(String time) {
+    return 'Válido hasta $time, para una sola tableta.';
+  }
+
+  @override
+  String get kioskQrStep1 =>
+      'Resetea la tableta de fábrica (o usa una nueva) y enciéndela.';
+
+  @override
+  String get kioskQrStep2 =>
+      'En la primera pantalla de bienvenida, toca 6 veces en el mismo lugar: se abre la cámara.';
+
+  @override
+  String get kioskQrStep3 =>
+      'Escanea este código. La tableta se conecta, descarga Cowbread POS y la deja como administradora del equipo.';
+
+  @override
+  String get kioskQrStep4 =>
+      'Al terminar, la app se da de alta sola y queda en modo kiosco. Cada persona entra con su PIN.';
+
+  @override
+  String get kioskQrWarning =>
+      'Resetear de fábrica borra todo lo que tenga la tableta.';
+
+  @override
+  String get kioskQrWifi => 'Red Wi-Fi (opcional)';
+
+  @override
+  String get kioskQrWifiPassword => 'Contraseña del Wi-Fi';
+
+  @override
+  String get kioskQrServer => 'Dirección del servidor';
+
+  @override
+  String get kioskQrServerHint =>
+      'La tableta nueva debe poder abrir esta dirección desde su Wi-Fi, sin Tailscale: por ejemplo, la de la laptop en la red de la panadería.';
 }

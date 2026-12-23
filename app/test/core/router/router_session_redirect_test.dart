@@ -1,3 +1,5 @@
+import 'package:bakery_pos/core/api/api_client_provider.dart';
+
 import '../../fakes/idle_sync.dart';
 
 import 'package:bakery_pos/app.dart';
@@ -207,4 +209,29 @@ void main() {
       expect(router.state.uri.path, AppRoutes.backofficeLogin);
     });
   }
+
+  testWidgets('the download page opens without signing in', (tester) async {
+    final router = createAppRouter(
+      AppMode.backoffice,
+      hasSession: () => false,
+      backofficeLoginBuilder: (context) => const Text('LOGIN'),
+    );
+    final dio = Dio()..interceptors.add(FakeApiInterceptor());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [dioProvider.overrideWithValue(dio)],
+        child: MaterialApp.router(
+          locale: const Locale('es', 'MX'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    router.go(AppRoutes.download);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppRoutes.download);
+    expect(find.text('LOGIN'), findsNothing);
+    expect(find.text('Descargar Cowbread POS'), findsOneWidget);
+  });
 }
