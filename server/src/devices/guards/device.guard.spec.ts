@@ -166,4 +166,67 @@ describe('DeviceGuard', () => {
     expect(await guard.canActivate(context)).toBe(true);
     expect(updateDeviceMock).not.toHaveBeenCalled();
   });
+
+  describe('public entry (M31)', () => {
+    // [requireDevice, openOnPublicEntry] for the route.
+    function route(requireDevice: boolean, open: boolean) {
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockImplementation((key: unknown) =>
+          key === 'openOnPublicEntry' ? open : requireDevice,
+        );
+    }
+    const active = (type: string) =>
+      ({
+        id: uuidv7(),
+        type,
+        status: DeviceStatus.ACTIVE,
+        lastSeenAt: new Date(),
+      }) as unknown as Device;
+
+    it('lets open routes through without a token', async () => {
+      route(false, true);
+      const context = createMockContext({ 'x-pos-entry': 'public' });
+      expect(await guard.canActivate(context)).toBe(true);
+    });
+
+    it('asks a production token on routes that need no device elsewhere', async () => {
+      route(false, false);
+      const context = createMockContext({ 'x-pos-entry': 'public' });
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('turns a till away', async () => {
+      route(true, false);
+      findUniqueDeviceMock.mockResolvedValue(active('TILL'));
+      const context = createMockContext({
+        'x-pos-entry': 'public',
+        'x-device-token': 'till-token',
+      });
+      await expect(guard.canActivate(context)).rejects.toMatchObject({
+        response: { code: 'PUBLIC_ENTRY_PRODUCTION_ONLY' },
+      });
+    });
+
+    it('lets a production phone in, even on a back-office route', async () => {
+      route(false, false);
+      const phone = active('PRODUCTION');
+      findUniqueDeviceMock.mockResolvedValue(phone);
+      const context = createMockContext({
+        'x-pos-entry': 'public',
+        'x-device-token': 'phone-token',
+      });
+      expect(await guard.canActivate(context)).toBe(true);
+      expect(
+        context.switchToHttp().getRequest<RequestWithDevice>().device,
+      ).toBe(phone);
+    });
+
+    it('changes nothing on the private door', async () => {
+      route(false, false);
+      expect(await guard.canActivate(createMockContext({}))).toBe(true);
+    });
+  });
 });

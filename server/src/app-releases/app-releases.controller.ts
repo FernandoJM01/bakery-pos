@@ -29,6 +29,7 @@ import {
   UpdateReportDto,
   UploadReleaseDto,
 } from './app-releases.dto';
+import { OpenOnPublicEntry } from '../common/public-entry';
 import { AppReleasesService, MAX_APK_BYTES } from './app-releases.service';
 
 /** Back office (M30): the versions of the till app the tablets install. */
@@ -87,12 +88,14 @@ export class AppUpdateController {
    */
   @Get('latest')
   @Public()
+  @OpenOnPublicEntry()
   latest() {
     return this.releases.latest();
   }
 
   @Get('latest/caja.apk')
   @Public()
+  @OpenOnPublicEntry()
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   async latestApk(@Res({ passthrough: true }) res: Response) {
     const { release, stream } = await this.releases.latestApk();
