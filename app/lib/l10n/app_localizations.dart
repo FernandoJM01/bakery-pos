@@ -13829,6 +13829,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Orden en la tableta: 1) Tailscale, 2) la app desde «Descargar app», 3) este código, 4) el dueño activa el kiosco desde la app.'**
   String get deviceTillHint;
+
+  /// No description provided for @staffPasswordConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar contraseña'**
+  String get staffPasswordConfirm;
+
+  /// No description provided for @staffPasswordMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden'**
+  String get staffPasswordMismatch;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get showPassword;
 }
 
 class _AppLocalizationsDelegate
