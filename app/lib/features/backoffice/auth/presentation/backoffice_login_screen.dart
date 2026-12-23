@@ -163,6 +163,20 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                         decoration: InputDecoration(
                           labelText: l10n.backofficePasswordLabel,
                           prefixIcon: const Icon(Icons.lock_outline),
+                          // The eye in the field (M31), in place of a box.
+                          suffixIcon: IconButton(
+                            key: const Key('backoffice-show-password'),
+                            tooltip: _showPassword
+                                ? l10n.hidePassword
+                                : l10n.showPassword,
+                            icon: Icon(
+                              _showPassword
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                            ),
+                            onPressed: () =>
+                                setState(() => _showPassword = !_showPassword),
+                          ),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -170,16 +184,6 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                           }
                           return null;
                         },
-                      ),
-                      CheckboxListTile(
-                        key: const Key('backoffice-show-password'),
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        dense: true,
-                        value: _showPassword,
-                        onChanged: (v) =>
-                            setState(() => _showPassword = v ?? false),
-                        title: Text(l10n.showPassword),
                       ),
                       const SizedBox(height: AppDimensions.paddingLarge),
                       SizedBox(

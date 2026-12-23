@@ -8324,4 +8324,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
 }
