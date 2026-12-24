@@ -270,6 +270,24 @@
         {
           "name": "Empanada de guisado",
           "price": "17.00"
+        },
+        {
+          "name": "Baguette",
+          "optionKind": "SIZE",
+          "variants": [
+            {
+              "name": "Chico",
+              "price": "15.00"
+            },
+            {
+              "name": "Mediano",
+              "price": "19.00"
+            },
+            {
+              "name": "Grande",
+              "price": "23.00"
+            }
+          ]
         }
       ]
     },
