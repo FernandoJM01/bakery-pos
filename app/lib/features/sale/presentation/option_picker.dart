@@ -20,9 +20,8 @@ String optionQuestion(String? optionKind, AppLocalizations l10n) =>
       _ => l10n.saleOptionQuestionOther,
     };
 
-/// Asks which of [options] to add. Flavors and fillings take several at
-/// once ("3 de vainilla y 2 de chocolate") with steppers and one Agregar;
-/// anything else adds the tapped option straight away. Null when closed.
+/// Asks which of [options] to add, several at once ("2 chicos y 1 grande")
+/// with steppers and one Agregar. Null when closed.
 Future<OptionPick?> showOptionPicker(
   BuildContext context, {
   required GridProduct product,
