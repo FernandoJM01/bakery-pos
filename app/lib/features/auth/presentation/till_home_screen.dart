@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:bakery_pos/core/theme/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/kiosk/kiosk.dart';
+import '../../../core/onboarding/tour.dart';
 import '../../../core/update/app_version.dart';
 import '../../../core/update/update_check_dialog.dart';
 import '../../kiosk/presentation/kiosk_dialog.dart';
+import '../../onboarding/presentation/till_tours.dart';
 import '../../../core/edition/edition.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -22,11 +25,13 @@ import '../../orders/presentation/orders_screen.dart';
 import '../../sales_history/presentation/sales_history_screen.dart';
 import '../../standalone/presentation/local_admin_screen.dart';
 import '../../oven/presentation/oven_screen.dart';
+import '../../settings/presentation/appearance_settings_screen.dart';
 import '../../stock/presentation/production_screen.dart';
 import '../../sync/data/sync_worker.dart';
 import '../../sync/presentation/sync_indicator.dart';
 import '../../sale/presentation/sale_screen.dart';
 import '../../till_catalog/presentation/product_grid_screen.dart';
+import '../../printing/presentation/printer_status.dart';
 import 'approval_dialog.dart';
 
 enum TillSection {
@@ -153,6 +158,9 @@ class TillHomeScreen extends ConsumerStatefulWidget {
 class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
   TillSection? _selectedSection;
 
+  /// Whose first-time tour was already looked at (M31).
+  String? _tourCheckedFor;
+
   @override
   void initState() {
     super.initState();
@@ -255,6 +263,20 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
       currentSection = TillSection.sales;
     }
 
+    // The cashier's tour (M31), once per person, on the sale screen.
+    final onSale =
+        currentRoute != AppRoutes.tillSettings &&
+        currentSection == TillSection.sales &&
+        session != null &&
+        session.hasPermission('sale.create') &&
+        permittedSections.any((s) => s.section == TillSection.sales);
+    if (onSale && _tourCheckedFor != session.staff.id) {
+      _tourCheckedFor = session.staff.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) startTillSaleTourIfDue(context, ref);
+      });
+    }
+
     final selectedIndex = permittedSections.isEmpty
         ? 0
         : permittedSections
@@ -262,7 +284,10 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
               .clamp(0, permittedSections.length - 1);
 
     final scheme = Theme.of(context).colorScheme;
-    final activeLabel = permittedSections.isEmpty
+    final onSettings = currentRoute == AppRoutes.tillSettings;
+    final activeLabel = onSettings
+        ? l10n.settingsAppearance
+        : permittedSections.isEmpty
         ? l10n.appTitle
         : permittedSections[selectedIndex].getLabel(l10n);
 
@@ -293,18 +318,10 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                   const SizedBox(height: 16),
                   Tooltip(
                     message: l10n.appTitle,
-                    child: Container(
-                      key: const Key('mode-label'),
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: scheme.primary,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(
-                        Icons.bakery_dining_rounded,
-                        color: scheme.onPrimary,
-                      ),
+                    child: const BrandLogo(
+                      key: Key('mode-label'),
+                      size: 48,
+                      radius: 14,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -321,7 +338,7 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                                   key: Key('nav-icon-${config.section.name}'),
                                 ),
                                 label: config.getLabel(l10n),
-                                selected: i == selectedIndex,
+                                selected: !onSettings && i == selectedIndex,
                                 onTap: () => goTo(config),
                               ),
                             ),
@@ -446,6 +463,14 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                               builder: (_) => const KioskDialog(),
                             ),
                           ),
+                        // Help (M31): the sale screen's tour again.
+                        if (onSale)
+                          IconButton(
+                            key: TourTargets.of('till.help'),
+                            icon: const Icon(Icons.help_outline_rounded),
+                            tooltip: l10n.tillHelpTooltip,
+                            onPressed: () => runTillSaleTour(context, ref),
+                          ),
                         // App updates (M30): check and install right now.
                         if ((session?.staff.role == 'OWNER' ||
                                 session?.staff.role == 'BRANCH_MANAGER') &&
@@ -460,6 +485,10 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                               builder: (_) => const UpdateCheckDialog(),
                             ),
                           ),
+                        // The printer (M31): its state and a reconnect,
+                        // with the shift open, for whoever prints tickets.
+                        if (session?.hasPermission('sale.create') ?? false)
+                          const PrinterStatusButton(),
                         if (light)
                           _LightPill(label: l10n.ltPill)
                         else ...[
@@ -641,6 +670,9 @@ class TillSectionPlaceholder extends ConsumerWidget {
         return const SalesHistoryScreen(key: Key('section-reports'));
       case AppRoutes.tillAdmin:
         return const LocalAdminScreen(key: Key('section-admin'));
+      // The palette button: accent colour, text size, button style.
+      case AppRoutes.tillSettings:
+        return const AppearanceSettingsScreen(key: Key('section-settings'));
       default:
         return const SizedBox.shrink();
     }

@@ -98,9 +98,9 @@ void main() {
     expect(concha.optionKind, 'FLAVOR');
     expect(concha.picksSeveral, isTrue);
     expect(concha.variants.map((v) => v.photoId), [null, 'photo-choco']);
-    // Sizes are one choice; a single variant needs no picker at all.
+    // Sizes take several too (M31); a single variant needs no picker.
     expect(products['Pastel']!.optionKind, 'SIZE');
-    expect(products['Pastel']!.picksSeveral, isFalse);
+    expect(products['Pastel']!.picksSeveral, isTrue);
     expect(products['Bolillo']!.picksSeveral, isFalse);
 
     owner.call('PATCH', 'products/${p['id']}', {'optionKind': null});
@@ -109,7 +109,8 @@ void main() {
       (g) => g.name == 'Concha',
     );
     expect(after.optionKind, isNull);
-    expect(after.picksSeveral, isFalse);
+    // Two variants without a kind still take several (M31).
+    expect(after.picksSeveral, isTrue);
   });
 
   test('C3: pages are applied until hasMore is false', () async {

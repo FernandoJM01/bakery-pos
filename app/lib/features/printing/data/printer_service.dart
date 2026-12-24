@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/local_database.dart';
@@ -42,6 +42,19 @@ Future<void> sendOverTcp(String host, int port, Uint8List bytes) async {
 
 enum PrinterKind { network, bluetooth }
 
+/// How this till's printer last did (M31), for the icon in the top bar.
+enum PrinterState { none, unknown, ok, failed }
+
+/// Why a print failed, for what to check: `permission` and `off` (Bluetooth
+/// on the tablet), `connect` (the Bluetooth printer did not answer) or
+/// `network` (no printer at that address).
+class PrinterHealth {
+  const PrinterHealth(this.state, {this.at, this.reason});
+  final PrinterState state;
+  final DateTime? at;
+  final String? reason;
+}
+
 class PrinterConfig {
   const PrinterConfig(
     this.host,
@@ -72,6 +85,49 @@ class PrinterService {
   final PrinterTransport _send;
   final BluetoothPrinter _bluetooth;
 
+  /// The last print's outcome on this till; nothing printed yet: unknown.
+  final health = ValueNotifier(const PrinterHealth(PrinterState.unknown));
+
+  /// Reads whether a printer is set, before anything is printed.
+  Future<void> loadHealth() async {
+    if (await config() == null) {
+      health.value = const PrinterHealth(PrinterState.none);
+    } else if (health.value.state == PrinterState.none) {
+      health.value = const PrinterHealth(PrinterState.unknown);
+    }
+  }
+
+  /// Drops the printer's connection so the next print opens it afresh
+  /// (M31). False, with the reason in [health], when it cannot work.
+  Future<bool> reconnect() async {
+    final c = await config();
+    if (c == null) {
+      health.value = const PrinterHealth(PrinterState.none);
+      return false;
+    }
+    if (c.kind != PrinterKind.bluetooth) return true;
+    try {
+      await _bluetooth.reset();
+      return true;
+    } on BluetoothPrinterException catch (e) {
+      _failed(e.code);
+    } catch (_) {
+      _failed('connect');
+    }
+    return false;
+  }
+
+  /// "Reconectar y probar" (M31): drops the connection, opens it again and
+  /// prints [doc]. The sale and the shift are not touched.
+  Future<bool> reconnectAndPrint(List<PrintLine> doc) async =>
+      await reconnect() && await print(doc);
+
+  void _failed(String reason) => health.value = PrinterHealth(
+    PrinterState.failed,
+    at: DateTime.now(),
+    reason: reason,
+  );
+
   Future<int> _codePage() async =>
       int.tryParse(await _db.getSessionValue(printerCodePageKey) ?? '') ??
       EscPos.defaultCodePage;
@@ -98,6 +154,7 @@ class PrinterService {
 
   /// A paired Bluetooth printer becomes this till's printer (M27).
   Future<void> saveBluetooth(String address, String name) async {
+    health.value = const PrinterHealth(PrinterState.unknown);
     await _db.setSessionValue(printerKindKey, 'bluetooth');
     await _db.setSessionValue(printerBtAddressKey, address);
     await _db.setSessionValue(printerBtNameKey, name);
@@ -107,6 +164,7 @@ class PrinterService {
       _db.setSessionValue(printerCodePageKey, '$codePage');
 
   Future<void> saveConfig(String host, int port) async {
+    health.value = const PrinterHealth(PrinterState.unknown);
     await _db.setSessionValue(printerKindKey, 'network');
     await _db.setSessionValue(printerHostKey, host.trim());
     await _db.setSessionValue(printerPortKey, '$port');
@@ -128,24 +186,34 @@ class PrinterService {
 
   Future<bool> _sendBytes(Uint8List bytes) async {
     final c = await config();
-    if (c == null) return false;
+    if (c == null) {
+      health.value = const PrinterHealth(PrinterState.none);
+      return false;
+    }
     try {
       if (c.kind == PrinterKind.bluetooth) {
         await _bluetooth.send(c.btAddress!, bytes);
       } else {
         await _send(c.host, c.port, bytes);
       }
+      health.value = PrinterHealth(PrinterState.ok, at: DateTime.now());
       return true;
+    } on BluetoothPrinterException catch (e) {
+      _failed(e.code);
+      return false;
     } catch (_) {
+      _failed(c.kind == PrinterKind.bluetooth ? 'connect' : 'network');
       return false;
     }
   }
 }
 
-final printerServiceProvider = Provider<PrinterService>(
-  (ref) => PrinterService(
+final printerServiceProvider = Provider<PrinterService>((ref) {
+  final service = PrinterService(
     ref.watch(tillDatabaseProvider),
     sendOverTcp,
     ref.watch(bluetoothPrinterProvider),
-  ),
-);
+  );
+  ref.onDispose(service.health.dispose);
+  return service;
+});

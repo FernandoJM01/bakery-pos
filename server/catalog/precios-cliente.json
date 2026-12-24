@@ -1,17 +1,25 @@
 {
-  "_nota": "Lista de precios del cliente (precios en rojo). Variante única 'Pieza', IVA 0%, sin IEPS. Covillano: nombre y precio por confirmar.",
+  "_nota": "Lista de precios del cliente (precios en rojo). Sin variantes: se vende por 'Pieza'. Con sabores: 'variants' (cada uno a su precio; 'was' es el producto que era antes, para unirlo sin perder ventas). IVA 0%, sin IEPS. Covillano: nombre y precio por confirmar.",
   "categories": [
     {
       "name": "Pan dulce",
       "color": "#C2410C",
       "products": [
         {
-          "name": "Concha vainilla",
-          "price": "9.50"
-        },
-        {
-          "name": "Concha chocolate",
-          "price": "9.50"
+          "name": "Concha",
+          "optionKind": "FLAVOR",
+          "variants": [
+            {
+              "name": "Vainilla",
+              "price": "9.50",
+              "was": "Concha vainilla"
+            },
+            {
+              "name": "Chocolate",
+              "price": "9.50",
+              "was": "Concha chocolate"
+            }
+          ]
         },
         {
           "name": "Integral",
@@ -66,12 +74,20 @@
           "price": "10.00"
         },
         {
-          "name": "Tortuga vainilla",
-          "price": "10.50"
-        },
-        {
-          "name": "Tortuga chocolate",
-          "price": "10.50"
+          "name": "Tortuga",
+          "optionKind": "FLAVOR",
+          "variants": [
+            {
+              "name": "Vainilla",
+              "price": "10.50",
+              "was": "Tortuga vainilla"
+            },
+            {
+              "name": "Chocolate",
+              "price": "10.50",
+              "was": "Tortuga chocolate"
+            }
+          ]
         },
         {
           "name": "Peineta",
@@ -90,12 +106,20 @@
           "price": "9.50"
         },
         {
-          "name": "Mordida vainilla",
-          "price": "10.00"
-        },
-        {
-          "name": "Mordida chocolate",
-          "price": "10.00"
+          "name": "Mordida",
+          "optionKind": "FLAVOR",
+          "variants": [
+            {
+              "name": "Vainilla",
+              "price": "10.00",
+              "was": "Mordida vainilla"
+            },
+            {
+              "name": "Chocolate",
+              "price": "10.00",
+              "was": "Mordida chocolate"
+            }
+          ]
         },
         {
           "name": "Bisquets de sal",
@@ -142,12 +166,20 @@
           "price": "11.00"
         },
         {
-          "name": "Muffin vainilla",
-          "price": "12.00"
-        },
-        {
-          "name": "Muffin chocolate",
-          "price": "13.00"
+          "name": "Muffin",
+          "optionKind": "FLAVOR",
+          "variants": [
+            {
+              "name": "Vainilla",
+              "price": "12.00",
+              "was": "Muffin vainilla"
+            },
+            {
+              "name": "Chocolate",
+              "price": "13.00",
+              "was": "Muffin chocolate"
+            }
+          ]
         },
         {
           "name": "Mantecada vainilla",
@@ -238,6 +270,24 @@
         {
           "name": "Empanada de guisado",
           "price": "17.00"
+        },
+        {
+          "name": "Baguette",
+          "optionKind": "SIZE",
+          "variants": [
+            {
+              "name": "Chico",
+              "price": "15.00"
+            },
+            {
+              "name": "Mediano",
+              "price": "19.00"
+            },
+            {
+              "name": "Grande",
+              "price": "23.00"
+            }
+          ]
         }
       ]
     },
@@ -260,6 +310,16 @@
         {
           "name": "Tarta",
           "price": "25.00"
+        }
+      ]
+    },
+    {
+      "name": "Extras",
+      "color": "#57534E",
+      "products": [
+        {
+          "name": "Bolsa",
+          "price": "2.00"
         }
       ]
     }

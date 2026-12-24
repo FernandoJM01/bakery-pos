@@ -208,6 +208,39 @@ export class AppReleasesService implements OnModuleInit {
     return { update: r ? serialize(r) : null };
   }
 
+  /** The newest active version, for the free download page. */
+  async latest() {
+    const r = await this.prisma.appRelease.findFirst({
+      where: { active: true },
+      orderBy: { versionCode: 'desc' },
+    });
+    return {
+      latest: r
+        ? {
+            versionName: r.versionName,
+            versionCode: r.versionCode,
+            sizeBytes: r.sizeBytes,
+            sha256: r.sha256,
+            createdAt: r.createdAt.toISOString(),
+          }
+        : null,
+    };
+  }
+
+  async latestApk() {
+    const r = await this.prisma.appRelease.findFirst({
+      where: { active: true },
+      orderBy: { versionCode: 'desc' },
+    });
+    if (!r) {
+      throw new NotFoundException({
+        code: 'NOT_FOUND',
+        message: 'No version uploaded yet',
+      });
+    }
+    return { release: r, stream: createReadStream(this.fileFor(r.id)) };
+  }
+
   async apk(id: string) {
     const r = await this.prisma.appRelease.findUnique({ where: { id } });
     if (!r || !r.active) {

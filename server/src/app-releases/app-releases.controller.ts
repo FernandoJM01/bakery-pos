@@ -14,6 +14,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import type { Device } from '@prisma/client';
 import type { Response } from 'express';
 import type { AuthenticatedUser } from '../auth/interfaces/auth.interface';
@@ -77,6 +78,29 @@ export class AppUpdateController {
   @RequireDevice()
   check(@Query() q: CheckUpdateQueryDto) {
     return this.releases.check(q.versionCode);
+  }
+
+  /**
+   * The free download (any tablet or phone, no sign-in): the file alone does
+   * nothing without an enrollment code from the owner, and tills still need
+   * a place in the licence.
+   */
+  @Get('latest')
+  @Public()
+  latest() {
+    return this.releases.latest();
+  }
+
+  @Get('latest/caja.apk')
+  @Public()
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  async latestApk(@Res({ passthrough: true }) res: Response) {
+    const { release, stream } = await this.releases.latestApk();
+    res.setHeader('Content-Length', String(release.sizeBytes));
+    return new StreamableFile(stream, {
+      type: 'application/vnd.android.package-archive',
+      disposition: `attachment; filename="cowbread-caja-${release.versionName}.apk"`,
+    });
   }
 
   @Get(':releaseId/apk')

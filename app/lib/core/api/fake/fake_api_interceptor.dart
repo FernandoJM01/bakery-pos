@@ -7,6 +7,9 @@ class FakeApiInterceptor extends Interceptor {
 
   final Duration latency;
 
+  /// Tutorials seen (M31).
+  final Map<String, String> fakeTutorials = {};
+
   // In-memory mock state
   final String branchId1 = '0192e2b0-0001-7000-8000-000000000001';
   final String branchId2 = '0192e2b0-0002-7000-8000-000000000002';
@@ -982,6 +985,61 @@ class FakeApiInterceptor extends Interceptor {
             'action': action,
           },
         ),
+      );
+    }
+
+    // The free download page.
+    if (path.endsWith('/v1/app-update/latest') && method == 'GET') {
+      return handler.resolve(
+        Response(
+          requestOptions: options,
+          data: {
+            'latest': {
+              'versionName': '1.1.7',
+              'versionCode': 9,
+              'sizeBytes': 29000000,
+              'sha256': 'a' * 64,
+              'createdAt': '2026-12-22T20:00:00Z',
+            },
+          },
+        ),
+      );
+    }
+
+    // The licence (device places).
+    if (path.endsWith('/v1/devices/license') && method == 'GET') {
+      return handler.resolve(
+        Response(
+          requestOptions: options,
+          data: {
+            'valid': true,
+            'problem': null,
+            'customer': 'Panadería de prueba',
+            'tills': 2,
+            'tillsUsed': 1,
+            'productionDevices': null,
+            'productionUsed': 0,
+          },
+        ),
+      );
+    }
+
+    // Tutorials (M31).
+    if (path.endsWith('/v1/me/tutorials') && method == 'GET') {
+      return handler.resolve(
+        Response(requestOptions: options, data: {'seen': fakeTutorials}),
+      );
+    }
+    if (path.contains('/v1/me/tutorials/') && method == 'PUT') {
+      final key = path.split('/').last;
+      final body = options.data as Map<String, dynamic>? ?? {};
+      if (body['seen'] == false) {
+        fakeTutorials.remove(key);
+      } else {
+        fakeTutorials[key] = DateTime.now().toUtc().toIso8601String();
+      }
+      return handler.resolve(
+        Response(requestOptions: options, data: {'seen': fakeTutorials}),
       );
     }
 

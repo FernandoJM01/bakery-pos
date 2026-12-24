@@ -24,12 +24,15 @@ Future<void> executeTillDeviceRevocationWipe({
   lockManager?.clearLockedState();
 }
 
+/// The wipe as the till runs it, from the revocation handler's own [ref].
+/// The session and the lock are not touched here: the app starts over right
+/// after with fresh ones, and reading those services from this provider
+/// would make them depend on themselves (they sit behind the HTTP client
+/// that calls this).
 Future<void> executeTillDeviceRevocationWipeFromRef(Ref ref) async {
-  await executeTillDeviceRevocationWipe(
-    database: ref.read(tillDatabaseProvider),
-    secureStorage: ref.read(secureStorageProvider),
-    authService: ref.read(tillAuthServiceProvider),
-    lockManager: ref.read(sessionLockManagerProvider),
-    invalidateDatabase: () => ref.invalidate(tillDatabaseProvider),
-  );
+  final database = ref.read(tillDatabaseProvider);
+  await database.close();
+  ref.invalidate(tillDatabaseProvider);
+  await AppDatabase.deleteDatabaseFile();
+  await ref.read(secureStorageProvider).clearAll();
 }

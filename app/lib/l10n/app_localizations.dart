@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// Nombre de la aplicación
   ///
   /// In es, this message translates to:
-  /// **'Bakery POS'**
+  /// **'Cowbread POS'**
   String get appTitle;
 
   /// No description provided for @commonConfirm.
@@ -3503,6 +3503,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Impresora'**
   String get printerTitle;
+
+  /// No description provided for @prStateOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista'**
+  String get prStateOk;
+
+  /// No description provided for @prStateFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar'**
+  String get prStateFailed;
+
+  /// No description provided for @prStateNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin impresora'**
+  String get prStateNone;
+
+  /// No description provided for @prLastOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Última impresión: {time}'**
+  String prLastOk(String time);
+
+  /// No description provided for @prNotTried.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no se ha impreso nada en esta sesión.'**
+  String get prNotTried;
+
+  /// No description provided for @prFailedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo imprimir'**
+  String get prFailedTitle;
+
+  /// No description provided for @prReconnect.
+  ///
+  /// In es, this message translates to:
+  /// **'Reconectar y probar'**
+  String get prReconnect;
+
+  /// No description provided for @prReconnecting.
+  ///
+  /// In es, this message translates to:
+  /// **'Reconectando…'**
+  String get prReconnecting;
+
+  /// No description provided for @prReconnectPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Reconectar e imprimir'**
+  String get prReconnectPrint;
+
+  /// No description provided for @prConfigure.
+  ///
+  /// In es, this message translates to:
+  /// **'Configurar impresora'**
+  String get prConfigure;
+
+  /// No description provided for @prChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get prChange;
+
+  /// No description provided for @prNoneBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta caja no tiene impresora. Los tickets no se imprimen.'**
+  String get prNoneBody;
+
+  /// No description provided for @prTestLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba de conexión: {time}'**
+  String prTestLine(String time);
+
+  /// No description provided for @prTipOn.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Está prendida y con luz?'**
+  String get prTipOn;
+
+  /// No description provided for @prTipPaper.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Tiene papel y la tapa cerrada?'**
+  String get prTipPaper;
+
+  /// No description provided for @prTipBtOff.
+  ///
+  /// In es, this message translates to:
+  /// **'El Bluetooth de la tableta está apagado: préndelo.'**
+  String get prTipBtOff;
+
+  /// No description provided for @prTipBtPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'La app no tiene permiso de Bluetooth: dáselo en Ajustes de Android.'**
+  String get prTipBtPermission;
+
+  /// No description provided for @prTipBtNear.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Está cerca de la tableta y vinculada en Bluetooth?'**
+  String get prTipBtNear;
+
+  /// No description provided for @prTipNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'No encuentro la impresora en la red: ¿está conectada al mismo Wi-Fi o cable?'**
+  String get prTipNetwork;
 
   /// No description provided for @printerHost.
   ///
@@ -7415,6 +7529,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Limpiar'**
   String get cashCountClear;
+
+  /// No description provided for @cashCountByPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'Contar billetes y monedas'**
+  String get cashCountByPieces;
+
+  /// No description provided for @cashCountTyped.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir el total'**
+  String get cashCountTyped;
+
+  /// No description provided for @cashTypedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Total en el cajón'**
+  String get cashTypedLabel;
+
+  /// No description provided for @tuCountTyped.
+  ///
+  /// In es, this message translates to:
+  /// **'Total escrito en la caja, sin desglose de billetes'**
+  String get tuCountTyped;
 
   /// No description provided for @pdTitle.
   ///
@@ -13319,6 +13457,540 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No hay conexión con el servidor. Intenta de nuevo.'**
   String get updCheckError;
+
+  /// No description provided for @tourStepOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{header} · PASO {n} DE {total}'**
+  String tourStepOf(String header, int n, int total);
+
+  /// No description provided for @tourBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrás'**
+  String get tourBack;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get tourNext;
+
+  /// No description provided for @tourDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminar'**
+  String get tourDone;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Saltar recorrido'**
+  String get tourSkip;
+
+  /// No description provided for @tourLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get tourLater;
+
+  /// No description provided for @tourWebHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'PANEL'**
+  String get tourWebHeader;
+
+  /// No description provided for @tourStockHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'INVENTARIO'**
+  String get tourStockHeader;
+
+  /// No description provided for @tourStockFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal y periodo'**
+  String get tourStockFilters;
+
+  /// No description provided for @tourStockFiltersBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo que ves en Inventario usa estos dos filtros. Con \"Últimos 30 días\" ves más datos.'**
+  String get tourStockFiltersBody;
+
+  /// No description provided for @tourStockTabs.
+  ///
+  /// In es, this message translates to:
+  /// **'Las pestañas'**
+  String get tourStockTabs;
+
+  /// No description provided for @tourStockTabsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen da las cifras clave; Existencias, lo que hay hoy; Movimientos, entradas y salidas; Merma, lo que se tiró; Transferencias, lo que va entre sucursales; Conteos, lo que se contó en la tableta; Costos, el costo de cada pieza.'**
+  String get tourStockTabsBody;
+
+  /// No description provided for @tourStockContent.
+  ///
+  /// In es, this message translates to:
+  /// **'El detalle'**
+  String get tourStockContent;
+
+  /// No description provided for @tourStockContentBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada pestaña muestra aquí sus cifras. Donde veas los botones Excel, CSV o PDF, exportas lo que estás viendo.'**
+  String get tourStockContentBody;
+
+  /// No description provided for @tourTillHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'HOLA, {name}'**
+  String tourTillHeader(String name);
+
+  /// No description provided for @tourTillGrid.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un producto'**
+  String get tourTillGrid;
+
+  /// No description provided for @tourTillGridBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada toque agrega una pieza al ticket. Mantén presionado para escribir la cantidad.'**
+  String get tourTillGridBody;
+
+  /// No description provided for @tourTillTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'El ticket'**
+  String get tourTillTicket;
+
+  /// No description provided for @tourTillTicketBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí ves lo que lleva el cliente y el total.'**
+  String get tourTillTicketBody;
+
+  /// No description provided for @tourTillDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuentos'**
+  String get tourTillDiscount;
+
+  /// No description provided for @tourTillDiscountBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el descuento pasa de tu límite, la Caja pide que un gerente lo autorice con su PIN.'**
+  String get tourTillDiscountBody;
+
+  /// No description provided for @tourTillPay.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar'**
+  String get tourTillPay;
+
+  /// No description provided for @tourTillPayBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige efectivo o tarjeta. Con efectivo la Caja te dice el cambio y se imprime el ticket.'**
+  String get tourTillPayBody;
+
+  /// No description provided for @tourTillHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dudas?'**
+  String get tourTillHelp;
+
+  /// No description provided for @tourTillHelpBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Con este botón repites el recorrido cuando quieras.'**
+  String get tourTillHelpBody;
+
+  /// No description provided for @tourTillStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar a vender'**
+  String get tourTillStart;
+
+  /// No description provided for @tillHelpTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda: ver el recorrido'**
+  String get tillHelpTooltip;
+
+  /// No description provided for @profileMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu perfil y ayuda'**
+  String get profileMenu;
+
+  /// No description provided for @helpTourPanel.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorrido del panel'**
+  String get helpTourPanel;
+
+  /// No description provided for @helpTourStockMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorrido de Inventario'**
+  String get helpTourStockMenu;
+
+  /// No description provided for @tourNavReports.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo más importante: cómo va el negocio. Ventas, ticket promedio, margen y lo más vendido, por periodo y sucursal; exporta a Excel o PDF.'**
+  String get tourNavReports;
+
+  /// No description provided for @tourNavSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada venta con su folio, cajero y forma de pago. Busca por folio y abre una para ver su detalle o sus devoluciones.'**
+  String get tourNavSales;
+
+  /// No description provided for @tourNavShifts.
+  ///
+  /// In es, this message translates to:
+  /// **'Las aperturas y cortes de caja: lo esperado contra lo contado y las diferencias de cada cajero.'**
+  String get tourNavShifts;
+
+  /// No description provided for @tourNavOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Los pedidos por encargo: qué se entrega, cuándo y cuánto falta por cobrar.'**
+  String get tourNavOrders;
+
+  /// No description provided for @tourNavStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que hay en cada sucursal, la merma, las transferencias, los conteos y los costos. Tiene su propio recorrido al entrar.'**
+  String get tourNavStock;
+
+  /// No description provided for @tourNavCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos, presentaciones, precios y costos. Lo que cambias aquí llega solo a las tabletas.'**
+  String get tourNavCatalog;
+
+  /// No description provided for @tourNavDayOld.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo baja el precio del pan de días anteriores hasta volverse merma, y cuánto se vendió así.'**
+  String get tourNavDayOld;
+
+  /// No description provided for @tourNavOven.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio de horno para clientes: qué sucursales reciben platillos y cuánto se cobra (base más precio por kilo).'**
+  String get tourNavOven;
+
+  /// No description provided for @tourNavBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus sucursales con su dirección y teléfono, que salen en el ticket.'**
+  String get tourNavBranches;
+
+  /// No description provided for @tourNavStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada persona, su puesto y su PIN de la tableta. El puesto decide qué puede hacer.'**
+  String get tourNavStaff;
+
+  /// No description provided for @tourNavDevices.
+  ///
+  /// In es, this message translates to:
+  /// **'Da de alta tabletas con un código, ve qué versión tiene cada una y sube las actualizaciones de la Caja.'**
+  String get tourNavDevices;
+
+  /// No description provided for @tourNavAudit.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién hizo qué y cuándo: descuentos, devoluciones, cambios de precio y más.'**
+  String get tourNavAudit;
+
+  /// No description provided for @tourNavTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre, datos fiscales, logo y mensaje que salen en el ticket impreso.'**
+  String get tourNavTicket;
+
+  /// No description provided for @tourNavSync.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Está todo en el servidor? Una tarjeta por tableta y lo que el servidor no pudo guardar.'**
+  String get tourNavSync;
+
+  /// No description provided for @tourProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu perfil'**
+  String get tourProfile;
+
+  /// No description provided for @tourProfileBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión.'**
+  String get tourProfileBody;
+
+  /// No description provided for @licenseTills.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajas: {used} de {total}'**
+  String licenseTills(int used, int total);
+
+  /// No description provided for @licenseTillsUnlimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajas: {used}'**
+  String licenseTillsUnlimited(int used);
+
+  /// No description provided for @licensePhones.
+  ///
+  /// In es, this message translates to:
+  /// **'Celulares de producción: {used} de {total}'**
+  String licensePhones(int used, int total);
+
+  /// No description provided for @licensePhonesUnlimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Celulares de producción: {used} (sin límite)'**
+  String licensePhonesUnlimited(int used);
+
+  /// No description provided for @licenseCustomer.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia de {customer}'**
+  String licenseCustomer(String customer);
+
+  /// No description provided for @licenseMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin licencia válida: solo se permite 1 caja. Contacta a tu proveedor.'**
+  String get licenseMissing;
+
+  /// No description provided for @licenseTillsFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya usas todas las cajas de tu licencia. Para agregar otra, revoca una que ya no uses o contacta a tu proveedor.'**
+  String get licenseTillsFull;
+
+  /// No description provided for @licenseLimitTill.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu licencia no permite más cajas. Revoca una que ya no uses o contacta a tu proveedor.'**
+  String get licenseLimitTill;
+
+  /// No description provided for @licenseLimitPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu licencia no permite más celulares de producción.'**
+  String get licenseLimitPhone;
+
+  /// No description provided for @enrollmentLicenseLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.'**
+  String get enrollmentLicenseLimit;
+
+  /// No description provided for @dlTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar Cowbread POS'**
+  String get dlTitle;
+
+  /// No description provided for @dlVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String dlVersion(String version);
+
+  /// No description provided for @dlNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay una versión para descargar. El administrador la sube en Dispositivos.'**
+  String get dlNone;
+
+  /// No description provided for @dlError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo consultar la versión. Revisa la conexión.'**
+  String get dlError;
+
+  /// No description provided for @dlButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar la app'**
+  String get dlButton;
+
+  /// No description provided for @dlScan.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desde otro dispositivo? Escanea este código con su cámara:'**
+  String get dlScan;
+
+  /// No description provided for @dlStepsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo instalarla'**
+  String get dlStepsTitle;
+
+  /// No description provided for @dlStep1.
+  ///
+  /// In es, this message translates to:
+  /// **'Descarga el archivo desde esta página y ábrelo. Si Android lo pide, permite instalar apps de este origen.'**
+  String get dlStep1;
+
+  /// No description provided for @dlStep2.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca Instalar y abre Cowbread POS.'**
+  String get dlStep2;
+
+  /// No description provided for @dlStep3.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide al administrador un código en Dispositivos: de caja (sin kiosco) o de celular de producción.'**
+  String get dlStep3;
+
+  /// No description provided for @dlStep4.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el código en la app. Cada persona entra con su PIN. En una caja, el dueño activa el modo kiosco desde la app.'**
+  String get dlStep4;
+
+  /// No description provided for @dlKioskNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El kiosco se activa desde la app al final, por eso Tailscale va primero: con el kiosco puesto ya no se puede instalar.'**
+  String get dlKioskNote;
+
+  /// No description provided for @devicesDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar app'**
+  String get devicesDownload;
+
+  /// No description provided for @kioskQrOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Con modo kiosco (QR)'**
+  String get kioskQrOption;
+
+  /// No description provided for @kioskQrOptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'En prueba: solo para una tableta reseteada de fábrica que llegue al servidor sin Tailscale. Por ahora deja esta opción sin marcar: instala Tailscale y la app (página Descargar app) y usa el código de 8 letras.'**
+  String get kioskQrOptionHint;
+
+  /// No description provided for @devicePhoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para el celular de un panadero: sin kiosco y solo producción. Se descarga en /descargar y se da de alta con el código.'**
+  String get devicePhoneHint;
+
+  /// No description provided for @kioskQrTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'QR de kiosco para {name}'**
+  String kioskQrTitle(String name);
+
+  /// No description provided for @kioskQrExpires.
+  ///
+  /// In es, this message translates to:
+  /// **'Válido hasta {time}, para una sola tableta.'**
+  String kioskQrExpires(String time);
+
+  /// No description provided for @kioskQrStep1.
+  ///
+  /// In es, this message translates to:
+  /// **'Resetea la tableta de fábrica (o usa una nueva) y enciéndela.'**
+  String get kioskQrStep1;
+
+  /// No description provided for @kioskQrStep2.
+  ///
+  /// In es, this message translates to:
+  /// **'En la primera pantalla de bienvenida, toca 6 veces en el mismo lugar: se abre la cámara.'**
+  String get kioskQrStep2;
+
+  /// No description provided for @kioskQrStep3.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanea este código. La tableta se conecta, descarga Cowbread POS y la deja como administradora del equipo.'**
+  String get kioskQrStep3;
+
+  /// No description provided for @kioskQrStep4.
+  ///
+  /// In es, this message translates to:
+  /// **'Al terminar, la app se da de alta sola y queda en modo kiosco. Cada persona entra con su PIN.'**
+  String get kioskQrStep4;
+
+  /// No description provided for @kioskQrWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Resetear de fábrica borra todo lo que tenga la tableta.'**
+  String get kioskQrWarning;
+
+  /// No description provided for @kioskQrWifi.
+  ///
+  /// In es, this message translates to:
+  /// **'Red Wi-Fi (opcional)'**
+  String get kioskQrWifi;
+
+  /// No description provided for @kioskQrWifiPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña del Wi-Fi'**
+  String get kioskQrWifiPassword;
+
+  /// No description provided for @kioskQrServer.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección del servidor'**
+  String get kioskQrServer;
+
+  /// No description provided for @kioskQrServerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'La tableta nueva debe poder abrir esta dirección desde su Wi-Fi, sin Tailscale: por ejemplo, la de la laptop en la red de la panadería.'**
+  String get kioskQrServerHint;
+
+  /// No description provided for @dlStepTailscale.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero instala Tailscale desde la Play Store, entra con la cuenta de la panadería y activa «VPN siempre activa» en Ajustes → Red → VPN. Sin Tailscale la app no llega al servidor.'**
+  String get dlStepTailscale;
+
+  /// No description provided for @deviceTillHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden en la tableta: 1) Tailscale, 2) la app desde «Descargar app», 3) este código, 4) el dueño activa el kiosco desde la app.'**
+  String get deviceTillHint;
+
+  /// No description provided for @staffPasswordConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar contraseña'**
+  String get staffPasswordConfirm;
+
+  /// No description provided for @staffPasswordMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden'**
+  String get staffPasswordMismatch;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get hidePassword;
 }
 
 class _AppLocalizationsDelegate

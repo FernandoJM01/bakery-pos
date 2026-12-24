@@ -534,6 +534,28 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: |
+            `LICENSE_LIMIT`: the licence has no free place for this type (sales tills, or production phones when the
+            licence limits them). Revoking a device frees its place. Activation answers the same.
+
+  /v1/devices/license:
+    get:
+      tags: [devices]
+      operationId: getLicense
+      summary: The licence and the places in use
+      description: |
+        Signed by the vendor (POS_LICENSE). Without a valid one a production server allows one sales till; `tills`
+        or `productionDevices` null means no limit.
+      x-permission: devices.manage
+      responses:
+        '200':
+          description: Licence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LicenseStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /v1/devices/{deviceId}/enrollment-code:
     parameters:
@@ -2087,6 +2109,45 @@ paths:
         - { name: versionCode, in: query, required: true, schema: { type: integer, minimum: 0 } }
       responses:
         '200': { description: The update or null, content: { application/json: { schema: { type: object } } } }
+  /v1/app-update/latest:
+    get:
+      tags: [devices]
+      operationId: getLatestApp
+      summary: "The newest active version, for the free download page"
+      description: No sign-in. The file alone enrolls nothing; it needs an enrollment code from the owner.
+      x-public: true
+      responses:
+        '200':
+          description: Newest version, or null before the first upload
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [latest]
+                properties:
+                  latest:
+                    oneOf:
+                      - type: 'null'
+                      - type: object
+                        required: [versionName, versionCode, sizeBytes, sha256, createdAt]
+                        properties:
+                          versionName: { type: string }
+                          versionCode: { type: integer }
+                          sizeBytes: { type: integer }
+                          sha256: { type: string }
+                          createdAt: { type: string, format: date-time }
+  /v1/app-update/latest/caja.apk:
+    get:
+      tags: [devices]
+      operationId: downloadLatestApp
+      summary: "The APK of the newest active version (free download, also the kiosk QR's download)"
+      x-public: true
+      responses:
+        '200':
+          description: The APK
+          content:
+            application/vnd.android.package-archive: { schema: { type: string, format: binary } }
+        '404': { description: No version uploaded yet }
   /v1/app-update/{releaseId}/apk:
     get:
       tags: [devices]
@@ -2121,6 +2182,48 @@ paths:
                 message: { type: string, maxLength: 200 }
       responses:
         '200': { description: Noted, content: { application/json: { schema: { type: object } } } }
+  /v1/me/tutorials:
+    get:
+      tags: [auth]
+      operationId: getMyTutorials
+      summary: "Tutorials (M31): the ones this person has seen or skipped, on any tablet or browser"
+      x-permission: authenticated
+      responses:
+        '200':
+          description: Seen tutorials and when
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [seen]
+                properties:
+                  seen: { type: object, additionalProperties: { type: string, format: date-time } }
+  /v1/me/tutorials/{key}:
+    put:
+      tags: [auth]
+      operationId: markMyTutorial
+      summary: "Marks a tutorial seen (or, with seen false, shows it again)."
+      x-permission: authenticated
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string, pattern: '^[a-z][a-z0-9-]{0,19}(\.[a-z0-9-]{1,20}){1,2}$' } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                seen: { type: boolean, default: true }
+      responses:
+        '200':
+          description: Seen tutorials after the change
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [seen]
+                properties:
+                  seen: { type: object, additionalProperties: { type: string, format: date-time } }
   /v1/reports/collections:
     get:
       tags: [reports]
@@ -3446,10 +3549,13 @@ components:
           items: { $ref: '#/components/schemas/StaffBundleEntry' }
         roles:
           type: object
-          description: Permission keys per role, so the till can check permissions offline.
+          description: |
+            Permission keys per role, so the till can check permissions offline. On a PRODUCTION device they are
+            limited to production (production entry, waste, oven), whoever signs in; the server enforces the same.
           additionalProperties:
             type: array
             items: { $ref: '#/components/schemas/PermissionKey' }
+        deviceType: { $ref: '#/components/schemas/DeviceType' }
     StaffBundleEntry:
       type: object
       required: [id, displayName, role, offlinePinVerifier, pinUpdatedAt]
@@ -3502,6 +3608,17 @@ components:
         branchId: { type: string, format: uuid }
         name: { type: string, minLength: 1, maxLength: 40 }
         type: { $ref: '#/components/schemas/DeviceType' }
+    LicenseStatus:
+      type: object
+      required: [valid, problem, customer, tills, tillsUsed, productionDevices, productionUsed]
+      properties:
+        valid: { type: boolean }
+        problem: { type: [string, 'null'], enum: [missing, invalid, null] }
+        customer: { type: [string, 'null'] }
+        tills: { type: [integer, 'null'] }
+        tillsUsed: { type: integer }
+        productionDevices: { type: [integer, 'null'] }
+        productionUsed: { type: integer }
     DeviceEnrollment:
       type: object
       required: [device, enrollmentCode, expiresAt]
@@ -4356,8 +4473,8 @@ components:
         quantity: { type: integer, minimum: 0, maximum: 100000 }
     CashCount:
       type: array
-      description: One row per denomination at most. The sum of value times quantity must equal the stated amount.
-      minItems: 1
+      description: One row per denomination at most. The sum of value times quantity must equal the stated amount. Empty when the cashier typed the total instead of counting bills and coins (M31); the amount alone is the count.
+      minItems: 0
       maxItems: 11
       items: { $ref: '#/components/schemas/CashCountRow' }
     ShiftOpenedPayload:

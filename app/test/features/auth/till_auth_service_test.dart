@@ -15,6 +15,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:bakery_pos/core/sync/server_reachability.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeSecureStorageStore extends Fake implements FlutterSecureStorage {
@@ -371,6 +372,103 @@ void main() {
       expect(session.isOffline, isTrue);
       expect(DateTime.now().difference(started).inSeconds, lessThan(2));
       authService.dispose();
+    });
+
+    group('M31: a sign-in without connection does not wait', () {
+      tearDown(ServerReachability.reset);
+
+      Dio gated(Completer<void> gate, {Object? refuse}) =>
+          Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
+            ..interceptors.add(
+              InterceptorsWrapper(
+                onRequest: (options, handler) async {
+                  await gate.future;
+                  if (refuse != null) {
+                    handler.reject(
+                      DioException(
+                        requestOptions: options,
+                        type: DioExceptionType.badResponse,
+                        response: Response(
+                          requestOptions: options,
+                          statusCode: 401,
+                          data: refuse,
+                        ),
+                      ),
+                    );
+                  } else {
+                    handler.next(options);
+                  }
+                },
+              ),
+            )
+            ..interceptors.add(FakeApiInterceptor());
+
+      test('when the sync already found no server, it barely waits', () async {
+        ServerReachability.missed(currentTime);
+        final gate = Completer<void>();
+        final authService = TillAuthService(
+          restClient: RestClient(gated(gate)),
+          database: db,
+          secureStorage: secureStorage,
+          onlineLoginBudget: const Duration(seconds: 30),
+          clock: () => currentTime,
+        );
+        final started = DateTime.now();
+        final session = await authService.loginWithPin(
+          staff: testStaff,
+          pin: '1234',
+        );
+        expect(session.isOffline, isTrue);
+        expect(DateTime.now().difference(started).inSeconds, lessThan(10));
+        authService.dispose();
+      });
+
+      test('a late yes from the server makes the session online', () async {
+        final gate = Completer<void>();
+        final authService = TillAuthService(
+          restClient: RestClient(gated(gate)),
+          database: db,
+          secureStorage: secureStorage,
+          onlineLoginBudget: const Duration(milliseconds: 50),
+          clock: () => currentTime,
+        );
+        final session = await authService.loginWithPin(
+          staff: testStaff,
+          pin: '1234',
+        );
+        expect(session.isOffline, isTrue);
+        gate.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        expect(authService.currentSession?.isOffline, isFalse);
+        expect(authService.currentSession?.staff.id, testStaff.id);
+        expect(authService.currentSession?.accessToken, isNotNull);
+        authService.dispose();
+      });
+
+      test('a late no from the server ends the session', () async {
+        final gate = Completer<void>();
+        final authService = TillAuthService(
+          restClient: RestClient(
+            gated(
+              gate,
+              refuse: {'code': 'AUTH_INVALID_PIN', 'message': 'Invalid PIN'},
+            ),
+          ),
+          database: db,
+          secureStorage: secureStorage,
+          onlineLoginBudget: const Duration(milliseconds: 50),
+          clock: () => currentTime,
+        );
+        final session = await authService.loginWithPin(
+          staff: testStaff,
+          pin: '1234',
+        );
+        expect(session.isOffline, isTrue);
+        gate.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        expect(authService.currentSession, isNull);
+        authService.dispose();
+      });
     });
 
     for (final status in [502, 503, 504]) {

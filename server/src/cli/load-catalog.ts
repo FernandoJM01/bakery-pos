@@ -24,6 +24,8 @@ import { PERMISSION_KEYS } from '../common/permissions';
 import { PhotosService } from '../photos/photos.service';
 import {
   CatalogList,
+  ListProduct,
+  ListVariant,
   listProblems,
   photoKey,
   priceCents,
@@ -97,7 +99,23 @@ async function main(): Promise<void> {
           });
 
           for (const [i, p] of c.products.entries()) {
-            const cents = priceCents(p.price)!;
+            if (p.variants) {
+              onList.add(
+                await loadFlavors(tx, {
+                  categoryId: category.id,
+                  categoryName: c.name,
+                  product: p,
+                  sortOrder: i,
+                  ivaRateId: iva0.id,
+                  products,
+                  hideOthers,
+                  log,
+                  counts,
+                }),
+              );
+              continue;
+            }
+            const cents = priceCents(p.price!)!;
             const found = products.find(
               (x) => sameName(x.name) === sameName(p.name),
             );
@@ -219,6 +237,181 @@ async function main(): Promise<void> {
   if (confirm && existsSync(photoDir)) {
     await addPhotos(list, photoDir, process.argv.includes('--replace-photos'));
   }
+}
+
+type Tx = Prisma.TransactionClient;
+type FoundProduct = Prisma.ProductGetPayload<{ include: { variants: true } }>;
+
+/**
+ * A product with flavors (or sizes…): one product, one variant per flavor.
+ * When the flavors were products of their own ("Concha vainilla", "Concha
+ * chocolate"), the first one becomes the product and the others' piece moves
+ * onto it as a variant, so every sale, stock count and oven batch they had
+ * stays with it; the emptied products are turned off, never deleted.
+ */
+async function loadFlavors(
+  tx: Tx,
+  a: {
+    categoryId: string;
+    categoryName: string;
+    product: ListProduct;
+    sortOrder: number;
+    ivaRateId: string;
+    products: FoundProduct[];
+    hideOthers: boolean;
+    log: string[];
+    counts: { created: number; repriced: number; same: number };
+  },
+): Promise<string> {
+  const p = a.product;
+  const label = `${a.categoryName} · ${p.name}`;
+  const byName = (name: string) =>
+    a.products.find((x) => sameName(x.name) === sameName(name));
+  // Looked up before anything is renamed.
+  const wasOf = new Map(
+    p.variants!.map((v) => [v, v.was ? byName(v.was) : undefined]),
+  );
+  const was = (v: ListVariant) => wasOf.get(v);
+
+  let target = byName(p.name);
+  // A turned-off product with the same name loses to the flavors on sale.
+  if (target && !target.isActive && p.variants!.some((v) => was(v)?.isActive)) {
+    target = undefined;
+  }
+  let changed = false;
+  if (!target) {
+    const first = p.variants!.map(was).find((x) => x);
+    if (first) {
+      await tx.product.update({
+        where: { id: first.id },
+        data: { name: p.name.trim(), optionKind: p.optionKind ?? 'FLAVOR' },
+      });
+      a.log.push(`~ ${label}: was ${first.name}`);
+      first.name = p.name.trim();
+      target = first;
+      changed = true;
+    }
+  }
+  if (!target) {
+    const id = uuidv7();
+    await tx.product.create({
+      data: {
+        id,
+        categoryId: a.categoryId,
+        name: p.name.trim(),
+        unit: 'PIECE',
+        optionKind: p.optionKind ?? 'FLAVOR',
+        ivaRateId: a.ivaRateId,
+        sortOrder: a.sortOrder,
+        variants: {
+          create: p.variants!.map((v, i) => ({
+            id: uuidv7(),
+            name: v.name.trim(),
+            priceCents: priceCents(v.price)!,
+            sortOrder: i,
+          })),
+        },
+      },
+    });
+    a.counts.created++;
+    a.log.push(
+      `+ ${label} (${p.variants!.map((v) => `${v.name} $${v.price}`).join(', ')})`,
+    );
+    return id;
+  }
+  if (!target.isActive || target.optionKind !== (p.optionKind ?? 'FLAVOR')) {
+    await tx.product.update({
+      where: { id: target.id },
+      data: { isActive: true, optionKind: p.optionKind ?? 'FLAVOR' },
+    });
+    changed = true;
+  }
+
+  const kept: string[] = [];
+  for (const [i, v] of p.variants!.entries()) {
+    const cents = priceCents(v.price)!;
+    const own = target.variants.find(
+      (x) => !kept.includes(x.id) && sameName(x.name) === sameName(v.name),
+    );
+    if (own) {
+      kept.push(own.id);
+      if (own.priceCents !== cents || !own.isActive || own.sortOrder !== i) {
+        await tx.productVariant.update({
+          where: { id: own.id },
+          data: { priceCents: cents, isActive: true, sortOrder: i },
+        });
+        changed = true;
+      }
+      continue;
+    }
+    const from = was(v);
+    // The piece of the product this flavor used to be: the target's own
+    // when the target was that product, another product's otherwise.
+    const piece = from?.variants.find(
+      (x) =>
+        !kept.includes(x.id) &&
+        x.isActive &&
+        (from.variants.filter((y) => y.isActive).length === 1 ||
+          sameName(x.name) === sameName(PIECE)),
+    );
+    if (from && piece) {
+      await tx.productVariant.update({
+        where: { id: piece.id },
+        data: {
+          productId: target.id,
+          name: v.name.trim(),
+          priceCents: cents,
+          isActive: true,
+          sortOrder: i,
+          photoId: piece.photoId ?? (from !== target ? from.photoId : null),
+        },
+      });
+      kept.push(piece.id);
+      if (from !== target) {
+        from.variants = from.variants.filter((x) => x.id !== piece.id);
+        if (!from.variants.some((x) => x.isActive)) {
+          await tx.product.update({
+            where: { id: from.id },
+            data: { isActive: false },
+          });
+          from.isActive = false;
+        }
+        target.variants.push(piece);
+        a.log.push(`~ ${label}: ${from.name} joined as ${v.name}`);
+      } else {
+        a.log.push(`~ ${label}: ${piece.name} is now ${v.name}`);
+      }
+      changed = true;
+      continue;
+    }
+    const created = await tx.productVariant.create({
+      data: {
+        id: uuidv7(),
+        productId: target.id,
+        name: v.name.trim(),
+        priceCents: cents,
+        sortOrder: i,
+      },
+    });
+    kept.push(created.id);
+    a.log.push(`+ ${label} ${v.name} $${v.price}`);
+    changed = true;
+  }
+  if (a.hideOthers) {
+    const others = target.variants.filter(
+      (x) => x.isActive && !kept.includes(x.id),
+    );
+    if (others.length > 0) {
+      await tx.productVariant.updateMany({
+        where: { id: { in: others.map((x) => x.id) } },
+        data: { isActive: false },
+      });
+      changed = true;
+    }
+  }
+  if (changed) a.counts.repriced++;
+  else a.counts.same++;
+  return target.id;
 }
 
 /**

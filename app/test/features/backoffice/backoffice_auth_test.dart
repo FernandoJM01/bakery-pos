@@ -116,6 +116,10 @@ void main() {
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(
+        find.byKey(const Key('backoffice-login-button')),
+      );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('backoffice-login-button')));
       await tester.pumpAndSettle();
 
@@ -136,6 +140,10 @@ void main() {
         find.byKey(const Key('backoffice-password-input')),
         'WrongPassword123!',
       );
+      await tester.ensureVisible(
+        find.byKey(const Key('backoffice-login-button')),
+      );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('backoffice-login-button')));
       await tester.pumpAndSettle();
 
@@ -156,6 +164,10 @@ void main() {
         find.byKey(const Key('backoffice-password-input')),
         'Admin123456!',
       );
+      await tester.ensureVisible(
+        find.byKey(const Key('backoffice-login-button')),
+      );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('backoffice-login-button')));
       await tester.pumpAndSettle();
 
@@ -177,6 +189,10 @@ void main() {
         find.byKey(const Key('backoffice-password-input')),
         'Admin123456!',
       );
+      await tester.ensureVisible(
+        find.byKey(const Key('backoffice-login-button')),
+      );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('backoffice-login-button')));
       await tester.pumpAndSettle();
 

@@ -76,7 +76,8 @@ export class ShiftSyncService {
       return rejected('Staff member lacks cash.open_shift');
     }
     if (repeatedRow(p.count)) return rejected('A denomination repeats');
-    if (countTotal(p.count) !== p.floatCents) {
+    // An empty count is a typed total (M31); a count must add up.
+    if (p.count.length > 0 && countTotal(p.count) !== p.floatCents) {
       return rejected('The count does not add up to floatCents');
     }
 
@@ -226,7 +227,7 @@ export class ShiftSyncService {
       return rejected('Staff member lacks cash.close_shift');
     }
     if (repeatedRow(p.count)) return rejected('A denomination repeats');
-    if (countTotal(p.count) !== p.countedCents) {
+    if (p.count.length > 0 && countTotal(p.count) !== p.countedCents) {
       return rejected('The count does not add up to countedCents');
     }
     return {

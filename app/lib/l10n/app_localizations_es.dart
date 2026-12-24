@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Bakery POS';
+  String get appTitle => 'Cowbread POS';
 
   @override
   String get commonConfirm => 'Confirmar';
@@ -1940,6 +1940,71 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get printerTitle => 'Impresora';
+
+  @override
+  String get prStateOk => 'Lista';
+
+  @override
+  String get prStateFailed => 'Revisar';
+
+  @override
+  String get prStateNone => 'Sin impresora';
+
+  @override
+  String prLastOk(String time) {
+    return 'Última impresión: $time';
+  }
+
+  @override
+  String get prNotTried => 'Aún no se ha impreso nada en esta sesión.';
+
+  @override
+  String get prFailedTitle => 'No se pudo imprimir';
+
+  @override
+  String get prReconnect => 'Reconectar y probar';
+
+  @override
+  String get prReconnecting => 'Reconectando…';
+
+  @override
+  String get prReconnectPrint => 'Reconectar e imprimir';
+
+  @override
+  String get prConfigure => 'Configurar impresora';
+
+  @override
+  String get prChange => 'Cambiar';
+
+  @override
+  String get prNoneBody =>
+      'Esta caja no tiene impresora. Los tickets no se imprimen.';
+
+  @override
+  String prTestLine(String time) {
+    return 'Prueba de conexión: $time';
+  }
+
+  @override
+  String get prTipOn => '¿Está prendida y con luz?';
+
+  @override
+  String get prTipPaper => '¿Tiene papel y la tapa cerrada?';
+
+  @override
+  String get prTipBtOff => 'El Bluetooth de la tableta está apagado: préndelo.';
+
+  @override
+  String get prTipBtPermission =>
+      'La app no tiene permiso de Bluetooth: dáselo en Ajustes de Android.';
+
+  @override
+  String get prTipBtNear =>
+      '¿Está cerca de la tableta y vinculada en Bluetooth?';
+
+  @override
+  String get prTipNetwork =>
+      'No encuentro la impresora en la red: ¿está conectada al mismo Wi-Fi o cable?';
 
   @override
   String get printerHost => 'Dirección IP';
@@ -4349,6 +4414,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cashCountClear => 'Limpiar';
+
+  @override
+  String get cashCountByPieces => 'Contar billetes y monedas';
+
+  @override
+  String get cashCountTyped => 'Escribir el total';
+
+  @override
+  String get cashTypedLabel => 'Total en el cajón';
+
+  @override
+  String get tuCountTyped =>
+      'Total escrito en la caja, sin desglose de billetes';
 
   @override
   String get pdTitle => 'Pedidos';
@@ -8079,4 +8157,335 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get updCheckError =>
       'No hay conexión con el servidor. Intenta de nuevo.';
+
+  @override
+  String tourStepOf(String header, int n, int total) {
+    return '$header · PASO $n DE $total';
+  }
+
+  @override
+  String get tourBack => 'Atrás';
+
+  @override
+  String get tourNext => 'Siguiente';
+
+  @override
+  String get tourDone => 'Terminar';
+
+  @override
+  String get tourSkip => 'Saltar recorrido';
+
+  @override
+  String get tourLater => 'Ahora no';
+
+  @override
+  String get tourWebHeader => 'PANEL';
+
+  @override
+  String get tourStockHeader => 'INVENTARIO';
+
+  @override
+  String get tourStockFilters => 'Sucursal y periodo';
+
+  @override
+  String get tourStockFiltersBody =>
+      'Todo lo que ves en Inventario usa estos dos filtros. Con \"Últimos 30 días\" ves más datos.';
+
+  @override
+  String get tourStockTabs => 'Las pestañas';
+
+  @override
+  String get tourStockTabsBody =>
+      'Resumen da las cifras clave; Existencias, lo que hay hoy; Movimientos, entradas y salidas; Merma, lo que se tiró; Transferencias, lo que va entre sucursales; Conteos, lo que se contó en la tableta; Costos, el costo de cada pieza.';
+
+  @override
+  String get tourStockContent => 'El detalle';
+
+  @override
+  String get tourStockContentBody =>
+      'Cada pestaña muestra aquí sus cifras. Donde veas los botones Excel, CSV o PDF, exportas lo que estás viendo.';
+
+  @override
+  String tourTillHeader(String name) {
+    return 'HOLA, $name';
+  }
+
+  @override
+  String get tourTillGrid => 'Toca un producto';
+
+  @override
+  String get tourTillGridBody =>
+      'Cada toque agrega una pieza al ticket. Mantén presionado para escribir la cantidad.';
+
+  @override
+  String get tourTillTicket => 'El ticket';
+
+  @override
+  String get tourTillTicketBody =>
+      'Aquí ves lo que lleva el cliente y el total.';
+
+  @override
+  String get tourTillDiscount => 'Descuentos';
+
+  @override
+  String get tourTillDiscountBody =>
+      'Si el descuento pasa de tu límite, la Caja pide que un gerente lo autorice con su PIN.';
+
+  @override
+  String get tourTillPay => 'Cobrar';
+
+  @override
+  String get tourTillPayBody =>
+      'Elige efectivo o tarjeta. Con efectivo la Caja te dice el cambio y se imprime el ticket.';
+
+  @override
+  String get tourTillHelp => '¿Dudas?';
+
+  @override
+  String get tourTillHelpBody =>
+      'Con este botón repites el recorrido cuando quieras.';
+
+  @override
+  String get tourTillStart => 'Empezar a vender';
+
+  @override
+  String get tillHelpTooltip => 'Ayuda: ver el recorrido';
+
+  @override
+  String get profileMenu => 'Tu perfil y ayuda';
+
+  @override
+  String get helpTourPanel => 'Recorrido del panel';
+
+  @override
+  String get helpTourStockMenu => 'Recorrido de Inventario';
+
+  @override
+  String get tourNavReports =>
+      'Lo más importante: cómo va el negocio. Ventas, ticket promedio, margen y lo más vendido, por periodo y sucursal; exporta a Excel o PDF.';
+
+  @override
+  String get tourNavSales =>
+      'Cada venta con su folio, cajero y forma de pago. Busca por folio y abre una para ver su detalle o sus devoluciones.';
+
+  @override
+  String get tourNavShifts =>
+      'Las aperturas y cortes de caja: lo esperado contra lo contado y las diferencias de cada cajero.';
+
+  @override
+  String get tourNavOrders =>
+      'Los pedidos por encargo: qué se entrega, cuándo y cuánto falta por cobrar.';
+
+  @override
+  String get tourNavStock =>
+      'Lo que hay en cada sucursal, la merma, las transferencias, los conteos y los costos. Tiene su propio recorrido al entrar.';
+
+  @override
+  String get tourNavCatalog =>
+      'Productos, presentaciones, precios y costos. Lo que cambias aquí llega solo a las tabletas.';
+
+  @override
+  String get tourNavDayOld =>
+      'Cómo baja el precio del pan de días anteriores hasta volverse merma, y cuánto se vendió así.';
+
+  @override
+  String get tourNavOven =>
+      'El servicio de horno para clientes: qué sucursales reciben platillos y cuánto se cobra (base más precio por kilo).';
+
+  @override
+  String get tourNavBranches =>
+      'Tus sucursales con su dirección y teléfono, que salen en el ticket.';
+
+  @override
+  String get tourNavStaff =>
+      'Cada persona, su puesto y su PIN de la tableta. El puesto decide qué puede hacer.';
+
+  @override
+  String get tourNavDevices =>
+      'Da de alta tabletas con un código, ve qué versión tiene cada una y sube las actualizaciones de la Caja.';
+
+  @override
+  String get tourNavAudit =>
+      'Quién hizo qué y cuándo: descuentos, devoluciones, cambios de precio y más.';
+
+  @override
+  String get tourNavTicket =>
+      'Nombre, datos fiscales, logo y mensaje que salen en el ticket impreso.';
+
+  @override
+  String get tourNavSync =>
+      '¿Está todo en el servidor? Una tarjeta por tableta y lo que el servidor no pudo guardar.';
+
+  @override
+  String get tourProfile => 'Tu perfil';
+
+  @override
+  String get tourProfileBody =>
+      'Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión.';
+
+  @override
+  String licenseTills(int used, int total) {
+    return 'Cajas: $used de $total';
+  }
+
+  @override
+  String licenseTillsUnlimited(int used) {
+    return 'Cajas: $used';
+  }
+
+  @override
+  String licensePhones(int used, int total) {
+    return 'Celulares de producción: $used de $total';
+  }
+
+  @override
+  String licensePhonesUnlimited(int used) {
+    return 'Celulares de producción: $used (sin límite)';
+  }
+
+  @override
+  String licenseCustomer(String customer) {
+    return 'Licencia de $customer';
+  }
+
+  @override
+  String get licenseMissing =>
+      'Sin licencia válida: solo se permite 1 caja. Contacta a tu proveedor.';
+
+  @override
+  String get licenseTillsFull =>
+      'Ya usas todas las cajas de tu licencia. Para agregar otra, revoca una que ya no uses o contacta a tu proveedor.';
+
+  @override
+  String get licenseLimitTill =>
+      'Tu licencia no permite más cajas. Revoca una que ya no uses o contacta a tu proveedor.';
+
+  @override
+  String get licenseLimitPhone =>
+      'Tu licencia no permite más celulares de producción.';
+
+  @override
+  String get enrollmentLicenseLimit =>
+      'La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.';
+
+  @override
+  String get dlTitle => 'Descargar Cowbread POS';
+
+  @override
+  String dlVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get dlNone =>
+      'Todavía no hay una versión para descargar. El administrador la sube en Dispositivos.';
+
+  @override
+  String get dlError => 'No se pudo consultar la versión. Revisa la conexión.';
+
+  @override
+  String get dlButton => 'Descargar la app';
+
+  @override
+  String get dlScan =>
+      '¿Desde otro dispositivo? Escanea este código con su cámara:';
+
+  @override
+  String get dlStepsTitle => 'Cómo instalarla';
+
+  @override
+  String get dlStep1 =>
+      'Descarga el archivo desde esta página y ábrelo. Si Android lo pide, permite instalar apps de este origen.';
+
+  @override
+  String get dlStep2 => 'Toca Instalar y abre Cowbread POS.';
+
+  @override
+  String get dlStep3 =>
+      'Pide al administrador un código en Dispositivos: de caja (sin kiosco) o de celular de producción.';
+
+  @override
+  String get dlStep4 =>
+      'Escribe el código en la app. Cada persona entra con su PIN. En una caja, el dueño activa el modo kiosco desde la app.';
+
+  @override
+  String get dlKioskNote =>
+      'El kiosco se activa desde la app al final, por eso Tailscale va primero: con el kiosco puesto ya no se puede instalar.';
+
+  @override
+  String get devicesDownload => 'Descargar app';
+
+  @override
+  String get kioskQrOption => 'Con modo kiosco (QR)';
+
+  @override
+  String get kioskQrOptionHint =>
+      'En prueba: solo para una tableta reseteada de fábrica que llegue al servidor sin Tailscale. Por ahora deja esta opción sin marcar: instala Tailscale y la app (página Descargar app) y usa el código de 8 letras.';
+
+  @override
+  String get devicePhoneHint =>
+      'Para el celular de un panadero: sin kiosco y solo producción. Se descarga en /descargar y se da de alta con el código.';
+
+  @override
+  String kioskQrTitle(String name) {
+    return 'QR de kiosco para $name';
+  }
+
+  @override
+  String kioskQrExpires(String time) {
+    return 'Válido hasta $time, para una sola tableta.';
+  }
+
+  @override
+  String get kioskQrStep1 =>
+      'Resetea la tableta de fábrica (o usa una nueva) y enciéndela.';
+
+  @override
+  String get kioskQrStep2 =>
+      'En la primera pantalla de bienvenida, toca 6 veces en el mismo lugar: se abre la cámara.';
+
+  @override
+  String get kioskQrStep3 =>
+      'Escanea este código. La tableta se conecta, descarga Cowbread POS y la deja como administradora del equipo.';
+
+  @override
+  String get kioskQrStep4 =>
+      'Al terminar, la app se da de alta sola y queda en modo kiosco. Cada persona entra con su PIN.';
+
+  @override
+  String get kioskQrWarning =>
+      'Resetear de fábrica borra todo lo que tenga la tableta.';
+
+  @override
+  String get kioskQrWifi => 'Red Wi-Fi (opcional)';
+
+  @override
+  String get kioskQrWifiPassword => 'Contraseña del Wi-Fi';
+
+  @override
+  String get kioskQrServer => 'Dirección del servidor';
+
+  @override
+  String get kioskQrServerHint =>
+      'La tableta nueva debe poder abrir esta dirección desde su Wi-Fi, sin Tailscale: por ejemplo, la de la laptop en la red de la panadería.';
+
+  @override
+  String get dlStepTailscale =>
+      'Primero instala Tailscale desde la Play Store, entra con la cuenta de la panadería y activa «VPN siempre activa» en Ajustes → Red → VPN. Sin Tailscale la app no llega al servidor.';
+
+  @override
+  String get deviceTillHint =>
+      'Orden en la tableta: 1) Tailscale, 2) la app desde «Descargar app», 3) este código, 4) el dueño activa el kiosco desde la app.';
+
+  @override
+  String get staffPasswordConfirm => 'Confirmar contraseña';
+
+  @override
+  String get staffPasswordMismatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
 }

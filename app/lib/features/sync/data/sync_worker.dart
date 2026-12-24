@@ -18,6 +18,9 @@ import '../../orders/data/orders_repository.dart';
 import '../../oven/data/oven_repository.dart';
 import '../../printing/data/receipt_settings_sync.dart';
 import '../../stock/data/stock_repository.dart';
+
+import 'package:bakery_pos/core/sync/server_reachability.dart';
+
 import '../../till_catalog/data/till_catalog_repository.dart';
 
 /// Delivers the outbox and refreshes the catalog (M2 brief 4.3).
@@ -126,6 +129,7 @@ class SyncWorker extends ChangeNotifier {
         onTimeout: () {
           debugPrint('sync: gave up after ${cycleLimit.inSeconds} s at $_step');
           _failures++;
+          ServerReachability.missed(_clock());
           if (!_disposed) notifyListeners();
           return false;
         },
@@ -166,6 +170,7 @@ class SyncWorker extends ChangeNotifier {
       _step = 'idle';
       _failures = 0;
       _lastSuccessAt = _clock();
+      ServerReachability.reached(_lastSuccessAt!);
       return true;
     } catch (e) {
       // Network errors, 5xx and refusals all leave the outbox as it is.
@@ -174,6 +179,10 @@ class SyncWorker extends ChangeNotifier {
       final status = e is DioException ? ' ${e.response?.statusCode}' : '';
       debugPrint('sync: $_step failed (${e.runtimeType}$status)');
       _failures++;
+      // No answer at all: the PIN screen need not wait for the server.
+      if (e is DioException && e.response == null) {
+        ServerReachability.missed(_clock());
+      }
       return false;
     } finally {
       if (!_disposed) notifyListeners();

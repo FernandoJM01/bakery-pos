@@ -595,30 +595,44 @@ void main() {
       expect(container.read(ticketProvider).lines, isEmpty);
     });
 
-    testWidgets('sizes are one choice: a tap adds it straight away', (
-      tester,
-    ) async {
-      await tester.runAsync(() async {
-        await seedTill(db, items: const []);
-        await seedOptions('SIZE');
-      });
-      await pumpSale(
-        tester,
-        sessionOf(cashier, cashierPermissions),
-        seed: false,
-      );
-      await tester.tap(find.text('Concha'));
-      await settle(tester);
-      expect(find.text('¿Qué tamaño?'), findsOneWidget);
-      expect(find.byKey(const Key('option-picker-add')), findsNothing);
-      await tester.tap(find.byKey(const Key('variant-v-chocolate')));
-      await settle(tester);
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(SaleScreen)),
-      );
-      final line = container.read(ticketProvider).lines.single;
-      expect((line.item.variantName, line.quantity), ('Chocolate', 1));
-    });
+    testWidgets(
+      'sizes stay open: each tap adds one more, like the grid (M31)',
+      (tester) async {
+        await tester.runAsync(() async {
+          await seedTill(db, items: const []);
+          await seedOptions('SIZE');
+        });
+        await pumpSale(
+          tester,
+          sessionOf(cashier, cashierPermissions),
+          seed: false,
+        );
+        await tester.tap(find.text('Concha'));
+        await settle(tester);
+        expect(find.textContaining('tamaño'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('variant-v-chocolate')));
+        await tester.tap(find.byKey(const Key('variant-v-chocolate')));
+        await settle(tester);
+        // Still open after two taps, with both counted.
+        expect(find.byKey(const Key('option-picker')), findsOneWidget);
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(const Key('option-count-variant-v-chocolate')),
+              )
+              .data,
+          '2',
+        );
+        await tester.tap(find.byKey(const Key('option-picker-add')));
+        await settle(tester);
+        expect(find.byKey(const Key('option-picker')), findsNothing);
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(SaleScreen)),
+        );
+        final line = container.read(ticketProvider).lines.single;
+        expect((line.item.variantName, line.quantity), ('Chocolate', 2));
+      },
+    );
   });
 
   group('discounts are checked again at payment', () {

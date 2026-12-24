@@ -4,6 +4,7 @@ import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service
 import 'package:bakery_pos/features/backoffice/auth/domain/backoffice_auth_exceptions.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:bakery_pos/core/theme/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BackofficeLoginScreen extends ConsumerStatefulWidget {
@@ -18,6 +19,7 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _showPassword = false;
 
   bool _isLoading = false;
   bool _remember = false;
@@ -108,6 +110,8 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const Center(child: BrandLogo(size: 72)),
+                      const SizedBox(height: AppDimensions.paddingMedium),
                       Text(
                         l10n.appTitle,
                         textAlign: TextAlign.center,
@@ -182,12 +186,26 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                       TextFormField(
                         key: const Key('backoffice-password-input'),
                         controller: _passwordController,
-                        obscureText: true,
+                        obscureText: !_showPassword,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _handleLogin(),
                         decoration: InputDecoration(
                           labelText: l10n.backofficePasswordLabel,
                           prefixIcon: const Icon(Icons.lock_outline),
+                          // The eye in the field (M31), in place of a box.
+                          suffixIcon: IconButton(
+                            key: const Key('backoffice-show-password'),
+                            tooltip: _showPassword
+                                ? l10n.hidePassword
+                                : l10n.showPassword,
+                            icon: Icon(
+                              _showPassword
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                            ),
+                            onPressed: () =>
+                                setState(() => _showPassword = !_showPassword),
+                          ),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -196,7 +214,6 @@ class _BackofficeLoginScreenState extends ConsumerState<BackofficeLoginScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: AppDimensions.paddingSmall),
                       CheckboxListTile(
                         key: const Key('backoffice-remember-me'),
                         contentPadding: EdgeInsets.zero,

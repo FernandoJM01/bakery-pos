@@ -69,7 +69,7 @@ export class ReportsController {
             : `Fecha: ${dmy(q.to ?? '')}`,
           `Sucursal: ${l.branchName ?? 'Todas las sucursales'}`,
         ],
-        footer: `Generado el ${l.generatedAt}${l.staffName ? ` por ${l.staffName}` : ''} · Bakery POS`,
+        footer: `Generado el ${l.generatedAt}${l.staffName ? ` por ${l.staffName}` : ''} · Cowbread POS`,
         letterhead: l.head,
         table,
       });

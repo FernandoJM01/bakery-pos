@@ -41,11 +41,11 @@ class GridProduct {
   /// plain variants.
   final String? optionKind;
 
-  /// Flavors and fillings can be mixed in one go ("3 de vainilla y 2 de
-  /// chocolate"); sizes and plain variants are picked one at a time.
-  bool get picksSeveral =>
-      variants.length > 1 &&
-      (optionKind == 'FLAVOR' || optionKind == 'FILLING');
+  /// Any product with options is picked several at a time: each tap on an
+  /// option adds one more and Agregar puts them all on the ticket ("3 de
+  /// vainilla y 2 de chocolate", "2 chicos y 1 grande"). Sizes closed on the
+  /// first tap before; Fernando asked that they work like the rest (M31).
+  bool get picksSeveral => variants.length > 1;
 
   /// The product's tax rates as the till's copy has them; a sale line keeps
   /// the id and the rate (M3 brief 4.5).

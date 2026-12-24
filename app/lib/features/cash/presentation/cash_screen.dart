@@ -9,7 +9,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/till_auth_service.dart';
 import '../../sale/domain/ticket.dart';
 import '../data/shift_repository.dart';
-import '../domain/cash_totals.dart';
 import 'count_form.dart';
 import 'cash_panels.dart';
 import 'z_report_dialog.dart';
@@ -50,17 +49,30 @@ class _OpenShift extends ConsumerStatefulWidget {
 class _OpenShiftState extends ConsumerState<_OpenShift> {
   bool _busy = false;
 
-  Future<void> _open(Map<int, int> count) async {
+  /// The usual floats, and the last shift's first (M31).
+  List<int> _quick = const [50000, 100000, 150000];
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(shiftRepositoryProvider).lastFloatCents().then((last) {
+      if (!mounted || last == null || last <= 0) return;
+      setState(() => _quick = [last, ..._quick.where((c) => c != last)]);
+    }, onError: (_) {});
+  }
+
+  Future<void> _open(Map<int, int> count, int totalCents) async {
     final l10n = AppLocalizations.of(context)!;
     final session = ref.read(tillSessionProvider);
     if (session == null) return;
     final repo = ref.read(shiftRepositoryProvider);
     setState(() => _busy = true);
     final last = await repo.lastCountedCents();
-    final differs = last != null && last != countTotal(count);
+    final differs = last != null && last != totalCents;
     await repo.open(
       staff: session.staff,
       count: count,
+      typedTotalCents: totalCents,
       now: ref.read(saleClockProvider)(),
     );
     ref.invalidate(currentShiftProvider);
@@ -91,6 +103,7 @@ class _OpenShiftState extends ConsumerState<_OpenShift> {
               key: const Key('open-count'),
               submitLabel: l10n.cashOpen,
               busy: _busy,
+              quickAmountsCents: _quick,
               onSubmit: _open,
             ),
           ],
@@ -115,7 +128,7 @@ class _BlindCloseDialogState extends ConsumerState<BlindCloseDialog> {
   bool _busy = false;
   LocalShift? _result;
 
-  Future<void> _confirm(Map<int, int> count) async {
+  Future<void> _confirm(Map<int, int> count, int totalCents) async {
     final l10n = AppLocalizations.of(context)!;
     final session = ref.read(tillSessionProvider);
     if (session == null) return;
@@ -123,7 +136,7 @@ class _BlindCloseDialogState extends ConsumerState<BlindCloseDialog> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.cashConfirmTitle),
-        content: Text(l10n.cashConfirmBody(formatCents(countTotal(count)))),
+        content: Text(l10n.cashConfirmBody(formatCents(totalCents))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -145,6 +158,7 @@ class _BlindCloseDialogState extends ConsumerState<BlindCloseDialog> {
           shift: widget.shift,
           staff: session.staff,
           count: count,
+          typedTotalCents: totalCents,
           now: ref.read(saleClockProvider)(),
         );
     ref

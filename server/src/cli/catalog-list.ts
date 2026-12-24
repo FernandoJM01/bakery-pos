@@ -3,10 +3,25 @@
  * each with products sold by the piece at one price. Pure checks, so the
  * loader can say what is wrong with a list before it touches the database.
  */
-export interface ListProduct {
+export interface ListVariant {
+  /** "Vainilla", "Chocolate". */
   name: string;
   /** Pesos, as written on the list: "9.50". */
   price: string;
+  /**
+   * The product this flavor used to be on its own ("Concha vainilla"): the
+   * loader moves that product's piece here, so its sales and stock stay.
+   */
+  was?: string;
+}
+export interface ListProduct {
+  name: string;
+  /** Pesos, as written on the list: "9.50"; for one price, sold by the piece. */
+  price?: string;
+  /** What the variants are: FLAVOR, SIZE, FILLING, PRESENTATION, OTHER. */
+  optionKind?: 'FLAVOR' | 'SIZE' | 'FILLING' | 'PRESENTATION' | 'OTHER';
+  /** Flavors (or sizes…), each at its price, instead of one price. */
+  variants?: ListVariant[];
 }
 export interface ListCategory {
   name: string;
@@ -59,9 +74,38 @@ export function listProblems(list: CatalogList): string[] {
       if (!p.name?.trim() || p.name.length > 80) {
         problems.push(`Product name "${p.name}" is empty or too long.`);
       }
-      const cents = priceCents(String(p.price ?? ''));
-      if (cents === null || cents <= 0) {
-        problems.push(`"${p.name}" has a bad price "${p.price}".`);
+      if (p.variants !== undefined) {
+        if (p.price !== undefined) {
+          problems.push(`"${p.name}" has both a price and variants.`);
+        }
+        if (!Array.isArray(p.variants) || p.variants.length < 2) {
+          problems.push(`"${p.name}" needs at least two variants.`);
+        }
+        const names = new Set<string>();
+        for (const v of p.variants ?? []) {
+          if (!v.name?.trim() || v.name.length > 60) {
+            problems.push(`"${p.name}" has a variant without a good name.`);
+          }
+          const vc = priceCents(String(v.price ?? ''));
+          if (vc === null || vc <= 0) {
+            problems.push(
+              `"${p.name} ${v.name}" has a bad price "${v.price}".`,
+            );
+          }
+          const vk = sameName(v.name ?? '');
+          if (names.has(vk)) problems.push(`"${p.name} ${v.name}" is twice.`);
+          names.add(vk);
+          if (v.was) {
+            const wk = sameName(v.was);
+            if (seen.has(wk)) problems.push(`"${v.was}" is on the list twice.`);
+            seen.add(wk);
+          }
+        }
+      } else {
+        const cents = priceCents(String(p.price ?? ''));
+        if (cents === null || cents <= 0) {
+          problems.push(`"${p.name}" has a bad price "${p.price}".`);
+        }
       }
       const key = sameName(p.name ?? '');
       if (seen.has(key)) problems.push(`"${p.name}" is on the list twice.`);

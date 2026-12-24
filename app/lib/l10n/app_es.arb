@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "appTitle": "Bakery POS",
+  "appTitle": "Cowbread POS",
   "@appTitle": {
     "description": "Nombre de la aplicación"
   },
@@ -1170,6 +1170,27 @@
   "printReprint": "Reimprimir",
   "printFailed": "No se pudo imprimir. Revisa la impresora.",
   "printerTitle": "Impresora",
+  "prStateOk": "Lista",
+  "prStateFailed": "Revisar",
+  "prStateNone": "Sin impresora",
+  "prLastOk": "Última impresión: {time}",
+  "@prLastOk": {"placeholders": {"time": {"type": "String"}}},
+  "prNotTried": "Aún no se ha impreso nada en esta sesión.",
+  "prFailedTitle": "No se pudo imprimir",
+  "prReconnect": "Reconectar y probar",
+  "prReconnecting": "Reconectando…",
+  "prReconnectPrint": "Reconectar e imprimir",
+  "prConfigure": "Configurar impresora",
+  "prChange": "Cambiar",
+  "prNoneBody": "Esta caja no tiene impresora. Los tickets no se imprimen.",
+  "prTestLine": "Prueba de conexión: {time}",
+  "@prTestLine": {"placeholders": {"time": {"type": "String"}}},
+  "prTipOn": "¿Está prendida y con luz?",
+  "prTipPaper": "¿Tiene papel y la tapa cerrada?",
+  "prTipBtOff": "El Bluetooth de la tableta está apagado: préndelo.",
+  "prTipBtPermission": "La app no tiene permiso de Bluetooth: dáselo en Ajustes de Android.",
+  "prTipBtNear": "¿Está cerca de la tableta y vinculada en Bluetooth?",
+  "prTipNetwork": "No encuentro la impresora en la red: ¿está conectada al mismo Wi-Fi o cable?",
   "printerHost": "Dirección IP",
   "printerPort": "Puerto",
   "printerTest": "Imprimir prueba",
@@ -3166,6 +3187,10 @@
   "cashCountBills": "Billetes",
   "cashCountCoins": "Monedas",
   "cashCountClear": "Limpiar",
+  "cashCountByPieces": "Contar billetes y monedas",
+  "cashCountTyped": "Escribir el total",
+  "cashTypedLabel": "Total en el cajón",
+  "tuCountTyped": "Total escrito en la caja, sin desglose de billetes",
   "pdTitle": "Pedidos",
   "pdToday": "Hoy · {count}",
   "@pdToday": {
@@ -5575,5 +5600,176 @@
   "updCheckUpToDate": "Ya tienes la versión más reciente que hay en el servidor.",
   "updCheckInstalling": "Instalando… la app se cerrará y se abrirá sola.",
   "updCheckFailed": "No se pudo instalar. Revisa el detalle en Administración → Dispositivos → Actualizaciones de la Caja.",
-  "updCheckError": "No hay conexión con el servidor. Intenta de nuevo."
+  "updCheckError": "No hay conexión con el servidor. Intenta de nuevo.",
+  "tourStepOf": "{header} · PASO {n} DE {total}",
+  "@tourStepOf": {
+    "placeholders": {
+      "header": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tourBack": "Atrás",
+  "tourNext": "Siguiente",
+  "tourDone": "Terminar",
+  "tourSkip": "Saltar recorrido",
+  "tourLater": "Ahora no",
+  "tourWebHeader": "PANEL",
+  "tourStockHeader": "INVENTARIO",
+  "tourStockFilters": "Sucursal y periodo",
+  "tourStockFiltersBody": "Todo lo que ves en Inventario usa estos dos filtros. Con \"Últimos 30 días\" ves más datos.",
+  "tourStockTabs": "Las pestañas",
+  "tourStockTabsBody": "Resumen da las cifras clave; Existencias, lo que hay hoy; Movimientos, entradas y salidas; Merma, lo que se tiró; Transferencias, lo que va entre sucursales; Conteos, lo que se contó en la tableta; Costos, el costo de cada pieza.",
+  "tourStockContent": "El detalle",
+  "tourStockContentBody": "Cada pestaña muestra aquí sus cifras. Donde veas los botones Excel, CSV o PDF, exportas lo que estás viendo.",
+  "tourTillHeader": "HOLA, {name}",
+  "@tourTillHeader": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tourTillGrid": "Toca un producto",
+  "tourTillGridBody": "Cada toque agrega una pieza al ticket. Mantén presionado para escribir la cantidad.",
+  "tourTillTicket": "El ticket",
+  "tourTillTicketBody": "Aquí ves lo que lleva el cliente y el total.",
+  "tourTillDiscount": "Descuentos",
+  "tourTillDiscountBody": "Si el descuento pasa de tu límite, la Caja pide que un gerente lo autorice con su PIN.",
+  "tourTillPay": "Cobrar",
+  "tourTillPayBody": "Elige efectivo o tarjeta. Con efectivo la Caja te dice el cambio y se imprime el ticket.",
+  "tourTillHelp": "¿Dudas?",
+  "tourTillHelpBody": "Con este botón repites el recorrido cuando quieras.",
+  "tourTillStart": "Empezar a vender",
+  "tillHelpTooltip": "Ayuda: ver el recorrido",
+  "profileMenu": "Tu perfil y ayuda",
+  "helpTourPanel": "Recorrido del panel",
+  "helpTourStockMenu": "Recorrido de Inventario",
+  "tourNavReports": "Lo más importante: cómo va el negocio. Ventas, ticket promedio, margen y lo más vendido, por periodo y sucursal; exporta a Excel o PDF.",
+  "tourNavSales": "Cada venta con su folio, cajero y forma de pago. Busca por folio y abre una para ver su detalle o sus devoluciones.",
+  "tourNavShifts": "Las aperturas y cortes de caja: lo esperado contra lo contado y las diferencias de cada cajero.",
+  "tourNavOrders": "Los pedidos por encargo: qué se entrega, cuándo y cuánto falta por cobrar.",
+  "tourNavStock": "Lo que hay en cada sucursal, la merma, las transferencias, los conteos y los costos. Tiene su propio recorrido al entrar.",
+  "tourNavCatalog": "Productos, presentaciones, precios y costos. Lo que cambias aquí llega solo a las tabletas.",
+  "tourNavDayOld": "Cómo baja el precio del pan de días anteriores hasta volverse merma, y cuánto se vendió así.",
+  "tourNavOven": "El servicio de horno para clientes: qué sucursales reciben platillos y cuánto se cobra (base más precio por kilo).",
+  "tourNavBranches": "Tus sucursales con su dirección y teléfono, que salen en el ticket.",
+  "tourNavStaff": "Cada persona, su puesto y su PIN de la tableta. El puesto decide qué puede hacer.",
+  "tourNavDevices": "Da de alta tabletas con un código, ve qué versión tiene cada una y sube las actualizaciones de la Caja.",
+  "tourNavAudit": "Quién hizo qué y cuándo: descuentos, devoluciones, cambios de precio y más.",
+  "tourNavTicket": "Nombre, datos fiscales, logo y mensaje que salen en el ticket impreso.",
+  "tourNavSync": "¿Está todo en el servidor? Una tarjeta por tableta y lo que el servidor no pudo guardar.",
+  "tourProfile": "Tu perfil",
+  "tourProfileBody": "Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión.",
+  "licenseTills": "Cajas: {used} de {total}",
+  "@licenseTills": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "licenseTillsUnlimited": "Cajas: {used}",
+  "@licenseTillsUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      }
+    }
+  },
+  "licensePhones": "Celulares de producción: {used} de {total}",
+  "@licensePhones": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "licensePhonesUnlimited": "Celulares de producción: {used} (sin límite)",
+  "@licensePhonesUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      }
+    }
+  },
+  "licenseCustomer": "Licencia de {customer}",
+  "@licenseCustomer": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseMissing": "Sin licencia válida: solo se permite 1 caja. Contacta a tu proveedor.",
+  "licenseTillsFull": "Ya usas todas las cajas de tu licencia. Para agregar otra, revoca una que ya no uses o contacta a tu proveedor.",
+  "licenseLimitTill": "Tu licencia no permite más cajas. Revoca una que ya no uses o contacta a tu proveedor.",
+  "licenseLimitPhone": "Tu licencia no permite más celulares de producción.",
+  "enrollmentLicenseLimit": "La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.",
+  "dlTitle": "Descargar Cowbread POS",
+  "dlVersion": "Versión {version}",
+  "@dlVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "dlNone": "Todavía no hay una versión para descargar. El administrador la sube en Dispositivos.",
+  "dlError": "No se pudo consultar la versión. Revisa la conexión.",
+  "dlButton": "Descargar la app",
+  "dlScan": "¿Desde otro dispositivo? Escanea este código con su cámara:",
+  "dlStepsTitle": "Cómo instalarla",
+  "dlStep1": "Descarga el archivo desde esta página y ábrelo. Si Android lo pide, permite instalar apps de este origen.",
+  "dlStep2": "Toca Instalar y abre Cowbread POS.",
+  "dlStep3": "Pide al administrador un código en Dispositivos: de caja (sin kiosco) o de celular de producción.",
+  "dlStep4": "Escribe el código en la app. Cada persona entra con su PIN. En una caja, el dueño activa el modo kiosco desde la app.",
+  "dlKioskNote": "El kiosco se activa desde la app al final, por eso Tailscale va primero: con el kiosco puesto ya no se puede instalar.",
+  "devicesDownload": "Descargar app",
+  "kioskQrOption": "Con modo kiosco (QR)",
+  "kioskQrOptionHint": "En prueba: solo para una tableta reseteada de fábrica que llegue al servidor sin Tailscale. Por ahora deja esta opción sin marcar: instala Tailscale y la app (página Descargar app) y usa el código de 8 letras.",
+  "devicePhoneHint": "Para el celular de un panadero: sin kiosco y solo producción. Se descarga en /descargar y se da de alta con el código.",
+  "kioskQrTitle": "QR de kiosco para {name}",
+  "kioskQrExpires": "Válido hasta {time}, para una sola tableta.",
+  "kioskQrStep1": "Resetea la tableta de fábrica (o usa una nueva) y enciéndela.",
+  "kioskQrStep2": "En la primera pantalla de bienvenida, toca 6 veces en el mismo lugar: se abre la cámara.",
+  "kioskQrStep3": "Escanea este código. La tableta se conecta, descarga Cowbread POS y la deja como administradora del equipo.",
+  "kioskQrStep4": "Al terminar, la app se da de alta sola y queda en modo kiosco. Cada persona entra con su PIN.",
+  "kioskQrWarning": "Resetear de fábrica borra todo lo que tenga la tableta.",
+  "kioskQrWifi": "Red Wi-Fi (opcional)",
+  "kioskQrWifiPassword": "Contraseña del Wi-Fi",
+  "kioskQrServer": "Dirección del servidor",
+  "kioskQrServerHint": "La tableta nueva debe poder abrir esta dirección desde su Wi-Fi, sin Tailscale: por ejemplo, la de la laptop en la red de la panadería.",
+  "@kioskQrTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@kioskQrExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dlStepTailscale": "Primero instala Tailscale desde la Play Store, entra con la cuenta de la panadería y activa «VPN siempre activa» en Ajustes → Red → VPN. Sin Tailscale la app no llega al servidor.",
+  "deviceTillHint": "Orden en la tableta: 1) Tailscale, 2) la app desde «Descargar app», 3) este código, 4) el dueño activa el kiosco desde la app.",
+  "staffPasswordConfirm": "Confirmar contraseña",
+  "staffPasswordMismatch": "Las contraseñas no coinciden",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña"
 }
