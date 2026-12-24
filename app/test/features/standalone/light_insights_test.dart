@@ -231,16 +231,16 @@ void main() {
     expect(p.heat, isNotEmpty);
   });
 
-  test('M28: the price list loads its 57 products once', () async {
+  test('M28: the price list loads its 59 products once', () async {
     final db = await _bakery();
     addTearDown(db.close);
     final repo = LocalCatalogRepository(db);
     final first = await repo.loadPriceList(_list());
-    expect(first.created, 57);
+    expect(first.created, 59);
     final again = await repo.loadPriceList(_list());
-    expect((again.created, again.updated, again.same), (0, 0, 57));
+    expect((again.created, again.updated, again.same), (0, 0, 59));
     final c = await repo.load();
-    expect(c.products, hasLength(57));
+    expect(c.products, hasLength(59));
     final concha = c.products.singleWhere((p) => p.product.name == 'Concha');
     expect(concha.variants.map((v) => (v.name, v.priceCents)), [
       ('Vainilla', 950),
@@ -250,6 +250,7 @@ void main() {
       'Pan dulce',
       'Salado',
       'Pays y pasteles',
+      'Extras',
     ]);
     final piojosa = c.products.singleWhere((p) => p.product.name == 'Piojosa');
     expect(piojosa.variants.single.name, 'Pieza');
@@ -328,7 +329,7 @@ void main() {
       variants: [VariantDraft(name: 'Pieza', priceCents: 800)],
     );
     final kept = await repo.loadPriceList(_list());
-    expect(kept.created, 56);
+    expect(kept.created, 58);
     var dv = (await repo.load()).products.singleWhere(
       (p) => p.product.id == dona,
     );
@@ -348,7 +349,7 @@ void main() {
       isFalse,
     );
     // Its category was reused, not copied.
-    expect(c.categories, hasLength(3));
+    expect(c.categories, hasLength(4));
   });
 
   test('M28: the app ships the same price list as the server', () {
