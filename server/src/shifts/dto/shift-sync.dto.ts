@@ -47,10 +47,14 @@ export class CashCountRowDto {
   quantity!: number;
 }
 
+/**
+ * The count by denomination. Empty when the cashier typed the total instead
+ * of counting bills and coins (M31): the amount field alone says it.
+ */
 function Count() {
   return (target: object, key: string) => {
     IsArray()(target, key);
-    ArrayMinSize(1)(target, key);
+    ArrayMinSize(0)(target, key);
     ArrayMaxSize(DENOMINATIONS.length)(target, key);
     ValidateNested({ each: true })(target, key);
     Type(() => CashCountRowDto)(target, key);

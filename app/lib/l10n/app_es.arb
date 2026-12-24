@@ -3187,6 +3187,10 @@
   "cashCountBills": "Billetes",
   "cashCountCoins": "Monedas",
   "cashCountClear": "Limpiar",
+  "cashCountByPieces": "Contar billetes y monedas",
+  "cashCountTyped": "Escribir el total",
+  "cashTypedLabel": "Total en el cajón",
+  "tuCountTyped": "Total escrito en la caja, sin desglose de billetes",
   "pdTitle": "Pedidos",
   "pdToday": "Hoy · {count}",
   "@pdToday": {

@@ -7530,6 +7530,30 @@ abstract class AppLocalizations {
   /// **'Limpiar'**
   String get cashCountClear;
 
+  /// No description provided for @cashCountByPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'Contar billetes y monedas'**
+  String get cashCountByPieces;
+
+  /// No description provided for @cashCountTyped.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir el total'**
+  String get cashCountTyped;
+
+  /// No description provided for @cashTypedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Total en el cajón'**
+  String get cashTypedLabel;
+
+  /// No description provided for @tuCountTyped.
+  ///
+  /// In es, this message translates to:
+  /// **'Total escrito en la caja, sin desglose de billetes'**
+  String get tuCountTyped;
+
   /// No description provided for @pdTitle.
   ///
   /// In es, this message translates to:

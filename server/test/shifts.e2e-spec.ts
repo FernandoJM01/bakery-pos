@@ -328,6 +328,31 @@ describe('Cash shifts (e2e)', () => {
     expect(baker.message).toContain('lacks cash.open_shift');
   });
 
+  it('M31: a typed total opens and closes a shift with no bills listed', async () => {
+    const t = await newTill(branchId);
+    const open = record('shift.opened', {
+      staffId: cashierId,
+      floatCents: 123450,
+      count: [],
+    });
+    expect((await pushOne(t, open)).status).toBe('APPLIED');
+    const shift = await prisma.cashShift.findUniqueOrThrow({
+      where: { id: open.id },
+    });
+    expect(shift.floatCents).toBe(123450);
+    expect(await prisma.cashCount.count({ where: { shiftId: open.id } })).toBe(
+      0,
+    );
+    const close = await pushOne(
+      t,
+      closed(t, open.id, 123450, 123450, { count: [] }),
+    );
+    expect(close.status).toBe('APPLIED');
+    expect(
+      await prisma.cashShift.findUniqueOrThrow({ where: { id: open.id } }),
+    ).toMatchObject({ status: 'CLOSED', countedCents: 123450 });
+  });
+
   it('E4: a cashier needs a manager for a movement; every field is stored', async () => {
     const shiftId = await openShift(till);
     const alone = await pushOne(till, movement(shiftId, {}, cashierId));
