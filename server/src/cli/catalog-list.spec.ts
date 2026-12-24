@@ -93,7 +93,7 @@ describe('catalog list', () => {
     ) as CatalogList;
     expect(listProblems(list)).toEqual([]);
     const count = list.categories.reduce((n, c) => n + c.products.length, 0);
-    expect(count).toBe(57);
+    expect(count).toBe(59);
     const concha = list.categories[0].products[0];
     expect(concha.name).toBe('Concha');
     expect(concha.variants?.map((v) => v.name)).toEqual([
