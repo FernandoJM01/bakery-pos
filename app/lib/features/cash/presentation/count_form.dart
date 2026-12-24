@@ -232,35 +232,68 @@ class _CountFormState extends ConsumerState<CountForm> {
       ),
     );
     final quick = {...widget.quickAmountsCents.where((c) => c > 0)};
+    final submit = SizedBox(
+      height: AppDimensions.largeTouchTarget,
+      child: FilledButton(
+        key: const Key('count-submit'),
+        onPressed: widget.busy || cents <= 0
+            ? null
+            : () => widget.onSubmit(const {}, cents),
+        child: Text(widget.submitLabel),
+      ),
+    );
+    final amount = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        border: Border.all(color: scheme.primary, width: 2),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.cashTypedLabel,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Text(
+            formatCents(cents),
+            key: const Key('count-typed-total'),
+            style: theme.textTheme.displaySmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            border: Border.all(color: scheme.primary, width: 2),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.cashTypedLabel,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+        // The amount and the button first, as when counting, so the button
+        // is in sight without scrolling past the keypad.
+        LayoutBuilder(
+          builder: (context, box) => box.maxWidth < 560
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    amount,
+                    const SizedBox(height: AppDimensions.paddingSmall),
+                    submit,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: amount),
+                    const SizedBox(width: AppDimensions.paddingSmall),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 200),
+                      child: submit,
+                    ),
+                  ],
                 ),
-              ),
-              Text(
-                formatCents(cents),
-                key: const Key('count-typed-total'),
-                style: theme.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
         ),
         const SizedBox(height: AppDimensions.paddingSmall),
         if (quick.isNotEmpty) ...[
@@ -296,17 +329,6 @@ class _CountFormState extends ConsumerState<CountForm> {
                 ],
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: AppDimensions.paddingMedium),
-        SizedBox(
-          height: AppDimensions.largeTouchTarget,
-          child: FilledButton(
-            key: const Key('count-submit'),
-            onPressed: widget.busy || cents <= 0
-                ? null
-                : () => widget.onSubmit(const {}, cents),
-            child: Text(widget.submitLabel),
           ),
         ),
       ],
