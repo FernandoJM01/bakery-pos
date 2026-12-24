@@ -40,6 +40,8 @@ void main() {
 
   setUp(() {
     fake = FakeApiInterceptor();
+    // Inventario's first-time tour (M31) is already seen here.
+    fake.fakeTutorials['web.stock'] = '2026-12-22T12:00:00Z';
     fake.catalog.categories.addAll([
       {'id': _bread, 'name': 'Pan dulce'},
       {'id': _cakes, 'name': 'Pasteles'},
@@ -84,9 +86,7 @@ void main() {
       expect(find.text('Sin regla'), findsNWidgets(3));
       await t.tap(find.byKey(const Key('dayold-category-Pan dulce')));
       await t.pumpAndSettle();
-      expect(find.text('2 seleccionados'), findsOneWidget);
-      await t.tap(find.byKey(const Key('dayold-apply')));
-      await t.pumpAndSettle();
+      expect(find.text('Regla para 2 productos'), findsOneWidget);
       await t.enterText(find.byKey(const Key('dayold-after')), '1');
       await t.enterText(find.byKey(const Key('dayold-percent')), '30');
       await t.enterText(find.byKey(const Key('dayold-waste')), '3');
@@ -104,11 +104,42 @@ void main() {
     },
   );
 
+  testWidgets('M29: figures up top, filters, and a template with prices', (
+    t,
+  ) async {
+    await pump(t, const DayOldRulesScreen());
+    expect(
+      t.widget<Text>(find.byKey(const Key('dayold-kpi-discounted'))).data,
+      '18 pzas',
+    );
+    expect(
+      t.widget<Text>(find.byKey(const Key('dayold-kpi-recovered'))).data,
+      r'$1,240.00',
+    );
+    await t.tap(find.text('Cuerno'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('dayold-template-sweet')));
+    await t.pumpAndSettle();
+    // $12.00 → $8.40 from day 1, waste on day 3.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('dayold-preview-prices')),
+        matching: find.text(r'$8.40'),
+      ),
+      findsNWidgets(2),
+    );
+    await t.tap(find.byKey(const Key('dayold-save')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('dayold-filter-withRule')));
+    await t.pumpAndSettle();
+    expect(find.text('Cuerno'), findsOneWidget);
+    expect(find.text('Concha'), findsNothing);
+    expect(find.text(r'$8.40'), findsOneWidget);
+  });
+
   testWidgets('waste before the discount is refused before sending', (t) async {
     await pump(t, const DayOldRulesScreen());
     await t.tap(find.text('Concha'));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('dayold-apply')));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('dayold-after')), '3');
     await t.enterText(find.byKey(const Key('dayold-waste')), '2');
@@ -129,20 +160,34 @@ void main() {
     await t.tap(find.byKey(const Key('tab-costs')));
     await t.pumpAndSettle();
     final concha = fake.catalog.variants.first;
-    await t.tap(find.byKey(Key('cost-${concha['id']}')));
+    final id = concha['id'];
+    expect(find.byKey(const Key('export-costs-pdf')), findsOneWidget);
+    // Missing costs come first.
+    expect(find.byKey(const Key('costs-filter-missing')), findsOneWidget);
+    await t.tap(find.byKey(const Key('costs-filter-all')));
     await t.pumpAndSettle();
-    expect(find.text(r'Precio $12.00'), findsOneWidget);
-    await t.enterText(find.byKey(const Key('cost-field')), '4.50');
-    await t.tap(find.byKey(const Key('cost-save')));
+    await t.enterText(find.byKey(Key('cost-field-$id')), '4.50');
+    await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
     expect(concha['costCents'], 450);
-    expect(find.text(r'$4.50'), findsOneWidget);
+    expect(find.byKey(Key('cost-margin-$id')), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(Key('cost-margin-$id'))).data, '62.5%');
 
-    await t.tap(find.byKey(Key('cost-${concha['id']}')));
-    await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('cost-field')), '');
-    await t.tap(find.byKey(const Key('cost-save')));
+    await t.enterText(find.byKey(Key('cost-field-$id')), '');
+    await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
     expect(concha['costCents'], isNull);
+
+    // Several at once.
+    final others = fake.catalog.variants.skip(1).take(2).toList();
+    for (final v in others) {
+      await t.tap(find.byKey(Key('cost-select-${v['id']}')));
+      await t.pump();
+    }
+    await t.enterText(find.byKey(const Key('costs-bulk-field')), '3');
+    await t.tap(find.byKey(const Key('costs-bulk-apply')));
+    await t.pumpAndSettle();
+    expect(others.map((v) => v['costCents']), [300, 300]);
+    expect(find.byKey(const Key('costs-bulk')), findsNothing);
   });
 }

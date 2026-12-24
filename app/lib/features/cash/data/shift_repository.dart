@@ -73,15 +73,18 @@ class ShiftRepository {
       {'denominationCents': e.key, 'quantity': e.value},
   ];
 
-  /// Stores the shift, its count and `shift.opened` together (E2).
+  /// Stores the shift, its count and `shift.opened` together (E2). An empty
+  /// [count] with [typedTotalCents] is a total typed instead of counted
+  /// (M31): no bills are listed and the amount alone is the count.
   Future<String> open({
     required StaffEntry staff,
     required Map<int, int> count,
     required DateTime now,
+    int? typedTotalCents,
   }) async {
     final id = _uuid.v7();
     final at = now.toUtc();
-    final total = countTotal(count);
+    final total = count.isEmpty ? typedTotalCents ?? 0 : countTotal(count);
     await _db.transaction(() async {
       if (await current() != null) throw const ShiftAlreadyOpenException();
       await _db
@@ -118,6 +121,21 @@ class ShiftRepository {
     return id;
   }
 
+  /// The float the last shift opened with, offered as a quick amount (M31).
+  Future<int?> lastFloatCents() async {
+    final row =
+        await (_db.select(_db.localShifts)
+              ..orderBy([
+                (s) => OrderingTerm(
+                  expression: s.openedAt,
+                  mode: OrderingMode.desc,
+                ),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    return row?.floatCents;
+  }
+
   /// The last closed shift's count, to warn about a different float.
   Future<int?> lastCountedCents() async {
     final row =
@@ -140,6 +158,7 @@ class ShiftRepository {
     required int amountCents,
     required CashReason reason,
     String? note,
+    String? payee,
     required String staffId,
     String? approverStaffId,
     required DateTime now,
@@ -157,6 +176,7 @@ class ShiftRepository {
               amountCents: amountCents,
               reason: reason.json,
               note: Value(note),
+              payee: Value(payee),
               staffId: staffId,
               approverStaffId: Value(approverStaffId),
               occurredAt: at,
@@ -176,6 +196,7 @@ class ShiftRepository {
                 'amountCents': amountCents,
                 'reason': reason.json,
                 'note': note,
+                'payee': ?payee,
                 'staffId': staffId,
                 'approverStaffId': approverStaffId,
               }),
@@ -183,6 +204,44 @@ class ShiftRepository {
           );
     });
   }
+
+  /// What earlier movements said, newest first, to offer again: the notes
+  /// of [reason] and everyone paid. Up to [limit] of each.
+  Future<({List<String> notes, List<String> payees})> recentTexts(
+    CashReason reason, {
+    int limit = 4,
+  }) async {
+    final rows =
+        await (_db.select(_db.localCashMovements)
+              ..orderBy([(m) => OrderingTerm.desc(m.occurredAt)])
+              ..limit(300))
+            .get();
+    List<String> distinct(Iterable<String?> xs) {
+      final seen = <String>{};
+      return [
+        for (final x in xs)
+          if (x != null &&
+              x.trim().isNotEmpty &&
+              seen.add(x.trim().toLowerCase()))
+            x.trim(),
+      ].take(limit).toList();
+    }
+
+    return (
+      notes: distinct([
+        for (final r in rows)
+          if (r.reason == reason.json) r.note,
+      ]),
+      payees: distinct([for (final r in rows) r.payee]),
+    );
+  }
+
+  /// The movements of [shiftId], oldest first.
+  Future<List<LocalCashMovement>> movements(String shiftId) =>
+      (_db.select(_db.localCashMovements)
+            ..where((m) => m.shiftId.equals(shiftId))
+            ..orderBy([(m) => OrderingTerm.asc(m.occurredAt)]))
+          .get();
 
   Future<CloseResult> _compute(LocalShift shift, int counted, int flag) async {
     final sales = await (_db.select(
@@ -227,9 +286,10 @@ class ShiftRepository {
     required StaffEntry staff,
     required Map<int, int> count,
     required DateTime now,
+    int? typedTotalCents,
   }) {
     final at = now.toUtc();
-    final counted = countTotal(count);
+    final counted = count.isEmpty ? typedTotalCents ?? 0 : countTotal(count);
     return _db.transaction(() async {
       final flag = await varianceFlagCents();
       final result = await _compute(shift, counted, flag);

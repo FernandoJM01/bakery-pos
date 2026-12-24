@@ -36,6 +36,8 @@ tags:
   - name: stock
   - name: orders
   - name: reports
+  - name: receipt
+    description: The sales ticket's design, business details and logo (M28)
   - name: oven
     description: Sales and refunds made on tills, received through sync (M3)
 
@@ -444,6 +446,28 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: |
+            `LICENSE_LIMIT`: the licence has no free place for this type (sales tills, or production phones when the
+            licence limits them). Revoking a device frees its place. Activation answers the same.
+
+  /v1/devices/license:
+    get:
+      tags: [devices]
+      operationId: getLicense
+      summary: The licence and the places in use
+      description: |
+        Signed by the vendor (POS_LICENSE). Without a valid one a production server allows one sales till; `tills`
+        or `productionDevices` null means no limit.
+      x-permission: devices.manage
+      responses:
+        '200':
+          description: Licence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LicenseStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /v1/devices/{deviceId}/enrollment-code:
     parameters:
@@ -483,6 +507,37 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /v1/audit-log/summary:
+    get:
+      tags: [audit]
+      operationId: getAuditSummary
+      summary: "Auditoría (M29): how many entries each action has in the range"
+      x-permission: audit.view
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: branchId, in: query, schema: { type: string, format: uuid } }
+        - { name: staffId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Most frequent first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [action, count]
+                      properties:
+                        action: { type: string }
+                        count: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /v1/audit-log:
     get:
       tags: [audit]
@@ -506,6 +561,14 @@ paths:
         - name: action
           in: query
           schema: { $ref: '#/components/schemas/AuditAction' }
+        - name: actions
+          in: query
+          description: "M29: several actions, comma separated (a category)"
+          schema: { type: string }
+        - name: excludeActions
+          in: query
+          description: "M29: actions to leave out, comma separated (hide routine)"
+          schema: { type: string }
         - name: cursor
           in: query
           schema: { type: string }
@@ -914,6 +977,46 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/day-old-rules/overview:
+    get:
+      tags: [catalog]
+      operationId: getDayOldOverview
+      summary: "Pan del día anterior (M29): prices, pieces discounted today and turning to waste tomorrow per branch, and 30 days of day-old sales"
+      x-permission: catalog.manage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, prices, branches, recoveredCents, recoveredUnits]
+                properties:
+                  date: { $ref: '#/components/schemas/LocalDate' }
+                  prices:
+                    type: array
+                    items:
+                      type: object
+                      required: [productId, priceCents]
+                      properties:
+                        productId: { type: string, format: uuid }
+                        priceCents: { type: integer, description: The lowest active variant price }
+                  branches:
+                    type: array
+                    items:
+                      type: object
+                      required: [branchId, branchName, discountedUnits, wasteTomorrowUnits, wasteTomorrowCostCents]
+                      properties:
+                        branchId: { type: string, format: uuid }
+                        branchName: { type: string }
+                        discountedUnits: { type: integer }
+                        wasteTomorrowUnits: { type: integer }
+                        wasteTomorrowCostCents: { type: integer }
+                  recoveredCents: { type: integer }
+                  recoveredUnits: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /v1/day-old-rules:
     get:
       tags: [catalog]
@@ -985,6 +1088,30 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/costs/overview:
+    get:
+      tags: [catalog]
+      operationId: getCostsOverview
+      summary: "Costos (M29): the cost list plus when each cost last changed and the last 30 days' sales"
+      x-permission: catalog.cost
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/VariantCost'
+                        - type: object
+                          properties:
+                            costUpdatedAt: { type: string, format: date-time, nullable: true }
+                            soldUnits30: { type: integer }
   /v1/costs/{variantId}:
     put:
       tags: [catalog]
@@ -1012,6 +1139,45 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/VariantCost' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/customers/summary:
+    get:
+      tags: [orders]
+      operationId: getCustomersSummary
+      summary: The figures over the back office's Pedidos (M28)
+      x-permission: orders.manage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomersSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/customers/{customerId}/payments:
+    post:
+      tags: [orders]
+      operationId: addCustomerPayment
+      summary: A payment taken in the back office; not in any shift's cash (M28)
+      x-permission: orders.manage
+      parameters:
+        - { name: customerId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerPayment' }
+      responses:
+        '201':
+          description: The customer with the new balance
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerDetail' }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -1397,6 +1563,81 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/reports/pulse:
+    get:
+      tags: [reports]
+      operationId: getPulse
+      summary: "¿Cómo vamos? Today against a normal day (the last 4 same weekdays), with alerts"
+      description: |
+        Today counts up to now, and the normal days up to the same time. Alerts are structured (type + data) so the app words them (M28).
+      x-permission: reports.branch
+      parameters:
+        - name: date
+          in: query
+          schema: { $ref: '#/components/schemas/LocalDate' }
+        - name: branchId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pulse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/reports/production:
+    get:
+      tags: [reports]
+      operationId: getProductionReport
+      summary: "Producción vs venta: made, sold, left, wasted, when it ran out, and how many to make tomorrow"
+      x-permission: reports.branch
+      parameters:
+        - name: date
+          in: query
+          schema: { $ref: '#/components/schemas/LocalDate' }
+        - name: branchId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductionReport' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/reports/production/item:
+    get:
+      tags: [reports]
+      operationId: getProductionItem
+      summary: One product's day against the normal days, and how tomorrow's number was worked out
+      x-permission: reports.branch
+      parameters:
+        - name: variantId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: date
+          in: query
+          schema: { $ref: '#/components/schemas/LocalDate' }
+        - name: branchId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductionItem' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /v1/reports/sales:
     get:
       tags: [reports]
@@ -1457,7 +1698,7 @@ paths:
         - name: format
           in: query
           required: true
-          schema: { type: string, enum: [csv, xlsx] }
+          schema: { type: string, enum: [csv, xlsx, pdf] }
       responses:
         '200':
           description: The file
@@ -1520,7 +1761,7 @@ paths:
         - name: format
           in: query
           required: true
-          schema: { type: string, enum: [csv, xlsx] }
+          schema: { type: string, enum: [csv, xlsx, pdf] }
       responses:
         '200':
           description: The file
@@ -1530,6 +1771,425 @@ paths:
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
               schema: { type: string, format: binary }
         '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/reports/waste:
+    get:
+      tags: [reports]
+      operationId: getWasteOverview
+      summary: "Merma (M29): waste by day, reason, branch and product against what was baked and the period before, with its records (newest 500)"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, totals, previous, byBranch, byReason, byDay, top, items]
+                properties:
+                  from: { $ref: '#/components/schemas/LocalDate' }
+                  to: { $ref: '#/components/schemas/LocalDate' }
+                  totals:
+                    type: object
+                    required: [units, costCents, uncostedUnits, uncostedProducts, producedUnits]
+                    properties:
+                      units: { type: integer }
+                      costCents: { type: integer }
+                      uncostedUnits: { type: integer }
+                      uncostedProducts: { type: integer }
+                      producedUnits: { type: integer }
+                  previous:
+                    type: object
+                    properties:
+                      from: { $ref: '#/components/schemas/LocalDate' }
+                      to: { $ref: '#/components/schemas/LocalDate' }
+                      units: { type: integer }
+                      costCents: { type: integer }
+                  byBranch: { type: array, items: { type: object, properties: { name: { type: string }, units: { type: integer }, costCents: { type: integer } } } }
+                  byReason: { type: array, items: { type: object, properties: { reason: { type: string }, units: { type: integer }, costCents: { type: integer } } } }
+                  byDay:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date: { $ref: '#/components/schemas/LocalDate' }
+                        units: { type: integer }
+                        costCents: { type: integer }
+                        byReason: { type: object, additionalProperties: { type: integer }, description: "Cost in cents per reason" }
+                  top:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        variantId: { type: string, format: uuid }
+                        productId: { type: string, format: uuid }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        units: { type: integer }
+                        costCents: { type: integer }
+                        producedUnits: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        occurredAt: { type: string, format: date-time }
+                        branchName: { type: string }
+                        staffName: { type: string }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        quantity: { type: integer }
+                        reason: { type: string }
+                        costCents: { type: integer, nullable: true, description: "The record's total cost" }
+  /v1/reports/counts:
+    get:
+      tags: [reports]
+      operationId: getCountsOverview
+      summary: "Conteos (M29): each count line with expected, counted, who and the difference in pesos; products that keep missing; products with stock nobody counted in the 30 days up to `to`"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, totals, lines, repeat, uncounted]
+                properties:
+                  from: { $ref: '#/components/schemas/LocalDate' }
+                  to: { $ref: '#/components/schemas/LocalDate' }
+                  totals:
+                    type: object
+                    properties:
+                      counts: { type: integer }
+                      lines: { type: integer }
+                      exact: { type: integer }
+                      short: { type: integer }
+                      over: { type: integer }
+                      shortUnits: { type: integer }
+                      overUnits: { type: integer }
+                      netUnits: { type: integer }
+                      netCostCents: { type: integer }
+                  lines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        countId: { type: string, format: uuid }
+                        occurredAt: { type: string, format: date-time }
+                        branchName: { type: string }
+                        staffName: { type: string }
+                        variantId: { type: string, format: uuid }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        expected: { type: integer }
+                        counted: { type: integer }
+                        difference: { type: integer }
+                        costCents: { type: integer, nullable: true }
+                  repeat:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        branchName: { type: string }
+                        variantId: { type: string, format: uuid }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        counts: { type: integer }
+                        misses: { type: integer }
+                        netUnits: { type: integer }
+                        pattern: { type: array, items: { type: integer, enum: [-1, 0, 1] } }
+                  uncounted:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        branchName: { type: string }
+                        productName: { type: string }
+                        variantName: { type: string }
+                        onHand: { type: integer }
+  /v1/reports/costs/export:
+    get:
+      tags: [reports]
+      operationId: exportCostsReport
+      summary: "Costos (M29): every active size with price, cost, margin and 30 days' sales, as CSV, XLSX or a PDF with the letterhead"
+      x-permission: catalog.cost
+      parameters:
+        - { name: format, in: query, required: true, schema: { type: string, enum: [csv, xlsx, pdf] } }
+      responses:
+        '200':
+          description: The file
+          content:
+            text/csv: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
+  /v1/reports/waste/export:
+    get:
+      tags: [reports]
+      operationId: exportWasteReport
+      summary: "Merma (M29): every waste record of the period with reason, pieces, cost and who, and the totals"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: format, in: query, required: true, schema: { type: string, enum: [csv, xlsx, pdf] } }
+      responses:
+        '200':
+          description: The file
+          content:
+            text/csv: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
+  /v1/reports/counts/export:
+    get:
+      tags: [reports]
+      operationId: exportCountsReport
+      summary: "Conteos (M29): every counted product of the period with expected, counted, the difference in pieces and pesos and who counted, and the totals"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: format, in: query, required: true, schema: { type: string, enum: [csv, xlsx, pdf] } }
+      responses:
+        '200':
+          description: The file
+          content:
+            text/csv: { schema: { type: string, format: binary } }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
+  /v1/app-releases:
+    get:
+      tags: [devices]
+      operationId: listAppReleases
+      summary: "Till app updates (M30): uploaded versions and each active tablet's version and update progress"
+      x-permission: devices.manage
+      responses:
+        '200': { description: Versions and tablets, content: { application/json: { schema: { type: object } } } }
+    post:
+      tags: [devices]
+      operationId: uploadAppRelease
+      summary: "Uploads a till APK (multipart 'file', up to 200 MB). Package and version are read from the APK; 409 RELEASE_EXISTS when that versionCode was uploaded"
+      x-permission: devices.manage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                notes: { type: string, maxLength: 300 }
+      responses:
+        '201': { description: The new version, content: { application/json: { schema: { type: object } } } }
+  /v1/app-releases/{releaseId}/active:
+    post:
+      tags: [devices]
+      operationId: setAppReleaseActive
+      summary: "Withdraws a version (no longer offered) or offers it again"
+      x-permission: devices.manage
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [active], properties: { active: { type: boolean } } }
+      responses:
+        '200': { description: The version, content: { application/json: { schema: { type: object } } } }
+  /v1/app-update:
+    get:
+      tags: [devices]
+      operationId: checkAppUpdate
+      summary: "The newest offered version above the tablet's versionCode, or update: null"
+      x-device: required
+      x-public: true
+      parameters:
+        - { name: versionCode, in: query, required: true, schema: { type: integer, minimum: 0 } }
+      responses:
+        '200': { description: The update or null, content: { application/json: { schema: { type: object } } } }
+  /v1/app-update/latest:
+    get:
+      tags: [devices]
+      operationId: getLatestApp
+      summary: "The newest active version, for the free download page"
+      description: No sign-in. The file alone enrolls nothing; it needs an enrollment code from the owner.
+      x-public: true
+      responses:
+        '200':
+          description: Newest version, or null before the first upload
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [latest]
+                properties:
+                  latest:
+                    oneOf:
+                      - type: 'null'
+                      - type: object
+                        required: [versionName, versionCode, sizeBytes, sha256, createdAt]
+                        properties:
+                          versionName: { type: string }
+                          versionCode: { type: integer }
+                          sizeBytes: { type: integer }
+                          sha256: { type: string }
+                          createdAt: { type: string, format: date-time }
+  /v1/app-update/latest/caja.apk:
+    get:
+      tags: [devices]
+      operationId: downloadLatestApp
+      summary: "The APK of the newest active version (free download, also the kiosk QR's download)"
+      x-public: true
+      responses:
+        '200':
+          description: The APK
+          content:
+            application/vnd.android.package-archive: { schema: { type: string, format: binary } }
+        '404': { description: No version uploaded yet }
+  /v1/app-update/{releaseId}/apk:
+    get:
+      tags: [devices]
+      operationId: downloadAppUpdate
+      summary: "The APK of an offered version"
+      x-device: required
+      x-public: true
+      parameters:
+        - { name: releaseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The APK
+          content:
+            application/vnd.android.package-archive: { schema: { type: string, format: binary } }
+  /v1/app-update/report:
+    post:
+      tags: [devices]
+      operationId: reportAppUpdate
+      summary: "Where the tablet is with an update: downloading, waiting, installing, installed or failed"
+      x-device: required
+      x-public: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, versionCode]
+              properties:
+                status: { type: string, enum: [downloading, waiting, installing, installed, failed] }
+                versionCode: { type: integer, minimum: 0 }
+                message: { type: string, maxLength: 200 }
+      responses:
+        '200': { description: Noted, content: { application/json: { schema: { type: object } } } }
+  /v1/me/tutorials:
+    get:
+      tags: [auth]
+      operationId: getMyTutorials
+      summary: "Tutorials (M31): the ones this person has seen or skipped, on any tablet or browser"
+      x-permission: authenticated
+      responses:
+        '200':
+          description: Seen tutorials and when
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [seen]
+                properties:
+                  seen: { type: object, additionalProperties: { type: string, format: date-time } }
+  /v1/me/tutorials/{key}:
+    put:
+      tags: [auth]
+      operationId: markMyTutorial
+      summary: "Marks a tutorial seen (or, with seen false, shows it again)."
+      x-permission: authenticated
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string, pattern: '^[a-z][a-z0-9-]{0,19}(\.[a-z0-9-]{1,20}){1,2}$' } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                seen: { type: boolean, default: true }
+      responses:
+        '200':
+          description: Seen tutorials after the change
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [seen]
+                properties:
+                  seen: { type: object, additionalProperties: { type: string, format: date-time } }
+  /v1/reports/collections:
+    get:
+      tags: [reports]
+      operationId: getCollectionsReport
+      summary: "Cobranza (M28): what customers owe and since when, their credit, and what was collected by method"
+      x-permission: reports.branch
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/LocalDate' } }
+        - { name: branchId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, owedCents, owingCount, creditCents, collected, aging, debtors]
+                properties:
+                  from: { $ref: '#/components/schemas/LocalDate' }
+                  to: { $ref: '#/components/schemas/LocalDate' }
+                  owedCents: { type: integer }
+                  owingCount: { type: integer }
+                  creditCents: { type: integer }
+                  collected:
+                    type: array
+                    items:
+                      type: object
+                      required: [method, cents, count]
+                      properties:
+                        method: { type: string, enum: [CASH, TRANSFER, CARD, TILL] }
+                        cents: { type: integer }
+                        count: { type: integer }
+                  aging:
+                    type: array
+                    items:
+                      type: object
+                      required: [bucket, cents, count]
+                      properties:
+                        bucket: { type: string, enum: ['0-7', '8-30', '31-60', '61+'] }
+                        cents: { type: integer }
+                        count: { type: integer }
+                  debtors:
+                    type: array
+                    items:
+                      type: object
+                      required: [customerId, name, phone, balanceCents, debtDays, lastPaymentAt]
+                      properties:
+                        customerId: { type: string, format: uuid }
+                        name: { type: string }
+                        phone: { type: [string, 'null'] }
+                        balanceCents: { type: integer }
+                        debtDays: { type: integer }
+                        lastPaymentAt: { type: [string, 'null'], format: date-time }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -1583,7 +2243,7 @@ paths:
         - name: format
           in: query
           required: true
-          schema: { type: string, enum: [csv, xlsx] }
+          schema: { type: string, enum: [csv, xlsx, pdf] }
       responses:
         '200':
           description: The file
@@ -1595,6 +2255,107 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/receipt/settings:
+    get:
+      tags: [receipt]
+      operationId: getReceiptSettings
+      summary: What the tills' tickets print
+      security:
+        - deviceToken: []
+      x-public: true
+      x-device: required
+      parameters:
+        - name: since
+          in: query
+          required: false
+          description: The updatedAt the till already has; unchanged answers 204.
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptSettings' }
+        '204':
+          description: Unchanged since `since`
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [receipt]
+      operationId: saveReceiptSettings
+      summary: Save the ticket's design, details and logo
+      x-permission: settings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReceiptSettingsInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptSettings' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/receipt/settings/admin:
+    get:
+      tags: [receipt]
+      operationId: getReceiptSettingsAdmin
+      summary: The ticket settings, for the back office
+      x-permission: settings.manage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/receipt/branches/{branchId}:
+    parameters:
+      - name: branchId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [receipt]
+      operationId: getBranchReceipt
+      summary: One branch's ticket and the company's it takes the rest from (M28)
+      description: The owner sees every branch, a branch manager only theirs.
+      x-permission: branches.ticket
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchReceipt' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [receipt]
+      operationId: saveBranchReceipt
+      summary: Save a branch's address, phone and what its ticket prints differently; writes `branch.ticket_changed`
+      x-permission: branches.ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BranchReceiptInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BranchReceipt' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/oven/board:
     get:
@@ -2149,6 +2910,69 @@ paths:
         '401': { $ref: '#/components/responses/DeviceRejected' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
+  /v1/sync/overview:
+    get:
+      tags: [sync]
+      operationId: getSyncOverview
+      summary: "Sincronización (M29): each active till's health and pending records, and the last 24 hours received"
+      description: Tills report what they still have to send in the X-Pending-Records header on any device request.
+      x-permission: settings.manage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [at, tills, last24h, quarantine]
+                properties:
+                  at: { type: string, format: date-time }
+                  tills:
+                    type: array
+                    items:
+                      type: object
+                      required: [deviceId, name, type, branchId, branchName, health, lastSeenAt, lastPushAt, pendingRecords, pendingReportedAt]
+                      properties:
+                        deviceId: { type: string, format: uuid }
+                        name: { type: string }
+                        type: { type: string }
+                        branchId: { type: string, format: uuid }
+                        branchName: { type: string }
+                        health: { type: string, enum: [ONLINE, LATE, OFFLINE, NEVER] }
+                        lastSeenAt: { type: [string, 'null'], format: date-time }
+                        lastPushAt: { type: [string, 'null'], format: date-time }
+                        pendingRecords: { type: [integer, 'null'] }
+                        pendingReportedAt: { type: [string, 'null'], format: date-time }
+                  last24h:
+                    type: object
+                    required: [byType, byHour]
+                    properties:
+                      byType:
+                        type: array
+                        items:
+                          type: object
+                          required: [type, applied, quarantined]
+                          properties:
+                            type: { type: string }
+                            applied: { type: integer }
+                            quarantined: { type: integer }
+                      byHour:
+                        type: array
+                        items:
+                          type: object
+                          required: [hour, count]
+                          properties:
+                            hour: { type: string, format: date-time }
+                            count: { type: integer }
+                  quarantine:
+                    type: object
+                    required: [open, resolved]
+                    properties:
+                      open: { type: integer }
+                      resolved: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /v1/sync/quarantine:
     get:
       tags: [sync]
@@ -2454,6 +3278,7 @@ components:
         - staff.manage
         - devices.manage
         - branches.manage
+        - branches.ticket
         - reports.branch
         - reports.all
         - audit.view
@@ -2571,10 +3396,13 @@ components:
           items: { $ref: '#/components/schemas/StaffBundleEntry' }
         roles:
           type: object
-          description: Permission keys per role, so the till can check permissions offline.
+          description: |
+            Permission keys per role, so the till can check permissions offline. On a PRODUCTION device they are
+            limited to production (production entry, waste, oven), whoever signs in; the server enforces the same.
           additionalProperties:
             type: array
             items: { $ref: '#/components/schemas/PermissionKey' }
+        deviceType: { $ref: '#/components/schemas/DeviceType' }
     StaffBundleEntry:
       type: object
       required: [id, displayName, role, offlinePinVerifier, pinUpdatedAt]
@@ -2627,6 +3455,17 @@ components:
         branchId: { type: string, format: uuid }
         name: { type: string, minLength: 1, maxLength: 40 }
         type: { $ref: '#/components/schemas/DeviceType' }
+    LicenseStatus:
+      type: object
+      required: [valid, problem, customer, tills, tillsUsed, productionDevices, productionUsed]
+      properties:
+        valid: { type: boolean }
+        problem: { type: [string, 'null'], enum: [missing, invalid, null] }
+        customer: { type: [string, 'null'] }
+        tills: { type: [integer, 'null'] }
+        tillsUsed: { type: integer }
+        productionDevices: { type: [integer, 'null'] }
+        productionUsed: { type: integer }
     DeviceEnrollment:
       type: object
       required: [device, enrollmentCode, expiresAt]
@@ -2742,6 +3581,7 @@ components:
         - device.revoked
         - branch.created
         - branch.updated
+        - branch.ticket_changed
         - catalog.category_created
         - catalog.category_updated
         - catalog.product_created
@@ -3461,8 +4301,8 @@ components:
         quantity: { type: integer, minimum: 0, maximum: 100000 }
     CashCount:
       type: array
-      description: One row per denomination at most. The sum of value times quantity must equal the stated amount.
-      minItems: 1
+      description: One row per denomination at most. The sum of value times quantity must equal the stated amount. Empty when the cashier typed the total instead of counting bills and coins (M31); the amount alone is the count.
+      minItems: 0
       maxItems: 11
       items: { $ref: '#/components/schemas/CashCountRow' }
     ShiftOpenedPayload:
@@ -3479,10 +4319,11 @@ components:
       enum: [IN, OUT]
     CashMovementReason:
       type: string
-      enum: [CHANGE_FUND, SUPPLIER_PAYMENT, BANK_DROP, OTHER]
+      description: M27 adds PURCHASE (note says what was bought), PERSON_PAYMENT (payee required), SAFE_DROP and CHANGE_RETURN.
+      enum: [CHANGE_FUND, SUPPLIER_PAYMENT, BANK_DROP, OTHER, PURCHASE, PERSON_PAYMENT, SAFE_DROP, CHANGE_RETURN]
     CashMovementPayload:
       type: object
-      description: Payload of `cash.movement`. The record `id` is the movement ID. A note is required with `OTHER`.
+      description: Payload of `cash.movement`. The record `id` is the movement ID. A note is required with `OTHER` and `PURCHASE`; `payee` with `PERSON_PAYMENT`.
       required: [shiftId, kind, amountCents, reason, staffId]
       additionalProperties: false
       properties:
@@ -3493,6 +4334,7 @@ components:
           minimum: 1
         reason: { $ref: '#/components/schemas/CashMovementReason' }
         note: { type: [string, 'null'], maxLength: 120 }
+        payee: { type: [string, 'null'], maxLength: 80, description: Who was paid (M27) }
         staffId: { type: string, format: uuid }
         approverStaffId:
           type: [string, 'null']
@@ -3620,6 +4462,7 @@ components:
         amountCents: { $ref: '#/components/schemas/AnyCents' }
         reason: { $ref: '#/components/schemas/CashMovementReason' }
         note: { type: [string, 'null'] }
+        payee: { type: [string, 'null'] }
         staffId: { type: string, format: uuid }
         approverStaffId: { type: [string, 'null'], format: uuid }
         occurredAt: { type: string, format: date-time }
@@ -4052,6 +4895,38 @@ components:
         notes: { type: [string, 'null'] }
         isActive: { type: boolean }
         balanceCents: { type: integer, description: 'Prepaid balance; negative when the customer owes' }
+        standingWeekdays: { type: integer, description: 'In the list (M28): days of the active standing orders, Monday = 1' }
+        orderState: { type: string, enum: [ACTIVE, PAUSED, NONE], description: 'In the list (M28)' }
+        pausedUntil: { type: [string, 'null'], format: date }
+        nextPickup:
+          oneOf:
+            - type: object
+              required: [date, time]
+              properties:
+                date: { type: string, format: date }
+                time: { type: string }
+            - { type: 'null' }
+        weeklyCents: { type: integer, description: 'In the list (M28): a week of the active standing orders' }
+    CustomersSummary:
+      type: object
+      required: [today, customers, owingCustomers, owedCents, standingCustomers, weeklyCents, todayOrders, todayPickedUp]
+      properties:
+        today: { type: string, format: date }
+        customers: { type: integer }
+        owingCustomers: { type: integer }
+        owedCents: { type: integer, description: What customers owe the business, positive }
+        standingCustomers: { type: integer }
+        weeklyCents: { type: integer }
+        todayOrders: { type: integer }
+        todayPickedUp: { type: integer }
+    CustomerPayment:
+      type: object
+      required: [amountCents, method]
+      additionalProperties: false
+      properties:
+        amountCents: { type: integer, minimum: 1, maximum: 10000000 }
+        method: { type: string, enum: [CASH, TRANSFER, CARD] }
+        note: { type: string, maxLength: 120 }
     CustomerCreate:
       type: object
       required: [name]
@@ -4081,6 +4956,8 @@ components:
         kind: { $ref: '#/components/schemas/PrepaidKind' }
         amountCents: { type: integer, description: 'Signed' }
         ticketId: { type: [string, 'null'], format: uuid }
+        method: { type: [string, 'null'], description: 'Back office payments (M28): CASH, TRANSFER or CARD' }
+        note: { type: [string, 'null'] }
         occurredAt: { type: string, format: date-time }
     CustomerDetail:
       allOf:
@@ -4355,6 +5232,135 @@ components:
               name: { type: string }
               phone: { type: [string, 'null'] }
               balanceCents: { type: integer }
+    PulseDay:
+      type: object
+      required: [date, netCents, tickets, averageCents]
+      properties:
+        date: { $ref: '#/components/schemas/LocalDate' }
+        netCents: { type: integer }
+        dayNetCents: { type: integer }
+        tickets: { type: integer }
+        averageCents: { type: integer }
+        wasteUnits: { type: integer }
+        wasteCostCents: { type: integer }
+        wastePermille: { type: [integer, 'null'] }
+    Mover:
+      type: object
+      required: [variantId, name, quantity, normal, pct]
+      properties:
+        variantId: { type: string, format: uuid }
+        name: { type: string }
+        quantity: { type: integer }
+        normal: { type: integer }
+        pct: { type: integer }
+    Pulse:
+      type: object
+      required: [date, today, lastWeek, normal, series, hours, normalHours, heat, up, down, alerts]
+      properties:
+        date: { $ref: '#/components/schemas/LocalDate' }
+        until: { type: [string, 'null'], description: 'HH:MM today counts up to; null for a past day' }
+        compareDate: { $ref: '#/components/schemas/LocalDate' }
+        normalDates: { type: array, items: { $ref: '#/components/schemas/LocalDate' } }
+        today: { $ref: '#/components/schemas/PulseDay' }
+        lastWeek: { $ref: '#/components/schemas/PulseDay' }
+        normal:
+          type: object
+          properties:
+            netCents: { type: integer }
+            tickets: { type: integer }
+            averageCents: { type: integer }
+            wastePermille: { type: [integer, 'null'] }
+        projectedCents: { type: [integer, 'null'] }
+        series: { type: array, items: { $ref: '#/components/schemas/PulseDay' } }
+        hours: { type: array, items: { type: [integer, 'null'] }, description: 'Net so far at the end of each hour 0–23' }
+        normalHours: { type: array, items: { type: integer } }
+        heat:
+          type: array
+          items:
+            type: object
+            properties:
+              dow: { type: integer, description: '1 = Monday' }
+              hour: { type: integer }
+              netCents: { type: integer }
+        up: { type: array, items: { $ref: '#/components/schemas/Mover' } }
+        down: { type: array, items: { $ref: '#/components/schemas/Mover' } }
+        alerts:
+          type: array
+          items:
+            type: object
+            required: [type, severity]
+            properties:
+              type: { type: string, enum: [SOLD_OUT, SHORT_CASHIER, PRODUCT_DOWN, PRODUCT_UP, WASTE_UP, ORDERS_TOMORROW] }
+              severity: { type: string, enum: [danger, warning, neutral, success] }
+            additionalProperties: true
+    ProductionRow:
+      type: object
+      properties:
+        variantId: { type: string, format: uuid }
+        name: { type: string }
+        category: { type: string }
+        produced: { type: integer }
+        sold: { type: integer }
+        left: { type: integer }
+        wasted: { type: integer }
+        soldOutAt: { type: [string, 'null'] }
+        lostPieces: { type: integer }
+        lostCents: { type: integer }
+        suggested: { type: integer }
+        orderPieces: { type: integer }
+    ProductionReport:
+      type: object
+      required: [date, tomorrow, items]
+      properties:
+        date: { $ref: '#/components/schemas/LocalDate' }
+        tomorrow: { $ref: '#/components/schemas/LocalDate' }
+        normalDates: { type: array, items: { $ref: '#/components/schemas/LocalDate' } }
+        produced: { type: integer }
+        sold: { type: integer }
+        left: { type: integer }
+        wasted: { type: integer }
+        lostCents: { type: integer }
+        soldOutCount: { type: integer }
+        suggested: { type: integer }
+        orderPieces: { type: integer }
+        orderTickets: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/ProductionRow' } }
+    ProductionItem:
+      type: object
+      required: [date, variantId, hours, normalHours, past, suggestion]
+      properties:
+        date: { $ref: '#/components/schemas/LocalDate' }
+        tomorrow: { $ref: '#/components/schemas/LocalDate' }
+        variantId: { type: string, format: uuid }
+        name: { type: string }
+        category: { type: string }
+        produced: { type: integer }
+        sold: { type: integer }
+        wasted: { type: integer }
+        soldOutAt: { type: [string, 'null'] }
+        lostPieces: { type: integer }
+        lostCents: { type: integer }
+        hours: { type: array, items: { type: integer } }
+        normalHours: { type: array, items: { type: integer } }
+        past:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { $ref: '#/components/schemas/LocalDate' }
+              produced: { type: integer }
+              sold: { type: integer }
+              soldOutAt: { type: [string, 'null'] }
+              left: { type: integer }
+              wasted: { type: integer }
+        suggestion:
+          type: object
+          properties:
+            averageSold: { type: integer }
+            soldOutDays: { type: integer }
+            soldOutExtra: { type: integer }
+            orderPieces: { type: integer }
+            suggested: { type: integer }
     Dashboard:
       type: object
       required: [date, compareDate, netCents, saleCount, averageTicketCents, refundCents, compareNetCents, compareSaleCount, wasteCostCents, wasteUnits, flaggedShifts, prepaidCollectedCents, customersOwing, hours, topProducts, days, branches]
@@ -4473,6 +5479,86 @@ components:
         readyAt: { type: [string, 'null'], format: date-time, description: 'The actual ready time, for the customer (M8.3)' }
         pickedUpAt: { type: [string, 'null'], format: date-time }
         paid: { type: boolean }
+    ReceiptDesign:
+      type: string
+      enum: [classic, classic_saver, modern, artisan]
+    ReceiptLogo:
+      type: object
+      description: 1 bit per dot, each row padded to whole bytes, base64.
+      required: [width, height, data]
+      properties:
+        width: { type: integer, minimum: 8, maximum: 576 }
+        height: { type: integer, minimum: 1, maximum: 400 }
+        data: { type: string }
+    ReceiptSettingsInput:
+      type: object
+      required: [design, tradeName, legalName, rfc, address, phone, footer, qrUrl]
+      properties:
+        design: { $ref: '#/components/schemas/ReceiptDesign' }
+        tradeName: { type: string, maxLength: 80 }
+        legalName: { type: string, maxLength: 120 }
+        rfc: { type: string, maxLength: 13 }
+        address: { type: string, maxLength: 200 }
+        phone: { type: string, maxLength: 30 }
+        footer: { type: string, maxLength: 160 }
+        qrUrl: { type: string, maxLength: 300 }
+        logo:
+          description: Null takes the logo away; left out keeps it.
+          oneOf:
+            - { $ref: '#/components/schemas/ReceiptLogo' }
+            - { type: 'null' }
+    ReceiptSettings:
+      type: object
+      required: [design, tradeName, legalName, rfc, address, phone, footer, qrUrl, logo, updatedAt]
+      properties:
+        design: { $ref: '#/components/schemas/ReceiptDesign' }
+        tradeName: { type: string }
+        legalName: { type: string }
+        rfc: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        footer: { type: string }
+        qrUrl: { type: string }
+        logo:
+          oneOf:
+            - { $ref: '#/components/schemas/ReceiptLogo' }
+            - { type: 'null' }
+        updatedAt: { type: [string, 'null'], format: date-time }
+    BranchReceiptInput:
+      type: object
+      description: Null name or footer is the company's. With ownStyle, design, QR and logo are the branch's own.
+      required: [address, phone, tradeName, footer, ownStyle, design, qrUrl]
+      properties:
+        address: { type: string, maxLength: 300 }
+        phone: { type: string, maxLength: 30 }
+        tradeName: { type: [string, 'null'], maxLength: 80 }
+        footer: { type: [string, 'null'], maxLength: 160 }
+        ownStyle: { type: boolean }
+        design: { $ref: '#/components/schemas/ReceiptDesign' }
+        qrUrl: { type: string, maxLength: 300 }
+        logo:
+          description: Null takes the branch's logo away; left out keeps it.
+          oneOf:
+            - { $ref: '#/components/schemas/ReceiptLogo' }
+            - { type: 'null' }
+    BranchReceipt:
+      type: object
+      required: [branchId, name, address, phone, tradeName, footer, ownStyle, design, qrUrl, logo, company]
+      properties:
+        branchId: { type: string, format: uuid }
+        name: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        tradeName: { type: [string, 'null'] }
+        footer: { type: [string, 'null'] }
+        ownStyle: { type: boolean }
+        design: { $ref: '#/components/schemas/ReceiptDesign' }
+        qrUrl: { type: string }
+        logo:
+          oneOf:
+            - { $ref: '#/components/schemas/ReceiptLogo' }
+            - { type: 'null' }
+        company: { $ref: '#/components/schemas/ReceiptSettings' }
     OvenBoard:
       type: object
       required: [generatedAt, today, enabled, rules, tickets]

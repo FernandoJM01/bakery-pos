@@ -9643,6 +9643,15 @@ class $LocalCashMovementsTable extends LocalCashMovements
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _payeeMeta = const VerificationMeta('payee');
+  @override
+  late final GeneratedColumn<String> payee = GeneratedColumn<String>(
+    'payee',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _staffIdMeta = const VerificationMeta(
     'staffId',
   );
@@ -9684,6 +9693,7 @@ class $LocalCashMovementsTable extends LocalCashMovements
     amountCents,
     reason,
     note,
+    payee,
     staffId,
     approverStaffId,
     occurredAt,
@@ -9746,6 +9756,12 @@ class $LocalCashMovementsTable extends LocalCashMovements
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('payee')) {
+      context.handle(
+        _payeeMeta,
+        payee.isAcceptableOrUnknown(data['payee']!, _payeeMeta),
+      );
+    }
     if (data.containsKey('staff_id')) {
       context.handle(
         _staffIdMeta,
@@ -9804,6 +9820,10 @@ class $LocalCashMovementsTable extends LocalCashMovements
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      payee: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payee'],
+      ),
       staffId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}staff_id'],
@@ -9835,6 +9855,9 @@ class LocalCashMovement extends DataClass
   final int amountCents;
   final String reason;
   final String? note;
+
+  /// Who was paid (M27).
+  final String? payee;
   final String staffId;
   final String? approverStaffId;
   final DateTime occurredAt;
@@ -9845,6 +9868,7 @@ class LocalCashMovement extends DataClass
     required this.amountCents,
     required this.reason,
     this.note,
+    this.payee,
     required this.staffId,
     this.approverStaffId,
     required this.occurredAt,
@@ -9859,6 +9883,9 @@ class LocalCashMovement extends DataClass
     map['reason'] = Variable<String>(reason);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || payee != null) {
+      map['payee'] = Variable<String>(payee);
     }
     map['staff_id'] = Variable<String>(staffId);
     if (!nullToAbsent || approverStaffId != null) {
@@ -9876,6 +9903,9 @@ class LocalCashMovement extends DataClass
       amountCents: Value(amountCents),
       reason: Value(reason),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      payee: payee == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payee),
       staffId: Value(staffId),
       approverStaffId: approverStaffId == null && nullToAbsent
           ? const Value.absent()
@@ -9896,6 +9926,7 @@ class LocalCashMovement extends DataClass
       amountCents: serializer.fromJson<int>(json['amountCents']),
       reason: serializer.fromJson<String>(json['reason']),
       note: serializer.fromJson<String?>(json['note']),
+      payee: serializer.fromJson<String?>(json['payee']),
       staffId: serializer.fromJson<String>(json['staffId']),
       approverStaffId: serializer.fromJson<String?>(json['approverStaffId']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
@@ -9911,6 +9942,7 @@ class LocalCashMovement extends DataClass
       'amountCents': serializer.toJson<int>(amountCents),
       'reason': serializer.toJson<String>(reason),
       'note': serializer.toJson<String?>(note),
+      'payee': serializer.toJson<String?>(payee),
       'staffId': serializer.toJson<String>(staffId),
       'approverStaffId': serializer.toJson<String?>(approverStaffId),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
@@ -9924,6 +9956,7 @@ class LocalCashMovement extends DataClass
     int? amountCents,
     String? reason,
     Value<String?> note = const Value.absent(),
+    Value<String?> payee = const Value.absent(),
     String? staffId,
     Value<String?> approverStaffId = const Value.absent(),
     DateTime? occurredAt,
@@ -9934,6 +9967,7 @@ class LocalCashMovement extends DataClass
     amountCents: amountCents ?? this.amountCents,
     reason: reason ?? this.reason,
     note: note.present ? note.value : this.note,
+    payee: payee.present ? payee.value : this.payee,
     staffId: staffId ?? this.staffId,
     approverStaffId: approverStaffId.present
         ? approverStaffId.value
@@ -9950,6 +9984,7 @@ class LocalCashMovement extends DataClass
           : this.amountCents,
       reason: data.reason.present ? data.reason.value : this.reason,
       note: data.note.present ? data.note.value : this.note,
+      payee: data.payee.present ? data.payee.value : this.payee,
       staffId: data.staffId.present ? data.staffId.value : this.staffId,
       approverStaffId: data.approverStaffId.present
           ? data.approverStaffId.value
@@ -9969,6 +10004,7 @@ class LocalCashMovement extends DataClass
           ..write('amountCents: $amountCents, ')
           ..write('reason: $reason, ')
           ..write('note: $note, ')
+          ..write('payee: $payee, ')
           ..write('staffId: $staffId, ')
           ..write('approverStaffId: $approverStaffId, ')
           ..write('occurredAt: $occurredAt')
@@ -9984,6 +10020,7 @@ class LocalCashMovement extends DataClass
     amountCents,
     reason,
     note,
+    payee,
     staffId,
     approverStaffId,
     occurredAt,
@@ -9998,6 +10035,7 @@ class LocalCashMovement extends DataClass
           other.amountCents == this.amountCents &&
           other.reason == this.reason &&
           other.note == this.note &&
+          other.payee == this.payee &&
           other.staffId == this.staffId &&
           other.approverStaffId == this.approverStaffId &&
           other.occurredAt == this.occurredAt);
@@ -10010,6 +10048,7 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
   final Value<int> amountCents;
   final Value<String> reason;
   final Value<String?> note;
+  final Value<String?> payee;
   final Value<String> staffId;
   final Value<String?> approverStaffId;
   final Value<DateTime> occurredAt;
@@ -10021,6 +10060,7 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     this.amountCents = const Value.absent(),
     this.reason = const Value.absent(),
     this.note = const Value.absent(),
+    this.payee = const Value.absent(),
     this.staffId = const Value.absent(),
     this.approverStaffId = const Value.absent(),
     this.occurredAt = const Value.absent(),
@@ -10033,6 +10073,7 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     required int amountCents,
     required String reason,
     this.note = const Value.absent(),
+    this.payee = const Value.absent(),
     required String staffId,
     this.approverStaffId = const Value.absent(),
     required DateTime occurredAt,
@@ -10051,6 +10092,7 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     Expression<int>? amountCents,
     Expression<String>? reason,
     Expression<String>? note,
+    Expression<String>? payee,
     Expression<String>? staffId,
     Expression<String>? approverStaffId,
     Expression<DateTime>? occurredAt,
@@ -10063,6 +10105,7 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
       if (amountCents != null) 'amount_cents': amountCents,
       if (reason != null) 'reason': reason,
       if (note != null) 'note': note,
+      if (payee != null) 'payee': payee,
       if (staffId != null) 'staff_id': staffId,
       if (approverStaffId != null) 'approver_staff_id': approverStaffId,
       if (occurredAt != null) 'occurred_at': occurredAt,
@@ -10077,6 +10120,7 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     Value<int>? amountCents,
     Value<String>? reason,
     Value<String?>? note,
+    Value<String?>? payee,
     Value<String>? staffId,
     Value<String?>? approverStaffId,
     Value<DateTime>? occurredAt,
@@ -10089,6 +10133,7 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
       amountCents: amountCents ?? this.amountCents,
       reason: reason ?? this.reason,
       note: note ?? this.note,
+      payee: payee ?? this.payee,
       staffId: staffId ?? this.staffId,
       approverStaffId: approverStaffId ?? this.approverStaffId,
       occurredAt: occurredAt ?? this.occurredAt,
@@ -10117,6 +10162,9 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (payee.present) {
+      map['payee'] = Variable<String>(payee.value);
+    }
     if (staffId.present) {
       map['staff_id'] = Variable<String>(staffId.value);
     }
@@ -10141,6 +10189,7 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
           ..write('amountCents: $amountCents, ')
           ..write('reason: $reason, ')
           ..write('note: $note, ')
+          ..write('payee: $payee, ')
           ..write('staffId: $staffId, ')
           ..write('approverStaffId: $approverStaffId, ')
           ..write('occurredAt: $occurredAt, ')
@@ -18491,6 +18540,7 @@ typedef $$LocalCashMovementsTableCreateCompanionBuilder =
       required int amountCents,
       required String reason,
       Value<String?> note,
+      Value<String?> payee,
       required String staffId,
       Value<String?> approverStaffId,
       required DateTime occurredAt,
@@ -18504,6 +18554,7 @@ typedef $$LocalCashMovementsTableUpdateCompanionBuilder =
       Value<int> amountCents,
       Value<String> reason,
       Value<String?> note,
+      Value<String?> payee,
       Value<String> staffId,
       Value<String?> approverStaffId,
       Value<DateTime> occurredAt,
@@ -18546,6 +18597,11 @@ class $$LocalCashMovementsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payee => $composableBuilder(
+    column: $table.payee,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18604,6 +18660,11 @@ class $$LocalCashMovementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get payee => $composableBuilder(
+    column: $table.payee,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get staffId => $composableBuilder(
     column: $table.staffId,
     builder: (column) => ColumnOrderings(column),
@@ -18648,6 +18709,9 @@ class $$LocalCashMovementsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get payee =>
+      $composableBuilder(column: $table.payee, builder: (column) => column);
 
   GeneratedColumn<String> get staffId =>
       $composableBuilder(column: $table.staffId, builder: (column) => column);
@@ -18709,6 +18773,7 @@ class $$LocalCashMovementsTableTableManager
                 Value<int> amountCents = const Value.absent(),
                 Value<String> reason = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> payee = const Value.absent(),
                 Value<String> staffId = const Value.absent(),
                 Value<String?> approverStaffId = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
@@ -18720,6 +18785,7 @@ class $$LocalCashMovementsTableTableManager
                 amountCents: amountCents,
                 reason: reason,
                 note: note,
+                payee: payee,
                 staffId: staffId,
                 approverStaffId: approverStaffId,
                 occurredAt: occurredAt,
@@ -18733,6 +18799,7 @@ class $$LocalCashMovementsTableTableManager
                 required int amountCents,
                 required String reason,
                 Value<String?> note = const Value.absent(),
+                Value<String?> payee = const Value.absent(),
                 required String staffId,
                 Value<String?> approverStaffId = const Value.absent(),
                 required DateTime occurredAt,
@@ -18744,6 +18811,7 @@ class $$LocalCashMovementsTableTableManager
                 amountCents: amountCents,
                 reason: reason,
                 note: note,
+                payee: payee,
                 staffId: staffId,
                 approverStaffId: approverStaffId,
                 occurredAt: occurredAt,

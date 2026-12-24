@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Bakery POS';
+  String get appTitle => 'Cowbread POS';
 
   @override
   String get commonConfirm => 'Confirmar';
@@ -1942,6 +1942,71 @@ class AppLocalizationsEs extends AppLocalizations {
   String get printerTitle => 'Impresora';
 
   @override
+  String get prStateOk => 'Lista';
+
+  @override
+  String get prStateFailed => 'Revisar';
+
+  @override
+  String get prStateNone => 'Sin impresora';
+
+  @override
+  String prLastOk(String time) {
+    return 'Última impresión: $time';
+  }
+
+  @override
+  String get prNotTried => 'Aún no se ha impreso nada en esta sesión.';
+
+  @override
+  String get prFailedTitle => 'No se pudo imprimir';
+
+  @override
+  String get prReconnect => 'Reconectar y probar';
+
+  @override
+  String get prReconnecting => 'Reconectando…';
+
+  @override
+  String get prReconnectPrint => 'Reconectar e imprimir';
+
+  @override
+  String get prConfigure => 'Configurar impresora';
+
+  @override
+  String get prChange => 'Cambiar';
+
+  @override
+  String get prNoneBody =>
+      'Esta caja no tiene impresora. Los tickets no se imprimen.';
+
+  @override
+  String prTestLine(String time) {
+    return 'Prueba de conexión: $time';
+  }
+
+  @override
+  String get prTipOn => '¿Está prendida y con luz?';
+
+  @override
+  String get prTipPaper => '¿Tiene papel y la tapa cerrada?';
+
+  @override
+  String get prTipBtOff => 'El Bluetooth de la tableta está apagado: préndelo.';
+
+  @override
+  String get prTipBtPermission =>
+      'La app no tiene permiso de Bluetooth: dáselo en Ajustes de Android.';
+
+  @override
+  String get prTipBtNear =>
+      '¿Está cerca de la tableta y vinculada en Bluetooth?';
+
+  @override
+  String get prTipNetwork =>
+      'No encuentro la impresora en la red: ¿está conectada al mismo Wi-Fi o cable?';
+
+  @override
   String get printerHost => 'Dirección IP';
 
   @override
@@ -2602,6 +2667,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportsExportExcel => 'Excel';
+
+  @override
+  String get reportsExportPdf => 'PDF';
 
   @override
   String get reportsExportCsv => 'CSV';
@@ -4348,6 +4416,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cashCountClear => 'Limpiar';
 
   @override
+  String get cashCountByPieces => 'Contar billetes y monedas';
+
+  @override
+  String get cashCountTyped => 'Escribir el total';
+
+  @override
+  String get cashTypedLabel => 'Total en el cajón';
+
+  @override
+  String get tuCountTyped =>
+      'Total escrito en la caja, sin desglose de billetes';
+
+  @override
   String get pdTitle => 'Pedidos';
 
   @override
@@ -5026,4 +5107,3237 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get ltSetupTitle => 'Usar sin servidor';
+
+  @override
+  String get ltBusinessSub =>
+      'Los datos del negocio que salen en el ticket. Puedes cambiarlos después.';
+
+  @override
+  String get ltOwnerSub =>
+      'El dueño entra con este PIN y da de alta a los demás.';
+
+  @override
+  String ltStepOf(int step, int total) {
+    return 'Paso $step de $total';
+  }
+
+  @override
+  String get ltTradeName => 'Nombre del negocio';
+
+  @override
+  String get ltTradeNameHint => 'Panadería …';
+
+  @override
+  String get ltBranchName => 'Nombre de la sucursal';
+
+  @override
+  String get ltBranchNameHint => 'Centro';
+
+  @override
+  String get ltAddress => 'Dirección (opcional)';
+
+  @override
+  String get ltPhone => 'Teléfono (opcional)';
+
+  @override
+  String get ltFooter => 'Mensaje al pie del ticket (opcional)';
+
+  @override
+  String get ltOwnerName => 'Nombre del dueño';
+
+  @override
+  String get ltPin => 'PIN (4 a 6 números)';
+
+  @override
+  String get ltPinAgain => 'Repite el PIN';
+
+  @override
+  String get ltPinRule => 'El PIN es de 4 a 6 números.';
+
+  @override
+  String get ltPinMismatch => 'Los PIN no coinciden.';
+
+  @override
+  String get ltOwnerHint =>
+      'Guarda bien este PIN: sin servidor no hay forma de recuperarlo desde otro lugar.';
+
+  @override
+  String get ltRequired => 'Obligatorio';
+
+  @override
+  String get ltNext => 'Siguiente';
+
+  @override
+  String get ltFinish => 'Empezar a vender';
+
+  @override
+  String get ltBack => 'Atrás';
+
+  @override
+  String get ltUseServer => 'Tengo servidor';
+
+  @override
+  String get ltSetupFailed => 'No se pudo guardar. Intenta otra vez.';
+
+  @override
+  String get ltNoServerOption => '¿Sin servidor? Usar solo en esta tableta';
+
+  @override
+  String get ltNoServerOptionSub =>
+      'Edición Light: una tableta, los datos se guardan aquí.';
+
+  @override
+  String get navAdmin => 'Administrar';
+
+  @override
+  String get ltPill => 'Light · en esta tableta';
+
+  @override
+  String get ltTabStaff => 'Empleados';
+
+  @override
+  String get ltTabBusiness => 'Negocio';
+
+  @override
+  String get rpMonth => 'Mes';
+
+  @override
+  String get rpSold => 'Vendido';
+
+  @override
+  String rpDiscounts(String amount) {
+    return 'Descuentos $amount';
+  }
+
+  @override
+  String get rpVoided => 'Canceladas';
+
+  @override
+  String get rpByProduct => 'Por producto';
+
+  @override
+  String get rpByCashier => 'Por cajero';
+
+  @override
+  String get rpByHour => 'Por hora';
+
+  @override
+  String get rpShifts => 'Cortes de caja';
+
+  @override
+  String get rpNoSales => 'No hay ventas en estas fechas.';
+
+  @override
+  String get rpNoShifts => 'No se cerró ningún turno en estas fechas.';
+
+  @override
+  String rpPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pzas',
+      one: '1 pza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rpHour(String hour) {
+    return '$hour:00';
+  }
+
+  @override
+  String rpShiftZ(int number) {
+    return 'Corte Z $number';
+  }
+
+  @override
+  String get rpShiftNoZ => 'Corte';
+
+  @override
+  String get rpExact => 'Cuadró';
+
+  @override
+  String rpVariance(String amount) {
+    return 'Diferencia $amount';
+  }
+
+  @override
+  String get ltRoleOwner => 'Dueño';
+
+  @override
+  String get ltRoleManager => 'Gerente';
+
+  @override
+  String get ltRoleCashier => 'Cajero';
+
+  @override
+  String get ltRoleBaker => 'Panadero';
+
+  @override
+  String get ltRoleOwnerHint =>
+      'Todo: ventas, caja, empleados, productos y reportes';
+
+  @override
+  String get ltRoleManagerHint =>
+      'Ventas, caja, devoluciones, descuentos y reportes';
+
+  @override
+  String get ltRoleCashierHint => 'Vende y abre o cierra su turno';
+
+  @override
+  String get ltStaffHint =>
+      'Quien trabaja en esta tableta. Cada quien entra con su propio PIN.';
+
+  @override
+  String get ltStaffAdd => 'Agregar empleado';
+
+  @override
+  String get ltStaffEdit => 'Editar empleado';
+
+  @override
+  String ltStaffCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ltStaffYou(String name) {
+    return '$name (tú)';
+  }
+
+  @override
+  String get ltStaffName => 'Nombre';
+
+  @override
+  String get ltStaffRole => 'Puesto';
+
+  @override
+  String get ltStaffChangePin => 'Cambiar PIN';
+
+  @override
+  String get ltStaffRemove => 'Quitar';
+
+  @override
+  String ltStaffRemoveTitle(String name) {
+    return '¿Quitar a $name?';
+  }
+
+  @override
+  String get ltStaffRemoveBody =>
+      'Ya no podrá entrar. Sus ventas pasadas se quedan con su nombre.';
+
+  @override
+  String get ltStaffLastOwner => 'Debe quedar al menos un dueño.';
+
+  @override
+  String get ltStaffSelf => 'No puedes quitarte a ti mismo.';
+
+  @override
+  String get ltBusinessTitle => 'Datos del negocio';
+
+  @override
+  String get ltBusinessHint =>
+      'Así salen en el ticket. Lo que dejes vacío no se imprime.';
+
+  @override
+  String get ltLegalName => 'Razón social (opcional)';
+
+  @override
+  String get ltRfc => 'RFC (opcional)';
+
+  @override
+  String get ltBusinessSaved =>
+      'Datos guardados. El próximo ticket ya los usa.';
+
+  @override
+  String get ltTabProducts => 'Productos';
+
+  @override
+  String get ltCategoryAdd => 'Nueva categoría';
+
+  @override
+  String get ltCategoryEdit => 'Editar categoría';
+
+  @override
+  String get ltCategoryName => 'Nombre de la categoría';
+
+  @override
+  String get ltCategory => 'Categoría';
+
+  @override
+  String get ltProductAdd => 'Nuevo producto';
+
+  @override
+  String get ltProductEdit => 'Editar producto';
+
+  @override
+  String get ltProductName => 'Nombre del producto';
+
+  @override
+  String ltProductCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ltNoProducts =>
+      'Todavía no hay productos. Crea una categoría y agrega el primero.';
+
+  @override
+  String ltHiddenName(String name) {
+    return '$name (oculta)';
+  }
+
+  @override
+  String get ltOnSale => 'A la venta';
+
+  @override
+  String get ltHidden => 'Oculto en Ventas';
+
+  @override
+  String get ltShowInSales => 'Mostrar en Ventas';
+
+  @override
+  String get ltTax => 'Impuesto';
+
+  @override
+  String get ltIeps => 'Lleva IEPS';
+
+  @override
+  String get ltPresentations => 'Presentaciones y precios';
+
+  @override
+  String get ltPresentationsHint =>
+      'Una sola si se vende igual; varias si cambia el sabor o el tamaño.';
+
+  @override
+  String get ltPresentationName => 'Presentación';
+
+  @override
+  String get ltPresentationAdd => 'Agregar presentación';
+
+  @override
+  String get ltPrice => 'Precio';
+
+  @override
+  String get ltPriceRule => 'Precio mayor a 0';
+
+  @override
+  String get ltTabBackup => 'Respaldo';
+
+  @override
+  String get bkTitle => 'Respaldo de la tableta';
+
+  @override
+  String get bkHint =>
+      'Sin servidor, los datos viven solo en esta tableta. Guarda un respaldo al cerrar cada día en Google Drive, una memoria USB o tu correo. Se guarda cifrado con una contraseña.';
+
+  @override
+  String get bkSave => 'Guardar respaldo';
+
+  @override
+  String get bkRestore => 'Restaurar un respaldo';
+
+  @override
+  String get bkNever => 'Todavía no hay ningún respaldo. Guarda uno hoy.';
+
+  @override
+  String bkLast(String when) {
+    return 'Último respaldo: $when';
+  }
+
+  @override
+  String get bkSaved => 'Respaldo guardado.';
+
+  @override
+  String get bkNotSaved => 'No se guardó el respaldo.';
+
+  @override
+  String get bkPasswordNewTitle => 'Contraseña del respaldo';
+
+  @override
+  String get bkPasswordTitle => 'Contraseña del respaldo';
+
+  @override
+  String get bkPasswordHint =>
+      'Sin esta contraseña nadie puede abrir el respaldo, ni nosotros. Anótala en un lugar seguro.';
+
+  @override
+  String get bkPassword => 'Contraseña';
+
+  @override
+  String get bkPasswordAgain => 'Repite la contraseña';
+
+  @override
+  String bkPasswordRule(int count) {
+    return 'Al menos $count caracteres.';
+  }
+
+  @override
+  String get bkPasswordMismatch => 'Las contraseñas no coinciden.';
+
+  @override
+  String get bkRestoreTitle => '¿Restaurar un respaldo?';
+
+  @override
+  String get bkRestoreWarning =>
+      'Todo lo que hay en esta tableta se reemplaza por el respaldo: ventas, empleados y productos. Después todos vuelven a entrar con su PIN.';
+
+  @override
+  String get bkErrorPassword =>
+      'La contraseña no es correcta o el archivo no es un respaldo.';
+
+  @override
+  String get bkErrorVersion =>
+      'El respaldo es de una versión más nueva de la app. Actualiza la app primero.';
+
+  @override
+  String get bkErrorGeneric => 'No se pudo completar. Intenta otra vez.';
+
+  @override
+  String get bkRestoredSetup => 'Respaldo restaurado. Entra con tu PIN.';
+
+  @override
+  String get printerNetwork => 'Red (Wi-Fi o cable)';
+
+  @override
+  String get printerBluetooth => 'Bluetooth';
+
+  @override
+  String get printerSending => 'Enviando prueba…';
+
+  @override
+  String get printerTestAccents => '¿Ñandú? ¡Sí! Á É Í Ó Ú Ñ ü';
+
+  @override
+  String get printerTestCut => 'Si lees bien los acentos, todo está listo.';
+
+  @override
+  String get printerCodePage => 'Acentos y ñ';
+
+  @override
+  String get printerCodePageHint =>
+      'Si la prueba sale con símbolos raros, prueba otra opción.';
+
+  @override
+  String get printerCodePage1252 => 'Opción 1 (WPC1252, la más común)';
+
+  @override
+  String get printerCodePage850 => 'Opción 2 (PC850)';
+
+  @override
+  String get printerCodePage858 => 'Opción 3 (PC858)';
+
+  @override
+  String get btHint =>
+      'Primero empareja la impresora en Ajustes de Android › Bluetooth (PIN común: 0000 o 1234). Después elígela aquí.';
+
+  @override
+  String get btNone => 'No hay impresoras emparejadas en esta tableta.';
+
+  @override
+  String get btRefresh => 'Buscar otra vez';
+
+  @override
+  String get btOff => 'El Bluetooth está apagado. Enciéndelo y busca otra vez.';
+
+  @override
+  String get btPermission =>
+      'La app necesita permiso de Bluetooth. Acéptalo y busca otra vez.';
+
+  @override
+  String get btConnect =>
+      'No se pudo conectar con la impresora. ¿Está encendida y cerca?';
+
+  @override
+  String get btUnavailable => 'Este equipo no tiene Bluetooth disponible.';
+
+  @override
+  String get btPickFirst => 'Elige una impresora primero.';
+
+  @override
+  String get ltRoleBakerHint =>
+      'Registra lo que sale del horno y las mermas. Necesita Producción encendida en Negocio.';
+
+  @override
+  String get ltProductionTitle => 'Registrar producción en esta tableta';
+
+  @override
+  String get ltProductionHint =>
+      'Muestra Producción e Inventario al dueño, al gerente y al panadero. Apágalo si con una sola tableta no da tiempo de registrar todo.';
+
+  @override
+  String get ltDemoLoad => 'Cargar datos de prueba';
+
+  @override
+  String get ltDemoLoading => 'Cargando datos de prueba…';
+
+  @override
+  String get ltDemoTitle => 'Datos de prueba listos';
+
+  @override
+  String get ltDemoBody =>
+      'Se cargó una panadería de ejemplo con productos y una semana de ventas. Entra con cualquiera de estas personas:';
+
+  @override
+  String ltDemoPin(String pin) {
+    return 'PIN $pin';
+  }
+
+  @override
+  String get ltDemoGo => 'Ir a entrar';
+
+  @override
+  String get drPick => 'Fechas…';
+
+  @override
+  String get drQuick => 'Rápido';
+
+  @override
+  String get drLast7 => 'Últimos 7 días';
+
+  @override
+  String get drThisWeek => 'Esta semana';
+
+  @override
+  String get drLastWeek => 'Semana pasada';
+
+  @override
+  String get drThisMonth => 'Este mes';
+
+  @override
+  String get drLastMonth => 'Mes pasado';
+
+  @override
+  String get drLast30 => 'Últimos 30 días';
+
+  @override
+  String get drFrom => 'Desde';
+
+  @override
+  String get drTo => 'Hasta';
+
+  @override
+  String get drPrevMonth => 'Mes anterior';
+
+  @override
+  String get drNextMonth => 'Mes siguiente';
+
+  @override
+  String get drHint =>
+      'Toca un día para empezar y otro para terminar. Los días futuros no se pueden elegir.';
+
+  @override
+  String drApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count días',
+      one: 'Ver 1 día',
+      zero: 'Elige un día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ltSuggestions => 'Sugerencias:';
+
+  @override
+  String get ltSugSmall => 'Chico';
+
+  @override
+  String get ltSugLarge => 'Grande';
+
+  @override
+  String get ltSugSlice => 'Rebanada';
+
+  @override
+  String get ltIvaHint => 'Pan y pasteles: 0 %. Café y refrescos: 16 %.';
+
+  @override
+  String get ltIepsTitle => 'IEPS';
+
+  @override
+  String get ltIepsNo => 'No lleva';
+
+  @override
+  String get ltIepsHint => 'Botanas, galletas y bebidas azucaradas.';
+
+  @override
+  String get ltPriceLater =>
+      'Puedes cambiar precios después; las ventas pasadas no cambian.';
+
+  @override
+  String get ltSaveNext => 'Guardar y agregar otro';
+
+  @override
+  String get ltPreview => 'Así se verá en Ventas';
+
+  @override
+  String get ltPreviewTap => 'Al tocarla';
+
+  @override
+  String get ltPreviewHint =>
+      'El color viene de la categoría. Al tocarla en Ventas se elige la presentación.';
+
+  @override
+  String get ltPreviewOne =>
+      'El color viene de la categoría. Con una sola presentación se agrega directo al ticket.';
+
+  @override
+  String get cashReasonPurchase => 'Compra de insumos';
+
+  @override
+  String get cashReasonPerson => 'Pago a una persona';
+
+  @override
+  String get cashReasonSafeDrop => 'Retiro a caja fuerte';
+
+  @override
+  String get cashReasonChangeReturn => 'Regreso de cambio';
+
+  @override
+  String get cashWhyOut => '¿Para qué sale el dinero?';
+
+  @override
+  String get cashWhyIn => '¿Para qué entra el dinero?';
+
+  @override
+  String get cashHintPurchase => 'Vasos, bolsas, gas, limpieza';
+
+  @override
+  String get cashHintPerson => 'Ayudante, reparto, propina';
+
+  @override
+  String get cashHintSupplier => 'Harina, huevo, leche';
+
+  @override
+  String get cashHintSafeDrop => 'Bajar el efectivo del cajón';
+
+  @override
+  String get cashHintBankDrop => 'Lo lleva el encargado';
+
+  @override
+  String get cashHintChangeFund => 'Monedas y billetes para cambio';
+
+  @override
+  String get cashHintChangeReturn => 'Regresa cambio que se prestó';
+
+  @override
+  String get cashHintOther => 'Hay que escribir qué pasó';
+
+  @override
+  String get cashWhatBought => '¿Qué se compró?';
+
+  @override
+  String get cashWhatHappened => '¿Qué pasó?';
+
+  @override
+  String get cashDetailOptional => 'Detalle (opcional)';
+
+  @override
+  String get cashWhatBoughtHint => 'Por ejemplo: vasos y tapas, 2 paquetes';
+
+  @override
+  String get cashPersonHint => 'Por ejemplo: reparto de pedidos';
+
+  @override
+  String get cashWhoPaid => '¿A quién se le pagó?';
+
+  @override
+  String get cashWhoPaidOptional => '¿A quién se le pagó? (opcional)';
+
+  @override
+  String get cashWhoHint => 'Nombre de la persona o del negocio';
+
+  @override
+  String get cashUsedBefore => 'Usados antes:';
+
+  @override
+  String get cashWhatRequired => 'Escribe qué se compró';
+
+  @override
+  String get cashWhoRequired => 'Escribe a quién se le pagó';
+
+  @override
+  String get cashKeyBack => 'Borrar';
+
+  @override
+  String cashOutAmount(String amount) {
+    return 'Sacar $amount';
+  }
+
+  @override
+  String cashInAmount(String amount) {
+    return 'Meter $amount';
+  }
+
+  @override
+  String get cashPutIn => 'Meter efectivo';
+
+  @override
+  String get cashTakeOut => 'Sacar efectivo';
+
+  @override
+  String cashShiftOf(String name) {
+    return 'Turno de $name';
+  }
+
+  @override
+  String cashOpenFor(int hours, int minutes) {
+    return 'Abierto hace $hours h $minutes min';
+  }
+
+  @override
+  String get cashDayTitle => 'El día de la caja';
+
+  @override
+  String get cashStepOpen => 'Abrir con fondo';
+
+  @override
+  String cashStepOpenDetail(String time, String amount) {
+    return '$time · contó $amount';
+  }
+
+  @override
+  String get cashStepSell => 'Vender';
+
+  @override
+  String get cashStepSellNone => 'Todavía sin ventas';
+
+  @override
+  String cashStepSellDetail(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tickets',
+      one: '1 ticket',
+    );
+    return '$_temp0 · última $time';
+  }
+
+  @override
+  String get cashStepDrop => 'Retiro a caja fuerte';
+
+  @override
+  String get cashStepDropDone => 'Hecho en este turno';
+
+  @override
+  String cashStepDropLater(String amount) {
+    return 'Cuando pase de $amount';
+  }
+
+  @override
+  String cashStepDropNow(String amount) {
+    return 'Sugerido: hay más de $amount';
+  }
+
+  @override
+  String get cashStepDropTell => 'Avisa al encargado para hacer un retiro';
+
+  @override
+  String get cashStepClose => 'Contar y cerrar';
+
+  @override
+  String get cashStepCloseDetail => 'Conteo a ciegas y corte Z';
+
+  @override
+  String get cashStepBackup => 'Respaldo del día';
+
+  @override
+  String get cashStepBackupDetail => 'Guárdalo en Administrar al cerrar';
+
+  @override
+  String get cashPutInHint => 'Cambio, fondo extra';
+
+  @override
+  String get cashTakeOutHint => 'Compra, pago a alguien, retiro';
+
+  @override
+  String get cashOpenDrawerHint => 'Sin venta · queda registrado';
+
+  @override
+  String get cashCloseHint => 'Contar y sacar el corte Z';
+
+  @override
+  String get cashShouldHave => 'En el cajón debe haber';
+
+  @override
+  String get cashBlindTitle => 'Conteo a ciegas';
+
+  @override
+  String get cashBlindHint2 => 'Lo que debe haber se ve al cerrar el turno.';
+
+  @override
+  String cashDropSuggested(String amount) {
+    return 'Retirar $amount sugerido';
+  }
+
+  @override
+  String get cashSalesCash => 'Ventas efectivo';
+
+  @override
+  String get cashIns => 'Entradas';
+
+  @override
+  String get cashOuts => 'Salidas';
+
+  @override
+  String get cashMovementsTitle => 'Movimientos del turno';
+
+  @override
+  String get cashColTime => 'Hora';
+
+  @override
+  String get cashColKind => 'Tipo';
+
+  @override
+  String get cashColWhat => 'Para qué · a quién';
+
+  @override
+  String get cashColWho => 'Quién';
+
+  @override
+  String get cashColAmount => 'Monto';
+
+  @override
+  String get cashNoMovements => 'Todavía no hay entradas ni salidas.';
+
+  @override
+  String get cashKindIn => 'Entrada';
+
+  @override
+  String get cashKindOut => 'Salida';
+
+  @override
+  String get cashKindDrawer => 'Cajón';
+
+  @override
+  String get cashDrawerNoSale => 'Abierto sin venta';
+
+  @override
+  String cashApprovedBy(String name) {
+    return 'aprobó $name';
+  }
+
+  @override
+  String get cashCorteX => 'CORTE X';
+
+  @override
+  String get cashCorteXLive => 'Corte X en vivo';
+
+  @override
+  String get cashPrint => 'Imprimir';
+
+  @override
+  String get cashXCash => 'Efectivo';
+
+  @override
+  String get cashXPrepaid => 'Saldo cliente';
+
+  @override
+  String get cashXDeposits => 'Anticipos';
+
+  @override
+  String get cashXTotal => 'VENTA TOTAL';
+
+  @override
+  String get cashPastHint => 'Toca para ver o reimprimir';
+
+  @override
+  String get cashNoPastShifts => 'Todavía no hay cortes en esta caja.';
+
+  @override
+  String get cashBalanced => 'Cuadró';
+
+  @override
+  String cashShort(String amount) {
+    return 'Faltó $amount';
+  }
+
+  @override
+  String cashOver(String amount) {
+    return 'Sobró $amount';
+  }
+
+  @override
+  String cashPastWhen(String when, String name) {
+    return '$when · $name';
+  }
+
+  @override
+  String get rpTabPulse => '¿Cómo vamos?';
+
+  @override
+  String get rpTabProduction => 'Producción vs venta';
+
+  @override
+  String get rpWeekdays =>
+      'lunes,martes,miércoles,jueves,viernes,sábado,domingo';
+
+  @override
+  String get rpWeekdaysShort => 'Lun,Mar,Mié,Jue,Vie,Sáb,Dom';
+
+  @override
+  String get rpMonthsShort => 'ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic';
+
+  @override
+  String rpShortDate(int day, String month) {
+    return '$day $month';
+  }
+
+  @override
+  String get rpNoCompare => 'sin dato para comparar';
+
+  @override
+  String get rpSame => '■ igual';
+
+  @override
+  String rpPoints(String change) {
+    return '$change pts';
+  }
+
+  @override
+  String rpVsLast(String weekday) {
+    return 'vs $weekday pasado';
+  }
+
+  @override
+  String get rpVsNormal => 'vs promedio';
+
+  @override
+  String rpPulseDay(String weekday, String date) {
+    return '$weekday $date · contra el $weekday pasado y el promedio de los últimos 4';
+  }
+
+  @override
+  String rpPulseUntil(String weekday, String date, String time) {
+    return '$weekday $date, hasta las $time · contra el $weekday pasado y el promedio de los últimos 4, a la misma hora';
+  }
+
+  @override
+  String rpProjected(String amount) {
+    return 'Va a cerrar en ~$amount si sigue igual';
+  }
+
+  @override
+  String rpWasteNote(int units, String cost) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: '$units piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0 · $cost a costo';
+  }
+
+  @override
+  String get rpRunningTitle => 'Venta acumulada de hoy';
+
+  @override
+  String get rpToday => 'Hoy';
+
+  @override
+  String rpNormalDay(String weekday) {
+    return '$weekday normal';
+  }
+
+  @override
+  String rpPeakHour(int from, int to) {
+    return 'Hora más fuerte: $from–$to h';
+  }
+
+  @override
+  String get rpAlertsTitle => 'Para revisar hoy';
+
+  @override
+  String rpAlertsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avisos',
+      one: '1 aviso',
+      zero: 'sin avisos',
+    );
+    return '$_temp0 · se calculan solos';
+  }
+
+  @override
+  String get rpAlertsNone => 'Todo en orden: nada se salió de lo normal.';
+
+  @override
+  String rpAlertSoldOut(String name, String time) {
+    return '$name se agotó a las $time';
+  }
+
+  @override
+  String rpAlertSoldOutDetail(int pieces, String amount) {
+    return 'Un día normal se venden ~$pieces más después de esa hora: unos $amount que no entraron.';
+  }
+
+  @override
+  String get rpSeeProduct => 'Ver producto';
+
+  @override
+  String rpAlertShort(String name, int count) {
+    return 'Los cortes de $name salieron cortos $count veces esta semana';
+  }
+
+  @override
+  String rpAlertShortDetail(String amount) {
+    return 'Faltaron $amount en total.';
+  }
+
+  @override
+  String get rpSeeShifts => 'Ver cortes';
+
+  @override
+  String rpAlertDown(String name, int pct) {
+    return '$name vendió $pct% menos que un día normal';
+  }
+
+  @override
+  String rpAlertUp(String name, int pct) {
+    return '$name vendió $pct% más que un día normal';
+  }
+
+  @override
+  String rpAlertQty(int quantity, int normal) {
+    return '$quantity piezas contra $normal de costumbre a esta hora.';
+  }
+
+  @override
+  String rpAlertWaste(String pct) {
+    return 'La merma subió a $pct';
+  }
+
+  @override
+  String rpAlertWasteDetail(String pct) {
+    return 'Un día normal es $pct.';
+  }
+
+  @override
+  String rpAlertOrders(int count, int pieces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pedidos',
+      one: '1 pedido',
+    );
+    return 'Mañana hay $_temp0: $pieces piezas';
+  }
+
+  @override
+  String rpAlertOrdersFirst(String time) {
+    return 'El primero es a las $time.';
+  }
+
+  @override
+  String get rpSeeOrders => 'Ver pedidos';
+
+  @override
+  String get rpHeatTitle => 'Cuándo se vende';
+
+  @override
+  String get rpLast4Weeks => 'últimas 4 semanas';
+
+  @override
+  String rpHeatPeak(String day, int from, int to) {
+    return 'Hora pico: $day de $from a $to h.';
+  }
+
+  @override
+  String get rpMoversTitle => 'Sube y baja hoy';
+
+  @override
+  String get rpMoversNone => 'Nada se mueve mucho de lo normal.';
+
+  @override
+  String rpMoverQty(int quantity, int normal) {
+    return '$quantity · normal $normal';
+  }
+
+  @override
+  String get rpCategory => 'Categoría';
+
+  @override
+  String get rpMake => 'Hacer';
+
+  @override
+  String get rpOrdersCol => 'De pedidos';
+
+  @override
+  String get rpLeft => 'Sobró';
+
+  @override
+  String get rpFilterAll => 'Todos';
+
+  @override
+  String rpFilterSoldOut(int count) {
+    return 'Se agotaron · $count';
+  }
+
+  @override
+  String rpFilterWaste(int count) {
+    return 'Merma alta · $count';
+  }
+
+  @override
+  String get rpProductionNone =>
+      'No hay producción ni ventas registradas este día.';
+
+  @override
+  String get rpHowItWent => 'Cómo quedó';
+
+  @override
+  String get rpSoldOutCol => '¿Se agotó?';
+
+  @override
+  String get rpTomorrow => 'Mañana';
+
+  @override
+  String rpSoldOutAt(String time) {
+    return 'Se agotó $time';
+  }
+
+  @override
+  String rpForTomorrow(String weekday, String date) {
+    return 'Para mañana · $weekday $date';
+  }
+
+  @override
+  String rpForTomorrowHint(String weekday) {
+    return 'Sugerencia con lo que se vendió en mostrador los últimos 4 $weekday, los pedidos ya apartados y si se agotó.';
+  }
+
+  @override
+  String get rpTotalSuggested => 'Total sugerido';
+
+  @override
+  String rpVsToday(String change, int orders) {
+    return '$change contra hoy · incluye $orders de pedidos';
+  }
+
+  @override
+  String get rpRaise => 'Subir';
+
+  @override
+  String get rpLower => 'Bajar';
+
+  @override
+  String get rpOrdersTomorrow => 'Pedidos de mañana';
+
+  @override
+  String rpOrdersPieces(int tickets, int pieces) {
+    return '$tickets · $pieces pz';
+  }
+
+  @override
+  String get rpSuggestionNote =>
+      'Es una sugerencia: el panadero la puede cambiar antes de hornear.';
+
+  @override
+  String get rpBakerList => 'Descargar lista para el panadero';
+
+  @override
+  String get rpProductionHint =>
+      'Lo que se horneó, lo que se vendió y lo que sobró, producto por producto. Toca un producto para ver el detalle.';
+
+  @override
+  String get rpMadeNote => 'registrado en Producción';
+
+  @override
+  String rpSoldNote(int pct) {
+    return '$pct% de lo horneado';
+  }
+
+  @override
+  String get rpLeftNote => 'pasa a día anterior o merma';
+
+  @override
+  String rpPiecesPct(int count, String pct) {
+    return '$count pz · $pct%';
+  }
+
+  @override
+  String get rpLost => 'Venta perdida';
+
+  @override
+  String rpLostNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos se agotaron',
+      one: '1 producto se agotó',
+      zero: 'nada se agotó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rpClose => 'Cerrar';
+
+  @override
+  String rpItemSub(String category, String weekday, String date) {
+    return '$category · $weekday $date';
+  }
+
+  @override
+  String rpMissing(int count) {
+    return 'faltaron ~$count pz';
+  }
+
+  @override
+  String get rpHowItSold => 'Cómo se vendió';
+
+  @override
+  String rpItemChartHint(String weekday) {
+    return 'Línea: hoy. Punteada gris: un $weekday normal. Línea negra: lo que se horneó.';
+  }
+
+  @override
+  String rpPastDays(String weekday) {
+    return '$weekday anteriores';
+  }
+
+  @override
+  String get rpNo => 'no';
+
+  @override
+  String rpCalcTitle(String weekday) {
+    return 'Mañana $weekday: cómo se calculó';
+  }
+
+  @override
+  String rpCalcAverage(String weekday) {
+    return 'Vendido en mostrador, prom. 4 $weekday';
+  }
+
+  @override
+  String rpCalcSoldOut(int count) {
+    return 'Se agotó $count de 4 veces';
+  }
+
+  @override
+  String get rpCalcOrders => 'Pedidos de mañana';
+
+  @override
+  String get rpSuggested => 'Sugerido';
+
+  @override
+  String get ltPriceList => 'Cargar lista de precios';
+
+  @override
+  String ltPriceListBody(int count) {
+    return 'Se cargarán $count productos de la lista de la panadería, cada uno por pieza con su precio. Los que ya existen solo cambian de precio.';
+  }
+
+  @override
+  String get ltPriceListHide =>
+      'Ocultar los productos que no están en la lista';
+
+  @override
+  String get ltPriceListHideHint =>
+      'Se apagan, no se borran: puedes volver a encenderlos aquí.';
+
+  @override
+  String get ltPriceListLoad => 'Cargar';
+
+  @override
+  String ltPriceListDone(int created, int updated, int hidden) {
+    return 'Listo: $created nuevos, $updated con precio nuevo, $hidden ocultos.';
+  }
+
+  @override
+  String get ltPriceListError => 'No se pudo cargar la lista de precios.';
+
+  @override
+  String get rpBakerPrint => 'Imprimir lista para el panadero';
+
+  @override
+  String get rpBakerPrinted => 'Lista enviada a la impresora.';
+
+  @override
+  String get rpBakerNoPrinter =>
+      'No se pudo imprimir. Revisa la impresora en Caja.';
+
+  @override
+  String get rpBakerTitle => 'Lista para el panadero';
+
+  @override
+  String get ltInsightsDate => 'Día';
+
+  @override
+  String get receiptColQty => 'CANT';
+
+  @override
+  String get receiptColProduct => 'PRODUCTO';
+
+  @override
+  String get receiptColUnit => 'P/U';
+
+  @override
+  String get receiptColAmount => 'IMPORTE';
+
+  @override
+  String receiptDayOldWas(String full) {
+    return 'Día anterior, antes $full';
+  }
+
+  @override
+  String receiptEach(String price) {
+    return '$price c/u';
+  }
+
+  @override
+  String get receiptQrHint => 'Escanee el código';
+
+  @override
+  String receiptSaved(String amount) {
+    return 'Hoy ahorró $amount';
+  }
+
+  @override
+  String get receiptFolioLabel => 'Folio';
+
+  @override
+  String get receiptDateLabel => 'Fecha';
+
+  @override
+  String get receiptServedLabel => 'Atendió';
+
+  @override
+  String receiptPieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get receiptThanksArtisan => 'Gracias por preferirnos';
+
+  @override
+  String get navTicket => 'Ticket';
+
+  @override
+  String get tkTitle => 'Diseño del ticket';
+
+  @override
+  String get tkHint =>
+      'Elija cómo se ve el ticket que imprimen las cajas. Los cambios llegan a las tabletas al sincronizar.';
+
+  @override
+  String get tkHintLight =>
+      'Elija cómo se ve el ticket que imprime esta tableta.';
+
+  @override
+  String get tkBusiness => 'Datos del negocio';
+
+  @override
+  String get tkDesign => 'Diseño';
+
+  @override
+  String get tkDesignClassic => 'Clásica';
+
+  @override
+  String get tkDesignClassicHint => 'Centrada, con el total en franja negra';
+
+  @override
+  String get tkDesignClassicSaver => 'Clásica, ahorro de tinta';
+
+  @override
+  String get tkDesignClassicSaverHint =>
+      'El total entre líneas dobles, sin fondo negro';
+
+  @override
+  String get tkDesignModern => 'Moderna';
+
+  @override
+  String get tkDesignModernHint => 'Logotipo a la izquierda y código QR';
+
+  @override
+  String get tkDesignArtisan => 'Artesanal';
+
+  @override
+  String get tkDesignArtisanHint => 'Adornos y lo que ahorró el cliente';
+
+  @override
+  String get tkLogo => 'Logotipo';
+
+  @override
+  String get tkLogoHint =>
+      'PNG o JPG, de preferencia con fondo blanco. Se convierte a blanco y negro para la impresora.';
+
+  @override
+  String get tkLogoUpload => 'Subir logotipo';
+
+  @override
+  String get tkLogoRemove => 'Quitar';
+
+  @override
+  String get tkLogoSize => 'Tamaño';
+
+  @override
+  String get tkLogoSmall => 'Chico';
+
+  @override
+  String get tkLogoMedium => 'Mediano';
+
+  @override
+  String get tkLogoLarge => 'Grande';
+
+  @override
+  String get tkLogoError =>
+      'No se pudo leer la imagen. Pruebe con un PNG o JPG.';
+
+  @override
+  String get tkQr => 'Código QR (opcional)';
+
+  @override
+  String get tkQrHint =>
+      'A dónde lleva: página de facturación, WhatsApp o Instagram. Si se deja vacío, no se imprime.';
+
+  @override
+  String get tkPreview => 'Vista previa';
+
+  @override
+  String get tkSaved => 'Diseño del ticket guardado';
+
+  @override
+  String get tkLoadError => 'No se pudo cargar el diseño del ticket.';
+
+  @override
+  String get oaKpiCustomers => 'Clientes';
+
+  @override
+  String oaKpiCustomersSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count con pedido fijo',
+      one: '1 con pedido fijo',
+      zero: 'Ninguno con pedido fijo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get oaKpiOwed => 'Por cobrar';
+
+  @override
+  String oaKpiOwedSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clientes con adeudo',
+      one: '1 cliente con adeudo',
+      zero: 'Nadie debe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get oaKpiToday => 'Pedidos de hoy';
+
+  @override
+  String oaKpiTodaySub(int done, int pending) {
+    return '$done entregados · $pending pendientes';
+  }
+
+  @override
+  String get oaKpiWeekly => 'Pedidos fijos por semana';
+
+  @override
+  String get oaKpiWeeklySub => 'Lo que suman los pedidos fijos activos';
+
+  @override
+  String get oaFilterAll => 'Todos';
+
+  @override
+  String get oaFilterOwing => 'Con adeudo';
+
+  @override
+  String get oaFilterStanding => 'Pedido fijo';
+
+  @override
+  String get oaFilterToday => 'Hoy';
+
+  @override
+  String get oaFilterPaused => 'Pausados';
+
+  @override
+  String get oaViewTable => 'Tabla';
+
+  @override
+  String get oaViewCards => 'Tarjetas';
+
+  @override
+  String get oaColCustomer => 'Cliente';
+
+  @override
+  String get oaColStanding => 'Pedido fijo';
+
+  @override
+  String get oaColNext => 'Próxima entrega';
+
+  @override
+  String get oaColState => 'Estado';
+
+  @override
+  String get oaColBalance => 'Saldo';
+
+  @override
+  String get oaNoStanding => 'Sin pedido fijo';
+
+  @override
+  String get oaStateActive => 'Activo';
+
+  @override
+  String get oaStatePaused => 'Pausado';
+
+  @override
+  String oaStatePausedUntil(String date) {
+    return 'Pausado hasta $date';
+  }
+
+  @override
+  String get oaStateNone => 'Sin pedidos';
+
+  @override
+  String oaOwes(String amount) {
+    return 'Debe $amount';
+  }
+
+  @override
+  String get oaUpToDate => 'Al corriente';
+
+  @override
+  String oaInFavor(String amount) {
+    return 'A favor $amount';
+  }
+
+  @override
+  String oaNextToday(String time) {
+    return 'Hoy $time';
+  }
+
+  @override
+  String oaNextTomorrow(String time) {
+    return 'Mañana $time';
+  }
+
+  @override
+  String oaNextOn(String date, String time) {
+    return '$date $time';
+  }
+
+  @override
+  String get oaWeekdaysShort => 'lun,mar,mié,jue,vie,sáb,dom';
+
+  @override
+  String get oaMonthsShort => 'ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic';
+
+  @override
+  String get oaExport => 'Exportar';
+
+  @override
+  String oaExported(String name) {
+    return 'Lista descargada: $name';
+  }
+
+  @override
+  String get oaCsvHeader =>
+      'Cliente,Teléfono,Pedido fijo,Próxima entrega,Estado,Saldo';
+
+  @override
+  String get oaPay => 'Registrar pago';
+
+  @override
+  String oaPayTitle(String name) {
+    return 'Pago de $name';
+  }
+
+  @override
+  String get oaPayHint =>
+      'Para pagos recibidos fuera de la caja: transferencia, tarjeta o efectivo entregado en oficina. No se suma al efectivo de ningún turno.';
+
+  @override
+  String get oaPayAmount => 'Importe';
+
+  @override
+  String get oaPayMethod => 'Forma de pago';
+
+  @override
+  String get oaMethodCash => 'Efectivo';
+
+  @override
+  String get oaMethodTransfer => 'Transferencia';
+
+  @override
+  String get oaMethodCard => 'Tarjeta';
+
+  @override
+  String get oaPayNote => 'Nota (opcional)';
+
+  @override
+  String get oaPayNoteHint => 'Ej. referencia de la transferencia';
+
+  @override
+  String get oaPayDone => 'Pago registrado';
+
+  @override
+  String get oaPayInvalid => 'Escriba un importe mayor a cero.';
+
+  @override
+  String oaPayAll(String amount) {
+    return 'Todo lo que debe ($amount)';
+  }
+
+  @override
+  String get oaBalanceOwes => 'DEBE';
+
+  @override
+  String get oaBalanceFavor => 'SALDO A FAVOR';
+
+  @override
+  String get oaBalanceZero => 'AL CORRIENTE';
+
+  @override
+  String get oaOrdersTitle => 'PEDIDOS';
+
+  @override
+  String get oaMovementsTitle => 'ÚLTIMOS MOVIMIENTOS';
+
+  @override
+  String get oaNoOrders => 'Sin pedidos todavía.';
+
+  @override
+  String get oaNoMovements => 'Sin movimientos todavía.';
+
+  @override
+  String get oaPickCustomer =>
+      'Elija un cliente para ver sus pedidos, saldo y movimientos.';
+
+  @override
+  String get oaNoMatches => 'Ningún cliente con este filtro.';
+
+  @override
+  String oaEntryMethod(String kind, String method) {
+    return '$kind · $method';
+  }
+
+  @override
+  String get oaEntryPayment => 'Pago';
+
+  @override
+  String oaFilterCount(String label, int count) {
+    return '$label  $count';
+  }
+
+  @override
+  String get kioskTitle => 'Modo kiosko';
+
+  @override
+  String get kioskTooltip => 'Modo kiosko (bloquear la tableta)';
+
+  @override
+  String get kioskIntro =>
+      'Deja la tableta solo con esta app: sin Inicio, sin notificaciones y sin poder desinstalarla. Se abre sola al encender.';
+
+  @override
+  String get kioskNotOwner =>
+      'Esta tableta aún no está preparada para el modo kiosko completo: hay que restablecerla y conectarla una vez a la Mac. Mientras, puedes fijar la pantalla (se quita con el PIN de la tableta).';
+
+  @override
+  String get kioskStateOn => 'Activo: la tableta solo abre esta app.';
+
+  @override
+  String get kioskStateOff => 'Desactivado.';
+
+  @override
+  String get kioskStatePinned => 'Pantalla fijada en esta app.';
+
+  @override
+  String get kioskEnable => 'Activar modo kiosko';
+
+  @override
+  String get kioskPin => 'Fijar pantalla';
+
+  @override
+  String get kioskDisable => 'Desactivar';
+
+  @override
+  String get kioskMaintenance => 'Mantenimiento';
+
+  @override
+  String get kioskMaintenanceHint =>
+      'Libera la tableta y abre Ajustes de Android (por ejemplo, para cambiar el Wi-Fi). Al volver a la app se bloquea de nuevo.';
+
+  @override
+  String get kioskRelease => 'Quitar el control de la tableta';
+
+  @override
+  String get kioskReleaseConfirm =>
+      'Se apaga el modo kiosko y la tableta queda libre: se puede desinstalar apps, entrar a Ajustes y agregar cuentas. Puedes volver a activarlo cuando quieras desde aquí. ¿Continuar?';
+
+  @override
+  String get kioskReleaseForever => 'Liberar para siempre';
+
+  @override
+  String get kioskReleaseForeverConfirm =>
+      'La app dejará de administrar la tableta por completo. Ya no podrá volver a activar el modo kiosko desde aquí: habrá que conectarla por USB a la computadora (o restablecerla). Úsalo solo para retirar la tableta. ¿Continuar?';
+
+  @override
+  String kioskError(String message) {
+    return 'No se pudo: $message';
+  }
+
+  @override
+  String get tkScopeCompany => 'Empresa';
+
+  @override
+  String get tkScopeHint =>
+      'Empresa: lo que comparten todas las sucursales. Cada sucursal pone su dirección y teléfono, y si lo necesita, su propio nombre, pie, diseño, logo y QR.';
+
+  @override
+  String get tkCompanyAddressNote =>
+      'La dirección y el teléfono que imprime el ticket se capturan en cada sucursal.';
+
+  @override
+  String get tkBranchData => 'Datos de la sucursal';
+
+  @override
+  String get tkBranchAddressMissing =>
+      'Falta la dirección: el ticket de esta sucursal no imprime ninguna hasta que la captures.';
+
+  @override
+  String get tkSameAsCompany => 'Igual que la empresa';
+
+  @override
+  String get tkOwn => 'Propio';
+
+  @override
+  String get tkStyle => 'Diseño, logo y QR';
+
+  @override
+  String tkCompanyValue(String value) {
+    return 'De la empresa: $value';
+  }
+
+  @override
+  String tkBranchSaved(String branch) {
+    return 'Ticket de $branch guardado';
+  }
+
+  @override
+  String get rpTabCollections => 'Cobranza';
+
+  @override
+  String rrVsPrevious(String change) {
+    return '$change vs periodo anterior';
+  }
+
+  @override
+  String get rrTrend => 'Venta por día';
+
+  @override
+  String get rrTrendLegend => 'Color: este periodo · gris: periodo anterior';
+
+  @override
+  String get rrBottom => 'Menos vendidos';
+
+  @override
+  String get rrNoSales => 'Sin ventas en este periodo';
+
+  @override
+  String get rrShare => '% del total';
+
+  @override
+  String get rrSearchProduct => 'Buscar producto';
+
+  @override
+  String get rrNetAfterRefunds => 'Neto';
+
+  @override
+  String get rrOwed => 'Por cobrar';
+
+  @override
+  String get rrOwing => 'Clientes que deben';
+
+  @override
+  String get rrCredit => 'Saldo a favor';
+
+  @override
+  String get rrCollected => 'Cobrado en el periodo';
+
+  @override
+  String get rrMethodCash => 'Efectivo';
+
+  @override
+  String get rrMethodTransfer => 'Transferencia';
+
+  @override
+  String get rrMethodCard => 'Tarjeta';
+
+  @override
+  String get rrMethodTill => 'En caja';
+
+  @override
+  String get rrAging => 'Antigüedad de la deuda';
+
+  @override
+  String get rrAging07 => '0 a 7 días';
+
+  @override
+  String get rrAging830 => '8 a 30 días';
+
+  @override
+  String get rrAging3160 => '31 a 60 días';
+
+  @override
+  String get rrAging61 => 'Más de 60 días';
+
+  @override
+  String get rrDebtors => 'Quién debe';
+
+  @override
+  String get rrCustomer => 'Cliente';
+
+  @override
+  String get rrBalance => 'Saldo';
+
+  @override
+  String get rrDebtSince => 'Debe desde';
+
+  @override
+  String rrDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+      zero: 'hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rrLastPayment => 'Último pago';
+
+  @override
+  String get rrNever => 'Nunca';
+
+  @override
+  String get rrSeeOrders => 'Ver en Pedidos';
+
+  @override
+  String get rrNobodyOwes => 'Nadie debe: todo al corriente.';
+
+  @override
+  String rrCustomersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clientes',
+      one: '1 cliente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rrStockExport => 'Exportar inventario del periodo';
+
+  @override
+  String rrTrendTip(String day, String now, String before) {
+    return '$day: $now · antes $before';
+  }
+
+  @override
+  String rrPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String rrAgingLabel(String bucket, String customers) {
+    return '$bucket · $customers';
+  }
+
+  @override
+  String get auIntro =>
+      'Quién hizo qué, cuándo y en qué sucursal. Lo sensible aparece marcado.';
+
+  @override
+  String get auSensitiveWeek => 'Sensibles en el periodo';
+
+  @override
+  String auSensitiveSub(int refunds, int variances, int pins) {
+    return '$refunds devoluciones · $variances diferencias de caja · $pins PIN fallidos';
+  }
+
+  @override
+  String get auDiscounts => 'Descuentos fuera de límite';
+
+  @override
+  String get auDiscountsSub => 'Con autorización de un gerente';
+
+  @override
+  String get auRefunds => 'Devoluciones y cancelaciones';
+
+  @override
+  String get auRefundsSub => 'Tickets devueltos o descartados';
+
+  @override
+  String get auTotal => 'Eventos en el periodo';
+
+  @override
+  String auRoutineHidden(int count) {
+    return '$count de rutina ocultos';
+  }
+
+  @override
+  String get auCategory => 'Categoría';
+
+  @override
+  String get auCatAll => 'Todo';
+
+  @override
+  String get auCatSales => 'Ventas y pedidos';
+
+  @override
+  String get auCatCash => 'Caja y cortes';
+
+  @override
+  String get auCatAccess => 'Accesos y dispositivos';
+
+  @override
+  String get auCatStaff => 'Personal';
+
+  @override
+  String get auCatStock => 'Inventario';
+
+  @override
+  String get auCatSettings => 'Configuración';
+
+  @override
+  String get auOnlySensitive => 'Solo sensibles';
+
+  @override
+  String get auHideRoutine => 'Ocultar rutina';
+
+  @override
+  String get auRoutineHelp =>
+      'Rutina: producción capturada, merma registrada, entradas y salidas del sistema.';
+
+  @override
+  String get auSensitive => 'Sensible';
+
+  @override
+  String get auReview => 'Revisar';
+
+  @override
+  String get auToday => 'Hoy';
+
+  @override
+  String get auYesterday => 'Ayer';
+
+  @override
+  String get auExport => 'Exportar CSV';
+
+  @override
+  String auExported(String name) {
+    return 'Se descargó $name';
+  }
+
+  @override
+  String get auWhen => 'Fecha';
+
+  @override
+  String get auWho => 'Quién';
+
+  @override
+  String get auWhat => 'Qué';
+
+  @override
+  String get auWhere => 'Sucursal';
+
+  @override
+  String get auDetails => 'Detalle';
+
+  @override
+  String auActionName(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'branch_ticket_changed': 'Cambió el ticket de una sucursal',
+      'catalog_category_created': 'Categoría creada',
+      'catalog_cost_changed': 'Costo cambiado',
+      'catalog_product_updated': 'Producto modificado',
+      'customer_created': 'Cliente registrado',
+      'customer_updated': 'Cliente modificado',
+      'order_created': 'Pedido creado',
+      'order_updated': 'Pedido modificado',
+      'order_missed': 'Pedido no recogido',
+      'order_picked_up': 'Pedido entregado',
+      'order_prepaid': 'Anticipo de pedido',
+      'oven_branch_changed': 'Horno activado o desactivado',
+      'oven_fee_changed': 'Tarifa de horneado cambiada',
+      'oven_picked_up': 'Horneado entregado',
+      'oven_received': 'Horneado recibido',
+      'settings_receipt_changed': 'Cambió el ticket',
+      'stock_count_adjusted': 'Conteo de inventario ajustado',
+      'stock_production_entered': 'Producción capturada',
+      'stock_waste_recorded': 'Merma registrada',
+      'stock_ledger_mismatch': 'Diferencia en inventario',
+      'stock_transfer_mismatch': 'Traspaso con diferencia',
+      'stock_transfer_received': 'Traspaso recibido',
+      'stock_transfer_sent': 'Traspaso enviado',
+      'sync_quarantine_resolved': 'Registro de sincronización resuelto',
+      'customer_payment': 'Pago de cliente registrado',
+      'other': '-',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auField(String field) {
+    String _temp0 = intl.Intl.selectLogic(field, {
+      'reason': 'Motivo',
+      'quantity': 'Cantidad',
+      'folio': 'Ticket',
+      'totalCents': 'Total',
+      'amountCents': 'Monto',
+      'floatCents': 'Fondo',
+      'countedCents': 'Contado',
+      'expectedCents': 'Esperado',
+      'varianceCents': 'Diferencia',
+      'method': 'Método',
+      'kind': 'Tipo',
+      'note': 'Nota',
+      'name': 'Nombre',
+      'code': 'Clave',
+      'role': 'Puesto',
+      'attempts': 'Intentos',
+      'tag': 'Etiqueta',
+      'feeCents': 'Cobro',
+      'charged': 'Se cobró',
+      'producedOn': 'Horneado el',
+      'counted': 'Contado',
+      'expected': 'Esperado',
+      'difference': 'Diferencia',
+      'fields': 'Campos',
+      'appVersion': 'Versión',
+      'displayName': 'Nombre',
+      'fullName': 'Nombre completo',
+      'lines': 'Productos',
+      'zNumber': 'Corte Z',
+      'permission': 'Permiso',
+      'paid': 'Pagado',
+      'offline': 'Sin conexión',
+      'enabled': 'Activo',
+      'baseCents': 'Precio base',
+      'perKgCents': 'Precio por kg',
+      'chargedToStaff': 'Se cobró al empleado',
+      'design': 'Diseño',
+      'footer': 'Pie',
+      'address': 'Dirección',
+      'phone': 'Teléfono',
+      'rfc': 'RFC',
+      'effectiveFrom': 'Desde',
+      'ticket': 'Ticket',
+      'other': '-',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auValue(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'UNSOLD': 'No se vendió',
+      'QUALITY': 'Calidad',
+      'OTHER': 'Otro',
+      'DAMAGED': 'Dañado',
+      'EXPIRED': 'Caducado',
+      'invalid_pin': 'PIN incorrecto',
+      'invalid_password': 'Contraseña incorrecta',
+      'WRONG_CHANGE': 'Cambio mal dado',
+      'IN': 'Entrada',
+      'OUT': 'Salida',
+      'pin': 'PIN',
+      'password': 'Contraseña',
+      'ONE_OFF': 'Una vez',
+      'RECURRING': 'Recurrente',
+      'TILL': 'Caja',
+      'CASH': 'Efectivo',
+      'TRANSFER': 'Transferencia',
+      'CARD': 'Tarjeta',
+      'true': 'Sí',
+      'false': 'No',
+      'other': '-',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get doWithRule => 'Productos con regla';
+
+  @override
+  String doOf(int total) {
+    return 'de $total';
+  }
+
+  @override
+  String get doDiscountedToday => 'Rebajados hoy en vitrina';
+
+  @override
+  String get doWasteTomorrow => 'Pasan a merma mañana';
+
+  @override
+  String doWasteCost(String amount) {
+    return 'Costo estimado $amount';
+  }
+
+  @override
+  String get doRecovered => 'Recuperado con rebaja (30 días)';
+
+  @override
+  String doRecoveredSub(int units) {
+    return '$units piezas que iban a merma';
+  }
+
+  @override
+  String get doSearch => 'Buscar producto…';
+
+  @override
+  String doFilterAll(int count) {
+    return 'Todos $count';
+  }
+
+  @override
+  String doFilterWith(int count) {
+    return 'Con regla $count';
+  }
+
+  @override
+  String doFilterWithout(int count) {
+    return 'Sin regla $count';
+  }
+
+  @override
+  String get doAllCategories => 'Todas las categorías';
+
+  @override
+  String get doProduct => 'Producto';
+
+  @override
+  String get doPrice => 'Precio';
+
+  @override
+  String get doTimeline => 'Día 0 → 1 → 2 → 3';
+
+  @override
+  String get doReduced => 'Rebajado';
+
+  @override
+  String get doNormal => 'Normal';
+
+  @override
+  String get doWaste => 'Merma';
+
+  @override
+  String get doAlwaysNormal => 'Siempre a precio normal';
+
+  @override
+  String get doNoRule => 'Sin regla';
+
+  @override
+  String doDiscountShort(String percent) {
+    return '−$percent%';
+  }
+
+  @override
+  String doDayN(int n) {
+    return 'Día $n';
+  }
+
+  @override
+  String get doTodayCol => 'Hoy';
+
+  @override
+  String doEditor(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return 'Regla para $_temp0';
+  }
+
+  @override
+  String get doEditorHint =>
+      'Elige productos en la lista para ponerles una regla.';
+
+  @override
+  String get doTemplates => 'Plantillas';
+
+  @override
+  String get doTemplateSweet => 'Pan dulce · −30% día 1 · merma día 3';
+
+  @override
+  String get doTemplateBolillo => 'Bolillo · −50% día 1 · merma día 2';
+
+  @override
+  String get doTemplateWasteOnly => 'Solo merma día 2';
+
+  @override
+  String get doFrom => 'Rebaja desde el día';
+
+  @override
+  String get doDiscount => 'Descuento %';
+
+  @override
+  String get doWasteOn => 'Merma el día';
+
+  @override
+  String get doPreview => 'Así se verá en la caja';
+
+  @override
+  String doPreviewOf(String name) {
+    return 'Precios de $name.';
+  }
+
+  @override
+  String doApplyTo(int count) {
+    return 'Aplicar a $count';
+  }
+
+  @override
+  String get doClear => 'Quitar regla';
+
+  @override
+  String doSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos seleccionados',
+      one: '1 producto seleccionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get doClearSelection => 'Limpiar selección';
+
+  @override
+  String get syIntro =>
+      'Si cada caja está subiendo sus ventas al servidor, y qué hacer cuando algo no entra.';
+
+  @override
+  String get syAllGood => 'Todo está al día';
+
+  @override
+  String get syAllGoodSub =>
+      'Todas las cajas activas hablaron con el servidor en los últimos 10 minutos.';
+
+  @override
+  String syLateTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cajas no se han conectado',
+      one: 'Una caja no se ha conectado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syLateSub =>
+      'Lo que vendan se guarda en la tableta y se sube solo cuando vuelva el internet; nada se pierde.';
+
+  @override
+  String syReviewTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hay $count registros por revisar',
+      one: 'Hay 1 registro por revisar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syReviewSub =>
+      'El servidor no pudo guardar algo que mandó una caja. Revísalo abajo.';
+
+  @override
+  String get syTillsUp => 'cajas al día';
+
+  @override
+  String get syPendingLabel => 'por subir';
+
+  @override
+  String get syToReview => 'por revisar';
+
+  @override
+  String get syTills => 'Cajas';
+
+  @override
+  String get syOnline => 'En línea';
+
+  @override
+  String get syLate => 'Atrasada';
+
+  @override
+  String get syOffline => 'Sin conexión';
+
+  @override
+  String get syNever => 'Nunca se conectó';
+
+  @override
+  String get syLastSeen => 'Último contacto';
+
+  @override
+  String get syLastPush => 'Última subida';
+
+  @override
+  String get syPending => 'Pendientes';
+
+  @override
+  String get syPendingUnknown => 'sin dato';
+
+  @override
+  String get syNothing => 'nunca';
+
+  @override
+  String get syOfflineHelp =>
+      'Revisa el internet de la sucursal. Lo vendido sigue guardado en la tableta.';
+
+  @override
+  String get syLateHelp =>
+      'Puede ser una pausa normal; si sigue así, revisa la tableta.';
+
+  @override
+  String get syInbox => 'Por revisar';
+
+  @override
+  String syInboxOpen(int count) {
+    return 'Pendientes $count';
+  }
+
+  @override
+  String syInboxResolved(int count) {
+    return 'Resueltos $count';
+  }
+
+  @override
+  String get syRetry => 'Reintentar';
+
+  @override
+  String get syTechnical => 'Ver datos técnicos';
+
+  @override
+  String get syHideTechnical => 'Ocultar datos técnicos';
+
+  @override
+  String get sySuggestion => 'Sugerencia:';
+
+  @override
+  String get syLast24 => 'Últimas 24 horas';
+
+  @override
+  String get syByHour => 'Registros recibidos por hora';
+
+  @override
+  String syTypeName(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'sale_completed': 'Venta',
+      'sale_refunded': 'Devolución',
+      'oven_received': 'Horneado recibido',
+      'oven_status': 'Estado de horneado',
+      'oven_picked_up': 'Horneado entregado',
+      'order_prepaid': 'Anticipo de pedido',
+      'stock_produced': 'Producción',
+      'stock_wasted': 'Merma',
+      'stock_production_undone': 'Producción deshecha',
+      'stock_counted': 'Conteo',
+      'shift_opened': 'Apertura de turno',
+      'cash_movement': 'Movimiento de caja',
+      'shift_closed': 'Corte',
+      'audit_offline_event': 'Evento sin conexión',
+      'other': '-',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String syErrorTitle(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'NOT_FOUND': 'Se refiere a algo que ya no existe',
+      'VALIDATION_FAILED': 'Datos incompletos o inválidos',
+      'CONFLICT': 'Choca con otro registro',
+      'PERMISSION_DENIED': 'La persona no tenía permiso',
+      'SYNC_UNKNOWN_TYPE': 'La caja tiene una versión distinta',
+      'SYNC_INVALID_PAYLOAD': 'Datos dañados',
+      'other': 'No se pudo guardar',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String syErrorHint(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'NOT_FOUND': 'Si el producto, cliente o turno se borró a propósito, márcalo como resuelto con una nota.',
+      'VALIDATION_FAILED':
+          'Anota qué pasó y márcalo como resuelto; si se repite, avísanos.',
+      'CONFLICT': 'Revisa que no esté duplicado y márcalo como resuelto.',
+      'PERMISSION_DENIED':
+          'Revisa los permisos de esa persona y márcalo como resuelto.',
+      'SYNC_UNKNOWN_TYPE':
+          'Actualiza la app de esa caja y márcalo como resuelto.',
+      'SYNC_INVALID_PAYLOAD':
+          'Anota qué pasó y márcalo como resuelto; si se repite, avísanos.',
+      'other': 'Anota qué pasó y márcalo como resuelto.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String syRecordOf(String type, String device, String when) {
+    return '$type de $device · $when';
+  }
+
+  @override
+  String auPair(String a, String b) {
+    return '$a · $b';
+  }
+
+  @override
+  String auLabel(String label) {
+    return '$label: ';
+  }
+
+  @override
+  String get syNow => 'hace un momento';
+
+  @override
+  String syMinutesAgo(int n) {
+    return 'hace $n min';
+  }
+
+  @override
+  String syHoursAgo(int n) {
+    return 'hace $n h';
+  }
+
+  @override
+  String syOfTotal(int a, int b) {
+    return '$a/$b';
+  }
+
+  @override
+  String auRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String ivChangeVs(Object change) {
+    return '$change vs. periodo anterior';
+  }
+
+  @override
+  String get ivHowCountsTitle => '¿Cómo se cuenta?';
+
+  @override
+  String get ivHowCountsBody =>
+      'Los conteos se hacen en la tableta: Producción → Inventario → Contar inventario. Pueden contar el dueño y los gerentes de sucursal. Aquí ves cada producto contado: lo que el sistema esperaba, lo que se contó y quién lo contó.';
+
+  @override
+  String get ivWasteCost => 'Costo de la merma';
+
+  @override
+  String get ivWasteUnits => 'Piezas tiradas';
+
+  @override
+  String get ivWasteShare => '% de lo horneado';
+
+  @override
+  String ivWasteShareNote(Object count) {
+    return 'de $count pzas horneadas · meta: menos de 5%';
+  }
+
+  @override
+  String get ivWasteNoProduction => 'Sin producción registrada en el periodo';
+
+  @override
+  String get ivUncosted => 'Merma sin costo';
+
+  @override
+  String ivUncostedNote(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos sin costo',
+      one: '1 producto sin costo',
+      zero: 'Todo lo tirado tiene costo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ivByDay => 'Merma por día';
+
+  @override
+  String get ivByDayHint => 'En pesos, por motivo';
+
+  @override
+  String get ivByDayHintUnits => 'En piezas, por motivo';
+
+  @override
+  String get ivByReason => 'Por motivo';
+
+  @override
+  String get ivTopWaste => 'Productos que más se tiran';
+
+  @override
+  String get ivSortCost => 'Por costo';
+
+  @override
+  String get ivSortShare => 'Por % de lo horneado';
+
+  @override
+  String get ivColProduct => 'Producto';
+
+  @override
+  String get ivColPieces => 'Piezas';
+
+  @override
+  String get ivColCost => 'Costo';
+
+  @override
+  String get ivColShare => '% de lo horneado';
+
+  @override
+  String get ivRecords => 'Registros';
+
+  @override
+  String get ivAllReasons => 'Todos';
+
+  @override
+  String ivRecordLine(Object branch, Object reason, Object staff) {
+    return '$reason · $staff · $branch';
+  }
+
+  @override
+  String ivShowMore(Object count) {
+    return 'Ver $count más';
+  }
+
+  @override
+  String get ivNoWaste => 'No se registró merma en este periodo.';
+
+  @override
+  String get ivToday => 'Hoy';
+
+  @override
+  String get ivYesterday => 'Ayer';
+
+  @override
+  String ivWasteTopInsight(Object amount, Object product) {
+    return '$product es lo que más cuesta en merma: $amount en el periodo. Considera hornear menos o ponerle regla de pan del día anterior.';
+  }
+
+  @override
+  String get ivDayOldLink => 'Reglas del día anterior';
+
+  @override
+  String get ivAccuracy => 'Precisión del inventario';
+
+  @override
+  String ivAccuracyNote(Object exact, Object lines) {
+    return '$exact de $lines productos contados cuadraron';
+  }
+
+  @override
+  String get ivNetDiff => 'Diferencia neta';
+
+  @override
+  String ivNetDiffNote(Object over, Object short) {
+    return 'Faltaron $short · sobraron $over pzas';
+  }
+
+  @override
+  String get ivNetCost => 'Impacto en pesos';
+
+  @override
+  String get ivNetCostNote => 'a costo de producción';
+
+  @override
+  String get ivUncounted => 'Sin contar en 30 días';
+
+  @override
+  String get ivUncountedNote => 'con existencia y sin contar';
+
+  @override
+  String ivProductsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ivCountsTitle => 'Productos contados';
+
+  @override
+  String ivFilterAll(Object count) {
+    return 'Todos $count';
+  }
+
+  @override
+  String ivFilterShort(Object count) {
+    return 'Faltantes $count';
+  }
+
+  @override
+  String ivFilterOver(Object count) {
+    return 'Sobrantes $count';
+  }
+
+  @override
+  String ivFilterExact(Object count) {
+    return 'Exactos $count';
+  }
+
+  @override
+  String get ivColWhen => 'Cuándo';
+
+  @override
+  String get ivColExpected => 'Esperado';
+
+  @override
+  String get ivColCounted => 'Contado';
+
+  @override
+  String get ivColDiff => 'Diferencia';
+
+  @override
+  String get ivColPesos => 'Pesos';
+
+  @override
+  String get ivColWho => 'Quién';
+
+  @override
+  String get ivExact => 'Exacto';
+
+  @override
+  String get ivCountsLegend =>
+      'Rojo: faltó (se vendió sin cobrar, se tiró sin registrar o se perdió). Azul: sobró (producción sin registrar).';
+
+  @override
+  String get ivRepeat => 'Fallan seguido';
+
+  @override
+  String get ivRepeatHint => 'Productos con diferencia en 2 o más conteos';
+
+  @override
+  String get ivRepeatNone => 'Ningún producto falla seguido.';
+
+  @override
+  String ivRepeatLine(Object counts, Object misses) {
+    return '$misses de $counts conteos';
+  }
+
+  @override
+  String get ivUncountedNone => 'Todo lo que tiene existencia se contó.';
+
+  @override
+  String get ivUncountedHint => 'Tienen existencia y nadie los ha contado.';
+
+  @override
+  String get ivNoCounts => 'No hubo conteos en este periodo.';
+
+  @override
+  String get ivCostsCaptured => 'Costos capturados';
+
+  @override
+  String ivCostsCapturedValue(Object done, Object total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get ivCostsCapturedNote =>
+      'Los que faltan salen primero, ordenados por lo que más se vende.';
+
+  @override
+  String get ivAvgMargin => 'Margen promedio';
+
+  @override
+  String get ivAvgMarginNote => 'de lo que tiene costo';
+
+  @override
+  String get ivLowMargin => 'Margen bajo';
+
+  @override
+  String get ivLowMarginNote => 'menos de 30%: revisa precio o receta';
+
+  @override
+  String ivFilterMissing(Object count) {
+    return 'Sin costo $count';
+  }
+
+  @override
+  String ivFilterLow(Object count) {
+    return 'Margen bajo $count';
+  }
+
+  @override
+  String get ivSearch => 'Buscar producto';
+
+  @override
+  String get ivAllCategories => 'Todas las categorías';
+
+  @override
+  String ivSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seleccionadas',
+      one: '1 seleccionada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ivCostForAll => 'Costo para todas';
+
+  @override
+  String get ivApply => 'Aplicar';
+
+  @override
+  String get ivClearSelection => 'Quitar selección';
+
+  @override
+  String get ivColCategory => 'Categoría';
+
+  @override
+  String get ivColPrice => 'Precio';
+
+  @override
+  String get ivColCostPiece => 'Costo por pieza';
+
+  @override
+  String get ivColMargin => 'Margen';
+
+  @override
+  String get ivColUpdated => 'Actualizado';
+
+  @override
+  String get ivColSold => 'Vendidas 30 días';
+
+  @override
+  String get ivNoCost => 'Sin costo';
+
+  @override
+  String get ivCostsHelp =>
+      'Escribe el costo y presiona Enter: se guarda solo. Vacío = sin costo. El margen usa el precio base.';
+
+  @override
+  String ivCostsApplied(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Costo guardado en $count presentaciones',
+      one: 'Costo guardado en 1 presentación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ivDaysAgo(Object n) {
+    return 'hace $n d';
+  }
+
+  @override
+  String get ivNoMatches => 'Nada coincide con el filtro.';
+
+  @override
+  String get ivCostInvalid => 'Escribe un costo válido, por ejemplo 4.50';
+
+  @override
+  String get updOpen => 'Actualizaciones de la Caja';
+
+  @override
+  String get updTitle => 'Actualizaciones de la Caja';
+
+  @override
+  String get updHow =>
+      'Sube aquí la nueva versión de la Caja (archivo .apk). Cada tableta la descarga sola por Tailscale y la instala cuando no hay nadie vendiendo (sin cajero con sesión abierta, o entre 1:00 y 5:00). Luego se abre sola y vuelve al modo kiosko.';
+
+  @override
+  String get updNone => 'Aún no has subido ninguna versión.';
+
+  @override
+  String updLatest(String name, String code) {
+    return 'Versión que se instala: $name ($code)';
+  }
+
+  @override
+  String get updUpload => 'Subir nueva versión (.apk)';
+
+  @override
+  String get updUploaded =>
+      'Versión subida. Las tabletas la instalarán en los próximos minutos.';
+
+  @override
+  String get updExists =>
+      'Esa versión ya estaba subida. Sube una con número mayor.';
+
+  @override
+  String get updNotApk => 'El archivo no es la app de la Caja (.apk).';
+
+  @override
+  String get updTablets => 'Tabletas';
+
+  @override
+  String get updNoTablets => 'No hay tabletas activas.';
+
+  @override
+  String updDeviceTitle(String name, String branch) {
+    return '$name · $branch';
+  }
+
+  @override
+  String updDeviceLine(String version, String when) {
+    return 'Versión $version · última conexión $when';
+  }
+
+  @override
+  String get updUpToDate => 'Al día';
+
+  @override
+  String get updPending => 'Por actualizar';
+
+  @override
+  String get updDownloading => 'Descargando…';
+
+  @override
+  String get updWaiting => 'Esperando a que no haya venta';
+
+  @override
+  String get updInstalling => 'Instalando…';
+
+  @override
+  String updFailed(String message) {
+    return 'Falló: $message';
+  }
+
+  @override
+  String get updVersions => 'Versiones subidas';
+
+  @override
+  String updVersionLine(String name, String code, String mb) {
+    return '$name ($code) · $mb MB';
+  }
+
+  @override
+  String get updWithdraw => 'Retirar';
+
+  @override
+  String get updRestore => 'Volver a ofrecer';
+
+  @override
+  String get updWithdrawn => 'Retirada: ya no se ofrece';
+
+  @override
+  String updWithdrawTitle(String name) {
+    return '¿Retirar la versión $name?';
+  }
+
+  @override
+  String get updWithdrawMessage =>
+      'Las tabletas que no la tengan ya no la instalarán. Las que ya la tienen se quedan con ella (Android no permite regresar a una versión anterior).';
+
+  @override
+  String get updCheckTooltip => 'Actualizar la app';
+
+  @override
+  String get updCheckTitle => 'Actualizar la app de la Caja';
+
+  @override
+  String updCheckCurrent(String version) {
+    return 'Versión instalada: $version';
+  }
+
+  @override
+  String get updCheckHow =>
+      'La tableta busca actualizaciones sola cada 5 minutos y las instala cuando nadie tiene sesión abierta. Este botón lo hace ahora mismo: si hay una versión nueva en el servidor, la app se cierra, se instala y se abre sola en menos de un minuto.';
+
+  @override
+  String get updCheckNow => 'Buscar e instalar ahora';
+
+  @override
+  String get updCheckUpToDate =>
+      'Ya tienes la versión más reciente que hay en el servidor.';
+
+  @override
+  String get updCheckInstalling =>
+      'Instalando… la app se cerrará y se abrirá sola.';
+
+  @override
+  String get updCheckFailed =>
+      'No se pudo instalar. Revisa el detalle en Administración → Dispositivos → Actualizaciones de la Caja.';
+
+  @override
+  String get updCheckError =>
+      'No hay conexión con el servidor. Intenta de nuevo.';
+
+  @override
+  String tourStepOf(String header, int n, int total) {
+    return '$header · PASO $n DE $total';
+  }
+
+  @override
+  String get tourBack => 'Atrás';
+
+  @override
+  String get tourNext => 'Siguiente';
+
+  @override
+  String get tourDone => 'Terminar';
+
+  @override
+  String get tourSkip => 'Saltar recorrido';
+
+  @override
+  String get tourLater => 'Ahora no';
+
+  @override
+  String get tourWebHeader => 'PANEL';
+
+  @override
+  String get tourStockHeader => 'INVENTARIO';
+
+  @override
+  String get tourStockFilters => 'Sucursal y periodo';
+
+  @override
+  String get tourStockFiltersBody =>
+      'Todo lo que ves en Inventario usa estos dos filtros. Con \"Últimos 30 días\" ves más datos.';
+
+  @override
+  String get tourStockTabs => 'Las pestañas';
+
+  @override
+  String get tourStockTabsBody =>
+      'Resumen da las cifras clave; Existencias, lo que hay hoy; Movimientos, entradas y salidas; Merma, lo que se tiró; Transferencias, lo que va entre sucursales; Conteos, lo que se contó en la tableta; Costos, el costo de cada pieza.';
+
+  @override
+  String get tourStockContent => 'El detalle';
+
+  @override
+  String get tourStockContentBody =>
+      'Cada pestaña muestra aquí sus cifras. Donde veas los botones Excel, CSV o PDF, exportas lo que estás viendo.';
+
+  @override
+  String tourTillHeader(String name) {
+    return 'HOLA, $name';
+  }
+
+  @override
+  String get tourTillGrid => 'Toca un producto';
+
+  @override
+  String get tourTillGridBody =>
+      'Cada toque agrega una pieza al ticket. Mantén presionado para escribir la cantidad.';
+
+  @override
+  String get tourTillTicket => 'El ticket';
+
+  @override
+  String get tourTillTicketBody =>
+      'Aquí ves lo que lleva el cliente y el total.';
+
+  @override
+  String get tourTillDiscount => 'Descuentos';
+
+  @override
+  String get tourTillDiscountBody =>
+      'Si el descuento pasa de tu límite, la Caja pide que un gerente lo autorice con su PIN.';
+
+  @override
+  String get tourTillPay => 'Cobrar';
+
+  @override
+  String get tourTillPayBody =>
+      'Elige efectivo o tarjeta. Con efectivo la Caja te dice el cambio y se imprime el ticket.';
+
+  @override
+  String get tourTillHelp => '¿Dudas?';
+
+  @override
+  String get tourTillHelpBody =>
+      'Con este botón repites el recorrido cuando quieras.';
+
+  @override
+  String get tourTillStart => 'Empezar a vender';
+
+  @override
+  String get tillHelpTooltip => 'Ayuda: ver el recorrido';
+
+  @override
+  String get profileMenu => 'Tu perfil y ayuda';
+
+  @override
+  String get helpTourPanel => 'Recorrido del panel';
+
+  @override
+  String get helpTourStockMenu => 'Recorrido de Inventario';
+
+  @override
+  String get tourNavReports =>
+      'Lo más importante: cómo va el negocio. Ventas, ticket promedio, margen y lo más vendido, por periodo y sucursal; exporta a Excel o PDF.';
+
+  @override
+  String get tourNavSales =>
+      'Cada venta con su folio, cajero y forma de pago. Busca por folio y abre una para ver su detalle o sus devoluciones.';
+
+  @override
+  String get tourNavShifts =>
+      'Las aperturas y cortes de caja: lo esperado contra lo contado y las diferencias de cada cajero.';
+
+  @override
+  String get tourNavOrders =>
+      'Los pedidos por encargo: qué se entrega, cuándo y cuánto falta por cobrar.';
+
+  @override
+  String get tourNavStock =>
+      'Lo que hay en cada sucursal, la merma, las transferencias, los conteos y los costos. Tiene su propio recorrido al entrar.';
+
+  @override
+  String get tourNavCatalog =>
+      'Productos, presentaciones, precios y costos. Lo que cambias aquí llega solo a las tabletas.';
+
+  @override
+  String get tourNavDayOld =>
+      'Cómo baja el precio del pan de días anteriores hasta volverse merma, y cuánto se vendió así.';
+
+  @override
+  String get tourNavOven =>
+      'El servicio de horno para clientes: qué sucursales reciben platillos y cuánto se cobra (base más precio por kilo).';
+
+  @override
+  String get tourNavBranches =>
+      'Tus sucursales con su dirección y teléfono, que salen en el ticket.';
+
+  @override
+  String get tourNavStaff =>
+      'Cada persona, su puesto y su PIN de la tableta. El puesto decide qué puede hacer.';
+
+  @override
+  String get tourNavDevices =>
+      'Da de alta tabletas con un código, ve qué versión tiene cada una y sube las actualizaciones de la Caja.';
+
+  @override
+  String get tourNavAudit =>
+      'Quién hizo qué y cuándo: descuentos, devoluciones, cambios de precio y más.';
+
+  @override
+  String get tourNavTicket =>
+      'Nombre, datos fiscales, logo y mensaje que salen en el ticket impreso.';
+
+  @override
+  String get tourNavSync =>
+      '¿Está todo en el servidor? Una tarjeta por tableta y lo que el servidor no pudo guardar.';
+
+  @override
+  String get tourProfile => 'Tu perfil';
+
+  @override
+  String get tourProfileBody =>
+      'Tócalo para repetir este recorrido o el de Inventario, o para cerrar sesión.';
+
+  @override
+  String licenseTills(int used, int total) {
+    return 'Cajas: $used de $total';
+  }
+
+  @override
+  String licenseTillsUnlimited(int used) {
+    return 'Cajas: $used';
+  }
+
+  @override
+  String licensePhones(int used, int total) {
+    return 'Celulares de producción: $used de $total';
+  }
+
+  @override
+  String licensePhonesUnlimited(int used) {
+    return 'Celulares de producción: $used (sin límite)';
+  }
+
+  @override
+  String licenseCustomer(String customer) {
+    return 'Licencia de $customer';
+  }
+
+  @override
+  String get licenseMissing =>
+      'Sin licencia válida: solo se permite 1 caja. Contacta a tu proveedor.';
+
+  @override
+  String get licenseTillsFull =>
+      'Ya usas todas las cajas de tu licencia. Para agregar otra, revoca una que ya no uses o contacta a tu proveedor.';
+
+  @override
+  String get licenseLimitTill =>
+      'Tu licencia no permite más cajas. Revoca una que ya no uses o contacta a tu proveedor.';
+
+  @override
+  String get licenseLimitPhone =>
+      'Tu licencia no permite más celulares de producción.';
+
+  @override
+  String get enrollmentLicenseLimit =>
+      'La licencia de este servidor ya no tiene lugar para otro dispositivo de este tipo. Pide al administrador que revise Dispositivos.';
+
+  @override
+  String get dlTitle => 'Descargar Cowbread POS';
+
+  @override
+  String dlVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get dlNone =>
+      'Todavía no hay una versión para descargar. El administrador la sube en Dispositivos.';
+
+  @override
+  String get dlError => 'No se pudo consultar la versión. Revisa la conexión.';
+
+  @override
+  String get dlButton => 'Descargar la app';
+
+  @override
+  String get dlScan =>
+      '¿Desde otro dispositivo? Escanea este código con su cámara:';
+
+  @override
+  String get dlStepsTitle => 'Cómo instalarla';
+
+  @override
+  String get dlStep1 =>
+      'Descarga el archivo desde esta página y ábrelo. Si Android lo pide, permite instalar apps de este origen.';
+
+  @override
+  String get dlStep2 => 'Toca Instalar y abre Cowbread POS.';
+
+  @override
+  String get dlStep3 =>
+      'Pide al administrador un código en Dispositivos: de caja (sin kiosco) o de celular de producción.';
+
+  @override
+  String get dlStep4 =>
+      'Escribe el código en la app. Cada persona entra con su PIN. En una caja, el dueño activa el modo kiosco desde la app.';
+
+  @override
+  String get dlKioskNote =>
+      'El kiosco se activa desde la app al final, por eso Tailscale va primero: con el kiosco puesto ya no se puede instalar.';
+
+  @override
+  String get devicesDownload => 'Descargar app';
+
+  @override
+  String get kioskQrOption => 'Con modo kiosco (QR)';
+
+  @override
+  String get kioskQrOptionHint =>
+      'En prueba: solo para una tableta reseteada de fábrica que llegue al servidor sin Tailscale. Por ahora deja esta opción sin marcar: instala Tailscale y la app (página Descargar app) y usa el código de 8 letras.';
+
+  @override
+  String get devicePhoneHint =>
+      'Para el celular de un panadero: sin kiosco y solo producción. Se descarga en /descargar y se da de alta con el código.';
+
+  @override
+  String kioskQrTitle(String name) {
+    return 'QR de kiosco para $name';
+  }
+
+  @override
+  String kioskQrExpires(String time) {
+    return 'Válido hasta $time, para una sola tableta.';
+  }
+
+  @override
+  String get kioskQrStep1 =>
+      'Resetea la tableta de fábrica (o usa una nueva) y enciéndela.';
+
+  @override
+  String get kioskQrStep2 =>
+      'En la primera pantalla de bienvenida, toca 6 veces en el mismo lugar: se abre la cámara.';
+
+  @override
+  String get kioskQrStep3 =>
+      'Escanea este código. La tableta se conecta, descarga Cowbread POS y la deja como administradora del equipo.';
+
+  @override
+  String get kioskQrStep4 =>
+      'Al terminar, la app se da de alta sola y queda en modo kiosco. Cada persona entra con su PIN.';
+
+  @override
+  String get kioskQrWarning =>
+      'Resetear de fábrica borra todo lo que tenga la tableta.';
+
+  @override
+  String get kioskQrWifi => 'Red Wi-Fi (opcional)';
+
+  @override
+  String get kioskQrWifiPassword => 'Contraseña del Wi-Fi';
+
+  @override
+  String get kioskQrServer => 'Dirección del servidor';
+
+  @override
+  String get kioskQrServerHint =>
+      'La tableta nueva debe poder abrir esta dirección desde su Wi-Fi, sin Tailscale: por ejemplo, la de la laptop en la red de la panadería.';
+
+  @override
+  String get dlStepTailscale =>
+      'Primero instala Tailscale desde la Play Store, entra con la cuenta de la panadería y activa «VPN siempre activa» en Ajustes → Red → VPN. Sin Tailscale la app no llega al servidor.';
+
+  @override
+  String get deviceTillHint =>
+      'Orden en la tableta: 1) Tailscale, 2) la app desde «Descargar app», 3) este código, 4) el dueño activa el kiosco desde la app.';
+
+  @override
+  String get staffPasswordConfirm => 'Confirmar contraseña';
+
+  @override
+  String get staffPasswordMismatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
 }

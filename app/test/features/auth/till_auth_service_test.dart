@@ -15,6 +15,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:bakery_pos/core/sync/server_reachability.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeSecureStorageStore extends Fake implements FlutterSecureStorage {
@@ -347,6 +348,163 @@ void main() {
       },
     );
 
+    test('a server that does not answer in time falls back to the PIN on '
+        'the tablet instead of loading on and on', () async {
+      final slowDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
+        ..interceptors.add(
+          InterceptorsWrapper(
+            // Never answers: a connection that is up but useless.
+            onRequest: (options, handler) {},
+          ),
+        );
+      final authService = TillAuthService(
+        restClient: RestClient(slowDio),
+        database: db,
+        secureStorage: secureStorage,
+        onlineLoginBudget: const Duration(milliseconds: 50),
+        clock: () => currentTime,
+      );
+      final started = DateTime.now();
+      final session = await authService.loginWithPin(
+        staff: testStaff,
+        pin: '1234',
+      );
+      expect(session.isOffline, isTrue);
+      expect(DateTime.now().difference(started).inSeconds, lessThan(2));
+      authService.dispose();
+    });
+
+    group('M31: a sign-in without connection does not wait', () {
+      tearDown(ServerReachability.reset);
+
+      Dio gated(Completer<void> gate, {Object? refuse}) =>
+          Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
+            ..interceptors.add(
+              InterceptorsWrapper(
+                onRequest: (options, handler) async {
+                  await gate.future;
+                  if (refuse != null) {
+                    handler.reject(
+                      DioException(
+                        requestOptions: options,
+                        type: DioExceptionType.badResponse,
+                        response: Response(
+                          requestOptions: options,
+                          statusCode: 401,
+                          data: refuse,
+                        ),
+                      ),
+                    );
+                  } else {
+                    handler.next(options);
+                  }
+                },
+              ),
+            )
+            ..interceptors.add(FakeApiInterceptor());
+
+      test('when the sync already found no server, it barely waits', () async {
+        ServerReachability.missed(currentTime);
+        final gate = Completer<void>();
+        final authService = TillAuthService(
+          restClient: RestClient(gated(gate)),
+          database: db,
+          secureStorage: secureStorage,
+          onlineLoginBudget: const Duration(seconds: 30),
+          clock: () => currentTime,
+        );
+        final started = DateTime.now();
+        final session = await authService.loginWithPin(
+          staff: testStaff,
+          pin: '1234',
+        );
+        expect(session.isOffline, isTrue);
+        expect(DateTime.now().difference(started).inSeconds, lessThan(10));
+        authService.dispose();
+      });
+
+      test('a late yes from the server makes the session online', () async {
+        final gate = Completer<void>();
+        final authService = TillAuthService(
+          restClient: RestClient(gated(gate)),
+          database: db,
+          secureStorage: secureStorage,
+          onlineLoginBudget: const Duration(milliseconds: 50),
+          clock: () => currentTime,
+        );
+        final session = await authService.loginWithPin(
+          staff: testStaff,
+          pin: '1234',
+        );
+        expect(session.isOffline, isTrue);
+        gate.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        expect(authService.currentSession?.isOffline, isFalse);
+        expect(authService.currentSession?.staff.id, testStaff.id);
+        expect(authService.currentSession?.accessToken, isNotNull);
+        authService.dispose();
+      });
+
+      test('a late no from the server ends the session', () async {
+        final gate = Completer<void>();
+        final authService = TillAuthService(
+          restClient: RestClient(
+            gated(
+              gate,
+              refuse: {'code': 'AUTH_INVALID_PIN', 'message': 'Invalid PIN'},
+            ),
+          ),
+          database: db,
+          secureStorage: secureStorage,
+          onlineLoginBudget: const Duration(milliseconds: 50),
+          clock: () => currentTime,
+        );
+        final session = await authService.loginWithPin(
+          staff: testStaff,
+          pin: '1234',
+        );
+        expect(session.isOffline, isTrue);
+        gate.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        expect(authService.currentSession, isNull);
+        authService.dispose();
+      });
+    });
+
+    for (final status in [502, 503, 504]) {
+      test('a proxy that cannot reach the server ($status) counts as no '
+          'connection', () async {
+        final proxyDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
+          ..interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) => handler.reject(
+                DioException(
+                  requestOptions: options,
+                  type: DioExceptionType.badResponse,
+                  response: Response(
+                    requestOptions: options,
+                    statusCode: status,
+                    data: '<html>Bad Gateway</html>',
+                  ),
+                ),
+              ),
+            ),
+          );
+        final authService = TillAuthService(
+          restClient: RestClient(proxyDio),
+          database: db,
+          secureStorage: secureStorage,
+          clock: () => currentTime,
+        );
+        final session = await authService.loginWithPin(
+          staff: testStaff,
+          pin: '1234',
+        );
+        expect(session.isOffline, isTrue);
+        authService.dispose();
+      });
+    }
+
     test('A15 Offline: network off, wrong PIN x 5 locks for 5 min, survives DB reopen, unlocks after 5 min', () async {
       final offlineDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
         ..interceptors.add(
@@ -558,7 +716,8 @@ void main() {
       container.dispose();
     });
 
-    test('online re-authentication is required after an offline session before sync', () async {
+    test('M28: an offline session syncs the staff list without a PIN; going '
+        'online still needs the server', () async {
       final offlineDio = Dio(BaseOptions(baseUrl: 'http://localhost:3000'))
         ..interceptors.add(
           InterceptorsWrapper(
@@ -590,11 +749,9 @@ void main() {
         authService: offlineAuth,
       );
 
-      // Attempt sync during offline session -> MUST throw
-      await expectLater(
-        () => syncService.syncStaffBundle(),
-        throwsA(isA<TillAuthGenericException>()),
-      );
+      // The staff list comes on the device token: it syncs during an
+      // offline session, with nobody typing a PIN (the owner's call, M28).
+      await syncService.syncStaffBundle();
 
       // Attempt reauthenticateOnline while still offline -> throws and stays offline
       await expectLater(
@@ -602,12 +759,6 @@ void main() {
         throwsA(isA<TillAuthGenericException>()),
       );
       expect(offlineAuth.currentSession?.isOffline, isTrue);
-
-      // Still cannot sync
-      await expectLater(
-        () => syncService.syncStaffBundle(),
-        throwsA(isA<TillAuthGenericException>()),
-      );
 
       offlineAuth.dispose();
     });

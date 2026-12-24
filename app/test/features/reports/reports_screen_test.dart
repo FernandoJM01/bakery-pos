@@ -93,37 +93,101 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('the dashboard shows the day, the change and what needs a look', (
+  testWidgets('M28: Resumen is the chosen period against the one before', (
     t,
   ) async {
     await pump(t);
+    await t.tap(find.byKey(const Key('tab-dashboard')));
+    await t.pumpAndSettle();
+    // Sold minus refunds: 4,200.00 − 350.00.
     expect(t.widget<Text>(find.byKey(const Key('kpi-net'))).data, r'$3,850.00');
-    expect(
-      find.text('+10% contra el mismo día de la semana pasada'),
-      findsOneWidget,
-    );
-    expect(t.widget<Text>(find.byKey(const Key('kpi-flagged'))).data, '1');
+    expect(t.widget<Text>(find.byKey(const Key('kpi-tickets'))).data, '3');
+    // The fake answers the same for both periods: no change.
+    expect(find.text('■ igual vs periodo anterior'), findsWidgets);
+    expect(find.byKey(const Key('chart-days')), findsOneWidget);
     expect(find.byKey(const Key('chart-hours')), findsOneWidget);
-    expect(find.text('Pastel · Pieza'), findsOneWidget);
   });
 
-  testWidgets('sales group by cashier and show a total row', (t) async {
+  testWidgets('M28: Inventario left Reportes (it has its own section)', (
+    t,
+  ) async {
+    await pump(t);
+    expect(find.byKey(const Key('tab-stock')), findsNothing);
+    expect(find.byKey(const Key('tab-collections')), findsOneWidget);
+  });
+
+  testWidgets('sales group by cashier, rank them and show a total row', (
+    t,
+  ) async {
     await pump(t);
     await t.tap(find.byKey(const Key('tab-sales')));
     await t.pumpAndSettle();
     final table = find.byKey(const Key('sales-table'));
-    // Sold minus refunds: 4,200.00 − 350.00.
     expect(
       find.descendant(of: table, matching: find.text(r'$3,850.00')),
       findsWidgets,
     );
-    await t.tap(find.byKey(const Key('sales-group')));
+    await t.tap(find.byKey(const Key('sales-group-cashier')));
     await t.pumpAndSettle();
-    await t.tap(find.text('Cajero').last);
-    await t.pumpAndSettle();
-    expect(find.text('Ana'), findsOneWidget);
-    expect(find.text('Beto'), findsOneWidget);
+    expect(find.text('Ana'), findsWidgets);
+    expect(find.text('Beto'), findsWidgets);
     expect(find.text('Total'), findsOneWidget);
     expect(find.text(r'$4,200.00'), findsWidgets);
+    // Each row's share of the total.
+    expect(find.text('71.4%'), findsOneWidget);
+    expect(find.byKey(const Key('sales-chart')), findsOneWidget);
+  });
+
+  testWidgets('M28: Cobranza shows who owes, since when, and what came in', (
+    t,
+  ) async {
+    fake.catalog.collections = {
+      'from': '2026-12-01',
+      'to': '2026-12-20',
+      'owedCents': 85000,
+      'owingCount': 2,
+      'creditCents': 12000,
+      'collected': [
+        {'method': 'TRANSFER', 'cents': 30000, 'count': 2},
+        {'method': 'CASH', 'cents': 10000, 'count': 1},
+      ],
+      'aging': [
+        {'bucket': '0-7', 'cents': 25000, 'count': 1},
+        {'bucket': '8-30', 'cents': 0, 'count': 0},
+        {'bucket': '31-60', 'cents': 60000, 'count': 1},
+        {'bucket': '61+', 'cents': 0, 'count': 0},
+      ],
+      'debtors': [
+        {
+          'customerId': 'c1',
+          'name': 'Restaurante Lupita',
+          'phone': '4421112233',
+          'balanceCents': -60000,
+          'debtDays': 40,
+          'lastPaymentAt': null,
+        },
+        {
+          'customerId': 'c2',
+          'name': 'Café Central',
+          'phone': null,
+          'balanceCents': -25000,
+          'debtDays': 3,
+          'lastPaymentAt': '2026-12-15T18:00:00.000Z',
+        },
+      ],
+    };
+    await pump(t);
+    await t.tap(find.byKey(const Key('tab-collections')));
+    await t.pumpAndSettle();
+    expect(t.widget<Text>(find.byKey(const Key('kpi-owed'))).data, r'$850.00');
+    expect(t.widget<Text>(find.byKey(const Key('kpi-owing'))).data, '2');
+    expect(
+      t.widget<Text>(find.byKey(const Key('kpi-collected'))).data,
+      r'$400.00',
+    );
+    expect(find.text(r'Transferencia $300.00'), findsOneWidget);
+    expect(find.text('40 días'), findsOneWidget);
+    expect(find.text('Nunca'), findsOneWidget);
+    expect(find.byKey(const Key('pay-c1')), findsOneWidget);
   });
 }

@@ -1,10 +1,14 @@
+import 'package:bakery_pos/core/onboarding/tour.dart';
 import 'package:bakery_pos/core/router/app_router.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
+import 'package:bakery_pos/core/onboarding/tutorials_api.dart';
+import 'package:bakery_pos/features/onboarding/presentation/web_tours.dart';
 import 'package:bakery_pos/features/staff/presentation/staff_labels.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:bakery_pos/core/theme/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,7 +28,7 @@ class BackofficeShell extends ConsumerWidget {
   ) {
     bool has(String p) => permissions.contains(p);
     final groups = <_NavGroup>[
-      _NavGroup(l10n.navGroupGeneral, [
+      _NavGroup('general', l10n.navGroupGeneral, [
         if (has('reports.branch'))
           _NavItem(
             AppRoutes.backofficeReports,
@@ -32,7 +36,7 @@ class BackofficeShell extends ConsumerWidget {
             Icons.insights_outlined,
           ),
       ]),
-      _NavGroup(l10n.navGroupOperations, [
+      _NavGroup('operations', l10n.navGroupOperations, [
         if (has('reports.branch')) ...[
           _NavItem(
             AppRoutes.backofficeSales,
@@ -58,7 +62,7 @@ class BackofficeShell extends ConsumerWidget {
             Icons.inventory_2_outlined,
           ),
       ]),
-      _NavGroup(l10n.navGroupCatalog, [
+      _NavGroup('catalog', l10n.navGroupCatalog, [
         if (has('catalog.manage')) ...[
           _NavItem(
             AppRoutes.backofficeCatalog,
@@ -77,7 +81,7 @@ class BackofficeShell extends ConsumerWidget {
           ),
         ],
       ]),
-      _NavGroup(l10n.navGroupAdmin, [
+      _NavGroup('admin', l10n.navGroupAdmin, [
         if (has('branches.manage'))
           _NavItem(
             AppRoutes.backofficeBranches,
@@ -101,6 +105,13 @@ class BackofficeShell extends ConsumerWidget {
             AppRoutes.backofficeAudit,
             l10n.navAudit,
             Icons.history_outlined,
+          ),
+        // The owner and branch managers (their branch's ticket, M28).
+        if (has('settings.manage') || has('branches.ticket'))
+          _NavItem(
+            AppRoutes.backofficeReceipt,
+            l10n.navTicket,
+            Icons.receipt_long_outlined,
           ),
         if (has('settings.manage'))
           _NavItem(
@@ -126,12 +137,30 @@ class BackofficeShell extends ConsumerWidget {
     final wide =
         MediaQuery.sizeOf(context).width >= backofficeSidebarBreakpoint;
 
+    // The panel tour (M31) walks these, in menu order.
+    shellSections = [
+      for (final g in groups)
+        for (final i in g.items) (i.route, i.label),
+    ];
+    final showStockTour = groups.any(
+      (g) => g.items.any((i) => i.route == AppRoutes.backofficeStock),
+    );
+
     final sidebar = _Sidebar(
       groups: groups,
       current: current,
       name: session?.staff.displayName,
       role: session == null ? null : roleLabel(session.staff.role, l10n),
       onLogout: () => ref.read(backofficeAuthServiceProvider).logout(),
+      onTour: (key) {
+        if (key == Tutorials.webStock) {
+          ref.read(pendingTourProvider.notifier).ask(key);
+          context.go(AppRoutes.backofficeStock);
+        } else {
+          runWebTour(context, ref, key);
+        }
+      },
+      showStockTour: showStockTour,
       inDrawer: !wide,
     );
     final body = groups.isEmpty
@@ -149,6 +178,8 @@ class BackofficeShell extends ConsumerWidget {
           children: [
             sidebar,
             Expanded(child: body),
+            // The panel tour, the first time (M31).
+            if (groups.isNotEmpty) const _WelcomeTour(),
           ],
         ),
       );
@@ -174,6 +205,28 @@ class BackofficeShell extends ConsumerWidget {
   }
 }
 
+/// Starts the panel tour once the shell is on screen, if this person
+/// hasn't seen it.
+class _WelcomeTour extends ConsumerStatefulWidget {
+  const _WelcomeTour();
+
+  @override
+  ConsumerState<_WelcomeTour> createState() => _WelcomeTourState();
+}
+
+class _WelcomeTourState extends ConsumerState<_WelcomeTour> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) startWebTourIfDue(context, ref, Tutorials.webWelcome);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
 class _Sidebar extends StatelessWidget {
   const _Sidebar({
     required this.groups,
@@ -181,6 +234,8 @@ class _Sidebar extends StatelessWidget {
     required this.name,
     required this.role,
     required this.onLogout,
+    required this.onTour,
+    required this.showStockTour,
     required this.inDrawer,
   });
 
@@ -189,6 +244,10 @@ class _Sidebar extends StatelessWidget {
   final String? name;
   final String? role;
   final VoidCallback onLogout;
+
+  /// Repeats a tour from the profile menu (M31).
+  final ValueChanged<String> onTour;
+  final bool showStockTour;
   final bool inDrawer;
 
   @override
@@ -220,15 +279,7 @@ class _Sidebar extends StatelessWidget {
                     width: 34,
                     height: 34,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: BoColors.accent,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: const Icon(
-                      Icons.bakery_dining,
-                      color: Colors.white,
-                      size: 20,
-                    ),
+                    child: const BrandLogo(size: 34, radius: 9),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -269,13 +320,18 @@ class _Sidebar extends StatelessWidget {
                       ),
                     ),
                     for (final item in g.items)
-                      _NavTile(
-                        item: item,
-                        selected: current == item.route,
-                        onTap: () {
-                          if (inDrawer) Navigator.of(context).maybePop();
-                          context.go(item.route);
-                        },
+                      KeyedSubtree(
+                        key: inDrawer
+                            ? null
+                            : TourTargets.of('web.nav.${item.route}'),
+                        child: _NavTile(
+                          item: item,
+                          selected: current == item.route,
+                          onTap: () {
+                            if (inDrawer) Navigator.of(context).maybePop();
+                            context.go(item.route);
+                          },
+                        ),
                       ),
                   ],
                 ],
@@ -289,38 +345,91 @@ class _Sidebar extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: BoColors.neutralBg,
-                      foregroundColor: BoColors.ink,
-                      child: Text(
-                        initials,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name!,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (role != null)
-                            Text(
-                              role!,
-                              key: const Key('backoffice-role'),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: BoColors.muted,
+                      child: KeyedSubtree(
+                        key: inDrawer ? null : TourTargets.of('web.profile'),
+                        child: PopupMenuButton<String>(
+                          key: const Key('backoffice-profile-menu'),
+                          tooltip: l10n.profileMenu,
+                          position: PopupMenuPosition.over,
+                          onSelected: (v) {
+                            if (inDrawer) Navigator.of(context).maybePop();
+                            if (v == 'logout') {
+                              onLogout();
+                            } else {
+                              onTour(v);
+                            }
+                          },
+                          itemBuilder: (_) => [
+                            PopupMenuItem(
+                              key: const Key('help-tour-panel'),
+                              value: Tutorials.webWelcome,
+                              child: ListTile(
+                                leading: const Icon(Icons.map_outlined),
+                                title: Text(l10n.helpTourPanel),
                               ),
                             ),
-                        ],
+                            if (showStockTour)
+                              PopupMenuItem(
+                                key: const Key('help-tour-stock'),
+                                value: Tutorials.webStock,
+                                child: ListTile(
+                                  leading: const Icon(
+                                    Icons.inventory_2_outlined,
+                                  ),
+                                  title: Text(l10n.helpTourStockMenu),
+                                ),
+                              ),
+                            const PopupMenuDivider(),
+                            PopupMenuItem(
+                              value: 'logout',
+                              child: ListTile(
+                                leading: const Icon(Icons.logout),
+                                title: Text(l10n.commonLogout),
+                              ),
+                            ),
+                          ],
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 16,
+                                backgroundColor: BoColors.neutralBg,
+                                foregroundColor: BoColors.ink,
+                                child: Text(
+                                  initials,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      name!,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    if (role != null)
+                                      Text(
+                                        role!,
+                                        key: const Key('backoffice-role'),
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: BoColors.muted,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                     IconButton(
@@ -401,8 +510,10 @@ class _NavTile extends StatelessWidget {
 }
 
 class _NavGroup {
-  const _NavGroup(this.label, this.items);
+  const _NavGroup(this.id, this.label, this.items);
 
+  /// What the welcome tour points at: `web.nav.<id>`.
+  final String id;
   final String label;
   final List<_NavItem> items;
 }
@@ -435,6 +546,8 @@ class BackofficeSectionPlaceholder extends StatelessWidget {
           title = l10n.navCatalog;
         } else if (route == AppRoutes.backofficeSync) {
           title = l10n.navSync;
+        } else if (route == AppRoutes.backofficeReceipt) {
+          title = l10n.navTicket;
         } else if (route == AppRoutes.backofficeSales) {
           title = l10n.navSales;
         } else if (route == AppRoutes.backofficeShifts) {

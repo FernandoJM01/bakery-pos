@@ -36,6 +36,8 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      # Signed licence from Fernando (number of tills); without it, one till.
+      POS_LICENSE: ${POS_LICENSE:-}
       DATABASE_URL: postgres://pos_app:${POS_APP_PASSWORD}@db:5432/pos
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       DEVICE_TOKEN_PEPPER: ${DEVICE_TOKEN_PEPPER:?set DEVICE_TOKEN_PEPPER in .env}
@@ -45,9 +47,11 @@ services:
       BACKOFFICE_ORIGIN: ${BACKOFFICE_ORIGIN:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       PHOTO_DIR: /data/photos
+      RELEASE_DIR: /data/releases
       TZ: ${TZ:-America/Mexico_City}
     volumes:
       - pos-photos:/data/photos
+      - pos-releases:/data/releases
     depends_on:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
@@ -87,3 +91,4 @@ services:
 volumes:
   pos-db:
   pos-photos:
+  pos-releases:

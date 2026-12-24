@@ -417,6 +417,36 @@ void main() {
     await finish(t);
   });
 
+  testWidgets('a tap on the pieces types them: 100 bolillos at once', (
+    t,
+  ) async {
+    final o = standingOrder();
+    fake.catalog.customerOrders.add(o);
+    await pump(t, balance: 10000, permissions: manage);
+    await t.tap(find.byKey(const Key('change-order-t1')));
+    await settle(t);
+    await t.tap(find.byKey(const Key('change-confirm')));
+    await settle(t);
+    await t.tap(find.byKey(Key('wizard-qty-${concha.variantId}')));
+    await settle(t);
+    expect(find.byKey(const Key('qty-keypad')), findsOneWidget);
+    for (final d in ['1', '0', '0']) {
+      await t.tap(find.byKey(Key('qty-$d')));
+      await t.pump();
+    }
+    await t.tap(find.byKey(const Key('qty-add')));
+    await settle(t);
+    // The total uses the catalog's price before saving, not \$0.
+    final total = t.widget<Text>(find.byKey(const Key('wizard-total'))).data;
+    expect(total, isNot(r'$0.00'));
+    await t.tap(find.byKey(const Key('wizard-next')));
+    await settle(t);
+    await t.runAsync(() => t.tap(find.byKey(const Key('order-save'))));
+    await settle(t);
+    expect((o['lines'] as List).single['quantity'], 100);
+    await finish(t);
+  });
+
   testWidgets('M25: Otra hora sets a time with the clock', (t) async {
     await t.pumpWidget(
       MaterialApp(

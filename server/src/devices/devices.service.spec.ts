@@ -39,6 +39,7 @@ describe('DevicesService', () => {
     code: 'SUC1',
     name: 'Sucursal Centro',
     address: 'Av Juárez 100',
+    phone: null,
     timezone: 'America/Mexico_City',
     ovenEnabled: false,
     isActive: true,
@@ -434,6 +435,84 @@ describe('DevicesService', () => {
       const json = JSON.stringify(res);
       expect(json).not.toContain('pinHash');
       expect(json).not.toContain('passwordHash');
+    });
+  });
+  describe('licence (production server without a licence: one till)', () => {
+    let countMock: jest.Mock<Promise<number>, [unknown]>;
+    let licensed: DevicesService;
+
+    beforeEach(() => {
+      countMock = jest.fn<Promise<number>, [unknown]>();
+      (prisma.device as unknown as { count: unknown }).count = countMock;
+      const config = {
+        getOrThrow: jest.fn().mockReturnValue(pepper),
+        get: jest.fn((key: string) =>
+          key === 'NODE_ENV' ? 'production' : undefined,
+        ),
+      } as unknown as ConfigService;
+      licensed = new DevicesService(prisma, audit, clock, config);
+      findUniqueBranchMock.mockResolvedValue(mockBranch);
+    });
+
+    it('refuses a second till with LICENSE_LIMIT', async () => {
+      countMock.mockResolvedValue(1);
+      await expect(
+        licensed.createDevice(
+          { branchId: mockBranch.id, name: 'Caja 2', type: DeviceType.TILL },
+          uuidv7(),
+        ),
+      ).rejects.toMatchObject({
+        response: { code: 'LICENSE_LIMIT' },
+      });
+      expect(createDeviceMock).not.toHaveBeenCalled();
+    });
+
+    it('still lets the owner add production phones (no limit)', async () => {
+      countMock.mockResolvedValue(10);
+      createDeviceMock.mockImplementation(
+        ({ data }: { data: Record<string, unknown> }) =>
+          Promise.resolve({ ...data } as unknown as Device),
+      );
+      const res = await licensed.createDevice(
+        {
+          branchId: mockBranch.id,
+          name: 'Celular Juan',
+          type: DeviceType.PRODUCTION,
+        },
+        uuidv7(),
+      );
+      expect(res.enrollmentCode).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
+    });
+
+    it('reports the licence and the places in use', async () => {
+      countMock.mockResolvedValueOnce(1).mockResolvedValueOnce(3);
+      await expect(licensed.licenseStatus()).resolves.toMatchObject({
+        valid: false,
+        problem: 'missing',
+        tills: 1,
+        tillsUsed: 1,
+        productionDevices: null,
+        productionUsed: 3,
+      });
+    });
+  });
+
+  describe('getStaffBundle on a production phone', () => {
+    it('offers only production, even to the owner', async () => {
+      findManyStaffMock.mockResolvedValue([]);
+      const bundle = await service.getStaffBundle({
+        branchId: mockBranch.id,
+        type: DeviceType.PRODUCTION,
+        folioPrefix: null,
+      } as unknown as Device);
+      expect(bundle.roles.OWNER).toEqual([
+        'stock.production_entry',
+        'stock.waste',
+        'oven.intake_pickup',
+        'oven.board',
+      ]);
+      expect(bundle.roles.CASHIER).not.toContain('sale.create');
+      expect(bundle.deviceType).toBe(DeviceType.PRODUCTION);
     });
   });
 });

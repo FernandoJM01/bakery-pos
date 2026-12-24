@@ -8,6 +8,8 @@ import type { AuthenticatedUser } from '../auth/interfaces/auth.interface';
 import { ClockService } from '../common/clock.service';
 import { localDay } from '../common/local-day';
 import { PrismaService } from '../prisma/prisma.service';
+import { format as receiptFormat, resolve } from '../receipt/receipt.service';
+import type { Letterhead } from './pdf';
 import { daysBefore, daysBetween } from '../stock/fifo-days';
 import { SalesGroup } from './dto/reports.dto';
 
@@ -58,6 +60,94 @@ export class ReportsService {
     private readonly clock: ClockService,
   ) {}
 
+  /**
+   * What a PDF export prints at the top and bottom (M29): the ticket's
+   * business details (the branch's own when one branch is asked for),
+   * which branch, who asked and when, in the business's time.
+   */
+  async letterhead(user: AuthenticatedUser, branchId?: string) {
+    const scope = this.branches(user, branchId);
+    const [company, branch, staff, first] = await Promise.all([
+      this.prisma.receiptSettings.findUnique({ where: { id: 'default' } }),
+      branchId
+        ? this.prisma.branch.findUnique({ where: { id: branchId } })
+        : null,
+      this.prisma.staff.findUnique({
+        where: { id: user.staffId },
+        select: { fullName: true },
+      }),
+      this.prisma.branch.findFirst({
+        where: scope ? { id: { in: scope } } : {},
+        orderBy: { code: 'asc' },
+      }),
+    ]);
+    const own = branch
+      ? await this.prisma.branchReceipt.findUnique({
+          where: { branchId: branch.id },
+        })
+      : null;
+    const r = branch ? resolve(company, branch, own) : receiptFormat(company);
+    const head: Letterhead = {
+      tradeName: r.tradeName,
+      legalName: r.legalName,
+      rfc: r.rfc,
+      address: r.address,
+      phone: r.phone,
+      logo: r.logo,
+    };
+    const timezone = (branch ?? first)?.timezone ?? 'America/Mexico_City';
+    const now = new Intl.DateTimeFormat('es-MX', {
+      timeZone: timezone,
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(this.clock.now());
+    return {
+      head,
+      branchName: branch?.name ?? null,
+      staffName: staff?.fullName ?? '',
+      generatedAt: now.replace(',', ''),
+      timezone,
+    };
+  }
+
+  /** Costos export (M29): active sizes by category, with 30 days' sales. */
+  async costs() {
+    const since = new Date(this.clock.now().getTime() - 30 * 86_400_000);
+    const [rows, sold] = await Promise.all([
+      this.prisma.productVariant.findMany({
+        where: { isActive: true, product: { isActive: true } },
+        include: { product: { include: { category: true } } },
+      }),
+      this.prisma.$queryRaw<{ variant: string; units: bigint }[]>`
+        SELECT l.variant_id::text AS variant, SUM(l.quantity) AS units
+        FROM sale_line l JOIN sale s ON s.id = l.sale_id
+        WHERE s.occurred_at >= ${since}
+        GROUP BY 1`,
+    ]);
+    const soldBy = new Map(sold.map((x) => [x.variant, n(x.units)]));
+    rows.sort(
+      (a, b) =>
+        a.product.category.sortOrder - b.product.category.sortOrder ||
+        a.product.name.localeCompare(b.product.name) ||
+        a.sortOrder - b.sortOrder,
+    );
+    return {
+      date: this.clock.now().toISOString().slice(0, 10),
+      items: rows.map((v) => ({
+        categoryName: v.product.category.name,
+        productName: v.product.name,
+        variantName: v.name,
+        priceCents: v.priceCents,
+        costCents: v.costCents,
+        soldUnits30: soldBy.get(v.id) ?? 0,
+      })),
+    };
+  }
+
   /** Branches the caller may see, narrowed to [branchId] when given. */
   branches(user: AuthenticatedUser, branchId?: string): string[] | null {
     const scope = user.permissions.includes('reports.all')
@@ -75,7 +165,7 @@ export class ReportsService {
     return scope;
   }
 
-  private range(from: string, to: string) {
+  range(from: string, to: string) {
     if (to < from) {
       throw new BadRequestException({
         code: 'VALIDATION_FAILED',
@@ -90,7 +180,7 @@ export class ReportsService {
     }
   }
 
-  private branchFilter(scope: string[] | null, column: string) {
+  branchFilter(scope: string[] | null, column: string) {
     return scope
       ? Prisma.sql`AND ${Prisma.raw(column)} = ANY(${scope}::uuid[])`
       : Prisma.empty;
@@ -487,6 +577,88 @@ export class ReportsService {
   }
 
   /**
+   * Cobranza (M28): what customers owe and since when, the credit they
+   * have, and what was collected in the period by how it came in. A
+   * manager sees the customers with orders in their branches.
+   */
+  async collections(
+    user: AuthenticatedUser,
+    q: { from: string; to: string; branchId?: string },
+  ) {
+    this.range(q.from, q.to);
+    const scope = this.branches(user, q.branchId);
+    const customerScope = scope
+      ? Prisma.sql`EXISTS (SELECT 1 FROM customer_order o WHERE o.customer_id = c.id AND o.branch_id = ANY(${scope}::uuid[]))`
+      : Prisma.sql`TRUE`;
+    const rows = await this.prisma.$queryRaw<
+      {
+        id: string;
+        name: string;
+        phone: string | null;
+        cents: bigint;
+        last_payment: Date | null;
+      }[]
+    >`SELECT c.id::text AS id, c.name, c.phone,
+        COALESCE(SUM(e.amount_cents), 0) AS cents,
+        MAX(e.occurred_at) FILTER (WHERE e.kind = 'PAYMENT') AS last_payment
+      FROM customer c LEFT JOIN prepaid_entry e ON e.customer_id = c.id
+      WHERE ${customerScope}
+      GROUP BY c.id`;
+    const debtors = rows.filter((r) => n(r.cents) < 0);
+    const entries = debtors.length
+      ? await this.prisma.prepaidEntry.findMany({
+          where: { customerId: { in: debtors.map((d) => d.id) } },
+          select: { customerId: true, amountCents: true, occurredAt: true },
+          orderBy: [{ customerId: 'asc' }, { occurredAt: 'asc' }],
+        })
+      : [];
+    const since = debtSince(entries);
+    const now = this.clock.now();
+    const items = debtors
+      .map((d) => {
+        const from = since.get(d.id);
+        return {
+          customerId: d.id,
+          name: d.name,
+          phone: d.phone,
+          balanceCents: n(d.cents),
+          debtDays: from
+            ? Math.max(0, Math.floor((+now - +from) / 86_400_000))
+            : 0,
+          lastPaymentAt: d.last_payment?.toISOString() ?? null,
+        };
+      })
+      .sort((a, b) => a.balanceCents - b.balanceCents);
+    const collected = await this.prisma.$queryRaw<
+      { method: string; cents: bigint; count: bigint }[]
+    >`SELECT COALESCE(e.method, 'TILL') AS method,
+        SUM(e.amount_cents) AS cents, COUNT(*) AS count
+      FROM prepaid_entry e JOIN customer c ON c.id = e.customer_id
+      WHERE e.kind = 'PAYMENT'
+        AND (e.occurred_at AT TIME ZONE 'America/Mexico_City')::date
+          BETWEEN ${q.from}::date AND ${q.to}::date
+        AND ${customerScope}
+      GROUP BY 1 ORDER BY 2 DESC`;
+    return {
+      from: q.from,
+      to: q.to,
+      owedCents: -items.reduce((a, d) => a + d.balanceCents, 0),
+      owingCount: items.length,
+      creditCents: rows
+        .map((r) => n(r.cents))
+        .filter((c) => c > 0)
+        .reduce((a, c) => a + c, 0),
+      collected: collected.map((c) => ({
+        method: c.method,
+        cents: n(c.cents),
+        count: n(c.count),
+      })),
+      aging: agingBuckets(items),
+      debtors: items,
+    };
+  }
+
+  /**
    * The owner's day at a glance (M9): today against the same weekday last
    * week, by hour, top products, the last 14 days, and what needs a look.
    */
@@ -584,4 +756,57 @@ export class ReportsService {
       })),
     };
   }
+}
+
+/**
+ * Since when each customer owes (M28): walking their entries in order, the
+ * moment the running balance last went below zero and stayed there.
+ */
+export function debtSince(
+  entries: { customerId: string; amountCents: number; occurredAt: Date }[],
+): Map<string, Date> {
+  const out = new Map<string, Date>();
+  let id: string | null = null;
+  let running = 0;
+  let from: Date | null = null;
+  const close = () => {
+    if (id && running < 0 && from) out.set(id, from);
+  };
+  for (const e of entries) {
+    if (e.customerId !== id) {
+      close();
+      id = e.customerId;
+      running = 0;
+      from = null;
+    }
+    const before = running;
+    running += e.amountCents;
+    if (before >= 0 && running < 0) from = e.occurredAt;
+    if (running >= 0) from = null;
+  }
+  close();
+  return out;
+}
+
+/** What is owed by how long: up to a week, a month, two, and older. */
+export function agingBuckets(
+  debtors: { balanceCents: number; debtDays: number }[],
+) {
+  const buckets = [
+    { key: '0-7', max: 7 },
+    { key: '8-30', max: 30 },
+    { key: '31-60', max: 60 },
+    { key: '61+', max: Infinity },
+  ];
+  return buckets.map((b, i) => {
+    const min = i === 0 ? 0 : buckets[i - 1].max + 1;
+    const inIt = debtors.filter(
+      (d) => d.debtDays >= min && d.debtDays <= b.max,
+    );
+    return {
+      bucket: b.key,
+      cents: -inIt.reduce((a, d) => a + d.balanceCents, 0),
+      count: inIt.length,
+    };
+  });
 }

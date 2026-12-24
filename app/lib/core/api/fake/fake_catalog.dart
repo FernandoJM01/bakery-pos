@@ -60,6 +60,27 @@ class FakeCatalog {
   final inbox = <String, Object>{};
   final quarantine = <Map<String, dynamic>>[];
 
+  /// Pan del día anterior's figures per branch (M29).
+  List<Map<String, dynamic>> dayOldBranches = [
+    {
+      'branchId': '0192e2b0-0000-7000-8000-0000000000b1',
+      'branchName': 'Centro',
+      'discountedUnits': 11,
+      'wasteTomorrowUnits': 9,
+      'wasteTomorrowCostCents': 6400,
+    },
+    {
+      'branchId': '0192e2b0-0000-7000-8000-0000000000b2',
+      'branchName': 'Norte',
+      'discountedUnits': 7,
+      'wasteTomorrowUnits': 0,
+      'wasteTomorrowCostCents': 0,
+    },
+  ];
+
+  /// What each till last reported, by device id (M29).
+  final syncTills = <String, Map<String, dynamic>>{};
+
   /// `sale.completed` payloads the fake server applied, with their id.
   final sales = <Map<String, dynamic>>[];
 
@@ -86,7 +107,22 @@ class FakeCatalog {
 
   /// Report answers, as tests seed them.
   Map<String, dynamic> dashboard = {};
+  Map<String, dynamic> pulse = {};
+  Map<String, dynamic> production = {};
+  Map<String, dynamic> productionItem = {};
   final Map<String, List<Map<String, dynamic>>> salesReport = {};
+
+  /// Cobranza (M28) as the server answers it.
+  Map<String, dynamic> collections = {
+    'from': '2026-12-01',
+    'to': '2026-12-20',
+    'owedCents': 0,
+    'owingCount': 0,
+    'creditCents': 0,
+    'collected': <Object>[],
+    'aging': <Object>[],
+    'debtors': <Object>[],
+  };
 
   Map<String, dynamic> _salesTotals(List<Map<String, dynamic>> rows) {
     int sum(String k) => rows.fold(0, (a, r) => a + ((r[k] as int?) ?? 0));
@@ -107,6 +143,38 @@ class FakeCatalog {
   }
 
   /// `Customer` and `CustomerOrder` rows, as tests seed them.
+  /// The list's order facts (M28), simplified: days and state only.
+  Map<String, dynamic> _orderFacts(String customerId) {
+    var days = 0;
+    var active = false;
+    var paused = false;
+    for (final o in customerOrders) {
+      if (o['customerId'] != customerId) continue;
+      if (o['status'] == 'ACTIVE') {
+        active = true;
+        if (o['kind'] == 'STANDING') days |= o['weekdays'] as int;
+      } else if (o['status'] == 'PAUSED') {
+        paused = true;
+      }
+    }
+    return {
+      'standingWeekdays': days,
+      'orderState': active ? 'ACTIVE' : (paused ? 'PAUSED' : 'NONE'),
+      'pausedUntil': null,
+      'nextPickup': null,
+      'weeklyCents': 0,
+    };
+  }
+
+  Map<String, dynamic> _customerDetail(Map<String, dynamic> c) => {
+    ...c,
+    'orders': [
+      for (final o in customerOrders)
+        if (o['customerId'] == c['id']) o,
+    ],
+    'entries': (c['entries'] as List?) ?? <Object>[],
+  };
+
   final List<Map<String, dynamic>> customers = [];
   final List<Map<String, dynamic>> customerOrders = [];
 
@@ -118,6 +186,12 @@ class FakeCatalog {
   final List<Map<String, dynamic>> stockEvents = [];
   final List<Map<String, dynamic>> waste = [];
   final List<Map<String, dynamic>> transfers = [];
+
+  /// Count lines for Conteos (M29), as GET reports/counts lists them.
+  final List<Map<String, dynamic>> countLines = [];
+
+  /// What GET reports/counts says has stock and nobody counted.
+  final List<Map<String, dynamic>> uncounted = [];
   Map<String, dynamic> stockCheck = {
     'checkedAt': null,
     'rowsChecked': 0,
@@ -205,6 +279,115 @@ class FakeCatalog {
       'dayOldDiscountAfterDays': p['dayOldDiscountAfterDays'],
       'dayOldDiscountBp': p['dayOldDiscountBp'],
       'dayOldWasteAfterDays': p['dayOldWasteAfterDays'],
+    };
+  }
+
+  Map<String, dynamic> _wasteOverview(Map<String, dynamic> q) {
+    final from = q['from'] as String;
+    final to = q['to'] as String;
+    int cost(Map<String, dynamic> w) =>
+        (w['quantity'] as int) * ((w['costCents'] as int?) ?? 0);
+    final reasons = <String, Map<String, dynamic>>{};
+    final top = <String, Map<String, dynamic>>{};
+    for (final w in waste) {
+      final r = reasons.putIfAbsent(
+        w['reason'] as String,
+        () => {'reason': w['reason'], 'units': 0, 'costCents': 0},
+      );
+      r['units'] += w['quantity'] as int;
+      r['costCents'] += cost(w);
+      final t = top.putIfAbsent(
+        w['variantId'] as String,
+        () => {
+          'variantId': w['variantId'],
+          'productId': null,
+          'productName': w['productName'],
+          'variantName': w['variantName'],
+          'units': 0,
+          'costCents': 0,
+          'producedUnits': 0,
+        },
+      );
+      t['units'] += w['quantity'] as int;
+      t['costCents'] += cost(w);
+    }
+    final units = waste.fold<int>(0, (a, w) => a + (w['quantity'] as int));
+    final uncosted = waste.where((w) => w['costCents'] == null);
+    return {
+      'from': from,
+      'to': to,
+      'totals': {
+        'units': units,
+        'costCents': waste.fold<int>(0, (a, w) => a + cost(w)),
+        'uncostedUnits': uncosted.fold<int>(
+          0,
+          (a, w) => a + (w['quantity'] as int),
+        ),
+        'uncostedProducts': {for (final w in uncosted) w['variantId']}.length,
+        'producedUnits': 0,
+      },
+      'previous': {'from': from, 'to': to, 'units': 0, 'costCents': 0},
+      'byBranch': [
+        if (units > 0)
+          {'name': 'Sucursal Centro', 'units': units, 'costCents': 0},
+      ],
+      'byReason': reasons.values.toList(),
+      'byDay': [
+        {
+          'date': to,
+          'units': units,
+          'costCents': waste.fold<int>(0, (a, w) => a + cost(w)),
+          'byReason': {
+            for (final r in reasons.values) r['reason']: r['costCents'],
+          },
+        },
+      ],
+      'top': top.values.toList(),
+      'items': [
+        for (final w in waste)
+          {
+            'id': w['id'],
+            'occurredAt': w['occurredAt'],
+            'branchName': 'Sucursal Centro',
+            'staffName': 'Ana',
+            'productName': w['productName'],
+            'variantName': w['variantName'],
+            'quantity': w['quantity'],
+            'reason': w['reason'],
+            'costCents': w['costCents'] == null ? null : cost(w),
+          },
+      ],
+    };
+  }
+
+  Map<String, dynamic> _countsOverview(Map<String, dynamic> q) {
+    int diff(Map<String, dynamic> l) =>
+        (l['counted'] as int) - (l['expected'] as int);
+    final lines = [
+      for (final l in countLines) {...l, 'difference': diff(l)},
+    ];
+    final short = lines.where((l) => diff(l) < 0);
+    final over = lines.where((l) => diff(l) > 0);
+    return {
+      'from': q['from'],
+      'to': q['to'],
+      'totals': {
+        'counts': {for (final l in lines) l['countId']}.length,
+        'lines': lines.length,
+        'exact': lines.length - short.length - over.length,
+        'short': short.length,
+        'over': over.length,
+        'shortUnits': short.fold<int>(0, (a, l) => a + diff(l)),
+        'overUnits': over.fold<int>(0, (a, l) => a + diff(l)),
+        'netUnits': lines.fold<int>(0, (a, l) => a + diff(l)),
+        'netCostCents': lines.fold<int>(
+          0,
+          (a, l) => a + ((l['costCents'] as int?) ?? 0),
+        ),
+      },
+      'lines': lines,
+      'repeat': <Object>[],
+      'uncounted': uncounted,
     };
   }
 
@@ -427,6 +610,24 @@ class FakeCatalog {
         final p = _find(products, id);
         if (p == null) return _err(404, 'NOT_FOUND', 'Product not found');
         return _ok(_productView(p));
+      case ('GET', ['day-old-rules', 'overview']):
+        final prices = <String, int>{};
+        for (final v in variants) {
+          if (v['isActive'] == false) continue;
+          final id = v['productId'] as String;
+          final c = v['priceCents'] as int;
+          if (prices[id] == null || c < prices[id]!) prices[id] = c;
+        }
+        return _ok({
+          'date': '2026-12-21',
+          'prices': [
+            for (final e in prices.entries)
+              {'productId': e.key, 'priceCents': e.value},
+          ],
+          'branches': dayOldBranches,
+          'recoveredCents': 124000,
+          'recoveredUnits': 96,
+        });
       case ('GET', ['day-old-rules']):
         return _ok({
           'items': [for (final p in products) _ruleView(p)],
@@ -589,6 +790,26 @@ class FakeCatalog {
         return _ok({'branchId': id, 'enabled': ovenEnabled});
       case ('GET', ['reports', 'dashboard']):
         return _ok(dashboard);
+      case ('GET', ['reports', 'pulse']):
+        return _ok(pulse);
+      case ('GET', ['reports', 'production']):
+        return _ok(production);
+      case ('GET', ['reports', 'production', 'item']):
+        return _ok({...productionItem, 'variantId': query['variantId']});
+      case ('GET', ['reports', 'waste']):
+        return _ok(_wasteOverview(query));
+      case ('GET', ['reports', 'counts']):
+        return _ok(_countsOverview(query));
+      case ('GET', ['costs', 'overview']):
+        return _ok({
+          'items': [
+            for (final v in variants)
+              if (v['isActive'] != false)
+                {..._costView(v), 'costUpdatedAt': null, 'soldUnits30': 0},
+          ],
+        });
+      case ('GET', ['reports', 'collections']):
+        return _ok(collections);
       case ('GET', ['reports', 'sales']):
         final group = query['groupBy']?.toString() ?? 'day';
         return _ok({
@@ -618,9 +839,49 @@ class FakeCatalog {
               if (q.isEmpty ||
                   fold(c['name'] as String).contains(q) ||
                   ((c['phone'] as String?) ?? '').contains(q))
-                c,
+                {..._orderFacts(c['id'] as String), ...c},
           ],
         });
+      case ('GET', ['customers', 'summary']):
+        final owing = [
+          for (final c in customers)
+            if ((c['balanceCents'] as int) < 0) c['balanceCents'] as int,
+        ];
+        final standing = [
+          for (final o in customerOrders)
+            if (o['status'] == 'ACTIVE' && o['kind'] == 'STANDING') o,
+        ];
+        return _ok({
+          'today': '2026-12-19',
+          'customers': customers.length,
+          'owingCustomers': owing.length,
+          'owedCents': -owing.fold(0, (a, b) => a + b),
+          'standingCustomers': {for (final o in standing) o['customerId']}
+              .length,
+          'weeklyCents': 0,
+          'todayOrders': 0,
+          'todayPickedUp': 0,
+        });
+      case ('POST', ['customers', final id, 'payments']):
+        final c = customers.where((x) => x['id'] == id).firstOrNull;
+        if (c == null) return _err(404, 'NOT_FOUND', 'Customer not found');
+        final b = Map<String, dynamic>.from(body as Map);
+        c['balanceCents'] =
+            (c['balanceCents'] as int) + (b['amountCents'] as int);
+        final entries = (c['entries'] as List?) ?? <Object>[];
+        c['entries'] = [
+          {
+            'id': _id('e0'),
+            'kind': 'PAYMENT',
+            'amountCents': b['amountCents'],
+            'ticketId': null,
+            'method': b['method'],
+            'note': b['note'],
+            'occurredAt': DateTime.now().toUtc().toIso8601String(),
+          },
+          ...entries,
+        ];
+        return _ok(_customerDetail(c), 201);
       case ('PATCH', ['customers', final id]):
         final c = customers.where((x) => x['id'] == id).firstOrNull;
         if (c == null) return _err(404, 'NOT_FOUND', 'Customer not found');
@@ -696,14 +957,7 @@ class FakeCatalog {
       case ('GET', ['customers', final id]):
         final c = customers.where((x) => x['id'] == id).firstOrNull;
         if (c == null) return _err(404, 'NOT_FOUND', 'Customer not found');
-        return _ok({
-          ...c,
-          'orders': [
-            for (final o in customerOrders)
-              if (o['customerId'] == id) o,
-          ],
-          'entries': <Object>[],
-        });
+        return _ok(_customerDetail(c));
       case ('POST', ['orders']):
         final b = Map<String, dynamic>.from(body as Map);
         final c = customers.firstWhere((x) => x['id'] == b['customerId']);

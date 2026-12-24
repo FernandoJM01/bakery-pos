@@ -69,7 +69,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVerAfter, 14);
+      expect(userVerAfter, 15);
 
       await appDb.close();
     });
@@ -123,7 +123,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVer, 14);
+      expect(userVer, 15);
 
       await appDb.close();
     });
@@ -201,7 +201,7 @@ void main() {
           reason: table,
         );
       }
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 14);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 15);
       await appDb.close();
     });
 
@@ -357,6 +357,33 @@ void main() {
       final dish = (await appDb.select(appDb.localOvenTickets).get()).single;
       expect(dish.tag, '7');
       expect(dish.notes, isNull);
+      await appDb.close();
+    });
+
+    test('upgrades v14 to v15: cash movements keep their rows and gain who '
+        'was paid (M27)', () async {
+      final sqliteDb = sqlite3.openInMemory();
+      sqliteDb.execute('''
+        CREATE TABLE local_cash_movements (
+          id TEXT NOT NULL PRIMARY KEY,
+          shift_id TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          amount_cents INTEGER NOT NULL,
+          reason TEXT NOT NULL,
+          note TEXT,
+          staff_id TEXT NOT NULL,
+          approver_staff_id TEXT,
+          occurred_at INTEGER NOT NULL
+        );
+        INSERT INTO local_cash_movements VALUES ('m1', 's1', 'OUT', 5000,
+          'SUPPLIER_PAYMENT', NULL, 'st1', NULL, 0);
+        PRAGMA user_version = 14;
+      ''');
+      final appDb = AppDatabase(NativeDatabase.opened(sqliteDb));
+      final m = (await appDb.select(appDb.localCashMovements).get()).single;
+      expect(m.amountCents, 5000);
+      expect(m.payee, isNull);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 15);
       await appDb.close();
     });
   });

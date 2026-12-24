@@ -328,6 +328,31 @@ describe('Cash shifts (e2e)', () => {
     expect(baker.message).toContain('lacks cash.open_shift');
   });
 
+  it('M31: a typed total opens and closes a shift with no bills listed', async () => {
+    const t = await newTill(branchId);
+    const open = record('shift.opened', {
+      staffId: cashierId,
+      floatCents: 123450,
+      count: [],
+    });
+    expect((await pushOne(t, open)).status).toBe('APPLIED');
+    const shift = await prisma.cashShift.findUniqueOrThrow({
+      where: { id: open.id },
+    });
+    expect(shift.floatCents).toBe(123450);
+    expect(await prisma.cashCount.count({ where: { shiftId: open.id } })).toBe(
+      0,
+    );
+    const close = await pushOne(
+      t,
+      closed(t, open.id, 123450, 123450, { count: [] }),
+    );
+    expect(close.status).toBe('APPLIED');
+    expect(
+      await prisma.cashShift.findUniqueOrThrow({ where: { id: open.id } }),
+    ).toMatchObject({ status: 'CLOSED', countedCents: 123450 });
+  });
+
   it('E4: a cashier needs a manager for a movement; every field is stored', async () => {
     const shiftId = await openShift(till);
     const alone = await pushOne(till, movement(shiftId, {}, cashierId));
@@ -366,6 +391,58 @@ describe('Cash shifts (e2e)', () => {
 
     // Close it for the later tests: 1000.00 − 50.00.
     const res = await pushOne(till, closed(till, shiftId, 95000, 95000));
+    expect(res.status).toBe('APPLIED');
+    till.z += 1;
+  });
+
+  it('M27: a salida says what was bought and who was paid', async () => {
+    const shiftId = await openShift(till);
+    const noWhat = await pushOne(
+      till,
+      movement(shiftId, { kind: 'OUT', reason: 'PURCHASE', amountCents: 1500 }),
+    );
+    expect(noWhat.message).toContain('note is required with reason PURCHASE');
+    const noWho = await pushOne(
+      till,
+      movement(shiftId, {
+        kind: 'OUT',
+        reason: 'PERSON_PAYMENT',
+        amountCents: 5000,
+      }),
+    );
+    expect(noWho.message).toContain('payee');
+
+    const bought = movement(shiftId, {
+      kind: 'OUT',
+      reason: 'PURCHASE',
+      amountCents: 1500,
+      note: 'Vasos y tapas',
+      payee: 'Abarrotes Mary',
+    });
+    const paid = movement(shiftId, {
+      kind: 'OUT',
+      reason: 'PERSON_PAYMENT',
+      amountCents: 5000,
+      payee: 'Don Luis',
+    });
+    const drop = movement(shiftId, {
+      kind: 'OUT',
+      reason: 'SAFE_DROP',
+      amountCents: 3500,
+    });
+    for (const r of [bought, paid, drop]) {
+      expect((await pushOne(till, r)).status).toBe('APPLIED');
+    }
+    expect(
+      await prisma.cashMovement.findUniqueOrThrow({ where: { id: bought.id } }),
+    ).toMatchObject({
+      reason: 'PURCHASE',
+      note: 'Vasos y tapas',
+      payee: 'Abarrotes Mary',
+    });
+
+    // 1000.00 − 15.00 − 50.00 − 35.00.
+    const res = await pushOne(till, closed(till, shiftId, 90000, 90000));
     expect(res.status).toBe('APPLIED');
     till.z += 1;
   });

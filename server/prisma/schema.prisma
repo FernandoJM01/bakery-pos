@@ -37,6 +37,8 @@ model Branch {
   code        String   @unique @db.VarChar(10)
   name        String   @db.VarChar(120)
   address     String?  @db.VarChar(300)
+  /// The branch's phone, printed on its tickets (M28).
+  phone       String?  @db.VarChar(30)
   timezone    String   @default("America/Mexico_City") @db.VarChar(50)
   isActive    Boolean  @default(true) @map("is_active")
   /// Christmas oven service on or off for this branch (M8.5).
@@ -60,6 +62,7 @@ model Branch {
   orders        CustomerOrder[]
 
   productionEntries ProductionEntry[]
+  receipt           BranchReceipt?
 
   @@map("branch")
 }
@@ -80,6 +83,8 @@ model Staff {
   failedPasswordAttempts     Int       @default(0) @map("failed_password_attempts")
   passwordFailureWindowStart DateTime? @map("password_failure_window_start") @db.Timestamptz(6)
   passwordLockedUntil        DateTime? @map("password_locked_until") @db.Timestamptz(6)
+  /// Tutorials this person has seen or skipped (M31): `{ key: ISO time }`.
+  tutorials                  Json      @default("{}")
   createdAt                  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -148,6 +153,15 @@ model Device {
   tokenHash           String?      @unique @map("token_hash") @db.VarChar(255)
   lastSeenAt          DateTime?    @map("last_seen_at") @db.Timestamptz(6)
   appVersion          String?      @map("app_version") @db.VarChar(40)
+  /// Records the till still had to send when it last said (M29).
+  pendingRecords      Int?         @map("pending_records")
+  pendingReportedAt   DateTime?    @map("pending_reported_at") @db.Timestamptz(6)
+  /// Where the till is with installing an app update (M30): downloading,
+  /// installing, installed or failed, with the reason when it failed.
+  updateStatus        String?      @map("update_status") @db.VarChar(20)
+  updateMessage       String?      @map("update_message") @db.VarChar(200)
+  updateVersionCode   Int?         @map("update_version_code")
+  updateReportedAt    DateTime?    @map("update_reported_at") @db.Timestamptz(6)
   createdBy           String?      @map("created_by") @db.Uuid
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   revokedAt           DateTime?    @map("revoked_at") @db.Timestamptz(6)
@@ -686,6 +700,7 @@ model CashMovement {
   amountCents     Int              @map("amount_cents")
   reason          String           @db.VarChar(30)
   note            String?          @db.VarChar(120)
+  payee           String?          @db.VarChar(80)
   staffId         String           @map("staff_id") @db.Uuid
   approverStaffId String?          @map("approver_staff_id") @db.Uuid
   occurredAt      DateTime         @map("occurred_at") @db.Timestamptz(6)
@@ -1048,6 +1063,10 @@ model PrepaidEntry {
   shiftId     String?     @map("shift_id") @db.Uuid
   deviceId    String?     @map("device_id") @db.Uuid
   staffId     String?     @map("staff_id") @db.Uuid
+  /// How a payment taken in the back office came in (M28): CASH, TRANSFER
+  /// or CARD. Null for the tills' entries, whose cash is in their shift.
+  method      String?     @db.VarChar(12)
+  note        String?     @db.VarChar(120)
   occurredAt  DateTime    @map("occurred_at") @db.Timestamptz(6)
   createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
 
@@ -1117,4 +1136,62 @@ model OvenTicket {
   @@index([branchId, status])
   @@index([branchId, requestedAt])
   @@map("oven_ticket")
+}
+
+/// What the sales ticket prints (M28): the business's details, the design
+/// the owner chose and the logo, already black and white for the printer.
+/// One row for the whole business.
+model ReceiptSettings {
+  id          String   @id @default("default") @db.VarChar(20)
+  design      String   @default("classic") @db.VarChar(20)
+  tradeName   String   @default("") @map("trade_name") @db.VarChar(80)
+  legalName   String   @default("") @map("legal_name") @db.VarChar(120)
+  rfc         String   @default("") @db.VarChar(13)
+  address     String   @default("") @db.VarChar(200)
+  phone       String   @default("") @db.VarChar(30)
+  footer      String   @default("") @db.VarChar(160)
+  qrUrl       String   @default("") @map("qr_url") @db.VarChar(300)
+  /// { width, height, data }: 1 bit per dot, rows padded to whole bytes,
+  /// base64. Null when there is no logo.
+  logo        Json?
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedById String?  @map("updated_by_id") @db.Uuid
+
+  @@map("receipt_settings")
+}
+
+/// What one branch's tickets print differently from the company's (M28).
+/// A null field is "the same as the company". With `ownStyle` the design,
+/// QR and logo are the branch's own (a null logo then means no logo).
+model BranchReceipt {
+  branchId    String   @id @map("branch_id") @db.Uuid
+  tradeName   String?  @map("trade_name") @db.VarChar(80)
+  footer      String?  @db.VarChar(160)
+  ownStyle    Boolean  @default(false) @map("own_style")
+  design      String?  @db.VarChar(20)
+  qrUrl       String?  @map("qr_url") @db.VarChar(300)
+  logo        Json?
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedById String?  @map("updated_by_id") @db.Uuid
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@map("branch_receipt")
+}
+
+/// A version of the till app the tablets install by themselves (M30). The
+/// APK lives in RELEASE_DIR as <id>.apk; the row says what it is.
+model AppRelease {
+  id          String   @id @db.Uuid
+  versionCode Int      @unique @map("version_code")
+  versionName String   @map("version_name") @db.VarChar(40)
+  sizeBytes   Int      @map("size_bytes")
+  sha256      String   @db.Char(64)
+  notes       String   @default("") @db.VarChar(300)
+  /// Withdrawn versions are no longer offered; tablets that have it keep it.
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdById String?  @map("created_by_id") @db.Uuid
+
+  @@map("app_release")
 }

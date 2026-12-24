@@ -1,7 +1,6 @@
 import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/api/generated/models/customer.dart';
 import 'package:bakery_pos/core/api/generated/models/customer_create.dart';
-import 'package:bakery_pos/core/api/generated/models/customer_detail.dart';
 import 'package:bakery_pos/core/api/generated/models/customer_update.dart';
 import 'package:bakery_pos/core/api/generated/models/customer_order.dart';
 import 'package:bakery_pos/core/api/generated/models/missed_rule.dart';
@@ -10,8 +9,6 @@ import 'package:bakery_pos/core/api/generated/models/order_kind.dart';
 import 'package:bakery_pos/core/api/generated/models/order_line_input.dart';
 import 'package:bakery_pos/core/api/generated/models/order_status.dart';
 import 'package:bakery_pos/core/api/generated/models/prepaid_kind.dart';
-import 'package:bakery_pos/core/api/generated/models/v1_orders_order_id_pause_request_body.dart';
-import 'package:bakery_pos/core/api/generated/models/v1_orders_order_id_skips_request_body.dart';
 import 'package:bakery_pos/core/money/money.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
@@ -22,6 +19,8 @@ import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+export 'orders_overview.dart';
 
 String _day(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -56,8 +55,6 @@ String prepaidKindLabel(AppLocalizations l10n, PrepaidKind k) => switch (k) {
   _ => l10n.ordersEntryAdjustment,
 };
 
-/// Back office Pedidos (M6 brief 5): customers with their balance, their
-/// standing orders and pre-orders, and what can change on them.
 /// A product line the order form offers.
 typedef OrderVariant = ({String variantId, String name, int priceCents});
 
@@ -77,133 +74,6 @@ final orderVariantsProvider = FutureProvider.autoDispose<List<OrderVariant>>(
       ),
   ],
 );
-
-class OrdersAdminScreen extends ConsumerStatefulWidget {
-  const OrdersAdminScreen({super.key});
-
-  @override
-  ConsumerState<OrdersAdminScreen> createState() => _OrdersAdminScreenState();
-}
-
-class _OrdersAdminScreenState extends ConsumerState<OrdersAdminScreen> {
-  final _q = TextEditingController();
-  late Future<List<Customer>> _customers = _load();
-
-  Future<List<Customer>> _load() async =>
-      (await ref
-              .read(restClientProvider)
-              .orders
-              .listCustomers(q: _q.text.trim().isEmpty ? null : _q.text.trim()))
-          .items;
-
-  void _reload() => setState(() {
-    _customers = _load();
-  });
-
-  @override
-  void dispose() {
-    _q.dispose();
-    super.dispose();
-  }
-
-  Future<void> _newCustomer() async {
-    final created = await showDialog<Customer>(
-      context: context,
-      builder: (_) => const CustomerFormDialog(),
-    );
-    if (created != null) _reload();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navOrders),
-        actions: [
-          TextButton.icon(
-            key: const Key('customer-new'),
-            icon: const Icon(Icons.person_add_alt),
-            label: Text(l10n.ordersNewCustomer),
-            onPressed: _newCustomer,
-          ),
-        ],
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-            child: TextField(
-              key: const Key('customers-search'),
-              controller: _q,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _reload(),
-              decoration: InputDecoration(
-                labelText: l10n.ordersSearchCustomer,
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: _reload,
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: FutureBuilder<List<Customer>>(
-              future: _customers,
-              builder: (context, snap) {
-                if (snap.hasError) {
-                  return Padding(
-                    padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-                    child: AdminErrorBanner(
-                      message: commonAdminError(l10n, snap.error!),
-                    ),
-                  );
-                }
-                if (!snap.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final rows = snap.data!;
-                if (rows.isEmpty) {
-                  return Center(
-                    child: Text(
-                      l10n.ordersNoCustomers,
-                      key: const Key('customers-empty'),
-                    ),
-                  );
-                }
-                return ListView(
-                  key: const Key('customers-list'),
-                  children: [
-                    for (final c in rows)
-                      ListTile(
-                        key: Key('customer-${c.id}'),
-                        title: Text(c.name),
-                        subtitle: Text(c.phone ?? ''),
-                        trailing: Text(
-                          formatCents(c.balanceCents),
-                          style: TextStyle(
-                            color: c.balanceCents < 0 ? BoColors.danger : null,
-                          ),
-                        ),
-                        onTap: () async {
-                          await showDialog<void>(
-                            context: context,
-                            builder: (_) => CustomerDialog(customerId: c.id),
-                          );
-                          _reload();
-                        },
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// New customer, or [customer] to fix a misspelled name or a phone (M25).
 /// Pops the saved [Customer].
@@ -508,234 +378,6 @@ Widget? _noCounter(
   required bool isFocused,
   required int? maxLength,
 }) => null;
-
-/// A customer: balance, history and orders, with what can change on each.
-class CustomerDialog extends ConsumerStatefulWidget {
-  const CustomerDialog({super.key, required this.customerId});
-
-  final String customerId;
-
-  @override
-  ConsumerState<CustomerDialog> createState() => _CustomerDetailState();
-}
-
-class _CustomerDetailState extends ConsumerState<CustomerDialog> {
-  late Future<CustomerDetail> _detail = _load();
-
-  Future<CustomerDetail> _load() => ref
-      .read(restClientProvider)
-      .orders
-      .getCustomer(customerId: widget.customerId);
-
-  void _reload() => setState(() {
-    _detail = _load();
-  });
-
-  Future<void> _act(Future<Object?> Function() call) async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await call();
-      _reload();
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(commonAdminError(l10n, e))),
-      );
-    }
-  }
-
-  Future<String?> _pickDay() async {
-    final now = DateTime.now();
-    final d = await showDatePicker(
-      context: context,
-      firstDate: now,
-      lastDate: DateTime(now.year + 1),
-    );
-    return d == null ? null : _day(d);
-  }
-
-  Widget _orderTile(CustomerOrder o) {
-    final l10n = AppLocalizations.of(context)!;
-    final api = ref.read(restClientProvider).orders;
-    final ended = o.status == OrderStatus.ended;
-    return Card(
-      key: Key('order-${o.id}'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.paddingSmall),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.ordersScheduleStatus(
-                orderSchedule(l10n, o),
-                orderStatusLabel(l10n, o),
-              ),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            for (final l in o.lines)
-              Text(l10n.ordersLine(l.productName, l.quantity)),
-            if (!ended)
-              Wrap(
-                spacing: AppDimensions.paddingSmall,
-                children: [
-                  TextButton(
-                    key: Key('order-skip-${o.id}'),
-                    onPressed: () async {
-                      final day = await _pickDay();
-                      if (day == null) return;
-                      await _act(
-                        () => api.skipOrderDate(
-                          orderId: o.id,
-                          body: V1OrdersOrderIdSkipsRequestBody(date: day),
-                        ),
-                      );
-                    },
-                    child: Text(l10n.ordersSkipDay),
-                  ),
-                  if (o.status == OrderStatus.paused)
-                    TextButton(
-                      key: Key('order-resume-${o.id}'),
-                      onPressed: () =>
-                          _act(() => api.resumeOrder(orderId: o.id)),
-                      child: Text(l10n.ordersResume),
-                    )
-                  else
-                    TextButton(
-                      key: Key('order-pause-${o.id}'),
-                      onPressed: () async {
-                        final day = await _pickDay();
-                        if (day == null) return;
-                        await _act(
-                          () => api.pauseOrder(
-                            orderId: o.id,
-                            body: V1OrdersOrderIdPauseRequestBody(from: day),
-                          ),
-                        );
-                      },
-                      child: Text(l10n.ordersPause),
-                    ),
-                  TextButton(
-                    key: Key('order-end-${o.id}'),
-                    onPressed: () => _act(() => api.endOrder(orderId: o.id)),
-                    child: Text(l10n.ordersEnd),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      content: SizedBox(
-        width: 560,
-        height: 560,
-        child: FutureBuilder<CustomerDetail>(
-          future: _detail,
-          builder: (context, snap) {
-            if (snap.hasError) {
-              return AdminErrorBanner(
-                message: commonAdminError(l10n, snap.error!),
-              );
-            }
-            if (!snap.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final c = snap.data!;
-            return ListView(
-              key: const Key('customer-detail'),
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        c.name,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      key: const Key('customer-edit'),
-                      icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: Text(l10n.pdEditCustomer),
-                      onPressed: () async {
-                        final saved = await showDialog<Customer>(
-                          context: context,
-                          builder: (_) => CustomerFormDialog(
-                            customer: Customer(
-                              id: c.id,
-                              name: c.name,
-                              phone: c.phone,
-                              rfc: c.rfc,
-                              notes: c.notes,
-                              isActive: c.isActive,
-                              balanceCents: c.balanceCents,
-                            ),
-                          ),
-                        );
-                        if (saved != null) _reload();
-                      },
-                    ),
-                  ],
-                ),
-                Text(
-                  l10n.ordersBalance(formatCents(c.balanceCents)),
-                  key: const Key('customer-balance'),
-                ),
-                const SizedBox(height: AppDimensions.paddingMedium),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.ordersOrders,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    FilledButton.icon(
-                      key: const Key('order-new'),
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.ordersNewOrder),
-                      onPressed: () async {
-                        final saved = await showDialog<bool>(
-                          context: context,
-                          builder: (_) => OrderFormDialog(customerId: c.id),
-                        );
-                        if (saved == true) _reload();
-                      },
-                    ),
-                  ],
-                ),
-                for (final o in c.orders) _orderTile(o),
-                const SizedBox(height: AppDimensions.paddingMedium),
-                Text(
-                  l10n.ordersHistory,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                for (final e in c.entries)
-                  ListTile(
-                    dense: true,
-                    title: Text(prepaidKindLabel(l10n, e.kind)),
-                    subtitle: Text(formatAdminDateTime(e.occurredAt)),
-                    trailing: Text(formatCents(e.amountCents)),
-                  ),
-              ],
-            );
-          },
-        ),
-      ),
-      actions: [
-        TextButton(
-          key: const Key('customer-close'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonClose),
-        ),
-      ],
-    );
-  }
-}
 
 /// New standing order or pre-order (M6 brief 4.2).
 class OrderFormDialog extends ConsumerStatefulWidget {

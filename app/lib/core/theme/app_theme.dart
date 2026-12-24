@@ -148,23 +148,28 @@ class AppTheme {
         thickness: 1,
         space: 1,
       ),
-      chipTheme: const ChipThemeData(
+      chipTheme: ChipThemeData(
         backgroundColor: BoColors.surface,
         selectedColor: BoColors.ink,
         checkmarkColor: Colors.white,
+        // A selected chip is dark: its text turns white to stay readable.
         labelStyle: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: BoColors.body,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? Colors.white
+                : BoColors.body,
+          ),
         ),
-        secondaryLabelStyle: TextStyle(
+        secondaryLabelStyle: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w500,
           color: Colors.white,
         ),
-        side: BorderSide(color: Color(0xFFD6D3D1)),
-        shape: StadiumBorder(),
-        padding: EdgeInsets.symmetric(horizontal: 6),
+        side: const BorderSide(color: Color(0xFFD6D3D1)),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(

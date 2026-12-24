@@ -18,10 +18,33 @@ enum CashReason {
   changeFund('CHANGE_FUND'),
   supplierPayment('SUPPLIER_PAYMENT'),
   bankDrop('BANK_DROP'),
-  other('OTHER');
+  other('OTHER'),
+  // M27: what a salida went on.
+  purchase('PURCHASE'),
+  personPayment('PERSON_PAYMENT'),
+  safeDrop('SAFE_DROP'),
+  changeReturn('CHANGE_RETURN');
 
   const CashReason(this.json);
   final String json;
+
+  /// The choices for putting cash in, and for taking it out, in the order
+  /// the till shows them.
+  static const forIn = [changeFund, changeReturn, other];
+  static const forOut = [
+    purchase,
+    personPayment,
+    supplierPayment,
+    safeDrop,
+    bankDrop,
+    other,
+  ];
+
+  /// The note says what was bought or what happened.
+  bool get needsNote => this == other || this == purchase;
+
+  /// The movement says who was paid.
+  bool get needsPayee => this == personPayment;
 }
 
 enum CashKind {

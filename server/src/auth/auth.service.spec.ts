@@ -251,7 +251,7 @@ describe('AuthService', () => {
       expect(response.me.staff.email).toBe('owner@bakery.local');
       expect(response.me.staff).not.toHaveProperty('passwordHash');
       expect(response.me.staff).not.toHaveProperty('pinHash');
-      expect(response.me.permissions.length).toBe(27);
+      expect(response.me.permissions.length).toBe(28);
 
       expect(updateStaffSpy).toHaveBeenCalledWith({
         where: { id: 'staff-uuid' },
@@ -351,6 +351,12 @@ describe('AuthService', () => {
       tokenHash: 'tok',
       lastSeenAt: null,
       appVersion: '1.0.0',
+      pendingRecords: null,
+      pendingReportedAt: null,
+      updateStatus: null,
+      updateMessage: null,
+      updateVersionCode: null,
+      updateReportedAt: null,
       createdBy: null,
       createdAt: new Date(),
       revokedAt: null,

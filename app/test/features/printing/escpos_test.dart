@@ -44,6 +44,14 @@ void main() {
       expect(contains(bytes, EscPos.drawerKick), isFalse);
     });
 
+    test('a tall line is double height at the normal width', () {
+      final bytes = EscPos.document([
+        const PrintLine('TOTAL', right: r'$55.00', tall: true),
+      ]);
+      expect(contains(bytes, [0x1D, 0x21, 0x01]), isTrue);
+      expect(contains(bytes, [0x1D, 0x21, 0x11]), isFalse);
+    });
+
     test('openDrawer sends the kick', () {
       final bytes = EscPos.document([
         const PrintLine('Hola'),

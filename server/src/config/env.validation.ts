@@ -32,6 +32,16 @@ export class EnvironmentVariables {
   @IsString()
   PHOTO_DIR!: string;
 
+  /** Where till app updates (APKs) are kept (M30); next to PHOTO_DIR by default. */
+  @IsOptional()
+  @IsString()
+  RELEASE_DIR?: string;
+
+  /** The signed licence (src/license); without it production allows one till. */
+  @IsOptional()
+  @IsString()
+  POS_LICENSE?: string;
+
   @IsOptional()
   @IsString()
   NODE_ENV?: string = 'development';

@@ -1,3 +1,4 @@
+import 'package:bakery_pos/core/sync/pending_report.dart';
 import 'package:dio/dio.dart';
 
 import '../../features/auth/domain/till_auth_exceptions.dart';
@@ -21,18 +22,39 @@ class TillAuthInterceptor extends Interceptor {
   final bool Function() isSessionOffline;
   final Future<String?> Function()? refreshAccessToken;
 
+  /// Routes the server takes on the tablet's own device token, with no
+  /// cashier session: sign-in, and everything the sync sends and fetches.
+  /// They go out during an offline session too, so sales reach the server
+  /// as soon as the connection is back, with nobody typing a PIN (M28).
+  static const _deviceRoutes = [
+    '/v1/devices/activate',
+    '/v1/devices/me/staff',
+    '/v1/auth/pin-login',
+    '/v1/auth/password-login',
+    '/v1/auth/refresh',
+    '/v1/sync/push',
+    '/v1/sync/catalog',
+    '/v1/stock/lots',
+    '/v1/stock/production',
+    '/v1/orders/tickets',
+    '/v1/oven/board',
+    '/v1/receipt/settings',
+  ];
+
   static bool isPublicOrDeviceRoute(String path) {
     final cleanPath = path.split('?').first;
-    return cleanPath.endsWith('/v1/devices/activate') ||
-        cleanPath.endsWith('/v1/devices/me/staff') ||
-        cleanPath.endsWith('/v1/auth/pin-login') ||
-        cleanPath.endsWith('/v1/auth/password-login') ||
-        cleanPath.endsWith('/v1/auth/refresh');
+    // App updates (M30) run on the device token, signed in or not.
+    return _deviceRoutes.any(cleanPath.endsWith) ||
+        cleanPath.contains('/v1/app-update');
   }
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (isPublicOrDeviceRoute(options.path)) {
+      final pending = PendingReport.count;
+      if (pending != null) {
+        options.headers['X-Pending-Records'] = pending.toString();
+      }
       return handler.next(options);
     }
 

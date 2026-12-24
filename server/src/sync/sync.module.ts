@@ -6,6 +6,7 @@ import { SaleSyncService } from '../sales/sale-sync.service';
 import { ShiftSyncService } from '../shifts/shift-sync.service';
 import { StockLedgerService } from '../stock/stock-ledger.service';
 import { StockSyncService } from '../stock/stock-sync.service';
+import { SyncOverviewService } from './sync-overview.service';
 import { CatalogFeedService } from './catalog-feed.service';
 import { QuarantineService } from './quarantine.service';
 import { SyncController } from './sync.controller';
@@ -16,6 +17,7 @@ import { SyncPushService } from './sync-push.service';
   controllers: [SyncController],
   providers: [
     CatalogFeedService,
+    SyncOverviewService,
     SyncPushService,
     SaleSyncService,
     ShiftSyncService,

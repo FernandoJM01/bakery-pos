@@ -2,11 +2,15 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+
+import '../../../core/update/app_version.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_client_provider.dart';
+import '../../../core/kiosk/kiosk.dart';
 import '../../../core/api/generated/models/device_activate_request.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -36,6 +40,31 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     super.initState();
     final currentBaseUrl = ref.read(serverBaseUrlProvider);
     _urlController = TextEditingController(text: currentBaseUrl);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fromKioskQr());
+  }
+
+  /// Set up by the kiosk QR: Android handed over the server and the code;
+  /// enroll right away and turn kiosk mode on, with nobody typing.
+  bool _provisioned = false;
+
+  Future<void> _fromKioskQr() async {
+    Map<Object?, Object?>? extras;
+    try {
+      extras = await provisioningChannel.invokeMethod<Map<Object?, Object?>>(
+        'take',
+      );
+    } on MissingPluginException {
+      return; // Not Android.
+    } on PlatformException {
+      return;
+    }
+    final server = extras?['serverUrl'] as String?;
+    final code = extras?['enrollmentCode'] as String?;
+    if (server == null || code == null || !mounted) return;
+    _urlController.text = server;
+    _codeController.text = code;
+    _provisioned = true;
+    await _submit();
   }
 
   @override
@@ -63,7 +92,10 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
 
       final client = ref.read(restClientProvider);
       final response = await client.devices.activateDevice(
-        body: DeviceActivateRequest(enrollmentCode: code, appVersion: '1.0.0'),
+        body: DeviceActivateRequest(
+          enrollmentCode: code,
+          appVersion: AppVersion.header ?? '1.0.0',
+        ),
       );
 
       final secureStorage = ref.read(secureStorageProvider);
@@ -74,6 +106,14 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
         branchJson: jsonEncode(response.branch.toJson()),
       );
 
+      if (_provisioned) {
+        // The QR made this app the device owner: lock the tablet to it.
+        try {
+          await ref.read(kioskProvider).enable();
+        } catch (_) {
+          // The owner can still turn it on from the till.
+        }
+      }
       if (mounted) {
         context.go(AppRoutes.tillLogin);
       }
@@ -85,7 +125,10 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
         errorCode = data['code'] as String?;
       }
 
-      if (e.response?.statusCode == 410 || errorCode == 'DEVICE_CODE_INVALID') {
+      if (errorCode == 'LICENSE_LIMIT') {
+        setState(() => _errorMessage = l10n.enrollmentLicenseLimit);
+      } else if (e.response?.statusCode == 410 ||
+          errorCode == 'DEVICE_CODE_INVALID') {
         setState(() => _errorMessage = l10n.enrollmentCodeInvalid);
       } else if (e.response?.statusCode == 429 || errorCode == 'RATE_LIMITED') {
         setState(() => _errorMessage = l10n.enrollmentRateLimited);
@@ -277,6 +320,41 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
                               : Text(l10n.enrollmentSubmitButton),
                         ),
                       ),
+                      const SizedBox(height: AppDimensions.paddingLarge),
+                      const Divider(),
+                      const SizedBox(height: AppDimensions.paddingSmall),
+                      // M27: the Light edition, one tablet and no server.
+                      OutlinedButton(
+                        key: const Key('enrollment-standalone'),
+                        onPressed: _isLoading
+                            ? null
+                            : () => context.go(AppRoutes.tillSetup),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              l10n.ltNoServerOption,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              l10n.ltNoServerOptionSub,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -288,3 +366,6 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     );
   }
 }
+
+/// The Android side of the kiosk QR (Provisioning.kt).
+const provisioningChannel = MethodChannel('bakery_pos/provisioning');

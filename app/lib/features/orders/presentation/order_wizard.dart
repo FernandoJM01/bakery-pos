@@ -140,14 +140,18 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
           l.quantity,
         );
       }
-      // Prices from the till's catalog, for the totals on screen.
-      ref.read(tillCatalogProvider.future).then((c) {
-        if (!mounted) return;
+      // Prices from the till's catalog, for the totals on screen. Listened
+      // to, not read once: the catalog may still be loading or be reloaded
+      // by a sync while the pedido is open, and a line kept at \$0 made the
+      // total read \$0 until the pedido was saved.
+      ref.listenManual<AsyncValue<TillCatalog>>(tillCatalogProvider, (_, next) {
+        final c = next.value;
+        if (c == null || !mounted) return;
         setState(() {
           for (final p in c.products) {
             for (final v in p.variants) {
               final line = _lines[v.id];
-              if (line != null) {
+              if (line != null && line.price != v.priceCents) {
                 _lines[v.id] = _Line(
                   line.variantId,
                   line.productName,
@@ -159,7 +163,7 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
             }
           }
         });
-      });
+      }, fireImmediately: true);
     }
   }
 
@@ -559,13 +563,36 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
                               if (l.qty <= 0) _lines.remove(l.variantId);
                             }),
                           ),
-                          SizedBox(
-                            width: 30,
-                            child: Text(
-                              l.qty.toString(),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                          // A tap on the number types it: 100 bolillos
+                          // without pressing + a hundred times.
+                          InkWell(
+                            key: Key('wizard-qty-${l.variantId}'),
+                            borderRadius: BorderRadius.circular(6),
+                            onTap: () async {
+                              final n = await showQuantityKeypad(
+                                context,
+                                productName: l.label,
+                                dayOld: false,
+                              );
+                              if (n == null || n <= 0 || !mounted) return;
+                              setState(() => l.qty = n);
+                            },
+                            child: Container(
+                              constraints: const BoxConstraints(minWidth: 44),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceHighlight,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                l.qty.toString(),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),

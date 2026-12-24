@@ -5,9 +5,9 @@ import {
 } from './permissions';
 
 describe('Permissions & Role-Permission Matrix (Section 6)', () => {
-  it('defines all 27 permission keys from the contract and brief', () => {
-    expect(PERMISSION_KEYS.length).toBe(27);
-    expect(new Set(PERMISSION_KEYS).size).toBe(27);
+  it('defines all 28 permission keys from the contract and brief', () => {
+    expect(PERMISSION_KEYS.length).toBe(28);
+    expect(new Set(PERMISSION_KEYS).size).toBe(28);
   });
 
   it('provides a description for every permission key', () => {
@@ -19,7 +19,7 @@ describe('Permissions & Role-Permission Matrix (Section 6)', () => {
 
   it('matches the section 6 permission matrix for OWNER (all 27 permissions)', () => {
     expect(ROLE_PERMISSIONS.OWNER).toEqual(PERMISSION_KEYS);
-    expect(ROLE_PERMISSIONS.OWNER.length).toBe(27);
+    expect(ROLE_PERMISSIONS.OWNER.length).toBe(28);
   });
 
   it('matches the section 6 permission matrix for BRANCH_MANAGER (20 permissions)', () => {
@@ -44,9 +44,10 @@ describe('Permissions & Role-Permission Matrix (Section 6)', () => {
       'oven.board',
       'reports.branch',
       'catalog.cost',
+      'branches.ticket',
     ];
 
-    expect(ROLE_PERMISSIONS.BRANCH_MANAGER.length).toBe(20);
+    expect(ROLE_PERMISSIONS.BRANCH_MANAGER.length).toBe(21);
     expect([...ROLE_PERMISSIONS.BRANCH_MANAGER].sort()).toEqual(
       [...expectedManagerPermissions].sort(),
     );

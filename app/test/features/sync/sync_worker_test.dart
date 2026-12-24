@@ -1,3 +1,6 @@
+import 'package:bakery_pos/features/stock/data/stock_repository.dart';
+
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:bakery_pos/core/api/fake/fake_api_interceptor.dart';
@@ -31,6 +34,15 @@ class _PushLog extends Interceptor {
         for (final r in body['records'] as List) (r as Map)['id'] as String,
       ]);
     }
+    handler.next(options);
+  }
+}
+
+/// A server that takes the catalog request and never answers.
+class _Hang extends Interceptor {
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (options.path.contains('/v1/sync/catalog')) return;
     handler.next(options);
   }
 }
@@ -76,6 +88,73 @@ void main() {
           ),
         ),
       );
+
+  test('a cycle stuck on one step is given up, so the button and the loop '
+      'are never left waiting', () async {
+    final hung = Dio()..interceptors.addAll([_Hang(), fake]);
+    final api = RestClient(hung).sync;
+    final stuck = SyncWorker(
+      db: db,
+      api: api,
+      catalog: TillCatalogRepository(db, api),
+      clock: () => now,
+      cycleLimit: const Duration(milliseconds: 200),
+    );
+    addTearDown(stuck.dispose);
+
+    expect(await stuck.syncNow(), isFalse);
+    expect(stuck.consecutiveFailures, 1);
+    // The next press starts a new cycle instead of waiting on the old one.
+    expect(await stuck.syncNow(), isFalse);
+    expect(stuck.consecutiveFailures, 2);
+  });
+
+  test('M28: the ticket settings are fetched each cycle, and a server '
+      'without them does not fail the sync', () async {
+    var calls = 0;
+    final w = SyncWorker(
+      db: db,
+      api: RestClient(Dio()..interceptors.add(fake)).sync,
+      catalog: TillCatalogRepository(
+        db,
+        RestClient(Dio()..interceptors.add(fake)).sync,
+      ),
+      clock: () => now,
+      receipt: () async {
+        calls++;
+        throw DioException(requestOptions: RequestOptions());
+      },
+    );
+    addTearDown(w.dispose);
+    expect(await w.runCycle(), isTrue);
+    expect(calls, 1);
+    expect(w.consecutiveFailures, 0);
+  });
+
+  test('a stock step that never ends is skipped, and the ticket settings '
+      'and the next cycles still run', () async {
+    var receipts = 0;
+    final stuck = _StuckStock();
+    final w = SyncWorker(
+      db: db,
+      api: RestClient(Dio()..interceptors.add(fake)).sync,
+      catalog: TillCatalogRepository(
+        db,
+        RestClient(Dio()..interceptors.add(fake)).sync,
+      ),
+      clock: () => now,
+      stock: stuck,
+      receipt: () async => receipts++,
+      stepLimit: const Duration(milliseconds: 50),
+    );
+    addTearDown(w.dispose);
+    expect(await w.runCycle(), isTrue);
+    expect(await w.runCycle(), isTrue);
+    expect(receipts, 2);
+    // The stuck pull was started once, not piled up.
+    expect(stuck.started, 1);
+    expect(w.consecutiveFailures, 0);
+  });
 
   test('C12: a network error leaves records pending and backs off 15, 30, 60, 60 s', () async {
     await queue('s1');
@@ -258,4 +337,14 @@ void main() {
       expect(actions.where((a) => a == 'auth.locked'), hasLength(1));
     },
   );
+}
+
+class _StuckStock extends Fake implements StockRepository {
+  int started = 0;
+
+  @override
+  Future<void> pull() {
+    started++;
+    return Completer<void>().future;
+  }
 }

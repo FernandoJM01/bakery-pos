@@ -7,6 +7,9 @@ class FakeApiInterceptor extends Interceptor {
 
   final Duration latency;
 
+  /// Tutorials seen (M31).
+  final Map<String, String> fakeTutorials = {};
+
   // In-memory mock state
   final String branchId1 = '0192e2b0-0001-7000-8000-000000000001';
   final String branchId2 = '0192e2b0-0002-7000-8000-000000000002';
@@ -94,6 +97,27 @@ class FakeApiInterceptor extends Interceptor {
       'updatedAt': '2026-10-01T00:00:00.000Z',
     },
   ];
+
+  /// The ticket settings (M28), never saved until a PUT.
+  Map<String, dynamic> receiptSettings = {
+    'design': 'classic',
+    'tradeName': '',
+    'legalName': '',
+    'rfc': '',
+    'address': '',
+    'phone': '',
+    'footer': '',
+    'qrUrl': '',
+    'logo': null,
+    'updatedAt': null,
+  };
+
+  /// The bodies of every save, for tests.
+  final List<Map<String, dynamic>> receiptPuts = [];
+
+  /// Each branch's own ticket (M28) and what was saved, in order.
+  final Map<String, Map<String, dynamic>> branchReceipts = {};
+  final List<Map<String, dynamic>> branchReceiptPuts = [];
 
   late final List<Map<String, dynamic>> auditLog = [
     {
@@ -241,6 +265,64 @@ class FakeApiInterceptor extends Interceptor {
         ),
         true,
       );
+    }
+
+    // Ticket settings (M28): one record; the logo is kept only if sent.
+    if (path.endsWith('/v1/receipt/settings') && method == 'PUT') {
+      final body = Map<String, dynamic>.from(options.data as Map);
+      receiptPuts.add(body);
+      receiptSettings = {
+        ...receiptSettings,
+        ...body,
+        if (!body.containsKey('logo')) 'logo': receiptSettings['logo'],
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      };
+      return ok(receiptSettings);
+    }
+    if (path.endsWith('/v1/receipt/settings/admin') && method == 'GET') {
+      return ok(receiptSettings);
+    }
+    if (path.endsWith('/v1/receipt/settings') && method == 'GET') {
+      final since = options.queryParameters['since'];
+      if (since != null && since == receiptSettings['updatedAt']) {
+        return ok(null, status: 204);
+      }
+      return ok(receiptSettings);
+    }
+
+    final branchTicket = RegExp(r'/v1/receipt/branches/([^/]+)$')
+        .firstMatch(path);
+    if (branchTicket != null) {
+      final id = branchTicket.group(1)!;
+      if (method == 'PUT') {
+        final body = Map<String, dynamic>.from(options.data as Map);
+        branchReceiptPuts.add({...body, 'branchId': id});
+        final was = branchReceipts[id] ?? const <String, dynamic>{};
+        branchReceipts[id] = {
+          ...was,
+          ...body,
+          if (!body.containsKey('logo')) 'logo': was['logo'],
+        };
+      }
+      final b = branches.firstWhere(
+        (x) => x['id'] == id,
+        orElse: () => {'id': id, 'name': 'Sucursal'},
+      );
+      final own = branchReceipts[id] ?? const <String, dynamic>{};
+      final style = own['ownStyle'] == true;
+      return ok({
+        'branchId': id,
+        'name': b['name'],
+        'address': own['address'] ?? b['address'] ?? '',
+        'phone': own['phone'] ?? '',
+        'tradeName': own['tradeName'],
+        'footer': own['footer'],
+        'ownStyle': style,
+        'design': style ? own['design'] : receiptSettings['design'],
+        'qrUrl': style ? own['qrUrl'] ?? '' : receiptSettings['qrUrl'],
+        'logo': style ? own['logo'] : receiptSettings['logo'],
+        'company': receiptSettings,
+      });
     }
 
     // 1. /health
@@ -831,6 +913,61 @@ class FakeApiInterceptor extends Interceptor {
       );
     }
 
+    // The free download page.
+    if (path.endsWith('/v1/app-update/latest') && method == 'GET') {
+      return handler.resolve(
+        Response(
+          requestOptions: options,
+          data: {
+            'latest': {
+              'versionName': '1.1.7',
+              'versionCode': 9,
+              'sizeBytes': 29000000,
+              'sha256': 'a' * 64,
+              'createdAt': '2026-12-22T20:00:00Z',
+            },
+          },
+        ),
+      );
+    }
+
+    // The licence (device places).
+    if (path.endsWith('/v1/devices/license') && method == 'GET') {
+      return handler.resolve(
+        Response(
+          requestOptions: options,
+          data: {
+            'valid': true,
+            'problem': null,
+            'customer': 'Panadería de prueba',
+            'tills': 2,
+            'tillsUsed': 1,
+            'productionDevices': null,
+            'productionUsed': 0,
+          },
+        ),
+      );
+    }
+
+    // Tutorials (M31).
+    if (path.endsWith('/v1/me/tutorials') && method == 'GET') {
+      return handler.resolve(
+        Response(requestOptions: options, data: {'seen': fakeTutorials}),
+      );
+    }
+    if (path.contains('/v1/me/tutorials/') && method == 'PUT') {
+      final key = path.split('/').last;
+      final body = options.data as Map<String, dynamic>? ?? {};
+      if (body['seen'] == false) {
+        fakeTutorials.remove(key);
+      } else {
+        fakeTutorials[key] = DateTime.now().toUtc().toIso8601String();
+      }
+      return handler.resolve(
+        Response(requestOptions: options, data: {'seen': fakeTutorials}),
+      );
+    }
+
     // 6. /v1/me
     if (path.endsWith('/v1/me') && method == 'GET') {
       final authHeader = options.headers['Authorization'] as String?;
@@ -979,6 +1116,42 @@ class FakeApiInterceptor extends Interceptor {
     }
 
     // 8. /v1/devices (admin)
+    if (path.endsWith('/v1/sync/overview') && method == 'GET') {
+      return ok({
+        'at': DateTime.now().toUtc().toIso8601String(),
+        'tills': [
+          for (final d in devices)
+            if (d['status'] == 'ACTIVE')
+              {
+                'deviceId': d['id'],
+                'name': d['name'],
+                'type': d['type'] ?? 'TILL',
+                'branchId': d['branchId'],
+                'branchName': 'Sucursal Centro',
+                'health': 'ONLINE',
+                'lastSeenAt': d['lastSeenAt'],
+                'lastPushAt': d['lastSeenAt'],
+                'pendingRecords': 0,
+                'pendingReportedAt': d['lastSeenAt'],
+                ...?catalog.syncTills[d['id']],
+              },
+        ],
+        'last24h': {
+          'byType': [
+            {'type': 'sale.completed', 'applied': 12, 'quarantined': 0},
+          ],
+          'byHour': <Object>[],
+        },
+        'quarantine': {
+          'open': catalog.quarantine
+              .where((q) => q['resolvedAt'] == null)
+              .length,
+          'resolved': catalog.quarantine
+              .where((q) => q['resolvedAt'] != null)
+              .length,
+        },
+      });
+    }
     if (path.endsWith('/v1/devices') && method == 'GET') {
       final branch = options.queryParameters['branchId'];
       return ok([
@@ -1128,11 +1301,33 @@ class FakeApiInterceptor extends Interceptor {
     }
 
     // 10. /v1/audit-log, newest first, two entries per page
+    bool inScope(Map<String, dynamic> e, Map<String, dynamic> q) =>
+        (q['branchId'] == null || e['branchId'] == q['branchId']) &&
+        (q['staffId'] == null ||
+            e['actorStaffId'] == q['staffId'] ||
+            e['approverStaffId'] == q['staffId']);
+    if (path.endsWith('/v1/audit-log/summary') && method == 'GET') {
+      final counts = <String, int>{};
+      for (final e in auditLog) {
+        if (!inScope(e, options.queryParameters)) continue;
+        final a = e['action'] as String;
+        counts[a] = (counts[a] ?? 0) + 1;
+      }
+      return ok({
+        'items': [
+          for (final c in counts.entries) {'action': c.key, 'count': c.value},
+        ],
+      });
+    }
     if (path.endsWith('/v1/audit-log') && method == 'GET') {
       final q = options.queryParameters;
+      final only = q['actions']?.toString().split(',');
+      final without = q['excludeActions']?.toString().split(',') ?? const [];
       final filtered = [
         for (final e in auditLog)
-          if ((q['action'] == null || e['action'] == q['action'].toString()) &&
+          if ((only == null || only.contains(e['action'])) &&
+              !without.contains(e['action']) &&
+              (q['action'] == null || e['action'] == q['action'].toString()) &&
               (q['branchId'] == null || e['branchId'] == q['branchId']) &&
               (q['staffId'] == null ||
                   e['actorStaffId'] == q['staffId'] ||

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../edition/edition.dart';
 import '../router/app_router.dart';
 import '../storage/secure_storage.dart';
 import 'fake/fake_api_interceptor.dart';
@@ -61,7 +62,11 @@ final deviceRevocationHandlerProvider = Provider<DeviceRevocationHandler>((
 });
 
 final dioProvider = Provider<Dio>((ref) {
-  final baseUrl = ref.watch(serverBaseUrlProvider);
+  // Read, not watched: enrolling with another server address must not
+  // rebuild the HTTP client and, with it, the sign-in services the router
+  // already holds (the PIN was accepted but the till stayed on the login).
+  // The address changes in place instead.
+  final baseUrl = ref.read(serverBaseUrlProvider);
   final secureStorage = ref.watch(secureStorageProvider);
   final revocationHandler = ref.watch(deviceRevocationHandlerProvider);
 
@@ -74,6 +79,22 @@ final dioProvider = Provider<Dio>((ref) {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
+    ),
+  );
+
+  // JSON is decoded right here, never in a helper isolate. Dio's default
+  // hands bodies of 50 KB or more (the stock and the first catalog page) to
+  // one, and on the tablet that hand-off sometimes never came back: the
+  // sync waited for ever, and the PIN check behind it. A 60 KB body
+  // decodes in a few milliseconds.
+  dio.transformer = FusedTransformer();
+
+  // Light: nothing leaves the tablet (M27). Read when each request is
+  // made, not watched: switching edition at setup must not rebuild the
+  // HTTP client and, with it, the signed-in session's services.
+  dio.interceptors.add(
+    StandaloneInterceptor(
+      () => ref.read(editionProvider) == Edition.standalone,
     ),
   );
 
@@ -93,11 +114,14 @@ final dioProvider = Provider<Dio>((ref) {
     dio.interceptors.add(FakeApiInterceptor());
   }
 
+  ref.listen<String>(serverBaseUrlProvider, (_, url) {
+    dio.options.baseUrl = url;
+  });
+
   return dio;
 });
 
+/// Uses the client's address at each request, so it follows enrollment.
 final restClientProvider = Provider<RestClient>((ref) {
-  final dio = ref.watch(dioProvider);
-  final baseUrl = ref.watch(serverBaseUrlProvider);
-  return RestClient(dio, baseUrl: baseUrl);
+  return RestClient(ref.watch(dioProvider));
 });

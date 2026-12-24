@@ -18,7 +18,8 @@ import '../data/till_catalog_repository.dart';
 /// Offline is normal: the till keeps showing what it already has.
 Future<bool> refreshTillCatalog(WidgetRef ref) async {
   final ok = await ref.read(syncWorkerProvider).syncNow();
-  ref.invalidate(tillCatalogProvider);
+  // The screen may have gone while the sync ran.
+  if (ref.context.mounted) ref.invalidate(tillCatalogProvider);
   return ok;
 }
 

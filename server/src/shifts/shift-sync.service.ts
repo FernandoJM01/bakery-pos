@@ -29,6 +29,7 @@ import { closeResult, countTotal } from './cash-totals';
 import {
   CashCountRowDto,
   CashMovementPayloadDto,
+  NOTE_REQUIRED_REASONS,
   ShiftClosedPayloadDto,
   ShiftOpenedPayloadDto,
 } from './dto/shift-sync.dto';
@@ -75,7 +76,8 @@ export class ShiftSyncService {
       return rejected('Staff member lacks cash.open_shift');
     }
     if (repeatedRow(p.count)) return rejected('A denomination repeats');
-    if (countTotal(p.count) !== p.floatCents) {
+    // An empty count is a typed total (M31); a count must add up.
+    if (p.count.length > 0 && countTotal(p.count) !== p.floatCents) {
       return rejected('The count does not add up to floatCents');
     }
 
@@ -132,8 +134,14 @@ export class ShiftSyncService {
     if (this.future(occurredAt)) {
       return rejected('occurredAt is more than a day in the future');
     }
-    if (p.reason === 'OTHER' && !p.note?.trim()) {
-      return rejected('A note is required with reason OTHER');
+    if (
+      (NOTE_REQUIRED_REASONS as readonly string[]).includes(p.reason) &&
+      !p.note?.trim()
+    ) {
+      return rejected(`A note is required with reason ${p.reason}`);
+    }
+    if (p.reason === 'PERSON_PAYMENT' && !p.payee?.trim()) {
+      return rejected('PERSON_PAYMENT needs who was paid (payee)');
     }
     const shift = await checkShift(
       this.prisma,
@@ -172,6 +180,7 @@ export class ShiftSyncService {
             amountCents: p.amountCents,
             reason: p.reason,
             note: p.note ?? null,
+            payee: p.payee?.trim() || null,
             staffId: staff.id,
             approverStaffId: p.approverStaffId ?? null,
             occurredAt,
@@ -218,7 +227,7 @@ export class ShiftSyncService {
       return rejected('Staff member lacks cash.close_shift');
     }
     if (repeatedRow(p.count)) return rejected('A denomination repeats');
-    if (countTotal(p.count) !== p.countedCents) {
+    if (p.count.length > 0 && countTotal(p.count) !== p.countedCents) {
       return rejected('The count does not add up to countedCents');
     }
     return {

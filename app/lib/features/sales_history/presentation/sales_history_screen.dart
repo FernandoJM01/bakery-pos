@@ -17,10 +17,17 @@ import '../../sale/domain/ticket.dart';
 import '../../sale/data/refund_repository.dart';
 import '../../sale/presentation/refund_dialog.dart';
 import '../data/sales_history_repository.dart';
+import 'date_range_dialog.dart';
 
 enum _Range { today, yesterday, week, date }
 
 enum _Filter { refunded, voided, prepaid }
+
+String _rangeLabel(BuildContext context, DateTimeRange r) {
+  final m = MaterialLocalizations.of(context);
+  if (dayOf(r.start) == dayOf(r.end)) return m.formatShortMonthDay(r.start);
+  return '${m.formatShortMonthDay(r.start)} – ${m.formatShortMonthDay(r.end)}';
+}
 
 String _two(int n) => n.toString().padLeft(2, '0');
 String _hm(DateTime t) {
@@ -85,7 +92,7 @@ class SalesHistoryScreen extends ConsumerStatefulWidget {
 
 class _SalesHistoryState extends ConsumerState<SalesHistoryScreen> {
   _Range _range = _Range.today;
-  DateTime? _date;
+  DateTimeRange? _custom;
   String _query = '';
   final Set<_Filter> _filters = {};
   String? _cashier;
@@ -125,6 +132,11 @@ class _SalesHistoryState extends ConsumerState<SalesHistoryScreen> {
     } catch (_) {}
   }
 
+  bool get _multiDay {
+    final (from, to) = _window();
+    return to.difference(from) > const Duration(hours: 25);
+  }
+
   (DateTime, DateTime) _window() {
     final now = ref.read(saleClockProvider)().toLocal();
     final today = DateTime(now.year, now.month, now.day);
@@ -135,7 +147,10 @@ class _SalesHistoryState extends ConsumerState<SalesHistoryScreen> {
         today.subtract(const Duration(days: 6)),
         today.add(const Duration(days: 1)),
       ),
-      _Range.date => (_date!, _date!.add(const Duration(days: 1))),
+      _Range.date => (
+        dayOf(_custom!.start),
+        dayOf(_custom!.end).add(const Duration(days: 1)),
+      ),
     };
   }
 
@@ -345,27 +360,32 @@ class _SalesHistoryState extends ConsumerState<SalesHistoryScreen> {
                           ),
                           ButtonSegment(
                             value: _Range.date,
+                            icon: const Icon(Icons.date_range, size: 18),
                             label: Text(
-                              _date == null
-                                  ? l10n.pdOtherDate
-                                  : '${_date!.day}/${_two(_date!.month)}',
+                              _custom == null
+                                  ? l10n.drPick
+                                  : _rangeLabel(context, _custom!),
                             ),
                           ),
                         ],
                         selected: {_range},
+                        // Tapping the dates segment again opens the picker
+                        // again, so a chosen range can be changed.
+                        emptySelectionAllowed: true,
                         onSelectionChanged: (s) async {
-                          var r = s.first;
+                          final r = s.isEmpty ? _range : s.first;
                           if (r == _Range.date) {
-                            final now = ref.read(saleClockProvider)();
-                            final d = await showDatePicker(
-                              context: context,
-                              initialDate: _date ?? now,
-                              firstDate: DateTime(now.year - 2),
-                              lastDate: now,
+                            final now = ref.read(saleClockProvider)().toLocal();
+                            final picked = await showSalesRangeDialog(
+                              context,
+                              today: now,
+                              first: DateTime(now.year - 2, now.month),
+                              initial: _custom,
                             );
-                            if (d == null) return;
-                            _date = d;
-                            r = _Range.date;
+                            if (picked == null) return;
+                            _custom = picked;
+                          } else if (s.isEmpty) {
+                            return;
                           }
                           setState(() => _range = r);
                           _reload();
@@ -496,6 +516,7 @@ class _SalesHistoryState extends ConsumerState<SalesHistoryScreen> {
                           sales: list,
                           selectedId: selected?.id,
                           showCashier: branchWide,
+                          withDate: _multiDay,
                           onTap: (s) => setState(() => _selectedId = s.id),
                         ),
                 ),
@@ -562,8 +583,11 @@ class _Table extends StatelessWidget {
     required this.selectedId,
     required this.showCashier,
     required this.onTap,
+    this.withDate = false,
   });
 
+  /// More than one day is shown, so each row says which day too.
+  final bool withDate;
   final List<HistorySale> sales;
   final String? selectedId;
   final bool showCashier;
@@ -630,7 +654,13 @@ class _Table extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          cell(Text(_hm(s.occurredAt))),
+                          cell(
+                            Text(
+                              withDate
+                                  ? '${s.occurredAt.toLocal().day}/${_two(s.occurredAt.toLocal().month)} ${_hm(s.occurredAt)}'
+                                  : _hm(s.occurredAt),
+                            ),
+                          ),
                           cell(
                             Text(
                               s.folio,
