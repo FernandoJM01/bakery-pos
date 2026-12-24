@@ -1518,7 +1518,27 @@ class _ShiftDetailDialogState extends ConsumerState<ShiftDetailDialog> {
     ),
   );
 
-  Widget _countTable(AppLocalizations l10n, List<CashCountRow> rows) {
+  Widget _countTable(
+    AppLocalizations l10n,
+    List<CashCountRow> rows,
+    int amountCents,
+  ) {
+    // No bills listed: the cashier typed the total (M31).
+    if (rows.isEmpty) {
+      return Padding(
+        key: const Key('tu-count-typed'),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(l10n.tuCountTyped)),
+            Text(
+              formatCents(amountCents),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      );
+    }
     final total = rows.fold<int>(
       0,
       (a, r) => a + (r.denominationCents.json ?? 0) * r.quantity,
@@ -1821,6 +1841,9 @@ class _ShiftDetailDialogState extends ConsumerState<ShiftDetailDialog> {
                                     _countTable(
                                       l10n,
                                       s.closeCount ?? s.openCount,
+                                      s.closeCount == null
+                                          ? s.floatCents
+                                          : s.countedCents ?? 0,
                                     ),
                                   ],
                                 ),

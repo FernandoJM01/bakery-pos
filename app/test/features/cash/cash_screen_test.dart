@@ -8,6 +8,7 @@ import 'package:bakery_pos/features/auth/domain/till_auth_state.dart';
 import 'package:bakery_pos/features/cash/data/shift_repository.dart';
 import 'package:bakery_pos/features/cash/domain/cash_totals.dart';
 import 'package:bakery_pos/features/cash/presentation/cash_screen.dart';
+import 'package:bakery_pos/features/cash/presentation/count_form.dart';
 import 'package:bakery_pos/features/sale/domain/ticket.dart';
 import 'package:bakery_pos/features/sale/presentation/discount_dialog.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
@@ -393,6 +394,72 @@ void main() {
     final rows = await t.runAsync(() => db.select(db.outboxEntries).get());
     final closed = rows!.firstWhere((r) => r.type == 'shift.closed');
     expect((jsonDecode(closed.payload) as Map)['note'], 'Faltó un billete');
+    await finish(t);
+  });
+
+  testWidgets('M31: the float can be typed as a total, and the till '
+      'remembers that way', (t) async {
+    await pumpCash(t, sessionOf(cashier, cashierPerms));
+    await tapKey(t, 'count-mode-typed');
+    for (final k in ['1', '2', '5', '0', '.', '5']) {
+      await tapKey(t, 'count-key-$k');
+    }
+    expect(
+      t.widget<Text>(find.byKey(const Key('count-typed-total'))).data,
+      r'$1,250.50',
+    );
+    await tapKey(t, 'count-key-del');
+    await tapKey(t, 'count-key-del');
+    // A quick amount replaces what was typed.
+    await tapKey(t, 'count-quick-100000');
+    expect(
+      t.widget<Text>(find.byKey(const Key('count-typed-total'))).data,
+      r'$1,000.00',
+    );
+    await tapKey(t, 'count-submit');
+    expect(find.byKey(const Key('shift-open')), findsOneWidget);
+    final shift = await t.runAsync(() => db.select(db.localShifts).getSingle());
+    expect(shift!.floatCents, 100000);
+    final opened = await t.runAsync(
+      () => db.select(db.outboxEntries).getSingle(),
+    );
+    final payload = jsonDecode(opened!.payload) as Map;
+    expect(payload['floatCents'], 100000);
+    expect(payload['count'], isEmpty);
+    final mode = await t.runAsync(
+      () => (db.select(
+        db.syncStateEntries,
+      )..where((e) => e.key.equals(cashCountTypedKey))).getSingle(),
+    );
+    expect(mode!.intValue, 1);
+    await finish(t);
+  });
+
+  testWidgets('M31: a blind close takes a typed total; nothing is listed '
+      'by bill', (t) async {
+    await t.runAsync(openShift);
+    await pumpCash(t, sessionOf(cashier, cashierPerms));
+    await tapKey(t, 'cash-close');
+    // What was counted carries over when switching to the typed total.
+    await t.enterText(find.byKey(const Key('count-20000')), '3');
+    await t.pump();
+    await tapKey(t, 'count-mode-typed');
+    expect(
+      t.widget<Text>(find.byKey(const Key('count-typed-total'))).data,
+      r'$600.00',
+    );
+    expect(find.byKey(const Key('close-expected')), findsNothing);
+    await tapKey(t, 'count-submit');
+    await tapKey(t, 'close-confirm');
+    expect(
+      t.widget<Text>(find.byKey(const Key('close-difference'))).data,
+      r'$0.00',
+    );
+    final rows = await t.runAsync(() => db.select(db.outboxEntries).get());
+    final closed = rows!.firstWhere((r) => r.type == 'shift.closed');
+    final payload = jsonDecode(closed.payload) as Map;
+    expect(payload['countedCents'], 60000);
+    expect(payload['count'], isEmpty);
     await finish(t);
   });
 }

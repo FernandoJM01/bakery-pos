@@ -73,15 +73,18 @@ class ShiftRepository {
       {'denominationCents': e.key, 'quantity': e.value},
   ];
 
-  /// Stores the shift, its count and `shift.opened` together (E2).
+  /// Stores the shift, its count and `shift.opened` together (E2). An empty
+  /// [count] with [typedTotalCents] is a total typed instead of counted
+  /// (M31): no bills are listed and the amount alone is the count.
   Future<String> open({
     required StaffEntry staff,
     required Map<int, int> count,
     required DateTime now,
+    int? typedTotalCents,
   }) async {
     final id = _uuid.v7();
     final at = now.toUtc();
-    final total = countTotal(count);
+    final total = count.isEmpty ? typedTotalCents ?? 0 : countTotal(count);
     await _db.transaction(() async {
       if (await current() != null) throw const ShiftAlreadyOpenException();
       await _db
@@ -116,6 +119,21 @@ class ShiftRepository {
           );
     });
     return id;
+  }
+
+  /// The float the last shift opened with, offered as a quick amount (M31).
+  Future<int?> lastFloatCents() async {
+    final row =
+        await (_db.select(_db.localShifts)
+              ..orderBy([
+                (s) => OrderingTerm(
+                  expression: s.openedAt,
+                  mode: OrderingMode.desc,
+                ),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    return row?.floatCents;
   }
 
   /// The last closed shift's count, to warn about a different float.
@@ -268,9 +286,10 @@ class ShiftRepository {
     required StaffEntry staff,
     required Map<int, int> count,
     required DateTime now,
+    int? typedTotalCents,
   }) {
     final at = now.toUtc();
-    final counted = countTotal(count);
+    final counted = count.isEmpty ? typedTotalCents ?? 0 : countTotal(count);
     return _db.transaction(() async {
       final flag = await varianceFlagCents();
       final result = await _compute(shift, counted, flag);

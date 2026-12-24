@@ -4473,8 +4473,8 @@ components:
         quantity: { type: integer, minimum: 0, maximum: 100000 }
     CashCount:
       type: array
-      description: One row per denomination at most. The sum of value times quantity must equal the stated amount.
-      minItems: 1
+      description: One row per denomination at most. The sum of value times quantity must equal the stated amount. Empty when the cashier typed the total instead of counting bills and coins (M31); the amount alone is the count.
+      minItems: 0
       maxItems: 11
       items: { $ref: '#/components/schemas/CashCountRow' }
     ShiftOpenedPayload:

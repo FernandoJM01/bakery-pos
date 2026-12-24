@@ -4416,6 +4416,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cashCountClear => 'Limpiar';
 
   @override
+  String get cashCountByPieces => 'Contar billetes y monedas';
+
+  @override
+  String get cashCountTyped => 'Escribir el total';
+
+  @override
+  String get cashTypedLabel => 'Total en el cajón';
+
+  @override
+  String get tuCountTyped =>
+      'Total escrito en la caja, sin desglose de billetes';
+
+  @override
   String get pdTitle => 'Pedidos';
 
   @override
