@@ -4,8 +4,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 docker run --rm -v "$PWD/app:/app" -w /app ghcr.io/cirruslabs/flutter:stable \
-  sh -c "flutter pub get && flutter build web --release --target lib/main_backoffice.dart"
-deploy/no-service-worker.sh app/build/web
+  sh -c "flutter pub get && flutter build web --release --target lib/main_backoffice.dart && sh tool/no_service_worker.sh build/web"
 # Replace the contents, not the folder: the running web container keeps
 # serving the folder it mounted, so a new folder would go unseen until restart.
 mkdir -p deploy/backoffice

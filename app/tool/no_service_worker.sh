@@ -3,13 +3,14 @@
 # It kept old files, and the Flutter icon, in browsers that had opened an
 # earlier version. The loader stops registering one, and the file left in
 # its place removes any that a browser still has, then reloads the page.
-# Usage: no-service-worker.sh <build/web folder>
+# Usage: tool/no_service_worker.sh <build/web folder>
+# Runs inside the build container (as the user that wrote the files).
 set -eu
 web="$1"
 perl -0pi -e 's/\n  serviceWorkerSettings: \{.*?\n  \}\n/\n/s' "$web/flutter_bootstrap.js"
 if grep -q '^  serviceWorkerSettings' "$web/flutter_bootstrap.js"; then
   # Not fatal: the page still works, it would only keep a service worker.
-  echo "no-service-worker: WARNING, the loader still registers one" >&2
+  echo "no_service_worker: WARNING, the loader still registers one" >&2
 fi
 cat > "$web/flutter_service_worker.js" <<'JS'
 self.addEventListener('install', () => self.skipWaiting());
