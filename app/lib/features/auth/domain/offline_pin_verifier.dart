@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import '../../../core/crypto/argon2id.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final offlinePinVerifierProvider = Provider<OfflinePinVerifier>((ref) {
@@ -17,6 +18,9 @@ class OfflinePinVerifier {
   /// Runs off the UI thread via [Isolate.run] to prevent screen freezes.
   /// Strictly requires: argon2id, v=19, m=65536, t=3, p=1.
   Future<bool> verify(String pin, String verifier) {
+    // The browser demo has no isolates and no Argon2 (it signs in online
+    // against its fake server): the check simply fails there.
+    if (kIsWeb) return Future(() => _verifySync(pin, verifier));
     return Isolate.run(() => _verifySync(pin, verifier));
   }
 

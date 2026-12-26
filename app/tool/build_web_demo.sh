@@ -36,19 +36,43 @@ done < tool/web_demo_fonts.txt
 mkdir -p build/web-demo/demo-photos
 cp tool/web_demo_photos/*.jpg build/web-demo/demo-photos/
 
-# Page title for the shared link.
-python3 - build/web-demo/index.html <<'PY'
+# index.html: files load relative to the page (no <base>), and the app's
+# icon is asked for with the version in its address, so a browser that
+# kept an older icon (or the Flutter one) fetches it again.
+APP_VERSION="$(awk '/^version:/{print $2;exit}' pubspec.yaml)"
+python3 - build/web-demo/index.html "$APP_VERSION" <<'PY'
 import sys
-p = sys.argv[1]
+p, v = sys.argv[1], sys.argv[2]
 s = open(p).read()
-s = s.replace("<title>bakery_pos</title>", "<title>Demo POS panadería</title>\n  <meta name=\"claude:search\" content=\"Demostración de un punto de venta para panadería en el navegador, con los mismos pasos que la tableta: elegir quién atiende, abrir caja, vender pan y ver el ticket. Usa datos inventados.\">")
-# No <base>: files load relative to the page, wherever it is served
-# (a claude.ai artifact lives under a long path).
 s = s.replace('<base href="/">', '')
+s = s.replace('href="favicon.png"', f'href="favicon.png?v={v}"')
+s = s.replace('<link rel="apple-touch-icon" href="icons/Icon-192.png">',
+              f'<link rel="apple-touch-icon" href="icons/Icon-192.png?v={v}">\n'
+              f'  <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png?v={v}">')
 s = s.replace('content="A new Flutter project."', 'content="Demo del punto de venta para panaderías"')
 open(p, 'w').write(s)
 PY
 
+# No service worker: it kept old files (and the Flutter icon) in browsers
+# that opened an earlier demo. The loader stops registering one, and the
+# file left in its place removes any that a browser still has.
+python3 - build/web-demo/flutter_bootstrap.js <<'PY'
+import re, sys
+p = sys.argv[1]
+s = open(p).read()
+s = re.sub(r"\n  serviceWorkerSettings: \{.*?\n  \}\n", "\n", s, flags=re.S)
+open(p, 'w').write(s)
+PY
+cat > build/web-demo/flutter_service_worker.js <<'JS'
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) await caches.delete(key);
+    await self.registration.unregister();
+    for (const client of await self.clients.matchAll()) client.navigate(client.url);
+  })());
+});
+JS
 # Only CanvasKit is used: drop the other renderers, debug symbols and a
 # Windows helper a Bluetooth plugin bundles, so the folder stays small.
 rm -rf build/web-demo/canvaskit/skwasm* build/web-demo/canvaskit/wimp* \
