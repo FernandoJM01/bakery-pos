@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:bakery_pos/core/theme/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/api_client_provider.dart';
+import '../../../core/api/fake/fake_demo_catalog.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../till_catalog/data/photo_cache.dart';
@@ -29,6 +32,15 @@ final brandSlidesProvider = FutureProvider.autoDispose<List<BrandSlide>>((
     if (bytes == null) continue;
     slides.add((bytes: bytes, name: p.name));
     if (slides.length >= TillBrandPanel.maxSlides) break;
+  }
+  // The web demo has no synced catalog photos: use its own demo pictures.
+  if (slides.isEmpty && kIsWeb && useFakeApi) {
+    for (var i = 0; i < demoProducts.length; i++) {
+      final bytes = await cache.get(demoPhotoId(i));
+      if (bytes == null) continue;
+      slides.add((bytes: bytes, name: demoProducts[i].name));
+      if (slides.length >= TillBrandPanel.maxSlides) break;
+    }
   }
   return slides;
 });
