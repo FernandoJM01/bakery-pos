@@ -49,6 +49,7 @@ class Chip2 extends StatelessWidget {
       child: Text(
         text,
         maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg),
       ),
     );
@@ -182,8 +183,26 @@ class _PulseTabState extends ConsumerState<PulseTab> {
         final lastWeek = l10n.rpVsLast(wdShort);
         final normal = l10n.rpVsNormal;
         String vs(String label, (String, String) c) =>
-            c.$2 == 'flat' && c.$1 == l10n.rpSame ? c.$1 : '${c.$1} $label';
+            c.$1.startsWith('▲') || c.$1.startsWith('▼')
+            ? '${c.$1} $label'
+            : c.$1;
         final t = p.today;
+        final firstWeek = p.historyDays == 0;
+        final ongoing = p.until != null;
+        // Against last week's same day: says what that day had when today
+        // has nothing yet, or that it had no sales.
+        (String, String) vsLast(num now, num before, String shown) =>
+            before == 0
+            ? (l10n.rpLastWeekEmpty(wdShort), 'flat')
+            : now == 0 && ongoing
+            ? (l10n.rpLastWeekWas(wdShort, shown), 'flat')
+            : _change(l10n, now, before);
+        (String, String) vsNormal(num now, num before, String shown) =>
+            before == 0
+            ? (l10n.rpNoCompare, 'flat')
+            : now == 0 && ongoing
+            ? (l10n.rpNormalWas(shown), 'flat')
+            : _change(l10n, now, before);
         Widget kpi(
           String key,
           String label,
@@ -225,10 +244,13 @@ class _PulseTabState extends ConsumerState<PulseTab> {
                         ),
                       ),
                     ),
-                    SizedBox(
-                      width: 110,
-                      height: 32,
-                      child: CustomPaint(painter: _Spark(series)),
+                    Tooltip(
+                      message: l10n.rpMiniBars,
+                      child: SizedBox(
+                        width: 96,
+                        height: 32,
+                        child: CustomPaint(painter: _MiniBars(series)),
+                      ),
                     ),
                   ],
                 ),
@@ -236,10 +258,12 @@ class _PulseTabState extends ConsumerState<PulseTab> {
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
-                  children: [
-                    Chip2(vs(lastWeek, a), a.$2),
-                    Chip2(vs(normal, b), b.$2),
-                  ],
+                  children: firstWeek
+                      ? [Chip2(l10n.rpFirstWeek, 'flat')]
+                      : [
+                          Chip2(vs(lastWeek, a), a.$2),
+                          Chip2(vs(normal, b), b.$2),
+                        ],
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -270,8 +294,16 @@ class _PulseTabState extends ConsumerState<PulseTab> {
                   'pulse-net',
                   l10n.reportsNetSales,
                   formatCents(t.netCents),
-                  _change(l10n, t.netCents, p.lastWeek.netCents),
-                  _change(l10n, t.netCents, p.normalNetCents),
+                  vsLast(
+                    t.netCents,
+                    p.lastWeek.netCents,
+                    formatCents(p.lastWeek.netCents),
+                  ),
+                  vsNormal(
+                    t.netCents,
+                    p.normalNetCents,
+                    formatCents(p.normalNetCents),
+                  ),
                   [for (final d in p.series) d.netCents],
                   p.until != null && p.projectedCents != null
                       ? l10n.rpProjected(formatCents(p.projectedCents!))
@@ -282,8 +314,12 @@ class _PulseTabState extends ConsumerState<PulseTab> {
                   'pulse-tickets',
                   l10n.reportsTickets,
                   t.tickets.toString(),
-                  _change(l10n, t.tickets, p.lastWeek.tickets),
-                  _change(l10n, t.tickets, p.normalTickets),
+                  vsLast(
+                    t.tickets,
+                    p.lastWeek.tickets,
+                    '${p.lastWeek.tickets}',
+                  ),
+                  vsNormal(t.tickets, p.normalTickets, '${p.normalTickets}'),
                   [for (final d in p.series) d.tickets],
                   _peak(l10n, p),
                 ),
@@ -292,8 +328,16 @@ class _PulseTabState extends ConsumerState<PulseTab> {
                   'pulse-average',
                   l10n.reportsAverageTicket,
                   formatCents(t.averageCents),
-                  _change(l10n, t.averageCents, p.lastWeek.averageCents),
-                  _change(l10n, t.averageCents, p.normalAverageCents),
+                  vsLast(
+                    t.averageCents,
+                    p.lastWeek.averageCents,
+                    formatCents(p.lastWeek.averageCents),
+                  ),
+                  vsNormal(
+                    t.averageCents,
+                    p.normalAverageCents,
+                    formatCents(p.normalAverageCents),
+                  ),
                   [for (final d in p.series) d.averageCents],
                   '',
                 ),
@@ -319,33 +363,7 @@ class _PulseTabState extends ConsumerState<PulseTab> {
                 );
                 final right = Column(
                   children: [
-                    Card2(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          CardTitle(
-                            l10n.rpRunningTitle,
-                            trailing: _Legend(
-                              items: [
-                                (l10n.rpToday, BoColors.accent, false),
-                                (l10n.rpNormalDay(wd), BoColors.disabled, true),
-                              ],
-                            ),
-                          ),
-                          SizedBox(
-                            height: 190,
-                            child: CustomPaint(
-                              key: const Key('pulse-running'),
-                              painter: HourLines(
-                                today: p.hours,
-                                normal: p.normalHours,
-                                money: true,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _running(l10n, p, wd),
                     const SizedBox(height: 14),
                     IntrinsicHeight(
                       child: Row(
@@ -387,6 +405,224 @@ class _PulseTabState extends ConsumerState<PulseTab> {
     );
   }
 
+  /// Venta acumulada: today against a normal day, with the usual range,
+  /// the estimated close, and a plain message when there is nothing yet.
+  Widget _running(AppLocalizations l10n, Pulse p, String wd) {
+    final t = p.today;
+    final ongoing = p.until != null;
+    final hasBand = p.normalLowHours.length == 24;
+    final noSales = t.netCents == 0;
+    final cutoff = ongoing
+        ? int.parse(p.until!.substring(0, 2)) * 60 +
+              int.parse(p.until!.substring(3, 5))
+        : null;
+    final title = Text(
+      l10n.rpRunningTitle,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    );
+
+    // Nothing sold today and nothing to compare with: say why.
+    if (noSales && p.historyDays == 0) {
+      return Card2(
+        key: const Key('pulse-running-empty'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            title,
+            const SizedBox(height: 28),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.show_chart_rounded,
+                      size: 36,
+                      color: BoColors.disabled,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.rpEmptyTitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.rpEmptyBody(wd),
+                      textAlign: TextAlign.center,
+                      style: _muted.copyWith(fontSize: 14, height: 1.4),
+                    ),
+                    if (ongoing && _source.backoffice) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        l10n.rpSyncHint,
+                        textAlign: TextAlign.center,
+                        style: _muted.copyWith(fontSize: 13, height: 1.4),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+          ],
+        ),
+      );
+    }
+
+    // The one-line answer: ahead of, behind or like a normal day.
+    String? headline;
+    var tone = BoColors.ink;
+    if (!noSales && p.historyDays > 0 && p.normalNetCents > 0) {
+      final pct = ((t.netCents - p.normalNetCents) * 100 / p.normalNetCents)
+          .round();
+      if (pct.abs() < 1) {
+        headline = ongoing ? l10n.rpLikeNormal(wd) : l10n.rpClosedLike(wd);
+      } else if (pct > 0) {
+        headline = ongoing
+            ? l10n.rpAheadOfNormal(pct, wd)
+            : l10n.rpClosedAhead(pct, wd);
+        tone = BoColors.success;
+      } else {
+        headline = ongoing
+            ? l10n.rpBehindOfNormal(-pct, wd)
+            : l10n.rpClosedBehind(-pct, wd);
+        tone = BoColors.danger;
+      }
+    }
+    final String? note;
+    if (noSales) {
+      note = ongoing
+          ? l10n.rpNoSalesYet(wd, formatCents(p.normalNetCents))
+          : l10n.rpNoSalesDay;
+    } else if (p.historyDays == 0) {
+      final next = DateTime.parse(p.date).add(const Duration(days: 7));
+      final d = next.toIso8601String().substring(0, 10);
+      note = l10n.rpFirstWeekNote(wd, shortDate(l10n, d));
+    } else {
+      note = null;
+    }
+    final projected = ongoing && !noSales && p.historyDays > 0
+        ? p.projectedCents
+        : null;
+    final normalEnd = p.normalHours.length == 24 ? p.normalHours[20] : 0;
+
+    return Card2(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  title,
+                  if (headline != null)
+                    Text(
+                      headline,
+                      key: const Key('pulse-headline'),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: tone,
+                      ),
+                    ),
+                  if (note != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        note,
+                        key: const Key('pulse-running-note'),
+                        style: _muted.copyWith(fontSize: 13.5),
+                      ),
+                    ),
+                ],
+              ),
+              _Legend(
+                items: [
+                  (l10n.rpToday, BoColors.accent, false),
+                  if (p.historyDays > 0)
+                    (l10n.rpNormalDay(wd), BoColors.disabled, true),
+                  if (hasBand) (l10n.rpNormalRange, BoColors.border, false),
+                  if (projected != null)
+                    (l10n.rpEstimatedClose, BoColors.accent, true),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 230,
+            child: RunningChart(
+              build: (hour) => HourLines(
+                today: p.hours,
+                normal: p.historyDays > 0 ? p.normalHours : List.filled(24, 0),
+                money: true,
+                low: p.normalLowHours,
+                high: p.normalHighHours,
+                nowMinute: cutoff,
+                nowLabel: cutoff == null ? null : l10n.rpNowAt(p.until!),
+                projected: projected,
+                endLabels: [
+                  if (projected != null)
+                    (
+                      l10n.rpEstimatedCloseLabel,
+                      formatCents(projected),
+                      projected,
+                      BoColors.accentInk,
+                    ),
+                  if (p.historyDays > 0 && normalEnd > 0)
+                    (
+                      l10n.rpNormalDay(wd),
+                      formatCents(normalEnd),
+                      normalEnd,
+                      BoColors.muted,
+                    ),
+                ],
+                tip: hour == null ? null : _tip(l10n, p, hour, cutoff),
+              ),
+            ),
+          ),
+          if (noSales && ongoing && _source.backoffice)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(l10n.rpSyncHint, style: _muted),
+            ),
+        ],
+      ),
+    );
+  }
+
+  HourTip _tip(AppLocalizations l10n, Pulse p, int hour, int? cutoff) {
+    final today = cutoff != null && hour * 60 > cutoff
+        ? null
+        : HourLines.at(p.hours, hour);
+    final normal = p.historyDays > 0 ? HourLines.at(p.normalHours, hour) : null;
+    final change = today != null && normal != null && normal > 0
+        ? _change(l10n, today, normal).$1
+        : null;
+    return HourTip(
+      hour: hour,
+      lines: [
+        l10n.rpTipAt(hour),
+        if (today != null) l10n.rpTipToday(formatCents(today)),
+        if (normal != null)
+          l10n.rpTipNormal(formatCents(normal)) +
+              (change != null && change.startsWith(RegExp('[▲▼]'))
+                  ? ' · $change'
+                  : ''),
+      ],
+    );
+  }
+
   String _peak(AppLocalizations l10n, Pulse p) {
     var best = -1;
     var bestV = 0;
@@ -418,8 +654,12 @@ class _Legend extends StatelessWidget {
           children: [
             Container(
               width: 14,
-              height: dashed ? 2 : 3,
-              color: dashed ? color.withValues(alpha: 0.8) : color,
+              // The usual range is a shaded area, not a line.
+              height: color == BoColors.border ? 10 : (dashed ? 2 : 3),
+              decoration: BoxDecoration(
+                color: dashed ? color.withValues(alpha: 0.8) : color,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
             const SizedBox(width: 5),
             Text(label, style: _muted),
@@ -637,6 +877,10 @@ class _Heat extends StatelessWidget {
                 ),
             ],
           ),
+          if (top == 0) ...[
+            const SizedBox(height: 8),
+            Text(l10n.rpHeatEmpty, style: _muted),
+          ],
           if (best != null && best.netCents > 0) ...[
             const SizedBox(height: 8),
             Text(
@@ -720,41 +964,93 @@ class _Movers extends StatelessWidget {
   }
 }
 
-/// A small trend line with no axes.
-class _Spark extends CustomPainter {
-  _Spark(this.values);
+/// The same weekday of the last weeks and today as small bars, today in
+/// the accent colour.
+class _MiniBars extends CustomPainter {
+  _MiniBars(this.values);
 
   final List<num> values;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (values.length < 2) return;
-    final hi = values.reduce(math.max).toDouble();
-    final lo = values.reduce(math.min).toDouble();
-    final span = hi - lo == 0 ? 1 : hi - lo;
-    final path = Path();
+    if (values.isEmpty) return;
+    final hi = values.fold<num>(0, math.max).toDouble();
+    const gap = 4.0;
+    final bw = (size.width - gap * (values.length - 1)) / values.length;
     for (var i = 0; i < values.length; i++) {
-      final x = i * size.width / (values.length - 1);
-      final y = size.height - 2 - (values[i] - lo) / span * (size.height - 4);
-      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+      final v = values[i].toDouble();
+      final bh = hi == 0 ? 3.0 : math.max(3.0, v / hi * size.height);
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(i * (bw + gap), size.height - bh, bw, bh),
+          topLeft: const Radius.circular(3),
+          topRight: const Radius.circular(3),
+        ),
+        Paint()
+          ..color = i == values.length - 1 ? BoColors.accent : BoColors.border,
+      );
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = BoColors.accent
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round,
-    );
   }
 
   @override
-  bool shouldRepaint(covariant _Spark old) => old.values != values;
+  bool shouldRepaint(covariant _MiniBars old) => old.values != values;
+}
+
+/// The running total with the usual range, the estimated close and a box
+/// with the numbers of the hour that is touched or hovered.
+class RunningChart extends StatefulWidget {
+  const RunningChart({super.key, required this.build});
+
+  /// The painter for the touched hour (null for none).
+  final HourLines Function(int? hour) build;
+
+  @override
+  State<RunningChart> createState() => _RunningChartState();
+}
+
+class _RunningChartState extends State<RunningChart> {
+  int? _hour;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      void at(Offset o) {
+        final h = widget.build(null).hourAt(o.dx, c.maxWidth);
+        if (h != _hour) setState(() => _hour = h);
+      }
+
+      return MouseRegion(
+        onHover: (e) => at(e.localPosition),
+        onExit: (_) => setState(() => _hour = null),
+        child: GestureDetector(
+          onTapDown: (e) => at(e.localPosition),
+          onHorizontalDragUpdate: (e) => at(e.localPosition),
+          child: CustomPaint(
+            key: const Key('pulse-running'),
+            size: Size(c.maxWidth, c.maxHeight),
+            painter: widget.build(_hour),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// What the running chart says about one hour when it is touched.
+class HourTip {
+  const HourTip({required this.hour, required this.lines});
+
+  /// The hour mark (11 for 11:00) the tip points at.
+  final int hour;
+  final List<String> lines;
 }
 
 /// Running totals by hour: today solid, a normal day dashed, with a
 /// labelled grid. [money] labels in thousands of pesos; else in pieces.
+///
+/// Each value is the total at the END of its hour, so hour 7's total is
+/// drawn at 8:00 and the line starts at zero at [from]; today's last,
+/// unfinished hour is drawn at [nowMinute] when given.
 class HourLines extends CustomPainter {
   HourLines({
     required this.today,
@@ -764,6 +1060,13 @@ class HourLines extends CustomPainter {
     this.soldOutHour,
     this.from = 7,
     this.to = 21,
+    this.low = const [],
+    this.high = const [],
+    this.nowMinute,
+    this.nowLabel,
+    this.projected,
+    this.endLabels = const [],
+    this.tip,
   });
 
   final List<int?> today;
@@ -778,16 +1081,42 @@ class HourLines extends CustomPainter {
   final int from;
   final int to;
 
+  /// The usual range by hour, shaded behind the lines; empty for none.
+  final List<int> low;
+  final List<int> high;
+
+  /// The minute of the day today counts up to, while it is not over.
+  final int? nowMinute;
+
+  /// Written beside the "now" mark, such as `ahora 15:06`.
+  final String? nowLabel;
+
+  /// Where today ends if it keeps the normal pace: drawn dotted from now.
+  final int? projected;
+
+  /// Two-line labels at the right edge: (first line, second line, value,
+  /// colour), placed at the value's height. Needs [rightPad] room.
+  final List<(String, String, int, Color)> endLabels;
+
+  /// The touched hour, with its crosshair and box.
+  final HourTip? tip;
+
   static const _label = TextStyle(fontSize: 10.5, color: BoColors.muted);
+
+  /// Room on the right for [endLabels].
+  double get rightPad => endLabels.isEmpty ? 8 : 118;
+
+  static const left = 44.0;
 
   void _text(
     Canvas c,
     String s,
     Offset at, {
     TextAlign align = TextAlign.left,
+    TextStyle style = _label,
   }) {
     final tp = TextPainter(
-      text: TextSpan(text: s, style: _label),
+      text: TextSpan(text: s, style: style),
       textDirection: TextDirection.ltr,
     )..layout();
     final dx = switch (align) {
@@ -798,30 +1127,48 @@ class HourLines extends CustomPainter {
     tp.paint(c, Offset(dx, at.dy - tp.height / 2));
   }
 
+  /// The hour mark closest to [dx] on a chart [width] wide, or null
+  /// outside the plot.
+  int? hourAt(double dx, double width) {
+    final w = width - left - rightPad;
+    if (w <= 0 || dx < left - 12 || dx > left + w + 12) return null;
+    final hr = (from + (dx - left) / w * (to - from)).round();
+    return hr.clamp(from + 1, to);
+  }
+
+  /// The total at the hour mark [hr] (the end of hour hr - 1).
+  static int? at(List<int?> values, int hr) =>
+      hr - 1 < 0 || hr - 1 >= values.length ? null : values[hr - 1];
+
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 40.0;
     const bottom = 20.0;
-    final w = size.width - left - 8;
-    final h = size.height - bottom - 8;
+    const topPad = 12.0;
+    final w = size.width - left - rightPad;
+    final h = size.height - bottom - topPad;
+    if (w <= 0 || h <= 0) return;
     var top = 0;
-    for (var i = from; i <= to && i < 24; i++) {
+    for (var i = from; i < to && i < 24; i++) {
       top = math.max(top, math.max(today[i] ?? 0, normal[i]));
+      if (i < high.length) top = math.max(top, high[i]);
     }
     if (made != null) top = math.max(top, made!);
-    if (top == 0) top = 1;
+    if (projected != null) top = math.max(top, projected!);
+    if (top == 0) top = money ? 100000 : 10;
     // Round the scale up to a tidy step.
     final step = _step(top / 3);
     final max = (top / step).ceil() * step;
     double x(num hour) => left + (hour - from) / (to - from) * w;
-    double y(num v) => 8 + h - v / max * h;
+    double y(num v) => topPad + h - v / max * h;
     final grid = Paint()..color = BoColors.divider;
     for (var v = 0; v <= max; v += step) {
       canvas.drawLine(Offset(left, y(v)), Offset(left + w, y(v)), grid);
       _text(
         canvas,
         money
-            ? '\$${(v / 100000).toStringAsFixed(v % 100000 == 0 ? 0 : 1)}k'
+            ? (v == 0
+                  ? r'$0'
+                  : '\$${(v / 100000).toStringAsFixed(v % 100000 == 0 ? 0 : 1)}k')
             : v.toString(),
         Offset(left - 6, y(v)),
         align: TextAlign.right,
@@ -831,11 +1178,28 @@ class HourLines extends CustomPainter {
       if (hr.isOdd) {
         _text(
           canvas,
-          hr.toString(),
+          money ? '$hr:00' : hr.toString(),
           Offset(x(hr), size.height - bottom / 2),
           align: TextAlign.center,
         );
       }
+    }
+    // The point for hour mark [hr], the total at the end of hour hr - 1.
+    Offset pt(int hr, num v) => Offset(x(hr), y(v));
+
+    if (low.length == 24 && high.length == 24) {
+      final band = Path()..moveTo(x(from), y(0));
+      for (var hr = from + 1; hr <= to; hr++) {
+        band.lineTo(x(hr), y(high[hr - 1]));
+      }
+      for (var hr = to; hr > from; hr--) {
+        band.lineTo(x(hr), y(low[hr - 1]));
+      }
+      band.close();
+      canvas.drawPath(
+        band,
+        Paint()..color = BoColors.border.withValues(alpha: 0.75),
+      );
     }
     if (made != null) {
       final p = Paint()
@@ -845,38 +1209,68 @@ class HourLines extends CustomPainter {
         canvas.drawLine(Offset(dx, y(made!)), Offset(dx + 3, y(made!)), p);
       }
     }
-    final dashed = Path();
-    for (var hr = from; hr <= to && hr < 24; hr++) {
-      final o = Offset(x(hr), y(normal[hr]));
-      hr == from ? dashed.moveTo(o.dx, o.dy) : dashed.lineTo(o.dx, o.dy);
+    final dashed = Path()..moveTo(x(from), y(0));
+    for (var hr = from + 1; hr <= to; hr++) {
+      final o = pt(hr, normal[hr - 1]);
+      dashed.lineTo(o.dx, o.dy);
     }
-    final dashPaint = Paint()
-      ..color = BoColors.disabled
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    for (final m in dashed.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 9) {
-        canvas.drawPath(m.extractPath(d, d + 5), dashPaint);
+    _dash(canvas, dashed, BoColors.disabled, 2, 5, 9);
+
+    // Today: whole hours, then the unfinished one at the minute it is now.
+    final solid = Path()..moveTo(x(from), y(0));
+    Offset? last;
+    double? lastHour;
+    var lastValue = 0;
+    for (var hr = from + 1; hr <= to; hr++) {
+      final v = today[hr - 1];
+      if (v == null) break;
+      final ongoing = nowMinute != null && (hr - 1) * 60 + 59 > nowMinute!;
+      final at = ongoing ? math.max(nowMinute! / 60, from.toDouble()) : hr;
+      final o = Offset(x(at), y(v));
+      solid.lineTo(o.dx, o.dy);
+      last = o;
+      lastHour = at.toDouble();
+      lastValue = v;
+      if (ongoing) break;
+    }
+
+    if (nowMinute != null && nowMinute! / 60 > from && nowMinute! / 60 < to) {
+      final nx = x(nowMinute! / 60);
+      canvas.drawLine(
+        Offset(nx, topPad),
+        Offset(nx, topPad + h),
+        Paint()..color = BoColors.border,
+      );
+      if (nowLabel != null) {
+        _text(canvas, nowLabel!, Offset(nx + 5, topPad + 4));
       }
     }
-    final solid = Path();
-    Offset? last;
-    for (var hr = from; hr <= to && hr < 24; hr++) {
-      final v = today[hr];
-      if (v == null) break;
-      final o = Offset(x(hr), y(v));
-      last == null ? solid.moveTo(o.dx, o.dy) : solid.lineTo(o.dx, o.dy);
-      last = o;
+
+    // Where today ends at the normal pace: the normal day's shape, scaled.
+    if (projected != null && last != null && lastHour! < to) {
+      final startHr = lastHour.floor();
+      final base = normal[(startHr - 1).clamp(0, 23)];
+      final span = normal[to - 1] - base;
+      final p = Path()..moveTo(last.dx, last.dy);
+      for (var hr = startHr + 1; hr <= to; hr++) {
+        final t = span > 0
+            ? (normal[hr - 1] - base) / span
+            : (hr - lastHour) / (to - lastHour);
+        p.lineTo(x(hr), y(lastValue + (projected! - lastValue) * t));
+      }
+      _dash(canvas, p, BoColors.accent.withValues(alpha: 0.6), 2, 2, 7);
     }
+
     canvas.drawPath(
       solid,
       Paint()
         ..color = BoColors.accent
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
-        ..strokeJoin = StrokeJoin.round,
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
     );
-    if (last != null) {
+    if (last != null && lastValue > 0) {
       canvas.drawCircle(last, 5, Paint()..color = BoColors.accent);
       canvas.drawCircle(
         last,
@@ -894,11 +1288,121 @@ class HourLines extends CustomPainter {
         Paint()..color = BoColors.danger,
       );
     }
+
+    // Right-edge labels, pushed apart so they never overlap.
+    final ends = [...endLabels]..sort((a, b) => b.$3.compareTo(a.$3));
+    var nextY = -1e9;
+    for (final (a, b, v, color) in ends) {
+      final ly = math.max(y(v) - 8, nextY);
+      final style = TextStyle(fontSize: 12, color: color);
+      _text(
+        canvas,
+        a,
+        Offset(left + w + 10, ly),
+        style: style.copyWith(fontWeight: FontWeight.w700),
+      );
+      _text(canvas, b, Offset(left + w + 10, ly + 15), style: style);
+      nextY = ly + 36;
+    }
+
+    if (tip != null && tip!.hour > from && tip!.hour <= to) {
+      _drawTip(canvas, size, x(tip!.hour), topPad, h, y);
+    }
   }
 
+  void _drawTip(
+    Canvas canvas,
+    Size size,
+    double tx,
+    double topPad,
+    double h,
+    double Function(num) y,
+  ) {
+    canvas.drawLine(
+      Offset(tx, topPad),
+      Offset(tx, topPad + h),
+      Paint()..color = BoColors.ink.withValues(alpha: 0.25),
+    );
+    for (final (values, color) in [
+      (today, BoColors.accent),
+      (normal.cast<int?>(), BoColors.disabled),
+    ]) {
+      final v = at(values, tip!.hour);
+      if (v == null) continue;
+      canvas.drawCircle(Offset(tx, y(v)), 4.5, Paint()..color = color);
+      canvas.drawCircle(
+        Offset(tx, y(v)),
+        4.5,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
+    final painters = [
+      for (final (i, s) in tip!.lines.indexed)
+        TextPainter(
+          text: TextSpan(
+            text: s,
+            style: TextStyle(
+              fontSize: 12,
+              color: i == 0 ? BoColors.ink : BoColors.body,
+              fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w400,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout(),
+    ];
+    final bw = painters.fold(0.0, (a, p) => math.max(a, p.width)) + 20;
+    final bh = painters.fold(0.0, (a, p) => a + p.height + 2) + 14;
+    var bx = tx + 10;
+    if (bx + bw > size.width) bx = tx - 10 - bw;
+    final box = RRect.fromRectAndRadius(
+      Rect.fromLTWH(bx, topPad + 2, bw, bh),
+      const Radius.circular(8),
+    );
+    canvas.drawRRect(box, Paint()..color = Colors.white);
+    canvas.drawRRect(
+      box,
+      Paint()
+        ..color = BoColors.border
+        ..style = PaintingStyle.stroke,
+    );
+    var ty = topPad + 9;
+    for (final p in painters) {
+      p.paint(canvas, Offset(bx + 10, ty));
+      ty += p.height + 2;
+    }
+  }
+
+  static void _dash(
+    Canvas canvas,
+    Path path,
+    Color color,
+    double width,
+    double on,
+    double every,
+  ) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += every) {
+        canvas.drawPath(m.extractPath(d, d + on), paint);
+      }
+    }
+  }
+
+  /// A tidy grid step at least [raw]: 1, 2 or 5 times a power of ten,
+  /// and never below 1 (a day with no sales still gets a grid).
   static int _step(double raw) {
-    if (raw <= 0) return 1;
-    final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toInt();
+    if (raw <= 1) return 1;
+    var mag = 1;
+    while (mag * 10 <= raw) {
+      mag *= 10;
+    }
     for (final m in [1, 2, 5, 10]) {
       if (m * mag >= raw) return m * mag;
     }
@@ -907,5 +1411,9 @@ class HourLines extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant HourLines old) =>
-      old.today != today || old.normal != normal || old.made != made;
+      old.today != today ||
+      old.normal != normal ||
+      old.made != made ||
+      old.tip?.hour != tip?.hour ||
+      old.projected != projected;
 }

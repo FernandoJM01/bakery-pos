@@ -1174,7 +1174,13 @@
   "prStateFailed": "Revisar",
   "prStateNone": "Sin impresora",
   "prLastOk": "Última impresión: {time}",
-  "@prLastOk": {"placeholders": {"time": {"type": "String"}}},
+  "@prLastOk": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "prNotTried": "Aún no se ha impreso nada en esta sesión.",
   "prFailedTitle": "No se pudo imprimir",
   "prReconnect": "Reconectar y probar",
@@ -1184,7 +1190,13 @@
   "prChange": "Cambiar",
   "prNoneBody": "Esta caja no tiene impresora. Los tickets no se imprimen.",
   "prTestLine": "Prueba de conexión: {time}",
-  "@prTestLine": {"placeholders": {"time": {"type": "String"}}},
+  "@prTestLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "prTipOn": "¿Está prendida y con luz?",
   "prTipPaper": "¿Tiene papel y la tapa cerrada?",
   "prTipBtOff": "El Bluetooth de la tableta está apagado: préndelo.",
@@ -5654,5 +5666,163 @@
   "staffPasswordConfirm": "Confirmar contraseña",
   "staffPasswordMismatch": "Las contraseñas no coinciden",
   "showPassword": "Mostrar contraseña",
-  "hidePassword": "Ocultar contraseña"
+  "hidePassword": "Ocultar contraseña",
+  "rpAheadOfNormal": "Vas {pct}% arriba de un {weekday} normal a esta hora",
+  "@rpAheadOfNormal": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpBehindOfNormal": "Vas {pct}% abajo de un {weekday} normal a esta hora",
+  "@rpBehindOfNormal": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpLikeNormal": "Vas igual que un {weekday} normal a esta hora",
+  "@rpLikeNormal": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpClosedAhead": "Cerró {pct}% arriba de un {weekday} normal",
+  "@rpClosedAhead": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpClosedBehind": "Cerró {pct}% abajo de un {weekday} normal",
+  "@rpClosedBehind": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpClosedLike": "Cerró igual que un {weekday} normal",
+  "@rpClosedLike": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpNormalRange": "Rango de las últimas 4 semanas",
+  "rpEstimatedClose": "Estimado al cierre",
+  "rpEstimatedCloseLabel": "Cierre estimado",
+  "rpNowAt": "ahora {time}",
+  "@rpNowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rpTipAt": "A las {hour}:00",
+  "@rpTipAt": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "rpTipToday": "Hoy {amount}",
+  "@rpTipToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpTipNormal": "Normal {amount}",
+  "@rpTipNormal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpMiniBars": "El mismo día de las últimas 8 semanas y hoy, a la misma hora",
+  "rpLastWeekEmpty": "{weekday} pasado sin ventas",
+  "@rpLastWeekEmpty": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpLastWeekWas": "{weekday} pasado: {value}",
+  "@rpLastWeekWas": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rpNormalWas": "normal: {value}",
+  "@rpNormalWas": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rpFirstWeek": "primera semana, sin comparación",
+  "rpNoSalesYet": "Aún no hay ventas hoy. Un {weekday} normal a esta hora lleva {amount}.",
+  "@rpNoSalesYet": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rpNoSalesDay": "Este día no tuvo ventas.",
+  "rpSyncHint": "¿Las tabletas ya vendieron? Revisa que estén conectadas: las ventas que no se han enviado no aparecen aquí.",
+  "rpFirstWeekNote": "Primer {weekday} con ventas: las comparaciones empiezan el {date}.",
+  "@rpFirstWeekNote": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rpEmptyTitle": "Aún no hay ventas para comparar",
+  "rpEmptyBody": "Se necesita al menos un {weekday} con ventas para saber cómo es un día normal. Cuando haya ventas, aquí verás cómo va el día hora por hora.",
+  "@rpEmptyBody": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "rpHeatEmpty": "Aparece cuando haya una semana de ventas."
 }

@@ -89,6 +89,13 @@ class Pulse {
       normalHours = [
         for (final h in (j['normalHours'] as List? ?? const [])) _i(h),
       ],
+      normalLowHours = [
+        for (final h in (j['normalLowHours'] as List? ?? const [])) _i(h),
+      ],
+      normalHighHours = [
+        for (final h in (j['normalHighHours'] as List? ?? const [])) _i(h),
+      ],
+      historyDays = _i(j['historyDays']),
       heat = [for (final c in _list(j['heat'])) HeatCell(c)],
       up = [for (final m in _list(j['up'])) Mover(m)],
       down = [for (final m in _list(j['down'])) Mover(m)],
@@ -108,6 +115,14 @@ class Pulse {
   final List<PulseDay> series;
   final List<int?> hours;
   final List<int> normalHours;
+
+  /// The weakest and strongest normal day by hour; empty with fewer than
+  /// two normal days that sold anything.
+  final List<int> normalLowHours;
+  final List<int> normalHighHours;
+
+  /// How many of the normal days sold anything; 0 on a new server.
+  final int historyDays;
   final List<HeatCell> heat;
   final List<Mover> up;
   final List<Mover> down;
@@ -205,6 +220,13 @@ class ProductionItem {
       normalHours = [
         for (final h in (j['normalHours'] as List? ?? const [])) _i(h),
       ],
+      normalLowHours = [
+        for (final h in (j['normalLowHours'] as List? ?? const [])) _i(h),
+      ],
+      normalHighHours = [
+        for (final h in (j['normalHighHours'] as List? ?? const [])) _i(h),
+      ],
+      historyDays = _i(j['historyDays']),
       past = [for (final p in _list(j['past'])) PastDay(p)],
       averageSold = _i((j['suggestion'] as Map)['averageSold']),
       soldOutDays = _i((j['suggestion'] as Map)['soldOutDays']),
@@ -224,6 +246,14 @@ class ProductionItem {
   final int lostCents;
   final List<int> hours;
   final List<int> normalHours;
+
+  /// The weakest and strongest normal day by hour; empty with fewer than
+  /// two normal days that sold anything.
+  final List<int> normalLowHours;
+  final List<int> normalHighHours;
+
+  /// How many of the normal days sold anything; 0 on a new server.
+  final int historyDays;
   final List<PastDay> past;
   final int averageSold;
   final int soldOutDays;

@@ -1,7 +1,11 @@
 import 'package:bakery_pos/core/api/api_client_provider.dart';
 import 'package:bakery_pos/core/api/fake/fake_api_interceptor.dart';
 import 'package:bakery_pos/core/api/generated/rest_client.dart';
+
+import 'dart:ui' show PictureRecorder;
+
 import 'package:bakery_pos/features/reports/presentation/production_tab.dart';
+import 'package:bakery_pos/features/reports/presentation/pulse_tab.dart';
 import 'package:bakery_pos/features/reports/data/insights.dart';
 import 'package:bakery_pos/features/reports/presentation/reports_screen.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
@@ -46,6 +50,9 @@ Map<String, dynamic> samplePulse() => {
     for (var h = 0; h < 24; h++) h < 7 ? 0 : (h > 20 ? null : (h - 6) * 60000),
   ],
   'normalHours': [for (var h = 0; h < 24; h++) h < 7 ? 0 : (h - 6) * 57000],
+  'normalLowHours': [for (var h = 0; h < 24; h++) h < 7 ? 0 : (h - 6) * 50000],
+  'normalHighHours': [for (var h = 0; h < 24; h++) h < 7 ? 0 : (h - 6) * 64000],
+  'historyDays': 4,
   'heat': [
     for (var d = 1; d <= 7; d++)
       for (var h = 7; h <= 20; h++)
@@ -254,6 +261,103 @@ void main() {
     expect(find.text('Mañana hay 6 pedidos: 140 piezas'), findsOneWidget);
     expect(find.text('Hora pico: sábado de 9 a 10 h.'), findsOneWidget);
     expect(find.byKey(const Key('pulse-running')), findsOneWidget);
+    expect(
+      find.text('Vas 4% arriba de un martes normal a esta hora'),
+      findsOneWidget,
+    );
+    expect(find.text('Rango de las últimas 4 semanas'), findsOneWidget);
+    expect(find.text('Estimado al cierre'), findsOneWidget);
+  });
+
+  testWidgets('¿Cómo vamos?: touching the chart shows that hour', (t) async {
+    await pump(t);
+    final chart = find.byKey(const Key('pulse-running'));
+    final painter = t.widget<CustomPaint>(chart).painter! as HourLines;
+    expect(painter.tip, isNull);
+    final box = t.getRect(chart);
+    // 11:00 is 4 of the 14 hours across the plot.
+    final w = box.width - HourLines.left - painter.rightPad;
+    await t.tapAt(
+      Offset(box.left + HourLines.left + w * 4 / 14, box.center.dy),
+    );
+    await t.pump();
+    final tip = (t.widget<CustomPaint>(chart).painter! as HourLines).tip!;
+    expect(tip.hour, 11);
+    expect(tip.lines, [
+      'A las 11:00',
+      r'Hoy $2,400.00',
+      r'Normal $2,280.00 · ▲ 5%',
+    ]);
+  });
+
+  testWidgets('¿Cómo vamos? with no sales at all says why instead of a blank '
+      'chart', (t) async {
+    final empty = samplePulse()
+      ..['today'] = day('2026-12-15', 0, 0, null)
+      ..['lastWeek'] = day('2026-12-08', 0, 0, null)
+      ..['normal'] = {
+        'netCents': 0,
+        'tickets': 0,
+        'averageCents': 0,
+        'wastePermille': null,
+      }
+      ..['projectedCents'] = null
+      ..['series'] = [
+        for (var i = 0; i < 9; i++) day('2026-10-${13 + i}', 0, 0, null),
+      ]
+      ..['hours'] = [for (var h = 0; h < 24; h++) h > 20 ? null : 0]
+      ..['normalHours'] = List.filled(24, 0)
+      ..['normalLowHours'] = <int>[]
+      ..['normalHighHours'] = <int>[]
+      ..['historyDays'] = 0
+      ..['heat'] = <Object>[]
+      ..['up'] = <Object>[]
+      ..['down'] = <Object>[]
+      ..['alerts'] = <Object>[];
+    fake.catalog.pulse = empty;
+    await pump(t);
+    expect(t.takeException(), isNull);
+    expect(find.byKey(const Key('pulse-running-empty')), findsOneWidget);
+    expect(find.text('Aún no hay ventas para comparar'), findsOneWidget);
+    expect(find.text('primera semana, sin comparación'), findsNWidgets(4));
+    expect(find.textContaining('sin dato para comparar'), findsNothing);
+    expect(
+      find.text('Aparece cuando haya una semana de ventas.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('¿Cómo vamos? before the first sale of the day still draws a '
+      'normal day and says what it usually has by now', (t) async {
+    fake.catalog.pulse = samplePulse()
+      ..['until'] = '09:30'
+      ..['today'] = day('2026-12-15', 0, 0, null)
+      ..['hours'] = [for (var h = 0; h < 24; h++) h > 9 ? null : 0];
+    await pump(t);
+    expect(t.takeException(), isNull);
+    expect(
+      find.text(
+        r'Aún no hay ventas hoy. Un martes normal a esta hora lleva $8,096.00.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(r'Mar pasado: $7,518.00'), findsOneWidget);
+    expect(find.text('▼ 100% vs Mar pasado'), findsNothing);
+  });
+
+  test('the chart scale never divides by zero', () {
+    final recorder = PictureRecorder();
+    final canvas = Canvas(recorder);
+    HourLines(
+      today: List.filled(24, 0),
+      normal: List.filled(24, 0),
+      money: true,
+    ).paint(canvas, const Size(600, 200));
+    HourLines(
+      today: List.filled(24, 5),
+      normal: List.filled(24, 2),
+    ).paint(canvas, const Size(600, 200));
+    recorder.endRecording();
   });
 
   testWidgets('M28: an alert opens the product with how tomorrow was worked '

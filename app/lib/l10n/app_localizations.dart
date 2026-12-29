@@ -13739,6 +13739,156 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ocultar contraseña'**
   String get hidePassword;
+
+  /// No description provided for @rpAheadOfNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas {pct}% arriba de un {weekday} normal a esta hora'**
+  String rpAheadOfNormal(int pct, String weekday);
+
+  /// No description provided for @rpBehindOfNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas {pct}% abajo de un {weekday} normal a esta hora'**
+  String rpBehindOfNormal(int pct, String weekday);
+
+  /// No description provided for @rpLikeNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas igual que un {weekday} normal a esta hora'**
+  String rpLikeNormal(String weekday);
+
+  /// No description provided for @rpClosedAhead.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerró {pct}% arriba de un {weekday} normal'**
+  String rpClosedAhead(int pct, String weekday);
+
+  /// No description provided for @rpClosedBehind.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerró {pct}% abajo de un {weekday} normal'**
+  String rpClosedBehind(int pct, String weekday);
+
+  /// No description provided for @rpClosedLike.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerró igual que un {weekday} normal'**
+  String rpClosedLike(String weekday);
+
+  /// No description provided for @rpNormalRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Rango de las últimas 4 semanas'**
+  String get rpNormalRange;
+
+  /// No description provided for @rpEstimatedClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Estimado al cierre'**
+  String get rpEstimatedClose;
+
+  /// No description provided for @rpEstimatedCloseLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierre estimado'**
+  String get rpEstimatedCloseLabel;
+
+  /// No description provided for @rpNowAt.
+  ///
+  /// In es, this message translates to:
+  /// **'ahora {time}'**
+  String rpNowAt(String time);
+
+  /// No description provided for @rpTipAt.
+  ///
+  /// In es, this message translates to:
+  /// **'A las {hour}:00'**
+  String rpTipAt(int hour);
+
+  /// No description provided for @rpTipToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy {amount}'**
+  String rpTipToday(String amount);
+
+  /// No description provided for @rpTipNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal {amount}'**
+  String rpTipNormal(String amount);
+
+  /// No description provided for @rpMiniBars.
+  ///
+  /// In es, this message translates to:
+  /// **'El mismo día de las últimas 8 semanas y hoy, a la misma hora'**
+  String get rpMiniBars;
+
+  /// No description provided for @rpLastWeekEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'{weekday} pasado sin ventas'**
+  String rpLastWeekEmpty(String weekday);
+
+  /// No description provided for @rpLastWeekWas.
+  ///
+  /// In es, this message translates to:
+  /// **'{weekday} pasado: {value}'**
+  String rpLastWeekWas(String weekday, String value);
+
+  /// No description provided for @rpNormalWas.
+  ///
+  /// In es, this message translates to:
+  /// **'normal: {value}'**
+  String rpNormalWas(String value);
+
+  /// No description provided for @rpFirstWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'primera semana, sin comparación'**
+  String get rpFirstWeek;
+
+  /// No description provided for @rpNoSalesYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay ventas hoy. Un {weekday} normal a esta hora lleva {amount}.'**
+  String rpNoSalesYet(String weekday, String amount);
+
+  /// No description provided for @rpNoSalesDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Este día no tuvo ventas.'**
+  String get rpNoSalesDay;
+
+  /// No description provided for @rpSyncHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Las tabletas ya vendieron? Revisa que estén conectadas: las ventas que no se han enviado no aparecen aquí.'**
+  String get rpSyncHint;
+
+  /// No description provided for @rpFirstWeekNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Primer {weekday} con ventas: las comparaciones empiezan el {date}.'**
+  String rpFirstWeekNote(String weekday, String date);
+
+  /// No description provided for @rpEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay ventas para comparar'**
+  String get rpEmptyTitle;
+
+  /// No description provided for @rpEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se necesita al menos un {weekday} con ventas para saber cómo es un día normal. Cuando haya ventas, aquí verás cómo va el día hora por hora.'**
+  String rpEmptyBody(String weekday);
+
+  /// No description provided for @rpHeatEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparece cuando haya una semana de ventas.'**
+  String get rpHeatEmpty;
 }
 
 class _AppLocalizationsDelegate
