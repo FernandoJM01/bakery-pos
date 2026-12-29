@@ -1993,9 +1993,18 @@ class _ShiftDetailDialogState extends ConsumerState<ShiftDetailDialog> {
 /// A manager records what happened with a difference, once. Over the
 /// tolerance a note is required. Pops true when it was saved.
 class ShiftReviewDialog extends ConsumerStatefulWidget {
-  const ShiftReviewDialog({super.key, required this.shift});
+  const ShiftReviewDialog({super.key, required this.shift, this.onSubmit});
 
   final ShiftSummary shift;
+
+  /// Where the review is kept; the server when null. A Light tablet keeps
+  /// it in its own records.
+  final Future<void> Function(
+    ShiftReviewReason reason,
+    String? note,
+    bool chargeToStaff,
+  )?
+  onSubmit;
 
   @override
   ConsumerState<ShiftReviewDialog> createState() => _ShiftReviewDialogState();
@@ -2029,17 +2038,22 @@ class _ShiftReviewDialogState extends ConsumerState<ShiftReviewDialog> {
       _error = null;
     });
     try {
-      await ref
-          .read(restClientProvider)
-          .shifts
-          .reviewShift(
-            shiftId: widget.shift.id,
-            body: ShiftReview(
-              reason: _reason,
-              note: note.isEmpty ? null : note,
-              chargeToStaff: _charge,
-            ),
-          );
+      final submit = widget.onSubmit;
+      if (submit != null) {
+        await submit(_reason, note.isEmpty ? null : note, _charge);
+      } else {
+        await ref
+            .read(restClientProvider)
+            .shifts
+            .reviewShift(
+              shiftId: widget.shift.id,
+              body: ShiftReview(
+                reason: _reason,
+                note: note.isEmpty ? null : note,
+                chargeToStaff: _charge,
+              ),
+            );
+      }
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {

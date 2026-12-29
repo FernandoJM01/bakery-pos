@@ -14279,6 +14279,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 turno con diferencia por revisar} other{{count} turnos con diferencia por revisar}}'**
   String trShiftsToReview(int count);
+
+  /// No description provided for @lrNoOpenShift.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay turno abierto en esta tableta.'**
+  String get lrNoOpenShift;
+
+  /// No description provided for @lrShiftSince.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · desde {time}'**
+  String lrShiftSince(String name, String time);
+
+  /// No description provided for @lrReviewedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisado por {name}'**
+  String lrReviewedBy(String name);
+
+  /// No description provided for @trShiftWho.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · {till}'**
+  String trShiftWho(String name, String till);
+
+  /// No description provided for @trShiftWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'{day} · {from}–{to}'**
+  String trShiftWhen(String day, String from, String to);
 }
 
 class _AppLocalizationsDelegate

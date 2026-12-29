@@ -105,7 +105,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -209,6 +209,28 @@ class AppDatabase extends _$AppDatabase {
         if (cols.isNotEmpty &&
             !cols.any((c) => c.read<String>('name') == 'payee')) {
           await m.addColumn(localCashMovements, localCashMovements.payee);
+        }
+      }
+      // The owner's review of a shift difference on a Light tablet. Made
+      // by step 8 with the columns when coming from before it.
+      if (from < 16 && from >= 8) {
+        final have = {
+          for (final c in await customSelect(
+            "SELECT name FROM pragma_table_info('local_shifts')",
+          ).get())
+            c.read<String>('name'),
+        };
+        // Only a table that is there and lacks the column.
+        if (have.isNotEmpty) {
+          for (final (name, column) in <(String, GeneratedColumn)>[
+            ('reviewed_at', localShifts.reviewedAt),
+            ('reviewed_by_name', localShifts.reviewedByName),
+            ('review_reason', localShifts.reviewReason),
+            ('review_note', localShifts.reviewNote),
+            ('charged_to_staff', localShifts.chargedToStaff),
+          ]) {
+            if (!have.contains(name)) await m.addColumn(localShifts, column);
+          }
         }
       }
     },

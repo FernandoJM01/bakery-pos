@@ -5992,5 +5992,34 @@
     "placeholders": {
       "count": {"type": "int"}
     }
+  },
+  "lrNoOpenShift": "No hay turno abierto en esta tableta.",
+  "lrShiftSince": "{name} · desde {time}",
+  "@lrShiftSince": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "lrReviewedBy": "Revisado por {name}",
+  "@lrReviewedBy": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "trShiftWho": "{name} · {till}",
+  "@trShiftWho": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "till": {"type": "String"}
+    }
+  },
+  "trShiftWhen": "{day} · {from}–{to}",
+  "@trShiftWhen": {
+    "placeholders": {
+      "day": {"type": "String"},
+      "from": {"type": "String"},
+      "to": {"type": "String"}
+    }
   }
 }
