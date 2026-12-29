@@ -22,6 +22,7 @@ import '../domain/session_lock_manager.dart';
 import '../domain/till_auth_state.dart';
 import '../../cash/presentation/cash_screen.dart';
 import '../../orders/presentation/orders_screen.dart';
+import '../../reports/presentation/till_reports_screen.dart';
 import '../../sales_history/presentation/sales_history_screen.dart';
 import '../../standalone/presentation/local_admin_screen.dart';
 import '../../oven/presentation/oven_screen.dart';
@@ -41,6 +42,7 @@ enum TillSection {
   orders(AppRoutes.tillOrders),
   oven(AppRoutes.tillOven),
   reports(AppRoutes.tillReports),
+  insights(AppRoutes.tillInsights),
   admin(AppRoutes.tillAdmin);
 
   const TillSection(this.route);
@@ -133,6 +135,15 @@ final tillSectionsConfig = [
     secondaryPermission: 'reports.branch',
     getLabel: (l10n) => l10n.navHistory,
     icon: Icons.receipt_long_outlined,
+  ),
+  // Reportes on a connected tablet: ¿Cómo vamos?, Resumen and Ventas por
+  // producto from the server, for the owner and managers only.
+  TillSectionConfig(
+    section: TillSection.insights,
+    primaryPermission: 'reports.branch',
+    capability: (c) => !c.localAdmin,
+    getLabel: (l10n) => l10n.navTillReports,
+    icon: Icons.bar_chart_rounded,
   ),
   // Light (M27): reports, staff, products, business and backups.
   TillSectionConfig(
@@ -668,6 +679,8 @@ class TillSectionPlaceholder extends ConsumerWidget {
         return const OvenScreen(key: Key('section-oven'));
       case AppRoutes.tillReports:
         return const SalesHistoryScreen(key: Key('section-reports'));
+      case AppRoutes.tillInsights:
+        return const TillReportsScreen(key: Key('section-insights'));
       case AppRoutes.tillAdmin:
         return const LocalAdminScreen(key: Key('section-admin'));
       // The palette button: accent colour, text size, button style.
