@@ -22,6 +22,9 @@ class AppRoutes {
   static const String tillOrders = '/till/pedidos';
   static const String tillOven = '/till/horno';
   static const String tillReports = '/till/reportes';
+
+  /// Reportes for the owner and managers on a connected tablet.
+  static const String tillInsights = '/till/informes';
   static const String tillSettings = '/till/ajustes';
   static const String tillAdmin = '/till/administrar';
 
@@ -52,6 +55,7 @@ const tillSectionRoutes = [
   AppRoutes.tillOrders,
   AppRoutes.tillOven,
   AppRoutes.tillReports,
+  AppRoutes.tillInsights,
   AppRoutes.tillAdmin,
 ];
 
@@ -98,6 +102,11 @@ List<String> getPermittedTillRoutes(
   if (permissions.contains('sale.create') ||
       permissions.contains('reports.branch')) {
     permitted.add(AppRoutes.tillReports);
+  }
+  // Connected tablet: the server's reports for the owner and managers.
+  // Light has them in Administrar.
+  if (!capabilities.localAdmin && permissions.contains('reports.branch')) {
+    permitted.add(AppRoutes.tillInsights);
   }
   // Light (M27): the owner manages the tablet from the tablet.
   if (capabilities.localAdmin &&
@@ -395,6 +404,15 @@ GoRouter createAppRouter(
                 const _RoutePlaceholder(
                   titleKey: 'navReports',
                   routeName: 'till-reports',
+                ),
+          ),
+          GoRoute(
+            path: AppRoutes.tillInsights,
+            builder: (context, state) =>
+                tillSectionBuilder?.call(context, AppRoutes.tillInsights) ??
+                const _RoutePlaceholder(
+                  titleKey: 'navReports',
+                  routeName: 'till-insights',
                 ),
           ),
           GoRoute(

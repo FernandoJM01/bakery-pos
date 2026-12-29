@@ -5824,5 +5824,56 @@
       }
     }
   },
-  "rpHeatEmpty": "Aparece cuando haya una semana de ventas."
+  "rpHeatEmpty": "Aparece cuando haya una semana de ventas.",
+  "navTillReports": "Reportes",
+  "trTabProducts": "Ventas por producto",
+  "trPickDate": "Elegir fecha",
+  "trPrint": "Imprimir resumen",
+  "trPrinted": "Resumen impreso.",
+  "trTicketTitle": "RESUMEN",
+  "trSold": "VENDIDO",
+  "trPieces": "Piezas",
+  "trByShift": "POR TURNO",
+  "trTopProducts": "LO MÁS VENDIDO",
+  "trRefunds": "Devoluciones",
+  "trShiftOpen": "abierto",
+  "trBalanced": "cuadró",
+  "trCashNow": "Caja ahora",
+  "trNoOpenShift": "No hay turno abierto en esta sucursal.",
+  "trShiftSales": "Ventas del turno",
+  "trFloat": "Fondo",
+  "trExpected": "Debe haber",
+  "trPrintedBy": "Impreso por {name} · {at}",
+  "@trPrintedBy": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "at": {"type": "String"}
+    }
+  },
+  "trShort": "faltó {amount}",
+  "@trShort": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "trOver": "sobró {amount}",
+  "@trOver": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "trShiftSince": "{till} · {name} · desde {time}",
+  "@trShiftSince": {
+    "placeholders": {
+      "till": {"type": "String"},
+      "name": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "trShiftsToReview": "{count, plural, =1{1 turno con diferencia por revisar} other{{count} turnos con diferencia por revisar}}",
+  "@trShiftsToReview": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }
