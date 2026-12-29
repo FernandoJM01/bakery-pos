@@ -467,6 +467,16 @@ export class InsightsService {
     const normalHours = Array.from({ length: 24 }, (_, h) =>
       Math.round(mean(normalCurves.map((c) => c[h]))),
     );
+    // The usual range: the weakest and strongest of the normal days that
+    // sold anything, hour by hour; empty until there are two to compare.
+    const withSales = normal.filter((d) => n(byDay.get(d)?.net) > 0);
+    const salesCurves = withSales.map(cum);
+    const band = (pick: (...v: number[]) => number) =>
+      salesCurves.length < 2
+        ? []
+        : Array.from({ length: 24 }, (_, h) =>
+            pick(...salesCurves.map((c) => c[h])),
+          );
 
     // Products against a normal day, up to the same time.
     const lineDays = await this.days(scope, [day, ...normal]);
@@ -590,6 +600,9 @@ export class InsightsService {
       })),
       hours: todayHours,
       normalHours,
+      normalLowHours: band(Math.min),
+      normalHighHours: band(Math.max),
+      historyDays: withSales.length,
       heat: heat.map((h) => ({
         dow: n(h.dow),
         hour: n(h.h),
