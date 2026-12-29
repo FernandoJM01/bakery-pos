@@ -14021,6 +14021,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{till} · {name} · desde {time}'**
   String trShiftSince(String till, String name, String time);
+
+  /// No description provided for @trShiftsToReview.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 turno con diferencia por revisar} other{{count} turnos con diferencia por revisar}}'**
+  String trShiftsToReview(int count);
 }
 
 class _AppLocalizationsDelegate

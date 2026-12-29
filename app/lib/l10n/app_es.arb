@@ -5869,5 +5869,11 @@
       "name": {"type": "String"},
       "time": {"type": "String"}
     }
+  },
+  "trShiftsToReview": "{count, plural, =1{1 turno con diferencia por revisar} other{{count} turnos con diferencia por revisar}}",
+  "@trShiftsToReview": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
   }
 }

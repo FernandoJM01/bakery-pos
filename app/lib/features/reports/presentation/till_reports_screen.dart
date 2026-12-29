@@ -7,6 +7,7 @@ import '../../../core/api/generated/models/branch.dart';
 import '../../../core/api/generated/models/sales_group.dart';
 import '../../../core/api/generated/models/sales_report.dart';
 import '../../../core/api/generated/models/shift_detail.dart';
+import '../../../core/api/generated/models/shift_summary.dart';
 import '../../../core/api/generated/models/shift_status.dart';
 import '../../../core/money/money.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -14,6 +15,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/backoffice_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/till_auth_service.dart';
+import '../../backoffice/common/admin_ui.dart';
+import '../../shifts_admin/presentation/shifts_admin_screen.dart';
 import '../../printing/data/printer_service.dart';
 import '../../printing/domain/business_info.dart';
 import '../../printing/domain/escpos.dart';
@@ -313,7 +316,7 @@ class _TillReportsScreenState extends ConsumerState<TillReportsScreen> {
       child: ColoredBox(
         color: BoColors.page,
         child: DefaultTabController(
-          length: 3,
+          length: 4,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -390,6 +393,10 @@ class _TillReportsScreenState extends ConsumerState<TillReportsScreen> {
                       key: const Key('tr-tab-products'),
                       text: l10n.trTabProducts,
                     ),
+                    Tab(
+                      key: const Key('tr-tab-shifts'),
+                      text: l10n.tuTabShifts,
+                    ),
                   ],
                 ),
               ),
@@ -427,6 +434,11 @@ class _TillReportsScreenState extends ConsumerState<TillReportsScreen> {
                       from: from,
                       to: to,
                       initialGroup: SalesGroup.product,
+                    ),
+                    TillShiftsTab(
+                      key: ValueKey('t$key'),
+                      branchId: _branchId,
+                      range: w,
                     ),
                   ],
                 ),
@@ -548,6 +560,242 @@ class _CashNowCardState extends ConsumerState<CashNowCard> {
                 ),
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+/// **Turnos** on the tablet: the shifts of the period, how each close came
+/// out, and the ones whose difference is still to review. A shift opens the
+/// same corte and review as the back office (notes, reasons, charge to the
+/// cashier), so a review here is the one the website shows.
+class TillShiftsTab extends ConsumerStatefulWidget {
+  const TillShiftsTab({super.key, this.branchId, required this.range});
+
+  final String? branchId;
+  final DateTimeRange range;
+
+  @override
+  ConsumerState<TillShiftsTab> createState() => _TillShiftsTabState();
+}
+
+class _TillShiftsTabState extends ConsumerState<TillShiftsTab> {
+  late Future<List<ShiftSummary>> _data = _fetch();
+  bool _onlyReview = false;
+
+  Future<List<ShiftSummary>> _fetch() async {
+    final page = await ref
+        .read(restClientProvider)
+        .shifts
+        .listShifts(
+          limit: 200,
+          branchId: widget.branchId,
+          from: widget.range.start.toUtc(),
+          to: widget.range.end.add(const Duration(days: 1)).toUtc(),
+        );
+    return page.items;
+  }
+
+  void _refresh() => setState(() => _data = _fetch());
+
+  Future<void> _openCorte(ShiftSummary s) async {
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (_) => ShiftDetailDialog(shiftId: s.id, branch: s.branchName),
+    );
+    if (changed == true && mounted) _refresh();
+  }
+
+  Future<void> _openReview(ShiftSummary s) async {
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (_) => ShiftReviewDialog(shift: s),
+    );
+    if (done == true && mounted) _refresh();
+  }
+
+  Widget _chip(AppLocalizations l10n, ShiftSummary s) {
+    final (label, tone) = s.status == ShiftStatus.open
+        ? (l10n.tuStatusOpen, BoTone.info)
+        : s.needsReview
+        ? (l10n.tuStatusReview, BoTone.danger)
+        : s.reviewedAt != null
+        ? (l10n.tuStatusReviewed, BoTone.warning)
+        : (l10n.tuStatusClosed, BoTone.success);
+    return AdminStatusChip(label: label, tone: tone);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final m = MaterialLocalizations.of(context);
+    return FutureBuilder<List<ShiftSummary>>(
+      future: _data,
+      builder: (context, snap) {
+        if (snap.hasError) {
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: AdminErrorBanner(
+              message: commonAdminError(l10n, snap.error!),
+            ),
+          );
+        }
+        if (!snap.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final all = snap.data!;
+        final pending = all.where((s) => s.needsReview).length;
+        final shown = [
+          for (final s in all)
+            if (!_onlyReview || s.needsReview) s,
+        ];
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (pending > 0)
+              Container(
+                key: const Key('tr-shifts-pending'),
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: BoColors.dangerBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: BoColors.danger,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.trShiftsToReview(pending),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: BoColors.danger,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            Wrap(
+              spacing: 8,
+              children: [
+                ChoiceChip(
+                  key: const Key('tr-shifts-all'),
+                  label: Text(l10n.tuAll),
+                  selected: !_onlyReview,
+                  onSelected: (_) => setState(() => _onlyReview = false),
+                ),
+                ChoiceChip(
+                  key: const Key('tr-shifts-review'),
+                  label: Text(l10n.tuToReview),
+                  selected: _onlyReview,
+                  onSelected: (_) => setState(() => _onlyReview = true),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (shown.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  l10n.rpNoShifts,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: BoColors.muted),
+                ),
+              ),
+            for (final s in shown)
+              Card(
+                key: Key('tr-shift-${s.id}'),
+                margin: const EdgeInsets.only(bottom: 8),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => _openCorte(s),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${s.openedByName} · ${s.deviceName}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                '${m.formatShortMonthDay(s.openedAt.toLocal())} · '
+                                '${_hm(s.openedAt)}–'
+                                '${s.closedAt == null ? l10n.tuNow : _hm(s.closedAt!)}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: BoColors.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            formatCents(s.salesCents),
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          flex: 3,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _chip(l10n, s),
+                              const SizedBox(height: 2),
+                              Text(
+                                shiftOutcome(l10n, s.status, s.varianceCents),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: s.needsReview
+                                      ? BoColors.danger
+                                      : BoColors.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (s.needsReview)
+                          FilledButton(
+                            key: Key('tr-review-${s.id}'),
+                            onPressed: () => _openReview(s),
+                            child: Text(l10n.tuReview),
+                          )
+                        else
+                          TextButton(
+                            onPressed: () => _openCorte(s),
+                            child: Text(l10n.tuOpenCorte),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
         );
       },
     );

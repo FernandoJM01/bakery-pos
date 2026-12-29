@@ -8523,4 +8523,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String trShiftSince(String till, String name, String time) {
     return '$till · $name · desde $time';
   }
+
+  @override
+  String trShiftsToReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count turnos con diferencia por revisar',
+      one: '1 turno con diferencia por revisar',
+    );
+    return '$_temp0';
+  }
 }
