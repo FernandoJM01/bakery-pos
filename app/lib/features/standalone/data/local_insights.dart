@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -413,6 +414,16 @@ class LocalInsights implements InsightsSource {
     }
 
     final curves = normal.map(cum).toList();
+    // The usual range: the weakest and strongest normal day that sold
+    // anything, hour by hour; empty until there are two to compare.
+    final withSales = normal.where((d) => (dayNet[d] ?? 0) > 0).toList();
+    final salesCurves = withSales.map(cum).toList();
+    List<int> band(int Function(int, int) pick) => salesCurves.length < 2
+        ? const []
+        : [
+            for (var h = 0; h < 24; h++)
+              salesCurves.map((c) => c[h]).reduce(pick),
+          ];
 
     // Products against a normal day, up to the same time.
     Map<String, int> upTo(String d) => {
@@ -530,6 +541,9 @@ class LocalInsights implements InsightsSource {
       'normalHours': [
         for (var h = 0; h < 24; h++) mean(curves.map((c) => c[h])).round(),
       ],
+      'normalLowHours': band(math.min),
+      'normalHighHours': band(math.max),
+      'historyDays': withSales.length,
       'heat': [
         for (final MapEntry(key: (dow, hour), value: net) in heat.entries)
           {'dow': dow, 'hour': hour, 'netCents': (net / 4).round()},

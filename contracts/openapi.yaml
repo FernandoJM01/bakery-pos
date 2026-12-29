@@ -5274,6 +5274,9 @@ components:
         series: { type: array, items: { $ref: '#/components/schemas/PulseDay' } }
         hours: { type: array, items: { type: [integer, 'null'] }, description: 'Net so far at the end of each hour 0–23' }
         normalHours: { type: array, items: { type: integer } }
+        normalLowHours: { type: array, items: { type: integer }, description: 'Weakest normal day that sold anything, by hour; empty with fewer than two' }
+        normalHighHours: { type: array, items: { type: integer }, description: 'Strongest normal day by hour; empty with fewer than two' }
+        historyDays: { type: integer, description: 'How many of the normal days sold anything; 0 on a new server' }
         heat:
           type: array
           items:

@@ -8340,4 +8340,113 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String rpAheadOfNormal(int pct, String weekday) {
+    return 'Vas $pct% arriba de un $weekday normal a esta hora';
+  }
+
+  @override
+  String rpBehindOfNormal(int pct, String weekday) {
+    return 'Vas $pct% abajo de un $weekday normal a esta hora';
+  }
+
+  @override
+  String rpLikeNormal(String weekday) {
+    return 'Vas igual que un $weekday normal a esta hora';
+  }
+
+  @override
+  String rpClosedAhead(int pct, String weekday) {
+    return 'Cerró $pct% arriba de un $weekday normal';
+  }
+
+  @override
+  String rpClosedBehind(int pct, String weekday) {
+    return 'Cerró $pct% abajo de un $weekday normal';
+  }
+
+  @override
+  String rpClosedLike(String weekday) {
+    return 'Cerró igual que un $weekday normal';
+  }
+
+  @override
+  String get rpNormalRange => 'Rango de las últimas 4 semanas';
+
+  @override
+  String get rpEstimatedClose => 'Estimado al cierre';
+
+  @override
+  String get rpEstimatedCloseLabel => 'Cierre estimado';
+
+  @override
+  String rpNowAt(String time) {
+    return 'ahora $time';
+  }
+
+  @override
+  String rpTipAt(int hour) {
+    return 'A las $hour:00';
+  }
+
+  @override
+  String rpTipToday(String amount) {
+    return 'Hoy $amount';
+  }
+
+  @override
+  String rpTipNormal(String amount) {
+    return 'Normal $amount';
+  }
+
+  @override
+  String get rpMiniBars =>
+      'El mismo día de las últimas 8 semanas y hoy, a la misma hora';
+
+  @override
+  String rpLastWeekEmpty(String weekday) {
+    return '$weekday pasado sin ventas';
+  }
+
+  @override
+  String rpLastWeekWas(String weekday, String value) {
+    return '$weekday pasado: $value';
+  }
+
+  @override
+  String rpNormalWas(String value) {
+    return 'normal: $value';
+  }
+
+  @override
+  String get rpFirstWeek => 'primera semana, sin comparación';
+
+  @override
+  String rpNoSalesYet(String weekday, String amount) {
+    return 'Aún no hay ventas hoy. Un $weekday normal a esta hora lleva $amount.';
+  }
+
+  @override
+  String get rpNoSalesDay => 'Este día no tuvo ventas.';
+
+  @override
+  String get rpSyncHint =>
+      '¿Las tabletas ya vendieron? Revisa que estén conectadas: las ventas que no se han enviado no aparecen aquí.';
+
+  @override
+  String rpFirstWeekNote(String weekday, String date) {
+    return 'Primer $weekday con ventas: las comparaciones empiezan el $date.';
+  }
+
+  @override
+  String get rpEmptyTitle => 'Aún no hay ventas para comparar';
+
+  @override
+  String rpEmptyBody(String weekday) {
+    return 'Se necesita al menos un $weekday con ventas para saber cómo es un día normal. Cuando haya ventas, aquí verás cómo va el día hora por hora.';
+  }
+
+  @override
+  String get rpHeatEmpty => 'Aparece cuando haya una semana de ventas.';
 }

@@ -436,4 +436,40 @@ describe('Reports (e2e)', () => {
     });
     expect(tooLong.status).toBe(400);
   });
+
+  it('¿Cómo vamos? says how many normal days sold, and shades a range only with two', async () => {
+    // The first Monday with sales: nothing before it to compare with.
+    const first = await get('/v1/reports/pulse', {
+      date: '2026-11-09',
+      branchId,
+    });
+    expect(first.status).toBe(200);
+    valid('/v1/reports/pulse', first);
+    const a = first.body as {
+      today: { dayNetCents: number };
+      historyDays: number;
+      normalLowHours: number[];
+      normalHighHours: number[];
+    };
+    expect(a.today.dayNetCents).toBeGreaterThan(0);
+    expect(a.historyDays).toBe(0);
+    expect(a.normalLowHours).toEqual([]);
+    expect(a.normalHighHours).toEqual([]);
+
+    // A week later one normal Monday sold: still no range to shade.
+    const next = await get('/v1/reports/pulse', {
+      date: '2026-11-16',
+      branchId,
+    });
+    expect(next.status).toBe(200);
+    valid('/v1/reports/pulse', next);
+    const b = next.body as {
+      historyDays: number;
+      normalLowHours: number[];
+      hours: (number | null)[];
+    };
+    expect(b.historyDays).toBe(1);
+    expect(b.normalLowHours).toEqual([]);
+    expect(b.hours.every((h) => h === 0)).toBe(true);
+  });
 });
