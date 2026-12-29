@@ -61,62 +61,105 @@ class DaySummary {
   final List<ShiftDetail> shifts;
 }
 
+/// The figures a printed summary needs, from the server or from a Light
+/// tablet's own records.
+class SummaryFigures {
+  const SummaryFigures({
+    required this.netCents,
+    required this.tickets,
+    required this.pieces,
+    required this.refundCents,
+    required this.discountCents,
+    required this.shifts,
+    required this.top,
+  });
+
+  /// From the server's reports and shifts (connected tablet).
+  factory SummaryFigures.fromServer(AppLocalizations l10n, DaySummary s) {
+    final t = s.totals.totals;
+    final top = [...s.products.items]
+      ..sort(
+        (a, b) => (b.netCents - b.refundCents) - (a.netCents - a.refundCents),
+      );
+    return SummaryFigures(
+      netCents: t.netCents - t.refundCents,
+      tickets: t.saleCount,
+      pieces: s.products.items.fold<int>(0, (a, r) => a + (r.quantity ?? 0)),
+      refundCents: t.refundCents,
+      discountCents: t.discountCents,
+      shifts: [
+        for (final sh in s.shifts)
+          (
+            '${_hm(sh.openedAt)} ${sh.openedByName}',
+            '${formatCents(sh.salesCents)} '
+                '${shiftOutcome(l10n, sh.status, sh.varianceCents)}',
+          ),
+      ],
+      top: [
+        for (final r in top)
+          (r.quantity ?? 0, r.label, r.netCents - r.refundCents),
+      ],
+    );
+  }
+
+  final int netCents;
+  final int tickets;
+  final int pieces;
+  final int refundCents;
+  final int discountCents;
+
+  /// Each shift: who and when, then what it sold or how it closed.
+  final List<(String, String)> shifts;
+
+  /// Pieces, name and amount, best seller first.
+  final List<(int, String, int)> top;
+
+  int get averageCents => tickets == 0 ? 0 : netCents ~/ tickets;
+}
+
 /// The day summary for the ticket printer (Reportes on the tablet).
 List<PrintLine> daySummaryDocument(
   AppLocalizations l10n,
-  DaySummary s, {
+  SummaryFigures f, {
   required String period,
   String? branch,
   BusinessInfo business = BusinessInfo.demo,
   required String printedBy,
   required DateTime now,
-}) {
-  final t = s.totals.totals;
-  final net = t.netCents - t.refundCents;
-  final avg = t.saleCount == 0 ? 0 : net ~/ t.saleCount;
-  final pieces = s.products.items.fold<int>(0, (a, r) => a + (r.quantity ?? 0));
-  final top = [...s.products.items]
-    ..sort(
-      (a, b) => (b.netCents - b.refundCents) - (a.netCents - a.refundCents),
-    );
-  return [
-    PrintLine(business.tradeName, bold: true, center: true, large: true),
-    if (branch != null) PrintLine(branch, center: true),
+}) => [
+  PrintLine(business.tradeName, bold: true, center: true, large: true),
+  if (branch != null) PrintLine(branch, center: true),
+  const PrintLine.rule(),
+  PrintLine(l10n.trTicketTitle, bold: true, center: true, large: true),
+  PrintLine(period, center: true),
+  const PrintLine.rule(),
+  PrintLine(
+    l10n.trSold,
+    right: formatCents(f.netCents),
+    bold: true,
+    large: true,
+  ),
+  PrintLine(l10n.hiTickets, right: '${f.tickets}'),
+  PrintLine(l10n.hiAverage, right: formatCents(f.averageCents)),
+  PrintLine(l10n.trPieces, right: '${f.pieces}'),
+  if (f.shifts.isNotEmpty) ...[
     const PrintLine.rule(),
-    PrintLine(l10n.trTicketTitle, bold: true, center: true, large: true),
-    PrintLine(period, center: true),
+    PrintLine(l10n.trByShift, bold: true),
+    for (final (who, how) in f.shifts) PrintLine(who, right: how),
+  ],
+  if (f.top.isNotEmpty) ...[
     const PrintLine.rule(),
-    PrintLine(l10n.trSold, right: formatCents(net), bold: true, large: true),
-    PrintLine(l10n.hiTickets, right: '${t.saleCount}'),
-    PrintLine(l10n.hiAverage, right: formatCents(avg)),
-    PrintLine(l10n.trPieces, right: '$pieces'),
-    if (s.shifts.isNotEmpty) ...[
-      const PrintLine.rule(),
-      PrintLine(l10n.trByShift, bold: true),
-      for (final sh in s.shifts)
-        PrintLine(
-          '${_hm(sh.openedAt)} ${sh.openedByName}',
-          right:
-              '${formatCents(sh.salesCents)} ${shiftOutcome(l10n, sh.status, sh.varianceCents)}',
-        ),
-    ],
-    if (top.isNotEmpty) ...[
-      const PrintLine.rule(),
-      PrintLine(l10n.trTopProducts, bold: true),
-      for (final r in top.take(10))
-        PrintLine(
-          l10n.receiptLineQty(r.quantity ?? 0, r.label),
-          right: formatCents(r.netCents - r.refundCents),
-        ),
-    ],
-    const PrintLine.rule(),
-    PrintLine(l10n.trRefunds, right: formatCents(t.refundCents)),
-    if (t.discountCents > 0)
-      PrintLine(l10n.hiDiscount, right: formatCents(t.discountCents)),
-    const PrintLine.rule(),
-    PrintLine(l10n.trPrintedBy(printedBy, formatPrintDate(now)), center: true),
-  ];
-}
+    PrintLine(l10n.trTopProducts, bold: true),
+    for (final (qty, name, cents) in f.top.take(10))
+      PrintLine(l10n.receiptLineQty(qty, name), right: formatCents(cents)),
+  ],
+  const PrintLine.rule(),
+  PrintLine(l10n.trRefunds, right: formatCents(f.refundCents)),
+  if (f.discountCents > 0)
+    PrintLine(l10n.hiDiscount, right: formatCents(f.discountCents)),
+  const PrintLine.rule(),
+  PrintLine(l10n.trPrintedBy(printedBy, formatPrintDate(now)), center: true),
+];
 
 /// How a shift ended, in a word or two: still open, balanced, short or over.
 String shiftOutcome(AppLocalizations l10n, ShiftStatus status, int? variance) {
@@ -269,7 +312,7 @@ class _TillReportsScreenState extends ConsumerState<TillReportsScreen> {
           .print(
             daySummaryDocument(
               l10n,
-              s,
+              SummaryFigures.fromServer(l10n, s),
               period: period,
               branch: branch,
               business: ref.read(businessInfoProvider),
@@ -731,15 +774,19 @@ class _TillShiftsTabState extends ConsumerState<TillShiftsTab> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${s.openedByName} · ${s.deviceName}',
+                                l10n.trShiftWho(s.openedByName, s.deviceName),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Text(
-                                '${m.formatShortMonthDay(s.openedAt.toLocal())} · '
-                                '${_hm(s.openedAt)}–'
-                                '${s.closedAt == null ? l10n.tuNow : _hm(s.closedAt!)}',
+                                l10n.trShiftWhen(
+                                  m.formatShortMonthDay(s.openedAt.toLocal()),
+                                  _hm(s.openedAt),
+                                  s.closedAt == null
+                                      ? l10n.tuNow
+                                      : _hm(s.closedAt!),
+                                ),
                                 style: const TextStyle(
                                   fontSize: 13,
                                   color: BoColors.muted,

@@ -8534,4 +8534,27 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get lrNoOpenShift => 'No hay turno abierto en esta tableta.';
+
+  @override
+  String lrShiftSince(String name, String time) {
+    return '$name · desde $time';
+  }
+
+  @override
+  String lrReviewedBy(String name) {
+    return 'Revisado por $name';
+  }
+
+  @override
+  String trShiftWho(String name, String till) {
+    return '$name · $till';
+  }
+
+  @override
+  String trShiftWhen(String day, String from, String to) {
+    return '$day · $from–$to';
+  }
 }

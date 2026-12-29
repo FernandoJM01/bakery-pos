@@ -57,13 +57,16 @@ void main() {
     };
     final doc = daySummaryDocument(
       l10n,
-      DaySummary(
-        totals: _report('day', const [], totals),
-        products: _report('product', [
-          _row('Cuerno', 52, 49400),
-          _row('Concha', 96, 91200),
-        ], totals),
-        shifts: const [],
+      SummaryFigures.fromServer(
+        l10n,
+        DaySummary(
+          totals: _report('day', const [], totals),
+          products: _report('product', [
+            _row('Cuerno', 52, 49400),
+            _row('Concha', 96, 91200),
+          ], totals),
+          shifts: const [],
+        ),
       ),
       period: '29 dic 2026',
       branch: 'Centro',

@@ -15,6 +15,10 @@ class ReportRow {
 /// A closed corte (Z) in the period.
 class ReportShift {
   const ReportShift({
+    this.id = '',
+    this.flagged = false,
+    this.reviewedAt,
+    this.reviewedByName,
     required this.zNumber,
     required this.openedAt,
     required this.closedAt,
@@ -32,6 +36,16 @@ class ReportShift {
   final int? expectedCents;
   final int? countedCents;
   final int? varianceCents;
+
+  final String id;
+
+  /// The difference is past the tolerance.
+  final bool flagged;
+  final DateTime? reviewedAt;
+  final String? reviewedByName;
+
+  /// Flagged and nobody has reviewed it yet.
+  bool get needsReview => flagged && reviewedAt == null;
 }
 
 /// What the tablet sold in a period, from its own data (Light, M27).
@@ -129,6 +143,10 @@ class LocalReportsRepository {
     r.shifts.addAll([
       for (final s in shifts)
         ReportShift(
+          id: s.id,
+          flagged: s.flagged,
+          reviewedAt: s.reviewedAt,
+          reviewedByName: s.reviewedByName,
           zNumber: s.zNumber,
           openedAt: s.openedAt,
           closedAt: s.closedAt,

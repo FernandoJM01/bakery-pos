@@ -8854,6 +8854,65 @@ class $LocalShiftsTable extends LocalShifts
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+    'reviewed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewedByNameMeta = const VerificationMeta(
+    'reviewedByName',
+  );
+  @override
+  late final GeneratedColumn<String> reviewedByName = GeneratedColumn<String>(
+    'reviewed_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewReasonMeta = const VerificationMeta(
+    'reviewReason',
+  );
+  @override
+  late final GeneratedColumn<String> reviewReason = GeneratedColumn<String>(
+    'review_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewNoteMeta = const VerificationMeta(
+    'reviewNote',
+  );
+  @override
+  late final GeneratedColumn<String> reviewNote = GeneratedColumn<String>(
+    'review_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chargedToStaffMeta = const VerificationMeta(
+    'chargedToStaff',
+  );
+  @override
+  late final GeneratedColumn<bool> chargedToStaff = GeneratedColumn<bool>(
+    'charged_to_staff',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("charged_to_staff" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -8871,6 +8930,11 @@ class $LocalShiftsTable extends LocalShifts
     varianceCents,
     flagged,
     note,
+    reviewedAt,
+    reviewedByName,
+    reviewReason,
+    reviewNote,
+    chargedToStaff,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9004,6 +9068,45 @@ class $LocalShiftsTable extends LocalShifts
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    }
+    if (data.containsKey('reviewed_by_name')) {
+      context.handle(
+        _reviewedByNameMeta,
+        reviewedByName.isAcceptableOrUnknown(
+          data['reviewed_by_name']!,
+          _reviewedByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_reason')) {
+      context.handle(
+        _reviewReasonMeta,
+        reviewReason.isAcceptableOrUnknown(
+          data['review_reason']!,
+          _reviewReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_note')) {
+      context.handle(
+        _reviewNoteMeta,
+        reviewNote.isAcceptableOrUnknown(data['review_note']!, _reviewNoteMeta),
+      );
+    }
+    if (data.containsKey('charged_to_staff')) {
+      context.handle(
+        _chargedToStaffMeta,
+        chargedToStaff.isAcceptableOrUnknown(
+          data['charged_to_staff']!,
+          _chargedToStaffMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -9073,6 +9176,26 @@ class $LocalShiftsTable extends LocalShifts
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reviewed_at'],
+      ),
+      reviewedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reviewed_by_name'],
+      ),
+      reviewReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_reason'],
+      ),
+      reviewNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_note'],
+      ),
+      chargedToStaff: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}charged_to_staff'],
+      )!,
     );
   }
 
@@ -9098,6 +9221,15 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
   final int? varianceCents;
   final bool flagged;
   final String? note;
+
+  /// The owner's review of a flagged difference (Light).
+  final DateTime? reviewedAt;
+  final String? reviewedByName;
+
+  /// `COUNT_ERROR`, `WRONG_CHANGE`, `UNRECORDED_WITHDRAWAL` or `OTHER`.
+  final String? reviewReason;
+  final String? reviewNote;
+  final bool chargedToStaff;
   const LocalShift({
     required this.id,
     required this.status,
@@ -9114,6 +9246,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
     this.varianceCents,
     required this.flagged,
     this.note,
+    this.reviewedAt,
+    this.reviewedByName,
+    this.reviewReason,
+    this.reviewNote,
+    required this.chargedToStaff,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9149,6 +9286,19 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || reviewedAt != null) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    }
+    if (!nullToAbsent || reviewedByName != null) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName);
+    }
+    if (!nullToAbsent || reviewReason != null) {
+      map['review_reason'] = Variable<String>(reviewReason);
+    }
+    if (!nullToAbsent || reviewNote != null) {
+      map['review_note'] = Variable<String>(reviewNote);
+    }
+    map['charged_to_staff'] = Variable<bool>(chargedToStaff);
     return map;
   }
 
@@ -9183,6 +9333,19 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
           : Value(varianceCents),
       flagged: Value(flagged),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      reviewedAt: reviewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedAt),
+      reviewedByName: reviewedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedByName),
+      reviewReason: reviewReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewReason),
+      reviewNote: reviewNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewNote),
+      chargedToStaff: Value(chargedToStaff),
     );
   }
 
@@ -9207,6 +9370,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
       varianceCents: serializer.fromJson<int?>(json['varianceCents']),
       flagged: serializer.fromJson<bool>(json['flagged']),
       note: serializer.fromJson<String?>(json['note']),
+      reviewedAt: serializer.fromJson<DateTime?>(json['reviewedAt']),
+      reviewedByName: serializer.fromJson<String?>(json['reviewedByName']),
+      reviewReason: serializer.fromJson<String?>(json['reviewReason']),
+      reviewNote: serializer.fromJson<String?>(json['reviewNote']),
+      chargedToStaff: serializer.fromJson<bool>(json['chargedToStaff']),
     );
   }
   @override
@@ -9228,6 +9396,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
       'varianceCents': serializer.toJson<int?>(varianceCents),
       'flagged': serializer.toJson<bool>(flagged),
       'note': serializer.toJson<String?>(note),
+      'reviewedAt': serializer.toJson<DateTime?>(reviewedAt),
+      'reviewedByName': serializer.toJson<String?>(reviewedByName),
+      'reviewReason': serializer.toJson<String?>(reviewReason),
+      'reviewNote': serializer.toJson<String?>(reviewNote),
+      'chargedToStaff': serializer.toJson<bool>(chargedToStaff),
     };
   }
 
@@ -9247,6 +9420,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
     Value<int?> varianceCents = const Value.absent(),
     bool? flagged,
     Value<String?> note = const Value.absent(),
+    Value<DateTime?> reviewedAt = const Value.absent(),
+    Value<String?> reviewedByName = const Value.absent(),
+    Value<String?> reviewReason = const Value.absent(),
+    Value<String?> reviewNote = const Value.absent(),
+    bool? chargedToStaff,
   }) => LocalShift(
     id: id ?? this.id,
     status: status ?? this.status,
@@ -9269,6 +9447,13 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
         : this.varianceCents,
     flagged: flagged ?? this.flagged,
     note: note.present ? note.value : this.note,
+    reviewedAt: reviewedAt.present ? reviewedAt.value : this.reviewedAt,
+    reviewedByName: reviewedByName.present
+        ? reviewedByName.value
+        : this.reviewedByName,
+    reviewReason: reviewReason.present ? reviewReason.value : this.reviewReason,
+    reviewNote: reviewNote.present ? reviewNote.value : this.reviewNote,
+    chargedToStaff: chargedToStaff ?? this.chargedToStaff,
   );
   LocalShift copyWithCompanion(LocalShiftsCompanion data) {
     return LocalShift(
@@ -9303,6 +9488,21 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
           : this.varianceCents,
       flagged: data.flagged.present ? data.flagged.value : this.flagged,
       note: data.note.present ? data.note.value : this.note,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+      reviewedByName: data.reviewedByName.present
+          ? data.reviewedByName.value
+          : this.reviewedByName,
+      reviewReason: data.reviewReason.present
+          ? data.reviewReason.value
+          : this.reviewReason,
+      reviewNote: data.reviewNote.present
+          ? data.reviewNote.value
+          : this.reviewNote,
+      chargedToStaff: data.chargedToStaff.present
+          ? data.chargedToStaff.value
+          : this.chargedToStaff,
     );
   }
 
@@ -9323,7 +9523,12 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
           ..write('countedCents: $countedCents, ')
           ..write('varianceCents: $varianceCents, ')
           ..write('flagged: $flagged, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName, ')
+          ..write('reviewReason: $reviewReason, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('chargedToStaff: $chargedToStaff')
           ..write(')'))
         .toString();
   }
@@ -9345,6 +9550,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
     varianceCents,
     flagged,
     note,
+    reviewedAt,
+    reviewedByName,
+    reviewReason,
+    reviewNote,
+    chargedToStaff,
   );
   @override
   bool operator ==(Object other) =>
@@ -9364,7 +9574,12 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
           other.countedCents == this.countedCents &&
           other.varianceCents == this.varianceCents &&
           other.flagged == this.flagged &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.reviewedAt == this.reviewedAt &&
+          other.reviewedByName == this.reviewedByName &&
+          other.reviewReason == this.reviewReason &&
+          other.reviewNote == this.reviewNote &&
+          other.chargedToStaff == this.chargedToStaff);
 }
 
 class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
@@ -9383,6 +9598,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
   final Value<int?> varianceCents;
   final Value<bool> flagged;
   final Value<String?> note;
+  final Value<DateTime?> reviewedAt;
+  final Value<String?> reviewedByName;
+  final Value<String?> reviewReason;
+  final Value<String?> reviewNote;
+  final Value<bool> chargedToStaff;
   final Value<int> rowid;
   const LocalShiftsCompanion({
     this.id = const Value.absent(),
@@ -9400,6 +9620,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     this.varianceCents = const Value.absent(),
     this.flagged = const Value.absent(),
     this.note = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
+    this.reviewReason = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.chargedToStaff = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalShiftsCompanion.insert({
@@ -9418,6 +9643,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     this.varianceCents = const Value.absent(),
     this.flagged = const Value.absent(),
     this.note = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
+    this.reviewReason = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.chargedToStaff = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        status = Value(status),
@@ -9441,6 +9671,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     Expression<int>? varianceCents,
     Expression<bool>? flagged,
     Expression<String>? note,
+    Expression<DateTime>? reviewedAt,
+    Expression<String>? reviewedByName,
+    Expression<String>? reviewReason,
+    Expression<String>? reviewNote,
+    Expression<bool>? chargedToStaff,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -9459,6 +9694,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
       if (varianceCents != null) 'variance_cents': varianceCents,
       if (flagged != null) 'flagged': flagged,
       if (note != null) 'note': note,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (reviewedByName != null) 'reviewed_by_name': reviewedByName,
+      if (reviewReason != null) 'review_reason': reviewReason,
+      if (reviewNote != null) 'review_note': reviewNote,
+      if (chargedToStaff != null) 'charged_to_staff': chargedToStaff,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -9479,6 +9719,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     Value<int?>? varianceCents,
     Value<bool>? flagged,
     Value<String?>? note,
+    Value<DateTime?>? reviewedAt,
+    Value<String?>? reviewedByName,
+    Value<String?>? reviewReason,
+    Value<String?>? reviewNote,
+    Value<bool>? chargedToStaff,
     Value<int>? rowid,
   }) {
     return LocalShiftsCompanion(
@@ -9497,6 +9742,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
       varianceCents: varianceCents ?? this.varianceCents,
       flagged: flagged ?? this.flagged,
       note: note ?? this.note,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      reviewedByName: reviewedByName ?? this.reviewedByName,
+      reviewReason: reviewReason ?? this.reviewReason,
+      reviewNote: reviewNote ?? this.reviewNote,
+      chargedToStaff: chargedToStaff ?? this.chargedToStaff,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9549,6 +9799,21 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (reviewedByName.present) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName.value);
+    }
+    if (reviewReason.present) {
+      map['review_reason'] = Variable<String>(reviewReason.value);
+    }
+    if (reviewNote.present) {
+      map['review_note'] = Variable<String>(reviewNote.value);
+    }
+    if (chargedToStaff.present) {
+      map['charged_to_staff'] = Variable<bool>(chargedToStaff.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9573,6 +9838,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
           ..write('varianceCents: $varianceCents, ')
           ..write('flagged: $flagged, ')
           ..write('note: $note, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName, ')
+          ..write('reviewReason: $reviewReason, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('chargedToStaff: $chargedToStaff, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -18134,6 +18404,11 @@ typedef $$LocalShiftsTableCreateCompanionBuilder =
       Value<int?> varianceCents,
       Value<bool> flagged,
       Value<String?> note,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
+      Value<String?> reviewReason,
+      Value<String?> reviewNote,
+      Value<bool> chargedToStaff,
       Value<int> rowid,
     });
 typedef $$LocalShiftsTableUpdateCompanionBuilder =
@@ -18153,6 +18428,11 @@ typedef $$LocalShiftsTableUpdateCompanionBuilder =
       Value<int?> varianceCents,
       Value<bool> flagged,
       Value<String?> note,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
+      Value<String?> reviewReason,
+      Value<String?> reviewNote,
+      Value<bool> chargedToStaff,
       Value<int> rowid,
     });
 
@@ -18237,6 +18517,31 @@ class $$LocalShiftsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get chargedToStaff => $composableBuilder(
+    column: $table.chargedToStaff,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -18324,6 +18629,31 @@ class $$LocalShiftsTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get chargedToStaff => $composableBuilder(
+    column: $table.chargedToStaff,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalShiftsTableAnnotationComposer
@@ -18395,6 +18725,31 @@ class $$LocalShiftsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get chargedToStaff => $composableBuilder(
+    column: $table.chargedToStaff,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalShiftsTableTableManager
@@ -18443,6 +18798,11 @@ class $$LocalShiftsTableTableManager
                 Value<int?> varianceCents = const Value.absent(),
                 Value<bool> flagged = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
+                Value<String?> reviewReason = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<bool> chargedToStaff = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalShiftsCompanion(
                 id: id,
@@ -18460,6 +18820,11 @@ class $$LocalShiftsTableTableManager
                 varianceCents: varianceCents,
                 flagged: flagged,
                 note: note,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
+                reviewReason: reviewReason,
+                reviewNote: reviewNote,
+                chargedToStaff: chargedToStaff,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -18479,6 +18844,11 @@ class $$LocalShiftsTableTableManager
                 Value<int?> varianceCents = const Value.absent(),
                 Value<bool> flagged = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
+                Value<String?> reviewReason = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<bool> chargedToStaff = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalShiftsCompanion.insert(
                 id: id,
@@ -18496,6 +18866,11 @@ class $$LocalShiftsTableTableManager
                 varianceCents: varianceCents,
                 flagged: flagged,
                 note: note,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
+                reviewReason: reviewReason,
+                reviewNote: reviewNote,
+                chargedToStaff: chargedToStaff,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

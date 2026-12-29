@@ -69,7 +69,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVerAfter, 15);
+      expect(userVerAfter, 16);
 
       await appDb.close();
     });
@@ -123,7 +123,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVer, 15);
+      expect(userVer, 16);
 
       await appDb.close();
     });
@@ -201,7 +201,7 @@ void main() {
           reason: table,
         );
       }
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 15);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 16);
       await appDb.close();
     });
 
@@ -383,7 +383,41 @@ void main() {
       final m = (await appDb.select(appDb.localCashMovements).get()).single;
       expect(m.amountCents, 5000);
       expect(m.payee, isNull);
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 15);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 16);
+      await appDb.close();
+    });
+
+    test('upgrades v15 to v16: shifts keep their rows and gain the owner '
+        'review (Light)', () async {
+      final sqliteDb = sqlite3.openInMemory();
+      sqliteDb.execute('''
+        CREATE TABLE local_shifts (
+          id TEXT NOT NULL PRIMARY KEY,
+          status TEXT NOT NULL,
+          opened_at INTEGER NOT NULL,
+          opened_by_staff_id TEXT NOT NULL,
+          opened_by_name TEXT NOT NULL,
+          float_cents INTEGER NOT NULL,
+          z_number INTEGER,
+          closed_at INTEGER,
+          closed_by_staff_id TEXT,
+          closed_by_name TEXT,
+          expected_cents INTEGER,
+          counted_cents INTEGER,
+          variance_cents INTEGER,
+          flagged INTEGER NOT NULL DEFAULT 0,
+          note TEXT
+        );
+        INSERT INTO local_shifts VALUES ('s1', 'CLOSED', 0, 'st1', 'Ana',
+          50000, 1, 0, 'st1', 'Ana', 150000, 146000, -4000, 1, 'cambio');
+        PRAGMA user_version = 15;
+      ''');
+      final appDb = AppDatabase(NativeDatabase.opened(sqliteDb));
+      final s = (await appDb.select(appDb.localShifts).get()).single;
+      expect(s.varianceCents, -4000);
+      expect(s.reviewedAt, isNull);
+      expect(s.chargedToStaff, isFalse);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 16);
       await appDb.close();
     });
   });
