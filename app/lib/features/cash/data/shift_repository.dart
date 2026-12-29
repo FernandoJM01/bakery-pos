@@ -17,6 +17,14 @@ const zNumberKey = 'cash.zNumber';
 /// What a difference is flagged above when the server has not said yet.
 const defaultCashVarianceFlagCents = 5000;
 
+/// The open shift's drawer right now (Caja ahora).
+typedef CashNow = ({
+  LocalShift shift,
+  int expectedCents,
+  int salesCents,
+  int saleCount,
+});
+
 /// The till already has a shift that is not closed.
 class ShiftAlreadyOpenException implements Exception {
   const ShiftAlreadyOpenException();
@@ -237,6 +245,48 @@ class ShiftRepository {
   }
 
   /// The movements of [shiftId], oldest first.
+  /// What the drawer of the shift still open should hold now, with what
+  /// it sold (Light's Caja ahora). Null with no open shift. The cashier
+  /// never sees this: their close stays blind.
+  Future<CashNow?> cashNow() async {
+    final shift = await current();
+    if (shift == null) return null;
+    final sales =
+        await (_db.select(_db.localSales)..where(
+              (s) => s.shiftId.equals(shift.id) & s.status.isNotValue('VOIDED'),
+            ))
+            .get();
+    final result = await _compute(shift, 0, await varianceFlagCents());
+    return (
+      shift: shift,
+      expectedCents: result.expectedCents,
+      salesCents: sales.fold<int>(
+        0,
+        (a, s) => a + s.totalCents - s.refundedCents,
+      ),
+      saleCount: sales.length,
+    );
+  }
+
+  /// The owner's review of a closed shift's difference (Light): why it
+  /// happened, a note, and whether it is charged to the cashier.
+  Future<void> review(
+    String shiftId, {
+    required String reason,
+    String? note,
+    required bool chargeToStaff,
+    required String reviewerName,
+    required DateTime now,
+  }) => (_db.update(_db.localShifts)..where((s) => s.id.equals(shiftId))).write(
+    LocalShiftsCompanion(
+      reviewedAt: Value(now.toUtc()),
+      reviewedByName: Value(reviewerName),
+      reviewReason: Value(reason),
+      reviewNote: Value(note),
+      chargedToStaff: Value(chargeToStaff),
+    ),
+  );
+
   Future<List<LocalCashMovement>> movements(String shiftId) =>
       (_db.select(_db.localCashMovements)
             ..where((m) => m.shiftId.equals(shiftId))

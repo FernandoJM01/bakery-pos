@@ -20,6 +20,16 @@ class LocalShifts extends Table {
   BoolColumn get flagged => boolean().withDefault(const Constant(false))();
   TextColumn get note => text().nullable()();
 
+  /// The owner's review of a flagged difference (Light).
+  DateTimeColumn get reviewedAt => dateTime().nullable()();
+  TextColumn get reviewedByName => text().nullable()();
+
+  /// `COUNT_ERROR`, `WRONG_CHANGE`, `UNRECORDED_WITHDRAWAL` or `OTHER`.
+  TextColumn get reviewReason => text().nullable()();
+  TextColumn get reviewNote => text().nullable()();
+  BoolColumn get chargedToStaff =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
