@@ -79,11 +79,18 @@ void main() {
     final connected = getPermittedTillRoutes(all);
     expect(connected, contains(AppRoutes.tillProduction));
     expect(connected, isNot(contains(AppRoutes.tillAdmin)));
+    // Reportes for the owner on a connected tablet; Light has Administrar.
+    expect(connected, contains(AppRoutes.tillInsights));
+    expect(
+      getPermittedTillRoutes(['sale.create', 'cash.open_shift']),
+      isNot(contains(AppRoutes.tillInsights)),
+    );
     final light = getPermittedTillRoutes(all, EditionCapabilities.standalone);
     expect(light, isNot(contains(AppRoutes.tillProduction)));
     expect(light, isNot(contains(AppRoutes.tillOrders)));
     expect(light, isNot(contains(AppRoutes.tillOven)));
     expect(light, containsAll([AppRoutes.tillSales, AppRoutes.tillAdmin]));
+    expect(light, isNot(contains(AppRoutes.tillInsights)));
     // Setup never grants what Light turns off.
     final granted = EditionCapabilities.standalone.grantable(ownerPermissions);
     expect(granted, isNot(contains('stock.production_entry')));

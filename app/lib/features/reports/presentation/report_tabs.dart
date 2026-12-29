@@ -522,22 +522,26 @@ class SalesTab extends ConsumerStatefulWidget {
     this.branchId,
     required this.from,
     required this.to,
-    required this.exportButtons,
+    this.exportButtons,
+    this.initialGroup = SalesGroup.day,
   });
 
   final String? branchId;
   final String from;
   final String to;
 
-  /// The Excel and CSV buttons for a query.
-  final Widget Function(Map<String, String> query) exportButtons;
+  /// The Excel and CSV buttons for a query; none on the tablet.
+  final Widget Function(Map<String, String> query)? exportButtons;
+
+  /// How the sales are grouped at first (the tablet opens by product).
+  final SalesGroup initialGroup;
 
   @override
   ConsumerState<SalesTab> createState() => _SalesTabState();
 }
 
 class _SalesTabState extends ConsumerState<SalesTab> {
-  SalesGroup _group = SalesGroup.day;
+  late SalesGroup _group = widget.initialGroup;
   late Future<SalesReport> _data = _fetch();
   int? _sortColumn;
   bool _ascending = false;
@@ -592,8 +596,10 @@ class _SalesTabState extends ConsumerState<SalesTab> {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            widget.exportButtons(query),
+            if (widget.exportButtons != null) ...[
+              const SizedBox(width: 12),
+              widget.exportButtons!(query),
+            ],
           ],
         ),
         const SizedBox(height: 16),

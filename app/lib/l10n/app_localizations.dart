@@ -13889,6 +13889,138 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Aparece cuando haya una semana de ventas.'**
   String get rpHeatEmpty;
+
+  /// No description provided for @navTillReports.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportes'**
+  String get navTillReports;
+
+  /// No description provided for @trTabProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas por producto'**
+  String get trTabProducts;
+
+  /// No description provided for @trPickDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha'**
+  String get trPickDate;
+
+  /// No description provided for @trPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir resumen'**
+  String get trPrint;
+
+  /// No description provided for @trPrinted.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen impreso.'**
+  String get trPrinted;
+
+  /// No description provided for @trTicketTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'RESUMEN'**
+  String get trTicketTitle;
+
+  /// No description provided for @trSold.
+  ///
+  /// In es, this message translates to:
+  /// **'VENDIDO'**
+  String get trSold;
+
+  /// No description provided for @trPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas'**
+  String get trPieces;
+
+  /// No description provided for @trByShift.
+  ///
+  /// In es, this message translates to:
+  /// **'POR TURNO'**
+  String get trByShift;
+
+  /// No description provided for @trTopProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'LO MÁS VENDIDO'**
+  String get trTopProducts;
+
+  /// No description provided for @trRefunds.
+  ///
+  /// In es, this message translates to:
+  /// **'Devoluciones'**
+  String get trRefunds;
+
+  /// No description provided for @trShiftOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'abierto'**
+  String get trShiftOpen;
+
+  /// No description provided for @trBalanced.
+  ///
+  /// In es, this message translates to:
+  /// **'cuadró'**
+  String get trBalanced;
+
+  /// No description provided for @trCashNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja ahora'**
+  String get trCashNow;
+
+  /// No description provided for @trNoOpenShift.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay turno abierto en esta sucursal.'**
+  String get trNoOpenShift;
+
+  /// No description provided for @trShiftSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas del turno'**
+  String get trShiftSales;
+
+  /// No description provided for @trFloat.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo'**
+  String get trFloat;
+
+  /// No description provided for @trExpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe haber'**
+  String get trExpected;
+
+  /// No description provided for @trPrintedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Impreso por {name} · {at}'**
+  String trPrintedBy(String name, String at);
+
+  /// No description provided for @trShort.
+  ///
+  /// In es, this message translates to:
+  /// **'faltó {amount}'**
+  String trShort(String amount);
+
+  /// No description provided for @trOver.
+  ///
+  /// In es, this message translates to:
+  /// **'sobró {amount}'**
+  String trOver(String amount);
+
+  /// No description provided for @trShiftSince.
+  ///
+  /// In es, this message translates to:
+  /// **'{till} · {name} · desde {time}'**
+  String trShiftSince(String till, String name, String time);
 }
 
 class _AppLocalizationsDelegate

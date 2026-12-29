@@ -8449,4 +8449,78 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rpHeatEmpty => 'Aparece cuando haya una semana de ventas.';
+
+  @override
+  String get navTillReports => 'Reportes';
+
+  @override
+  String get trTabProducts => 'Ventas por producto';
+
+  @override
+  String get trPickDate => 'Elegir fecha';
+
+  @override
+  String get trPrint => 'Imprimir resumen';
+
+  @override
+  String get trPrinted => 'Resumen impreso.';
+
+  @override
+  String get trTicketTitle => 'RESUMEN';
+
+  @override
+  String get trSold => 'VENDIDO';
+
+  @override
+  String get trPieces => 'Piezas';
+
+  @override
+  String get trByShift => 'POR TURNO';
+
+  @override
+  String get trTopProducts => 'LO MÁS VENDIDO';
+
+  @override
+  String get trRefunds => 'Devoluciones';
+
+  @override
+  String get trShiftOpen => 'abierto';
+
+  @override
+  String get trBalanced => 'cuadró';
+
+  @override
+  String get trCashNow => 'Caja ahora';
+
+  @override
+  String get trNoOpenShift => 'No hay turno abierto en esta sucursal.';
+
+  @override
+  String get trShiftSales => 'Ventas del turno';
+
+  @override
+  String get trFloat => 'Fondo';
+
+  @override
+  String get trExpected => 'Debe haber';
+
+  @override
+  String trPrintedBy(String name, String at) {
+    return 'Impreso por $name · $at';
+  }
+
+  @override
+  String trShort(String amount) {
+    return 'faltó $amount';
+  }
+
+  @override
+  String trOver(String amount) {
+    return 'sobró $amount';
+  }
+
+  @override
+  String trShiftSince(String till, String name, String time) {
+    return '$till · $name · desde $time';
+  }
 }
