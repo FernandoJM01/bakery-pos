@@ -60,6 +60,7 @@ describe('Orders (e2e)', () => {
   let managerToken: string;
   let cashierToken: string;
   let cashierId: string;
+  let managerId: string;
   let bakerId: string;
   let bakerEmail: string | null;
   let bakerToken: string;
@@ -231,6 +232,7 @@ describe('Orders (e2e)', () => {
       });
     };
     const manager = await staff(Role.BRANCH_MANAGER);
+    managerId = manager.id;
     const cashier = await staff(Role.CASHIER);
     cashierId = cashier.id;
     const baker = await staff(Role.BAKER);
@@ -650,5 +652,248 @@ describe('Orders (e2e)', () => {
     await expect(prisma.$executeRawUnsafe(sql)).rejects.toThrow(
       /permission denied/,
     );
+  });
+
+  describe('M33: Pedidos taken offline on a till', () => {
+    const offlineTicket = (
+      id: string,
+      orderId: string,
+      customerId: string,
+      dueDate: string,
+      variantId: string,
+      quantity: number,
+      unitPriceCents: number,
+    ): Ticket => ({
+      id,
+      dueDate,
+      pickupTime: '08:00',
+      status: 'PENDING',
+      totalCents: unitPriceCents * quantity,
+      customerId,
+      lines: [
+        {
+          lineNo: 1,
+          variantId,
+          productName: 'x',
+          variantName: 'Pieza',
+          quantity,
+          unitPriceCents,
+          ivaRateId: IVA0,
+          ivaBp: 0,
+          iepsRateId: null,
+          iepsBp: 0,
+        },
+      ],
+    });
+
+    it('a new customer, their pedido, an anticipo and the pickup arrive together', async () => {
+      const customerId = uuidv7();
+      const orderId = uuidv7();
+      const today = uuidv7();
+      const tomorrow = uuidv7();
+      const results = await push([
+        record('customer.created', {
+          customerId,
+          name: `Offline ${tag()}`,
+          phone: null,
+          staffId: managerId,
+        }),
+        record('order.created', {
+          orderId,
+          customerId,
+          kind: 'STANDING',
+          weekdays: 3,
+          startDate: '2026-11-09',
+          pickupTime: '08:00',
+          missedRule: 'CHARGE',
+          note: 'Sin internet',
+          lines: [{ variantId: bolillo, quantity: 10 }],
+          staffId: managerId,
+          tickets: [
+            { dueDate: '2026-11-09', id: today },
+            { dueDate: '2026-11-10', id: tomorrow },
+          ],
+        }),
+        prepaid(customerId, 5000),
+        pickup(
+          offlineTicket(
+            today,
+            orderId,
+            customerId,
+            '2026-11-09',
+            bolillo,
+            10,
+            250,
+          ),
+        ),
+      ]);
+      expect(results.map((r) => [r.status, r.message])).toEqual([
+        ['APPLIED', null],
+        ['APPLIED', null],
+        ['APPLIED', null],
+        ['APPLIED', null],
+      ]);
+      const mine = (await tickets()).filter((t) => t.customerId === customerId);
+      expect(mine.map((t) => [t.dueDate, t.id, t.status])).toEqual([
+        ['2026-11-09', today, 'PICKED_UP'],
+        ['2026-11-10', tomorrow, 'PENDING'],
+      ]);
+      expect(await balance(customerId)).toBe(2500);
+      const o = await prisma.customerOrder.findUniqueOrThrow({
+        where: { id: orderId },
+      });
+      expect([o.branchId, o.createdByStaffId, o.note]).toEqual([
+        branchId,
+        managerId,
+        'Sin internet',
+      ]);
+
+      const data = await request(server)
+        .get('/v1/orders/till-data')
+        .set('X-Device-Token', till.token);
+      expect(data.status).toBe(200);
+      valid('/v1/orders/till-data', 'GET', data);
+      const body = data.body as {
+        customers: { id: string; balanceCents: number }[];
+        orders: { id: string }[];
+      };
+      expect(
+        body.customers.find((c) => c.id === customerId)?.balanceCents,
+      ).toBe(2500);
+      expect(body.orders.some((x) => x.id === orderId)).toBe(true);
+    });
+
+    it('someone without orders.manage, or a repeated id, is quarantined', async () => {
+      const r = await pushOne(
+        record('customer.created', {
+          customerId: uuidv7(),
+          name: 'Panadero',
+          staffId: bakerId,
+        }),
+      );
+      expect([r.status, r.message]).toEqual([
+        'QUARANTINED',
+        'Staff member lacks orders.manage',
+      ]);
+      const c = await customer(`Ya existe ${tag()}`);
+      const again = await pushOne(
+        record('customer.created', {
+          customerId: c,
+          name: 'Otra vez',
+          staffId: managerId,
+        }),
+      );
+      expect(again.status).toBe('QUARANTINED');
+    });
+
+    it('a phone already taken goes to the notes instead of failing', async () => {
+      const phone = `55${String(Date.now()).slice(-8)}`;
+      const first = await customer(`Rosa ${tag()}`, phone);
+      const id = uuidv7();
+      const r = await pushOne(
+        record('customer.created', {
+          customerId: id,
+          name: 'Rosa otra',
+          phone,
+          notes: 'Vecina',
+          staffId: managerId,
+        }),
+      );
+      expect(r.status).toBe('APPLIED');
+      const c = await prisma.customer.findUniqueOrThrow({ where: { id } });
+      expect(c.phone).toBeNull();
+      expect(c.notes).toContain('Vecina');
+      expect(c.notes).toContain(phone);
+      expect(first).not.toBe(id);
+
+      const fix = await pushOne(
+        record('customer.updated', {
+          customerId: id,
+          name: 'Rosa Pérez',
+          staffId: managerId,
+        }),
+      );
+      expect(fix.status).toBe('APPLIED');
+      expect(
+        (await prisma.customer.findUniqueOrThrow({ where: { id } })).name,
+      ).toBe('Rosa Pérez');
+    });
+
+    it('Cambiar pedido offline: skip, pause, resume and end', async () => {
+      const c = await customer(`Cambio ${tag()}`);
+      const orderId = await order({
+        customerId: c,
+        lines: [{ variantId: concha, quantity: 2 }],
+      });
+      const change = (body: Record<string, unknown>) =>
+        pushOne(
+          record('order.changed', { orderId, staffId: managerId, ...body }),
+        );
+      const due = async () =>
+        (await tickets())
+          .filter((t) => t.customerId === c && t.status === 'PENDING')
+          .map((t) => t.dueDate);
+      expect(await due()).toEqual(['2026-11-09', '2026-11-10', '2026-11-11']);
+
+      expect(
+        (await change({ change: 'SKIP', date: '2026-11-10' })).status,
+      ).toBe('APPLIED');
+      expect(await due()).toEqual(['2026-11-09', '2026-11-11']);
+      const data = await request(server)
+        .get('/v1/orders/till-data')
+        .set('X-Device-Token', till.token);
+      valid('/v1/orders/till-data', 'GET', data);
+      const skipped = (
+        data.body as {
+          skippedTickets: { orderId: string; dueDate: string }[];
+        }
+      ).skippedTickets.filter((t) => t.orderId === orderId);
+      expect(skipped.map((t) => t.dueDate)).toEqual(['2026-11-10']);
+
+      const lines = uuidv7();
+      expect(
+        (
+          await change({
+            change: 'UPDATE',
+            update: {
+              weekdays: 31,
+              startDate: '2026-11-09',
+              endDate: null,
+              pickupTime: '09:15',
+              missedRule: 'NO_CHARGE',
+              note: null,
+              lines: [{ variantId: concha, quantity: 5 }],
+              effectiveFrom: '2026-11-11',
+            },
+            tickets: [{ dueDate: '2026-11-11', id: lines }],
+          })
+        ).status,
+      ).toBe('APPLIED');
+      const wed = (await tickets()).find(
+        (t) => t.customerId === c && t.dueDate === '2026-11-11',
+      )!;
+      expect([wed.pickupTime, wed.lines[0].quantity]).toEqual(['09:15', 5]);
+
+      expect(
+        (await change({ change: 'PAUSE', pause: { from: '2026-11-11' } }))
+          .status,
+      ).toBe('APPLIED');
+      expect(await due()).toEqual(['2026-11-09']);
+      expect((await change({ change: 'RESUME' })).status).toBe('APPLIED');
+      expect(await due()).toEqual(['2026-11-09', '2026-11-11']);
+      expect((await change({ change: 'PAUSE' })).message).toBe(
+        'PAUSE lacks its details',
+      );
+
+      expect((await change({ change: 'END', reason: 'Se mudó' })).status).toBe(
+        'APPLIED',
+      );
+      expect(await due()).toEqual([]);
+      const late = await change({ change: 'SKIP', date: '2026-11-12' });
+      expect([late.status, late.message]).toEqual([
+        'QUARANTINED',
+        'This order has ended',
+      ]);
+    });
   });
 });

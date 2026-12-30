@@ -25,6 +25,7 @@ import '../data/sale_repository.dart';
 import '../domain/ticket.dart';
 import 'discount_dialog.dart';
 import 'held_tickets.dart';
+import 'merma_dialog.dart';
 import 'option_picker.dart';
 import 'payment_dialog.dart';
 import 'receipt_dialog.dart';
@@ -193,6 +194,10 @@ class SaleScreen extends ConsumerWidget {
               for (final e in stockView.entries)
                 if (e.value.dayOld > 0) e.key: e.value.dayOld,
             },
+            bagStock: {
+              for (final e in stockView.entries)
+                if (e.value.onHand > 0) e.key: e.value.onHand,
+            },
           ),
         ),
         const VerticalDivider(width: 1, color: AppColors.surfaceHighlight),
@@ -333,6 +338,8 @@ class TicketPanel extends ConsumerWidget {
     final noShift =
         shift.hasValue &&
         (shift.value == null || shift.value!.status != 'OPEN');
+    final mayWaste =
+        ref.watch(tillSessionProvider)?.hasPermission('stock.waste') == true;
 
     return Material(
       color: theme.colorScheme.surface,
@@ -476,6 +483,19 @@ class TicketPanel extends ConsumerWidget {
                         : () => _ticketDiscount(context, ref),
                   ),
                 ),
+                if (mayWaste) ...[
+                  const SizedBox(width: AppDimensions.paddingSmall),
+                  SizedBox(
+                    height: AppDimensions.preferredTouchTarget,
+                    child: OutlinedButton(
+                      key: const Key('ticket-merma'),
+                      onPressed: ticket.isEmpty
+                          ? null
+                          : () => showMermaDialog(context),
+                      child: Text(l10n.mermaButton),
+                    ),
+                  ),
+                ],
                 const SizedBox(width: AppDimensions.paddingSmall),
                 Expanded(
                   child: SizedBox(

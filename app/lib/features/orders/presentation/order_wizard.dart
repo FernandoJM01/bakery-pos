@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_client_provider.dart';
 import '../../../core/api/generated/models/customer.dart';
 import '../../../core/api/generated/models/customer_order.dart';
 import '../../../core/api/generated/models/missed_rule.dart';
-import '../../../core/api/generated/models/order_create.dart';
 import '../../../core/api/generated/models/order_kind.dart';
 import '../../../core/api/generated/models/order_line_input.dart';
-import '../../../core/api/generated/models/order_change.dart';
 import '../../../core/money/money.dart';
-import '../../../core/storage/secure_storage.dart';
+import '../../auth/data/till_auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../sale/presentation/option_picker.dart';
@@ -235,7 +232,7 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
   Future<void> _editCustomer() async {
     final c = _customer;
     if (c == null) return;
-    final saved = await editCustomer(context, c);
+    final saved = await editCustomer(context, ref, c);
     if (saved != null) {
       setState(() {
         _customer = saved;
@@ -261,15 +258,23 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
       _saving = true;
       _error = null;
     });
-    final api = ref.read(restClientProvider).orders;
     final weekdays = _kind == OrderKind.standing ? _weekdays : 0;
     final missed = _charge ? MissedRule.charge : MissedRule.noCharge;
     final note = _note.text.trim().isEmpty ? null : _note.text.trim();
+    final staffId = ref.read(tillSessionProvider)?.staff.id;
+    final repo = ref.read(ordersRepositoryProvider);
+    final picked = [
+      for (final l in lines) (variantId: l.variantId, quantity: l.quantity),
+    ];
+    // Saved on the tablet and sent with the next sync: no server needed
+    // (M33).
     try {
+      if (staffId == null) throw StateError('No session');
       if (_editing) {
-        await api.updateOrder(
+        await repo.changeOrder(
           orderId: widget.order!.id,
-          body: OrderChange(
+          staffId: staffId,
+          change: UpdateOrder(
             weekdays: weekdays,
             startDate: _changingStanding
                 ? widget.order!.startDate
@@ -278,39 +283,33 @@ class _OrderWizardState extends ConsumerState<OrderWizardScreen> {
             pickupTime: time,
             missedRule: missed,
             note: note,
-            lines: lines,
+            lines: picked,
             effectiveFrom: _iso(_date),
           ),
         );
       } else {
-        final branchId = await ref.read(enrolledBranchIdProvider.future);
-        await api.createOrder(
-          body: OrderCreate(
-            customerId: _customer!.id,
-            branchId: branchId!,
-            kind: _kind,
-            weekdays: weekdays,
-            startDate: _iso(_date),
-            pickupTime: time,
-            missedRule: missed,
-            note: note,
-            lines: lines,
-          ),
+        await repo.createOrder(
+          customerId: _customer!.id,
+          kind: _kind,
+          weekdays: weekdays,
+          startDate: _iso(_date),
+          pickupTime: time,
+          missedRule: missed,
+          note: note,
+          lines: picked,
+          staffId: staffId,
         );
       }
     } catch (_) {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = l10n.pdNeedsServer;
+          _error = l10n.pdSaveFailed;
         });
       }
       return;
     }
-    // The new tickets come with the next pull; ask for them now.
-    try {
-      await ref.read(ordersRepositoryProvider).pull();
-    } catch (_) {}
+    syncSoon(ref);
     if (!mounted) return;
     refreshTickets(ref);
     if (!_editing && _advance > 0 && _customer != null) {

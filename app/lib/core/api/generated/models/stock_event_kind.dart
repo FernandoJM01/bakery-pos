@@ -20,6 +20,10 @@ enum StockEventKind {
   transferIn('TRANSFER_IN'),
   @JsonValue('COUNT_ADJUST')
   countAdjust('COUNT_ADJUST'),
+  @JsonValue('PACK_OUT')
+  packOut('PACK_OUT'),
+  @JsonValue('PACK_IN')
+  packIn('PACK_IN'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

@@ -176,6 +176,8 @@ export 'models/ticket_status.dart';
 export 'models/order_ticket_line.dart';
 export 'models/order_ticket.dart';
 export 'models/branch_tickets.dart';
+export 'models/till_order_data.dart';
+export 'models/skipped_ticket.dart';
 export 'models/pick_list.dart';
 export 'models/order_prepaid_payload.dart';
 export 'models/sales_group.dart';

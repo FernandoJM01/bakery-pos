@@ -78,3 +78,35 @@ class LocalOvenTickets extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Customers from the server, and the ones added here offline (M33), so
+/// Pedidos finds, adds and fixes customers without the server.
+class LocalCustomers extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get phone => text().nullable()();
+  TextColumn get rfc => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  /// The balance when the server sent this; what this till took and handed
+  /// over since is added on top.
+  IntColumn get balanceCents => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// This branch's orders that haven't ended (M33): what Cambiar pedido
+/// shows, and what the till makes tickets from when it takes or changes an
+/// order offline.
+class LocalOrders extends Table {
+  TextColumn get id => text()();
+  TextColumn get customerId => text()();
+
+  /// The `CustomerOrder` as JSON.
+  TextColumn get orderJson => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

@@ -108,6 +108,31 @@ export class CashMovementPayloadDto {
   @IsOptional()
   @IsUUID()
   approverStaffId?: string | null;
+
+  /**
+   * Caja sin PIN (30 Dec 2026): a cashier with `cash.open_shift` did it
+   * without a manager's PIN, inside the owner's rules as the till had them.
+   */
+  @IsOptional()
+  @IsBoolean()
+  noPin?: boolean;
+
+  /** Over the no-PIN limit with no manager there. */
+  @IsOptional()
+  @IsBoolean()
+  urgent?: boolean;
+
+  /** Why it could not wait; with `urgent`. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  urgentReason?: string | null;
+
+  /** The «Comprobante de salida» it printed: S-<prefix>-000001. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  slipFolio?: string | null;
 }
 
 /** `ShiftClosedPayload` */

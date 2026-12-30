@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module';
+import { OrdersModule } from '../orders/orders.module';
 import { OrderSyncService } from '../orders/order-sync.service';
 import { OvenSyncService } from '../oven/oven-sync.service';
 import { SaleSyncService } from '../sales/sale-sync.service';
@@ -13,7 +14,7 @@ import { SyncController } from './sync.controller';
 import { SyncPushService } from './sync-push.service';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, OrdersModule],
   controllers: [SyncController],
   providers: [
     CatalogFeedService,

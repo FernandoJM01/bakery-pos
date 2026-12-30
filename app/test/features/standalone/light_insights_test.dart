@@ -251,7 +251,12 @@ void main() {
       'Salado',
       'Pays y pasteles',
       'Extras',
+      'Pan frío',
     ]);
+    final bag = c.products.singleWhere((p) => p.product.packSize != null);
+    expect(bag.product.name, 'Bolsa pan frío (4 pzas)');
+    expect(bag.product.packSize, 4);
+    expect(bag.variants.single.priceCents, 2000);
     final piojosa = c.products.singleWhere((p) => p.product.name == 'Piojosa');
     expect(piojosa.variants.single.name, 'Pieza');
     expect(piojosa.variants.single.priceCents, 950);
@@ -349,7 +354,7 @@ void main() {
       isFalse,
     );
     // Its category was reused, not copied.
-    expect(c.categories, hasLength(4));
+    expect(c.categories, hasLength(5));
   });
 
   test('M28: the app ships the same price list as the server', () {

@@ -110,6 +110,14 @@ export class OrdersController {
     return this.orders.branchTickets(device);
   }
 
+  /** Customers and orders for Pedidos offline (M33). */
+  @Get('orders/till-data')
+  @Public()
+  @RequireDevice()
+  tillData(@CurrentDevice() device: Device) {
+    return this.orders.tillData(device);
+  }
+
   @Get('orders/pick-list')
   @RequirePermission('orders.pickup')
   pickList(
