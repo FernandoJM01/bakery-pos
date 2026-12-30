@@ -1110,7 +1110,7 @@ paths:
                         - $ref: '#/components/schemas/VariantCost'
                         - type: object
                           properties:
-                            costUpdatedAt: { type: string, format: date-time, nullable: true }
+                            costUpdatedAt: { type: [string, 'null'], format: date-time }
                             soldUnits30: { type: integer }
   /v1/costs/{variantId}:
     put:
@@ -1847,7 +1847,7 @@ paths:
                         variantName: { type: string }
                         quantity: { type: integer }
                         reason: { type: string }
-                        costCents: { type: integer, nullable: true, description: "The record's total cost" }
+                        costCents: { type: [integer, 'null'], description: "The record's total cost" }
                         valueCents: { type: [integer, 'null'], description: 'Selling price × pieces when it was recorded' }
                         recipient: { type: [string, 'null'], description: 'EMPLOYEE: who got the bread' }
                         note: { type: [string, 'null'] }
@@ -1913,7 +1913,7 @@ paths:
                         expected: { type: integer }
                         counted: { type: integer }
                         difference: { type: integer }
-                        costCents: { type: integer, nullable: true }
+                        costCents: { type: [integer, 'null'] }
                   repeat:
                     type: array
                     items:
@@ -4938,7 +4938,7 @@ components:
         today: { type: string, format: date }
         customers: { type: integer }
         owingCustomers: { type: integer }
-        owedCents: { type: integer, description: What customers owe the business, positive }
+        owedCents: { type: integer, description: 'What customers owe the business, positive' }
         standingCustomers: { type: integer }
         weeklyCents: { type: integer }
         todayOrders: { type: integer }
