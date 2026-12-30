@@ -464,3 +464,66 @@ List<PrintLine> mermaSlipDocument(
     ],
   ];
 }
+
+/// The «Comprobante de salida» (Caja sin PIN, 30 Dec 2026): cash a cashier
+/// took out without a manager's PIN, for whoever received it to sign. It
+/// has its own folio (`S-<prefix>-000001`) and says it waits for the owner,
+/// or that it was Urgente and why.
+List<PrintLine> cashOutSlipDocument(
+  AppLocalizations l10n, {
+  required String? branch,
+  required BusinessInfo business,
+  required String folio,
+  required DateTime at,
+  required DateTime shiftOpenedAt,
+  required String reason,
+  String? what,
+  String? receivedBy,
+  required String givenBy,
+  required int amountCents,
+  required String amountInWords,
+  bool urgent = false,
+  String? urgentReason,
+}) => [
+  PrintLine(business.tradeName, bold: true, center: true),
+  if (branch != null) PrintLine(branch, center: true),
+  const PrintLine.rule(),
+  PrintLine(l10n.cashSlipTitle, bold: true, center: true),
+  PrintLine(l10n.cashSlipFolio(folio), center: true),
+  PrintLine(l10n.cashSlipDate, right: formatPrintDate(at)),
+  PrintLine(
+    l10n.cashSlipShift,
+    right: l10n.cashSlipShiftOpened(formatPrintDate(shiftOpenedAt)),
+  ),
+  const PrintLine.rule(),
+  PrintLine(l10n.cashSlipReason, right: reason),
+  if (what != null && what.isNotEmpty) PrintLine(l10n.cashSlipWhat(what)),
+  if (receivedBy != null && receivedBy.isNotEmpty)
+    PrintLine(l10n.cashSlipReceived(receivedBy)),
+  PrintLine(l10n.cashSlipGiven(givenBy)),
+  const PrintLine(''),
+  PrintLine(
+    l10n.cashSlipAmount,
+    right: formatCents(amountCents),
+    bold: true,
+    tall: true,
+  ),
+  PrintLine(amountInWords, center: true),
+  const PrintLine.rule(),
+  if (urgent) ...[
+    PrintLine(l10n.cashSlipUrgent, bold: true, center: true),
+    if (urgentReason != null && urgentReason.isNotEmpty)
+      PrintLine(l10n.cashSlipUrgentWhy(urgentReason)),
+  ] else
+    PrintLine(l10n.cashSlipToReview, center: true),
+  const PrintLine(''),
+  const PrintLine(''),
+  const PrintLine.rule('_'),
+  PrintLine(l10n.cashSlipSignReceived, center: true),
+  const PrintLine(''),
+  const PrintLine(''),
+  const PrintLine.rule('_'),
+  PrintLine(l10n.cashSlipSignGiven, center: true),
+  const PrintLine.rule(),
+  PrintLine(l10n.cashSlipKeep, center: true),
+];

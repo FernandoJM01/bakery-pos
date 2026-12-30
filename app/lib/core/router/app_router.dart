@@ -46,6 +46,10 @@ class AppRoutes {
   static const String backofficeOrders = '/backoffice/orders';
   static const String backofficeReports = '/backoffice/reports';
   static const String backofficeReceipt = '/backoffice/ticket';
+
+  /// Administración › Caja: what a cashier may do without a PIN (30 Dec
+  /// 2026).
+  static const String backofficeCash = '/backoffice/cash';
 }
 
 const tillSectionRoutes = [
@@ -67,6 +71,7 @@ const backofficeSectionRoutes = [
   AppRoutes.backofficeAudit,
   AppRoutes.backofficeSync,
   AppRoutes.backofficeReceipt,
+  AppRoutes.backofficeCash,
   AppRoutes.backofficeSales,
   AppRoutes.backofficeShifts,
   AppRoutes.backofficeStock,
@@ -146,6 +151,7 @@ List<String> getPermittedBackofficeRoutes(List<String> permissions) {
   }
   if (permissions.contains('settings.manage')) {
     permitted.add(AppRoutes.backofficeSync);
+    permitted.add(AppRoutes.backofficeCash);
   }
   if (permissions.contains('settings.manage') ||
       permissions.contains('branches.ticket')) {
@@ -587,6 +593,15 @@ GoRouter createAppRouter(
                   AppRoutes.backofficeSync,
                 ) ??
                 BackofficeSectionPlaceholder.forRoute(AppRoutes.backofficeSync),
+          ),
+          GoRoute(
+            path: AppRoutes.backofficeCash,
+            builder: (context, state) =>
+                backofficeSectionBuilder?.call(
+                  context,
+                  AppRoutes.backofficeCash,
+                ) ??
+                BackofficeSectionPlaceholder.forRoute(AppRoutes.backofficeCash),
           ),
           GoRoute(
             path: AppRoutes.backofficeReceipt,

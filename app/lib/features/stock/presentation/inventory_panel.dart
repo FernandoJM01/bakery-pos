@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../cash/data/cash_rules_store.dart';
+import '../../cash/domain/cash_rules.dart';
+
 import '../../../core/storage/local_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/till_auth_service.dart';
@@ -20,6 +23,8 @@ final wasteListProvider = FutureProvider<List<WasteDue>>(
 const wasteReasons = ['BURNT', 'DAMAGED', 'DEFECTIVE', 'EXPIRED', 'UNSOLD'];
 
 /// More than this many pieces in one waste needs a manager (M21).
+/// Over this many pieces a waste needs a manager, unless the owner set
+/// another limit (CashRules.mermaPieceLimit).
 const bigWaste = 20;
 
 /// Pieces at or under this count as "por agotarse".
@@ -1731,6 +1736,9 @@ class _WasteDialogState extends ConsumerState<WasteDialog> {
     ];
     final chosen = items.where((i) => i.variant.id == _variantId).firstOrNull;
     final onHand = chosen == null ? 0 : stock[chosen.variant.id]?.onHand ?? 0;
+    // The owner sets the limit in Administración › Caja (30 Dec 2026).
+    final bigWaste = (ref.watch(cashRulesProvider).value ?? CashRules.defaults)
+        .mermaPieceLimit;
     final tooBig = _qty > bigWaste && !manager;
     final ready = chosen != null && _reason != null && _qty > 0 && !tooBig;
     const label = TextStyle(

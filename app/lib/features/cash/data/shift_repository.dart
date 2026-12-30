@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/storage/local_database.dart';
+import '../domain/cash_rules.dart';
 import '../domain/cash_totals.dart';
 import '../domain/z_report.dart';
 
@@ -13,6 +14,19 @@ const cashVarianceFlagKey = 'cash.varianceFlagCents';
 
 /// The last Z number this till used (sync state table).
 const zNumberKey = 'cash.zNumber';
+
+/// The last «Comprobante de salida» number this till used (sync state).
+const cashSlipNumberKey = 'cash.slipNumber';
+
+/// "S-T1-000012": salida slips have their own series, apart from sales
+/// and merma.
+String formatCashSlipFolio(String? prefix, int number) {
+  final n = number.toString().padLeft(6, '0');
+  return prefix == null || prefix.isEmpty ? 'S-$n' : 'S-$prefix-$n';
+}
+
+/// A movement just recorded: its id and, without a PIN, its slip folio.
+typedef SavedMovement = ({String id, String? slipFolio});
 
 /// What a difference is flagged above when the server has not said yet.
 const defaultCashVarianceFlagCents = 5000;
@@ -160,7 +174,10 @@ class ShiftRepository {
     return row?.countedCents;
   }
 
-  Future<void> addMovement({
+  /// Records a movement with its outbox record. [noPin] (Caja sin PIN, 30
+  /// Dec 2026): a cashier did it without a manager, so a salida takes the
+  /// next «Comprobante de salida» folio of this till ([folioPrefix]).
+  Future<SavedMovement> addMovement({
     required String shiftId,
     required CashKind kind,
     required int amountCents,
@@ -170,10 +187,32 @@ class ShiftRepository {
     required String staffId,
     String? approverStaffId,
     required DateTime now,
+    bool noPin = false,
+    bool urgent = false,
+    String? urgentReason,
+    String? folioPrefix,
   }) {
     final id = _uuid.v7();
     final at = now.toUtc();
+    final isUrgent = noPin && urgent && kind == CashKind.cashOut;
+    final why = isUrgent ? urgentReason?.trim() : null;
     return _db.transaction(() async {
+      String? folio;
+      if (noPin && kind == CashKind.cashOut) {
+        final row = await (_db.select(
+          _db.syncStateEntries,
+        )..where((t) => t.key.equals(cashSlipNumberKey))).getSingleOrNull();
+        final number = (row?.intValue ?? 0) + 1;
+        folio = formatCashSlipFolio(folioPrefix, number);
+        await _db
+            .into(_db.syncStateEntries)
+            .insertOnConflictUpdate(
+              SyncStateEntriesCompanion.insert(
+                key: cashSlipNumberKey,
+                intValue: number,
+              ),
+            );
+      }
       await _db
           .into(_db.localCashMovements)
           .insert(
@@ -188,6 +227,10 @@ class ShiftRepository {
               staffId: staffId,
               approverStaffId: Value(approverStaffId),
               occurredAt: at,
+              noPin: Value(noPin),
+              urgent: Value(isUrgent),
+              urgentReason: Value(why),
+              slipFolio: Value(folio),
             ),
           );
       await _db
@@ -207,10 +250,67 @@ class ShiftRepository {
                 'payee': ?payee,
                 'staffId': staffId,
                 'approverStaffId': approverStaffId,
+                if (noPin) 'noPin': true,
+                if (isUrgent) 'urgent': true,
+                'urgentReason': ?why,
+                'slipFolio': ?folio,
               }),
             ),
           );
+      return (id: id, slipFolio: folio);
     });
+  }
+
+  /// What the no-PIN salidas of [shiftId] add up to against the limit
+  /// (not the drops, not the Urgentes), counted here so it works offline.
+  Future<int> noPinUsedCents(String shiftId) async {
+    final rows = await (_db.select(
+      _db.localCashMovements,
+    )..where((m) => m.shiftId.equals(shiftId) & m.noPin.equals(true))).get();
+    return usedOfLimit([
+      for (final m in rows)
+        (
+          kind: m.kind,
+          reason: m.reason,
+          amountCents: m.amountCents,
+          urgent: m.urgent,
+        ),
+    ]);
+  }
+
+  /// Light: movements made without a PIN, newest first: what the owner
+  /// has not looked at yet, or all of them with [all].
+  Future<List<LocalCashMovement>> noPinMovements({bool all = false}) =>
+      (_db.select(_db.localCashMovements)
+            ..where(
+              (m) =>
+                  m.noPin.equals(true) &
+                  (all ? const Constant(true) : m.reviewOutcome.isNull()),
+            )
+            ..orderBy([(m) => OrderingTerm.desc(m.occurredAt)]))
+          .get();
+
+  /// Light: the owner marks a no-PIN movement `REVIEWED` or
+  /// `UNAUTHORIZED`, once. It stays in the cashier's history and the
+  /// shift's count does not change.
+  Future<void> reviewNoPin(
+    String movementId, {
+    required String outcome,
+    String? note,
+    required String reviewerName,
+    required DateTime now,
+  }) async {
+    final clean = note?.trim();
+    await (_db.update(
+      _db.localCashMovements,
+    )..where((m) => m.id.equals(movementId) & m.reviewOutcome.isNull())).write(
+      LocalCashMovementsCompanion(
+        reviewOutcome: Value(outcome),
+        reviewNote: Value(clean == null || clean.isEmpty ? null : clean),
+        reviewedAt: Value(now.toUtc()),
+        reviewedByName: Value(reviewerName),
+      ),
+    );
   }
 
   /// What earlier movements said, newest first, to offer again: the notes

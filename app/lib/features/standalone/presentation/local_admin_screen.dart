@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/till_auth_service.dart';
 import 'local_backup_tab.dart';
 import 'local_business_tab.dart';
+import 'local_cash_tab.dart';
 import 'local_insights_tab.dart';
 import 'local_products_tab.dart';
 import 'local_reports_tab.dart';
@@ -48,6 +49,9 @@ class LocalAdminScreen extends ConsumerWidget {
           Icons.storefront_outlined,
           const LocalBusinessTab(),
         ),
+      // Caja sin PIN (30 Dec 2026): what to review, and the rules.
+      if (may('settings.manage'))
+        (l10n.ltTabCash, Icons.point_of_sale_outlined, const LocalCashTab()),
       if (may('settings.manage'))
         (l10n.ltTabBackup, Icons.cloud_upload_outlined, const LocalBackupTab()),
     ];

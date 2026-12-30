@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/api/api_client_provider.dart';
 import 'core/router/app_router.dart';
+import 'features/cash/presentation/cash_settings_screen.dart';
 import 'features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'features/backoffice/auth/presentation/backoffice_login_screen.dart';
 import 'features/backoffice/shell/presentation/backoffice_shell.dart';
@@ -71,6 +72,9 @@ class BackofficeAppRoot extends ConsumerWidget {
         }
         if (route == AppRoutes.backofficeReceipt) {
           return const ReceiptSettingsScreen();
+        }
+        if (route == AppRoutes.backofficeCash) {
+          return const CashSettingsScreen();
         }
         if (route == AppRoutes.backofficeSales) {
           return const SalesAdminScreen();

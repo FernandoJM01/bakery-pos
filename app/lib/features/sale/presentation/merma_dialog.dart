@@ -11,8 +11,9 @@ import '../../auth/presentation/approval_dialog.dart';
 import '../../printing/data/printer_service.dart';
 import '../../printing/domain/documents.dart';
 import '../../stock/data/stock_repository.dart';
-import '../../stock/presentation/inventory_panel.dart'
-    show bigWaste, wasteReasonLabel;
+import '../../cash/data/cash_rules_store.dart';
+import '../../cash/domain/cash_rules.dart';
+import '../../stock/presentation/inventory_panel.dart' show wasteReasonLabel;
 import '../data/sale_repository.dart';
 import '../domain/ticket.dart';
 import 'discount_dialog.dart' show approvalRequesterProvider;
@@ -27,7 +28,8 @@ const mermaReasons = [
   'UNSOLD',
 ];
 
-/// Over this value (or [bigWaste] pieces) a cashier needs a manager's PIN.
+/// Over this value (or 20 pieces) a cashier needs a manager's PIN, unless
+/// the owner set other limits in Administración › Caja (CashRules).
 const bigMermaCents = 20000;
 
 const _accent = Color(0xFFC2410C);
@@ -107,7 +109,11 @@ class _MermaDialogState extends ConsumerState<MermaDialog> {
     final value = ticket.lines.fold(0, (a, l) => a + _lineValue(l));
     String? approvedBy;
     String? approverName;
-    if ((pieces > bigWaste || value > bigMermaCents) &&
+    // The owner's limits from Administración › Caja (30 Dec 2026).
+    final rules = await ref.read(cashRulesProvider.future);
+    if (!mounted) return;
+    if ((pieces > rules.mermaPieceLimit ||
+            value > rules.mermaValueLimitCents) &&
         !approverRoles.contains(session.staff.role)) {
       final result = await ref.read(approvalRequesterProvider)(
         context,
@@ -234,6 +240,7 @@ class _MermaDialogState extends ConsumerState<MermaDialog> {
     final l10n = AppLocalizations.of(context)!;
     final ticket = ref.watch(ticketProvider);
     final value = ticket.lines.fold(0, (a, l) => a + _lineValue(l));
+    final rules = ref.watch(cashRulesProvider).value ?? CashRules.defaults;
     const label = TextStyle(
       fontSize: 13,
       fontWeight: FontWeight.w600,
@@ -342,7 +349,10 @@ class _MermaDialogState extends ConsumerState<MermaDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.mermaBigHint(bigWaste, formatCents(bigMermaCents)),
+                l10n.mermaBigHint(
+                  rules.mermaPieceLimit,
+                  formatCents(rules.mermaValueLimitCents),
+                ),
                 style: const TextStyle(fontSize: 13, color: _soft),
               ),
               Text(
