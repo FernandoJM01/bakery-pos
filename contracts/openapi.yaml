@@ -584,6 +584,115 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/cash/settings:
+    get:
+      tags: [shifts]
+      operationId: getCashSettings
+      summary: What a cashier may do without a PIN, for the tills (Caja sin PIN)
+      security:
+        - deviceToken: []
+      x-public: true
+      x-device: required
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CashSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [shifts]
+      operationId: saveCashSettings
+      summary: Save what a cashier may do without a PIN, and the merma limits
+      x-permission: settings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CashSettings' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CashSettings' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/cash/settings/admin:
+    get:
+      tags: [shifts]
+      operationId: getCashSettingsAdmin
+      summary: The no-PIN rules, for the back office
+      x-permission: settings.manage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CashSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/cash/no-pin:
+    get:
+      tags: [shifts]
+      operationId: listNoPinMovements
+      summary: Movements made without a PIN, what needs the owner first
+      x-permission: reports.branch
+      parameters:
+        - name: branchId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: status
+          in: query
+          required: false
+          description: '`pending` (default) or `all`, reviewed ones too'
+          schema: { type: string, enum: [pending, all] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NoPinPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/cash/no-pin/{movementId}/review:
+    parameters:
+      - name: movementId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [shifts]
+      operationId: reviewNoPinMovement
+      summary: The owner marks a no-PIN movement reviewed, or not authorised
+      description: Once. It stays in the cashier's history; the shift's count does not change.
+      x-permission: reports.branch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoPinReviewInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NoPinMovement' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Already reviewed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /v1/shifts:
     get:
       tags: [shifts]
@@ -4131,6 +4240,70 @@ components:
       properties:
         note: { type: string, minLength: 1, maxLength: 500 }
 
+    CashSettings:
+      type: object
+      description: |
+        Caja sin PIN (30 Dec 2026): what a cashier may do at the till without a manager's PIN, and the merma limits.
+        One set for the whole business. Refunds, voiding a paid sale and discounts over the limit keep the PIN.
+      required: [cashInNoPin, cashOutNoPinLimitCents, safeDropNoPin, bankDropNoPin, allowUrgent, mermaPieceLimit, mermaValueLimitCents]
+      properties:
+        cashInNoPin: { type: boolean, description: Meter dinero without a PIN }
+        cashOutNoPinLimitCents:
+          allOf: [{ $ref: '#/components/schemas/AnyCents' }]
+          description: No-PIN salidas of one shift may add up to this (`100000` = $1,000.00); 0 turns them off
+        safeDropNoPin: { type: boolean, description: Retiro a caja fuerte without a PIN; never counts in the limit }
+        bankDropNoPin: { type: boolean, description: Depósito al banco without a PIN; never counts in the limit }
+        allowUrgent: { type: boolean, description: 'Over the limit with no manager, save it as Urgente' }
+        mermaPieceLimit: { type: integer, minimum: 0, maximum: 10000, description: Merma over this many pieces needs a PIN }
+        mermaValueLimitCents:
+          allOf: [{ $ref: '#/components/schemas/AnyCents' }]
+          description: Merma worth more than this needs a PIN
+        updatedAt: { type: [string, 'null'], format: date-time, readOnly: true }
+    NoPinState:
+      type: string
+      enum: [URGENT, PENDING, NOTICE, REVIEWED, UNAUTHORIZED]
+      description: Urgente and Por revisar wait for the owner; an entrada is only an Aviso
+    NoPinMovement:
+      type: object
+      required: [id, shiftId, branchId, branchName, deviceName, kind, amountCents, reason, staffId, staffName, occurredAt, urgent, outsideRules, state]
+      properties:
+        id: { type: string, format: uuid }
+        shiftId: { type: string, format: uuid }
+        branchId: { type: string, format: uuid }
+        branchName: { type: string }
+        deviceName: { type: string }
+        tillNumber: { type: [integer, 'null'] }
+        shiftOpenedAt: { type: string, format: date-time }
+        kind: { $ref: '#/components/schemas/CashMovementKind' }
+        amountCents: { $ref: '#/components/schemas/AnyCents' }
+        reason: { $ref: '#/components/schemas/CashMovementReason' }
+        note: { type: [string, 'null'] }
+        payee: { type: [string, 'null'] }
+        staffId: { type: string, format: uuid }
+        staffName: { type: string }
+        occurredAt: { type: string, format: date-time }
+        urgent: { type: boolean }
+        urgentReason: { type: [string, 'null'] }
+        slipFolio: { type: [string, 'null'] }
+        outsideRules: { type: boolean, description: The server found it outside the rules it has now }
+        state: { $ref: '#/components/schemas/NoPinState' }
+        reviewNote: { type: [string, 'null'] }
+        reviewedAt: { type: [string, 'null'], format: date-time }
+        reviewedByName: { type: [string, 'null'] }
+    NoPinPage:
+      type: object
+      required: [items, pendingCount]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/NoPinMovement' }
+        pendingCount: { type: integer, minimum: 0, description: 'Urgente and Por revisar, for the badge' }
+    NoPinReviewInput:
+      type: object
+      required: [outcome]
+      properties:
+        outcome: { type: string, enum: [REVIEWED, UNAUTHORIZED] }
+        note: { type: string, maxLength: 500 }
     SaleSettings:
       type: object
       required: [discountLimitBp, cashVarianceFlagCents]
@@ -4356,7 +4529,16 @@ components:
         approverStaffId:
           type: [string, 'null']
           format: uuid
-          description: Required when `staffId` lacks `cash.movement`; the approver must hold it
+          description: Required when `staffId` lacks `cash.movement`, unless `noPin`; the approver must hold it
+        noPin:
+          type: boolean
+          description: |
+            Caja sin PIN (30 Dec 2026): a cashier holding `cash.open_shift` did it without a PIN, inside the owner's
+            `CashSettings` as the till had them. The server counts the shift's no-PIN salidas again and marks one
+            outside the rules (`outsideRules`) instead of rejecting it: the money already moved.
+        urgent: { type: boolean, description: Over the no-PIN limit with no manager there (`OUT` only) }
+        urgentReason: { type: [string, 'null'], maxLength: 200, description: Why it could not wait }
+        slipFolio: { type: [string, 'null'], maxLength: 30, description: 'The «Comprobante de salida» it printed, `S-<prefix>-000001`' }
     ShiftClosedPayload:
       type: object
       description: |
@@ -4483,6 +4665,9 @@ components:
         staffId: { type: string, format: uuid }
         approverStaffId: { type: [string, 'null'], format: uuid }
         occurredAt: { type: string, format: date-time }
+        noPin: { type: boolean, description: 'Made by a cashier without a PIN (Caja sin PIN, 30 Dec 2026)' }
+        urgent: { type: boolean, description: 'Over the no-PIN limit with no manager there' }
+        slipFolio: { type: [string, 'null'], description: 'The «Comprobante de salida» it printed' }
     ShiftNote:
       type: object
       required: [staffId, note, createdAt]
