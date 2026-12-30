@@ -82,7 +82,7 @@ export class OrderLineDto {
   quantity!: number;
 }
 
-class OrderFieldsDto {
+export class OrderFieldsDto {
   @IsInt()
   @Min(0)
   @Max(127)
@@ -204,4 +204,106 @@ export class CustomerPaymentDto {
   @IsString()
   @MaxLength(120)
   note?: string;
+}
+
+// ── Till records (M33): customers and orders taken offline ─────────────
+
+/** A ticket the till made for one day, so its pickup finds it. */
+export class TillTicketIdDto {
+  @Matches(LOCAL_DATE)
+  dueDate!: string;
+
+  @IsUUID()
+  id!: string;
+}
+
+/** `CustomerCreatedPayload`: a customer added on a till. */
+export class CustomerCreatedPayloadDto extends CustomerDto {
+  @IsUUID()
+  customerId!: string;
+
+  @IsUUID()
+  staffId!: string;
+}
+
+/** `CustomerUpdatedPayload`: a name or phone fixed on a till. */
+export class CustomerUpdatedPayloadDto extends CustomerUpdateDto {
+  @IsUUID()
+  customerId!: string;
+
+  @IsUUID()
+  staffId!: string;
+}
+
+/** `OrderCreatedPayload`: a pedido taken on a till. */
+export class OrderCreatedPayloadDto extends OrderFieldsDto {
+  @IsUUID()
+  orderId!: string;
+
+  @IsUUID()
+  customerId!: string;
+
+  @IsIn(['STANDING', 'ONE_OFF'])
+  kind!: 'STANDING' | 'ONE_OFF';
+
+  @IsUUID()
+  staffId!: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @ValidateNested({ each: true })
+  @Type(() => TillTicketIdDto)
+  tickets?: TillTicketIdDto[];
+}
+
+export const ORDER_CHANGES = [
+  'UPDATE',
+  'SKIP',
+  'UNSKIP',
+  'PAUSE',
+  'RESUME',
+  'END',
+] as const;
+
+/** `OrderChangedPayload`: Cambiar pedido on a till. */
+export class OrderChangedPayloadDto {
+  @IsUUID()
+  orderId!: string;
+
+  @IsUUID()
+  staffId!: string;
+
+  @IsIn(ORDER_CHANGES)
+  change!: (typeof ORDER_CHANGES)[number];
+
+  /** UPDATE: the order as it is from `effectiveFrom` on. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OrderUpdateDto)
+  update?: OrderUpdateDto;
+
+  /** SKIP, UNSKIP: the day. */
+  @IsOptional()
+  @Matches(LOCAL_DATE)
+  date?: string;
+
+  /** PAUSE: from, and until (none: until resumed). */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => OrderPauseDto)
+  pause?: OrderPauseDto;
+
+  /** END: why. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  reason?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @ValidateNested({ each: true })
+  @Type(() => TillTicketIdDto)
+  tickets?: TillTicketIdDto[];
 }

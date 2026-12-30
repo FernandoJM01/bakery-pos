@@ -156,6 +156,14 @@ export class SyncPushService {
         return this.oven.planPickedUp(device, record);
       case 'order.prepaid':
         return this.orderSync.planPrepaid(device, record);
+      case 'customer.created':
+        return this.orderSync.planCustomerCreated(device, record);
+      case 'customer.updated':
+        return this.orderSync.planCustomerUpdated(device, record);
+      case 'order.created':
+        return this.orderSync.planOrderCreated(device, record);
+      case 'order.changed':
+        return this.orderSync.planOrderChanged(device, record);
       case 'stock.produced':
         return this.stock.planProduced(device, record);
       case 'stock.wasted':
