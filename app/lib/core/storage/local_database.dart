@@ -260,6 +260,21 @@ class AppDatabase extends _$AppDatabase {
           }
         }
       }
+      // Pan frío bags. Made by step 4 with the column when coming from
+      // before it; pull the catalog again so the bag arrives marked.
+      if (from < 18 && from >= 4) {
+        final cols = await customSelect(
+          "SELECT name FROM pragma_table_info('catalog_products')",
+        ).get();
+        // Only a table that is there and lacks the column.
+        if (cols.isNotEmpty &&
+            !cols.any((c) => c.read<String>('name') == 'pack_size')) {
+          await m.addColumn(catalogProducts, catalogProducts.packSize);
+          await customStatement(
+            "DELETE FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
+          );
+        }
+      }
     },
   );
 

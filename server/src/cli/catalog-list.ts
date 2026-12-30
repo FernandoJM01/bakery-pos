@@ -22,6 +22,8 @@ export interface ListProduct {
   optionKind?: 'FLAVOR' | 'SIZE' | 'FILLING' | 'PRESENTATION' | 'OTHER';
   /** Flavors (or sizes…), each at its price, instead of one price. */
   variants?: ListVariant[];
+  /** A pan frío bag: the day-old pieces in one (4). */
+  packSize?: number;
 }
 export interface ListCategory {
   name: string;
@@ -71,6 +73,12 @@ export function listProblems(list: CatalogList): string[] {
       problems.push(`Category "${c.name}" has a bad color ${c.color}.`);
     }
     for (const p of c.products ?? []) {
+      if (
+        p.packSize !== undefined &&
+        (!Number.isInteger(p.packSize) || p.packSize < 2 || p.packSize > 50)
+      ) {
+        problems.push(`"${p.name}" has a bad bag size ${p.packSize}.`);
+      }
       if (!p.name?.trim() || p.name.length > 80) {
         problems.push(`Product name "${p.name}" is empty or too long.`);
       }

@@ -152,6 +152,7 @@ class LocalCatalogRepository {
     String? iepsRateId,
     required List<VariantDraft> variants,
     bool active = true,
+    int? packSize,
   }) => _db.transaction(() async {
     final productId = id ?? _uuid.v7();
     if (id == null) {
@@ -168,6 +169,7 @@ class LocalCatalogRepository {
               unit: 'PIECE',
               ivaRateId: ivaRateId,
               iepsRateId: Value(iepsRateId),
+              packSize: Value(packSize),
               sortOrder: count.length,
               isActive: active,
             ),
@@ -182,6 +184,7 @@ class LocalCatalogRepository {
           ivaRateId: Value(ivaRateId),
           iepsRateId: Value(iepsRateId),
           isActive: Value(active),
+          packSize: Value(packSize),
         ),
       );
     }
@@ -304,6 +307,7 @@ class LocalCatalogRepository {
               categoryId: categoryId,
               ivaRateId: iva0,
               variants: [VariantDraft(name: 'Pieza', priceCents: cents)],
+              packSize: p['packSize'] as int?,
             ),
           );
           r.created++;

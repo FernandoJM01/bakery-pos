@@ -9,6 +9,7 @@ part 'stock_report_row.g.dart';
 @JsonSerializable()
 class StockReportRow {
   const StockReportRow({
+    this.packed,
     required this.branchId,
     required this.branchName,
     required this.variantId,
@@ -46,6 +47,9 @@ class StockReportRow {
   /// At the end of the last day
   final int onHand;
   final int? wasteCostCents;
+
+  /// Pieces put in pan frío bags
+  final int? packed;
 
   Map<String, Object?> toJson() => _$StockReportRowToJson(this);
 }

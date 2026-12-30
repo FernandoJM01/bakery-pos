@@ -8,6 +8,7 @@ part of 'product_update.dart';
 
 ProductUpdate _$ProductUpdateFromJson(Map<String, dynamic> json) =>
     ProductUpdate(
+      packSize: (json['packSize'] as num?)?.toInt(),
       categoryId: json['categoryId'] as String?,
       name: json['name'] as String?,
       description: json['description'] as String?,
@@ -47,6 +48,7 @@ Map<String, dynamic> _$ProductUpdateToJson(ProductUpdate instance) =>
       'dayOldWasteAfterDays': ?instance.dayOldWasteAfterDays,
       'sortOrder': ?instance.sortOrder,
       'isActive': ?instance.isActive,
+      'packSize': ?instance.packSize,
     };
 
 const _$ProductUnitEnumMap = {
