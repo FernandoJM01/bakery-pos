@@ -201,8 +201,9 @@ Future<void> _pump(
   WidgetTester tester, {
   bool manager = false,
   bool allDates = true,
+  Size size = const Size(1280, 1600),
 }) async {
-  tester.view.physicalSize = const Size(1280, 1600);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -224,7 +225,7 @@ Future<void> _pump(
     ),
   );
   await tester.pumpAndSettle();
-  if (allDates) {
+  if (allDates && size.width >= 600) {
     await tester.tap(find.byKey(const Key('sales-clear-dates')));
     await tester.pumpAndSettle();
   }
@@ -340,6 +341,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('sale-$_sale3')), findsOneWidget);
     expect(find.byKey(const ValueKey('sale-$_sale1')), findsNothing);
+  });
+
+  testWidgets('on a phone the sales are a list by day and the filters '
+      'open in a sheet', (tester) async {
+    await _pump(tester, size: const Size(390, 844), allDates: false);
+
+    // The 7 days to 2 Nov: the two 1 Nov sales, no table columns.
+    expect(find.byKey(const ValueKey('sale-$_sale2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sale-$_sale1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sale-$_sale3')), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await _tapKey(tester, 'admin-filter-button');
+    expect(find.byKey(const Key('admin-filter-sheet')), findsOneWidget);
+    await _tapKey(tester, 'sales-status-refunded');
+    await _tapKey(tester, 'admin-filter-sheet-done');
+
+    expect(find.byKey(const Key('admin-filter-sheet')), findsNothing);
+    expect(find.byKey(const ValueKey('sale-$_sale1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sale-$_sale2')), findsNothing);
   });
 
   testWidgets('D11: filters by branch and by folio', (tester) async {

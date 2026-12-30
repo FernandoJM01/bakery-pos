@@ -24,6 +24,7 @@ import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/staff/data/staff_admin_service.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -290,29 +291,22 @@ class _SalesAdminScreenState extends ConsumerState<SalesAdminScreen> {
     final branchNames = {for (final b in branches) b.id: b.name};
     final branchCodes = {for (final b in branches) b.id: b.code};
 
+    final phone = isAdminPhone(context);
     final page = ListView(
       key: const Key('sales-list'),
-      padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+      padding: phone
+          ? const EdgeInsets.fromLTRB(16, 12, 16, 24)
+          : const EdgeInsets.fromLTRB(28, 22, 28, 28),
       children: [
-        Row(
-          children: [
-            Text(
-              l10n.salesTitle,
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -.4,
-                color: BoColors.ink,
-              ),
-            ),
-            const Spacer(),
+        AdminPageHeader(
+          title: l10n.salesTitle,
+          actions: [
             IconButton(
               key: const Key('refresh-sales-button'),
               icon: const Icon(Icons.refresh),
               tooltip: l10n.commonRefresh,
               onPressed: _loading ? null : _reload,
             ),
-            const SizedBox(width: 8),
             OutlinedButton.icon(
               key: const Key('sales-export'),
               onPressed: _exporting || _items.isEmpty ? null : _export,
@@ -327,10 +321,10 @@ class _SalesAdminScreenState extends ConsumerState<SalesAdminScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        if (!phone) const SizedBox(height: 16),
         _KpiRow(kpis: _kpis, range: _range),
         const SizedBox(height: 16),
-        _filters(l10n, branches),
+        _filters(l10n, branches, phone),
         const SizedBox(height: 16),
         if (_error != null) ...[
           AdminErrorBanner(message: _error!),
@@ -406,124 +400,195 @@ class _SalesAdminScreenState extends ConsumerState<SalesAdminScreen> {
     );
   }
 
-  Widget _filters(AppLocalizations l10n, List<dynamic> branches) {
+  bool get _defaultRange =>
+      _range != null &&
+      _range!.start == _today.subtract(const Duration(days: 6)) &&
+      _range!.end == _today;
+
+  Widget _filters(AppLocalizations l10n, List<dynamic> branches, bool phone) {
+    if (!phone) return _filterControls(l10n, branches, false);
+    return AdminFilterBar(
+      key: const Key('sales-filter-bar'),
+      activeCount:
+          (_defaultRange ? 0 : 1) +
+          (_branchId == null ? 0 : 1) +
+          (_status == null ? 0 : 1),
+      leading: _searchField(l10n),
+      onClear: () => _setFilter(() {
+        _range = DateTimeRange(
+          start: _today.subtract(const Duration(days: 6)),
+          end: _today,
+        );
+        _branchId = null;
+        _status = null;
+      }, kpis: true),
+      builder: (_) => _filterControls(l10n, branches, true),
+    );
+  }
+
+  Widget _searchField(AppLocalizations l10n) => SizedBox(
+    height: 44,
+    child: TextField(
+      key: const Key('sales-folio-filter'),
+      controller: _search,
+      textInputAction: TextInputAction.search,
+      onSubmitted: (_) => _runSearch(),
+      style: const TextStyle(fontSize: 14),
+      decoration: InputDecoration(
+        hintText: l10n.salesSearchHint,
+        isDense: true,
+        filled: true,
+        fillColor: BoColors.surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+        prefixIcon: const Icon(Icons.search, size: 18),
+        suffixIcon: IconButton(
+          key: const Key('sales-folio-search'),
+          tooltip: l10n.salesSearchHint,
+          icon: const Icon(Icons.arrow_forward, size: 18),
+          onPressed: _runSearch,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: BoColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: BoColors.border),
+        ),
+      ),
+    ),
+  );
+
+  Widget _filterControls(
+    AppLocalizations l10n,
+    List<dynamic> branches,
+    bool phone,
+  ) {
     final counts = _counts;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        BoDateRangeButton(
-          key: const Key('sales-date-filter'),
-          label: _range == null
-              ? l10n.auditAnyDate
-              : _range!.start == _today.subtract(const Duration(days: 6)) &&
-                    _range!.end == _today
-              ? l10n.salesLast7Days
-              : l10n.salesDateRange(_day(_range!.start), _day(_range!.end)),
-          range: _range,
-          today: _today,
-          firstDate: DateTime(_today.year - 2),
-          lastDate: _today,
-          onPicked: (r) => _setFilter(() => _range = r, kpis: true),
+    final children = <Widget>[
+      BoDateRangeButton(
+        key: const Key('sales-date-filter'),
+        label: _range == null
+            ? l10n.auditAnyDate
+            : _range!.start == _today.subtract(const Duration(days: 6)) &&
+                  _range!.end == _today
+            ? l10n.salesLast7Days
+            : l10n.salesDateRange(_day(_range!.start), _day(_range!.end)),
+        range: _range,
+        today: _today,
+        firstDate: DateTime(_today.year - 2),
+        lastDate: _today,
+        onPicked: (r) => _setFilter(() => _range = r, kpis: true),
+      ),
+      if (_range != null)
+        IconButton(
+          key: const Key('sales-clear-dates'),
+          icon: const Icon(Icons.clear, size: 18),
+          tooltip: l10n.auditClearDates,
+          onPressed: () => _setFilter(() => _range = null, kpis: true),
         ),
-        if (_range != null)
-          IconButton(
-            key: const Key('sales-clear-dates'),
-            icon: const Icon(Icons.clear, size: 18),
-            tooltip: l10n.auditClearDates,
-            onPressed: () => _setFilter(() => _range = null, kpis: true),
+      const SizedBox(width: 4),
+      Wrap(
+        key: const Key('sales-branch-filter'),
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          _Pill(
+            key: const Key('sales-branch-all'),
+            label: l10n.salesFilterAll,
+            selected: _branchId == null,
+            onTap: () => _setFilter(() => _branchId = null, kpis: true),
           ),
-        const SizedBox(width: 4),
-        Wrap(
-          key: const Key('sales-branch-filter'),
-          spacing: 6,
-          runSpacing: 6,
-          children: [
+          for (final b in branches)
             _Pill(
-              key: const Key('sales-branch-all'),
-              label: l10n.salesFilterAll,
-              selected: _branchId == null,
-              onTap: () => _setFilter(() => _branchId = null, kpis: true),
+              key: Key('sales-branch-${b.id}'),
+              label: b.name as String,
+              selected: _branchId == b.id,
+              onTap: () =>
+                  _setFilter(() => _branchId = b.id as String, kpis: true),
             ),
-            for (final b in branches)
-              _Pill(
-                key: Key('sales-branch-${b.id}'),
-                label: b.name as String,
-                selected: _branchId == b.id,
-                onTap: () =>
-                    _setFilter(() => _branchId = b.id as String, kpis: true),
-              ),
-          ],
-        ),
-        const SizedBox(width: 4),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final (key, label, group, n) in [
-              ('all', l10n.salesFilterAll, null, counts?.all),
-              (
-                'completed',
-                l10n.salesFilterCompleted,
-                SaleStatusGroup.completed,
-                counts?.completed,
-              ),
-              (
-                'refunded',
-                l10n.salesFilterRefunded,
-                SaleStatusGroup.refunded,
-                counts?.refunded,
-              ),
-              (
-                'voided',
-                l10n.salesFilterVoided,
-                SaleStatusGroup.voided,
-                counts?.voided,
-              ),
-            ])
-              _Pill(
-                key: Key('sales-status-$key'),
-                label: label,
-                count: n,
-                selected: _status == group,
-                onTap: () => _setFilter(() => _status = group),
-              ),
-          ],
-        ),
-        SizedBox(
-          width: 280,
-          height: 40,
-          child: TextField(
-            key: const Key('sales-folio-filter'),
-            controller: _search,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _runSearch(),
-            style: const TextStyle(fontSize: 13.5),
-            decoration: InputDecoration(
-              hintText: l10n.salesSearchHint,
-              isDense: true,
-              filled: true,
-              fillColor: BoColors.surface,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-              prefixIcon: const Icon(Icons.search, size: 18),
-              suffixIcon: IconButton(
-                key: const Key('sales-folio-search'),
-                tooltip: l10n.salesSearchHint,
-                icon: const Icon(Icons.arrow_forward, size: 18),
-                onPressed: _runSearch,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(9),
-                borderSide: const BorderSide(color: BoColors.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(9),
-                borderSide: const BorderSide(color: BoColors.border),
-              ),
+        ],
+      ),
+      const SizedBox(width: 4),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final (key, label, group, n) in [
+            ('all', l10n.salesFilterAll, null, counts?.all),
+            (
+              'completed',
+              l10n.salesFilterCompleted,
+              SaleStatusGroup.completed,
+              counts?.completed,
+            ),
+            (
+              'refunded',
+              l10n.salesFilterRefunded,
+              SaleStatusGroup.refunded,
+              counts?.refunded,
+            ),
+            (
+              'voided',
+              l10n.salesFilterVoided,
+              SaleStatusGroup.voided,
+              counts?.voided,
+            ),
+          ])
+            _Pill(
+              key: Key('sales-status-$key'),
+              label: label,
+              count: n,
+              selected: _status == group,
+              onTap: () => _setFilter(() => _status = group),
+            ),
+        ],
+      ),
+      if (!phone) SizedBox(width: 280, child: _searchField(l10n)),
+    ];
+    if (!phone) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: children,
+      );
+    }
+    // In the phone sheet: one group per line, each with its own label.
+    Widget group(String label, List<Widget> items) => Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: BoColors.body,
             ),
           ),
-        ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: items,
+          ),
+        ],
+      ),
+    );
+    final range = children.take(_range != null ? 2 : 1).toList();
+    final rest = children
+        .skip(_range != null ? 2 : 1)
+        .where((w) => w is! SizedBox)
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        group(l10n.salesFilterPeriod, range),
+        group(l10n.staffBranch, [rest[0]]),
+        group(l10n.salesFilterStatus, [rest[1]]),
       ],
     );
   }
@@ -741,7 +806,9 @@ class _KpiCard extends StatelessWidget {
     }
     final spark = lowerIsBetter ? BoColors.danger : BoColors.accent;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: isAdminPhone(context)
+          ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
+          : const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         color: BoColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -759,14 +826,18 @@ class _KpiCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 12.5, color: BoColors.muted),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  value ?? '—',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.4,
-                    color: BoColors.ink,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value ?? '—',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -.4,
+                      color: BoColors.ink,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -783,12 +854,15 @@ class _KpiCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 84,
-            height: 34,
-            child: CustomPaint(painter: _Sparkline(series, spark)),
-          ),
+          // No room for the line beside the figure on a phone.
+          if (!isAdminPhone(context)) ...[
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 84,
+              height: 34,
+              child: CustomPaint(painter: _Sparkline(series, spark)),
+            ),
+          ],
         ],
       ),
     );
@@ -828,13 +902,14 @@ class _Sparkline extends CustomPainter {
       old.color != color || old.values.join() != values.join();
 }
 
+// Warm tones only: the Claro palette has no blue.
 const _avatarColors = [
-  Color(0xFF7C3AED),
-  Color(0xFF0891B2),
-  Color(0xFFDB2777),
   Color(0xFFC2410C),
-  Color(0xFF0F766E),
-  Color(0xFF1D4ED8),
+  Color(0xFF9A3412),
+  Color(0xFFB45309),
+  Color(0xFFBE185D),
+  Color(0xFF15803D),
+  Color(0xFF57534E),
 ];
 
 String _initials(String name) {
@@ -937,6 +1012,7 @@ class _SalesTable extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, c) {
+          if (c.maxWidth < adminPhoneBreakpoint) return _phone(l10n);
           final wide = c.maxWidth >= 1000;
           Widget row(List<(int?, double?, Widget)> cells, {Color? color}) =>
               Container(
@@ -1154,6 +1230,78 @@ class _SalesTable extends StatelessWidget {
   }
 }
 
+extension on _SalesTable {
+  /// On a phone: one two-line row per sale, under a line for each day.
+  Widget _phone(AppLocalizations l10n) {
+    final children = <Widget>[];
+    String? day;
+    for (final s in items) {
+      final at = s.occurredAt.toLocal();
+      final d = formatAdminDateTime(at).split(' ').first;
+      if (d != day) {
+        day = d;
+        children.add(
+          Container(
+            color: BoColors.header,
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+            child: Text(
+              d,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: BoColors.muted,
+                letterSpacing: .3,
+              ),
+            ),
+          ),
+        );
+      }
+      children.add(
+        AdminListRow(
+          key: Key('sale-${s.id}'),
+          title: s.folio,
+          subtitle: [
+            formatAdminTime(at),
+            branchNames[s.branchId] ?? '—',
+            s.cashierName,
+          ].join(' · '),
+          trailing: formatCents(s.totalCents),
+          trailingBelow: _StatusChip(s.status),
+          selected: s.id == selectedId,
+          onTap: () => onTap(s),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (items.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(40),
+            child: Center(
+              child: loading
+                  ? const CircularProgressIndicator()
+                  : Text(
+                      l10n.salesEmpty,
+                      key: const Key('sales-empty'),
+                      style: const TextStyle(color: BoColors.muted),
+                    ),
+            ),
+          ),
+        ...children,
+        if (footer != null)
+          Container(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: BoColors.divider)),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: footer,
+          ),
+      ],
+    );
+  }
+}
+
 class _BranchBadge extends StatelessWidget {
   const _BranchBadge({required this.name, required this.first});
   final String name;
@@ -1164,7 +1312,7 @@ class _BranchBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
       decoration: BoxDecoration(
-        color: first ? const Color(0xFFFBEEE7) : const Color(0xFFE8F0FB),
+        color: first ? const Color(0xFFFBEEE7) : BoColors.neutralBg,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -1173,7 +1321,7 @@ class _BranchBadge extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: first ? const Color(0xFF9A3D17) : const Color(0xFF1F4E96),
+          color: first ? const Color(0xFF9A3D17) : BoColors.neutral,
         ),
       ),
     );

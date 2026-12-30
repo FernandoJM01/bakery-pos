@@ -3,6 +3,7 @@ import 'package:bakery_pos/core/router/app_router.dart';
 import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:bakery_pos/core/onboarding/tutorials_api.dart';
 import 'package:bakery_pos/features/onboarding/presentation/web_tours.dart';
 import 'package:bakery_pos/features/shifts_admin/data/no_pin_api.dart';
@@ -185,6 +186,19 @@ class BackofficeShell extends ConsumerWidget {
           )
         : child;
 
+    if (isAdminPhone(context) && groups.isNotEmpty) {
+      return _PhoneShell(
+        groups: groups,
+        current: current,
+        name: session?.staff.displayName,
+        role: session == null ? null : roleLabel(session.staff.role, l10n),
+        onLogout: () => ref.read(backofficeAuthServiceProvider).logout(),
+        onTour: sidebar.onTour,
+        showStockTour: showStockTour,
+        child: body,
+      );
+    }
+
     if (wide) {
       return Scaffold(
         body: Row(
@@ -272,6 +286,7 @@ class _Sidebar extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final initials = (name ?? '')
         .trim()
+        .replaceAll(RegExp(r'[^\p{L}\s]', unicode: true), '')
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
         .take(2)
@@ -545,6 +560,256 @@ class _NavTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The phone frame: the section's name on top and the most used sections
+/// in a bar at the bottom, with "Más" for the rest and the person's menu.
+class _PhoneShell extends StatelessWidget {
+  const _PhoneShell({
+    required this.groups,
+    required this.current,
+    required this.name,
+    required this.role,
+    required this.onLogout,
+    required this.onTour,
+    required this.showStockTour,
+    required this.child,
+  });
+
+  final List<_NavGroup> groups;
+  final String current;
+  final String? name;
+  final String? role;
+  final VoidCallback onLogout;
+  final ValueChanged<String> onTour;
+  final bool showStockTour;
+  final Widget child;
+
+  /// What the owner and managers check most from a phone, in this order.
+  static const _preferred = [
+    AppRoutes.backofficeReports,
+    AppRoutes.backofficeSales,
+    AppRoutes.backofficeShifts,
+    AppRoutes.backofficeOrders,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final all = [for (final g in groups) ...g.items];
+    final primary = <_NavItem>[
+      for (final r in _preferred) ...all.where((i) => i.route == r),
+    ];
+    for (final i in all) {
+      if (primary.length >= 4) break;
+      if (!primary.contains(i)) primary.add(i);
+    }
+    final rest = [
+      for (final g in groups)
+        _NavGroup(g.id, g.label, [
+          for (final i in g.items)
+            if (!primary.contains(i)) i,
+        ]),
+    ].where((g) => g.items.isNotEmpty).toList();
+
+    final here = all.where((i) => i.route == current).firstOrNull;
+    final index = primary.indexWhere((i) => i.route == current);
+    final selected = index >= 0 ? index : primary.length;
+
+    return Scaffold(
+      backgroundColor: BoColors.page,
+      appBar: AppBar(
+        key: const Key('backoffice-phone-bar'),
+        toolbarHeight: 56,
+        backgroundColor: BoColors.surface,
+        surfaceTintColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        titleSpacing: 16,
+        title: Text(
+          here?.label ?? l10n.backofficeTitle,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          overflow: TextOverflow.ellipsis,
+        ),
+        shape: const Border(bottom: BorderSide(color: BoColors.border)),
+      ),
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        key: const Key('backoffice-bottom-bar'),
+        height: 64,
+        backgroundColor: BoColors.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: BoColors.accentSoft,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        selectedIndex: selected,
+        onDestinationSelected: (i) {
+          if (i < primary.length) {
+            context.go(primary[i].route);
+          } else {
+            _openMore(context, rest);
+          }
+        },
+        destinations: [
+          for (final i in primary)
+            NavigationDestination(
+              key: Key('bottom-${i.route}'),
+              icon: Icon(i.icon, color: BoColors.muted),
+              selectedIcon: Icon(i.icon, color: BoColors.accent),
+              label: i.label,
+            ),
+          NavigationDestination(
+            key: const Key('bottom-more'),
+            icon: const Icon(Icons.menu, color: BoColors.muted),
+            selectedIcon: const Icon(Icons.menu, color: BoColors.accent),
+            label: l10n.navMore,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openMore(BuildContext context, List<_NavGroup> rest) {
+    final l10n = AppLocalizations.of(context)!;
+    final initials = (name ?? '')
+        .trim()
+        .replaceAll(RegExp(r'[^\p{L}\s]', unicode: true), '')
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: BoColors.page,
+      builder: (sheet) {
+        void go(String route) {
+          Navigator.of(sheet).pop();
+          context.go(route);
+        }
+
+        Widget section(String label, List<Widget> tiles) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Material(
+            color: BoColors.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: BoColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+                  child: Text(
+                    label.toUpperCase(),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
+                ...tiles,
+              ],
+            ),
+          ),
+        );
+
+        Widget tile(
+          IconData icon,
+          String label,
+          VoidCallback onTap, {
+          Key? key,
+          bool selected = false,
+        }) => ListTile(
+          key: key,
+          minTileHeight: 48,
+          leading: Icon(
+            icon,
+            size: 20,
+            color: selected ? BoColors.accent : BoColors.body,
+          ),
+          title: Text(
+            label,
+            style: TextStyle(
+              color: selected ? BoColors.accent : BoColors.ink,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+          trailing: const Icon(Icons.chevron_right, color: BoColors.disabled),
+          shape: const Border(top: BorderSide(color: BoColors.divider)),
+          onTap: onTap,
+        );
+
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheet).height * 0.9,
+            ),
+            child: ListView(
+              key: const Key('backoffice-more-sheet'),
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                for (final g in rest)
+                  section(g.label, [
+                    for (final i in g.items)
+                      tile(
+                        i.icon,
+                        i.label,
+                        () => go(i.route),
+                        key: Key('more-${i.route}'),
+                        selected: i.route == current,
+                      ),
+                  ]),
+                if (name != null)
+                  section(l10n.profileMenu, [
+                    ListTile(
+                      minTileHeight: 56,
+                      leading: CircleAvatar(
+                        radius: 16,
+                        backgroundColor: BoColors.neutralBg,
+                        foregroundColor: BoColors.ink,
+                        child: Text(
+                          initials,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        name!,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: role == null ? null : Text(role!),
+                      shape: const Border(
+                        top: BorderSide(color: BoColors.divider),
+                      ),
+                    ),
+                    tile(Icons.map_outlined, l10n.helpTourPanel, () {
+                      Navigator.of(sheet).pop();
+                      onTour(Tutorials.webWelcome);
+                    }),
+                    if (showStockTour)
+                      tile(
+                        Icons.inventory_2_outlined,
+                        l10n.helpTourStockMenu,
+                        () {
+                          Navigator.of(sheet).pop();
+                          onTour(Tutorials.webStock);
+                        },
+                      ),
+                    tile(Icons.logout, l10n.commonLogout, () {
+                      Navigator.of(sheet).pop();
+                      onLogout();
+                    }, key: const Key('backoffice-more-logout')),
+                  ]),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

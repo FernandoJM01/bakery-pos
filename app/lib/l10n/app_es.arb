@@ -6146,6 +6146,13 @@
       "to": {"type": "String"}
     }
   },
+  "adminFilters": "Filtros",
+  "adminFiltersClear": "Quitar todos",
+  "adminFiltersDone": "Listo",
+  "navMore": "Más",
+  "navMoreTitle": "Más secciones",
+  "salesFilterPeriod": "Periodo",
+  "salesFilterStatus": "Estado",
   "wasteReasonEmployee": "Para empleado",
   "wasteReasonDefective": "Salió mal",
   "invReasonEmployeeHint": "Pan que se le da a un empleado",

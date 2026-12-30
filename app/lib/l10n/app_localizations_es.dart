@@ -8869,6 +8869,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get adminFilters => 'Filtros';
+
+  @override
+  String get adminFiltersClear => 'Quitar todos';
+
+  @override
+  String get adminFiltersDone => 'Listo';
+
+  @override
+  String get navMore => 'Más';
+
+  @override
+  String get navMoreTitle => 'Más secciones';
+
+  @override
+  String get salesFilterPeriod => 'Periodo';
+
+  @override
+  String get salesFilterStatus => 'Estado';
+
+  @override
   String get wasteReasonEmployee => 'Para empleado';
 
   @override

@@ -9,6 +9,7 @@ import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,11 +77,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final branches = ref.watch(branchesServiceProvider).value ?? const [];
+    final phone = isAdminPhone(context);
     return DefaultTabController(
       length: 5,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.navReports),
+          // On a phone the section's name is already in the top bar.
+          title: phone ? null : Text(l10n.navReports),
+          toolbarHeight: phone ? 0 : null,
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
@@ -100,7 +104,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+              padding: phone
+                  ? const EdgeInsets.fromLTRB(16, 12, 16, 4)
+                  : const EdgeInsets.all(AppDimensions.paddingMedium),
               child: Wrap(
                 spacing: AppDimensions.paddingMedium,
                 runSpacing: AppDimensions.paddingSmall,
@@ -118,7 +124,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     onPicked: (r) => setState(() => _range = r),
                   ),
                   SizedBox(
-                    width: 240,
+                    width: phone ? double.infinity : 240,
                     child: DropdownButtonFormField<String?>(
                       key: const Key('reports-branch'),
                       isExpanded: true,

@@ -25,6 +25,7 @@ import 'package:bakery_pos/features/onboarding/presentation/web_tours.dart';
 import 'package:bakery_pos/features/reports/presentation/reports_screen.dart'
     show exportReport;
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,6 +183,7 @@ class _StockAdminScreenState extends ConsumerState<StockAdminScreen> {
       ),
     );
 
+    final phone = isAdminPhone(context);
     return DefaultTabController(
       length: costs ? 7 : 6,
       child: Scaffold(
@@ -191,7 +193,9 @@ class _StockAdminScreenState extends ConsumerState<StockAdminScreen> {
           children: [
             Container(
               color: BoColors.surface,
-              padding: const EdgeInsets.fromLTRB(28, 18, 28, 0),
+              padding: phone
+                  ? const EdgeInsets.fromLTRB(16, 12, 16, 0)
+                  : const EdgeInsets.fromLTRB(28, 18, 28, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -201,14 +205,16 @@ class _StockAdminScreenState extends ConsumerState<StockAdminScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     alignment: WrapAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n.stockInventory,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          color: BoColors.ink,
+                      // On a phone the top bar already says Inventario.
+                      if (!phone)
+                        Text(
+                          l10n.stockInventory,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: BoColors.ink,
+                          ),
                         ),
-                      ),
                       Wrap(
                         key: TourTargets.of('web.stock.filters'),
                         spacing: 10,
@@ -334,7 +340,7 @@ class _Kpi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
+    padding: EdgeInsets.all(isAdminPhone(context) ? 12 : 16),
     decoration: BoxDecoration(
       color: BoColors.surface,
       borderRadius: BorderRadius.circular(12),
@@ -352,12 +358,16 @@ class _Kpi extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: color,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
           ),
         ),
         Text(
@@ -800,7 +810,7 @@ class _LevelsTableState extends ConsumerState<_LevelsTable> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     SizedBox(
-                      width: 200,
+                      width: isAdminPhone(context) ? double.infinity : 200,
                       child: TextField(
                         key: const Key('levels-search'),
                         decoration: InputDecoration(
@@ -832,6 +842,32 @@ class _LevelsTableState extends ConsumerState<_LevelsTable> {
                 child: Text(l10n.stockEmpty, key: const Key('stock-empty')),
               ),
             )
+          else if (isAdminPhone(context))
+            for (final s in rows)
+              AdminListRow(
+                key: ValueKey('level-${s.branchId}-${s.variantId}'),
+                title: l10n.saleLineTitle(s.productName, s.variantName),
+                subtitle: [
+                  if (widget.showBranch) names[s.branchId] ?? '—',
+                  '${l10n.stockFresh} ${s.freshUnits}',
+                  '${l10n.stockDayOld} ${s.dayOldUnits}',
+                  if (widget.costs &&
+                      costs[s.variantId] != null &&
+                      s.onHand > 0)
+                    formatCents(costs[s.variantId]! * s.onHand),
+                ].join(' · '),
+                trailing: s.onHand.toString(),
+                trailingBelow: s.wasteDueUnits > 0
+                    ? AdminStatusChip(
+                        label: [l10n.stockWasteDue, s.wasteDueUnits].join(' '),
+                        tone: BoTone.danger,
+                      )
+                    : null,
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => _LedgerDialog(level: s),
+                ),
+              )
           else
             AdminTableScroll(
               child: DataTable(

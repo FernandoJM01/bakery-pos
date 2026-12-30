@@ -14496,6 +14496,48 @@ abstract class AppLocalizations {
   /// **'{day} · {from}–{to}'**
   String trShiftWhen(String day, String from, String to);
 
+  /// No description provided for @adminFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get adminFilters;
+
+  /// No description provided for @adminFiltersClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar todos'**
+  String get adminFiltersClear;
+
+  /// No description provided for @adminFiltersDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get adminFiltersDone;
+
+  /// No description provided for @navMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más'**
+  String get navMore;
+
+  /// No description provided for @navMoreTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Más secciones'**
+  String get navMoreTitle;
+
+  /// No description provided for @salesFilterPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo'**
+  String get salesFilterPeriod;
+
+  /// No description provided for @salesFilterStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get salesFilterStatus;
+
   /// No description provided for @wasteReasonEmployee.
   ///
   /// In es, this message translates to:

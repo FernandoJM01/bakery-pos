@@ -31,9 +31,11 @@ class BoColors {
   static const Color danger = Color(0xFFB42318);
   static const Color dangerBg = Color(0xFFFEF3F2);
   static const Color dangerDot = Color(0xFFF04438);
-  static const Color info = Color(0xFF175CD3);
-  static const Color infoBg = Color(0xFFEFF8FF);
-  static const Color infoDot = Color(0xFF2E90FA);
+  // "Info" (open shifts, roles, notes) in terracotta, not blue: the Claro
+  // palette has no blue (Fernando, Dec 2026).
+  static const Color info = Color(0xFF9A3412);
+  static const Color infoBg = Color(0xFFFFF1E8);
+  static const Color infoDot = Color(0xFFC2410C);
   static const Color neutral = Color(0xFF44403C);
   static const Color neutralBg = Color(0xFFF5F5F4);
   static const Color neutralDot = Color(0xFFA8A29E);

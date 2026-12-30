@@ -10,6 +10,7 @@ import 'package:bakery_pos/features/staff/data/staff_admin_service.dart';
 import 'package:bakery_pos/features/staff/presentation/staff_form_dialog.dart';
 import 'package:bakery_pos/features/staff/presentation/staff_labels.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -58,7 +59,9 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
     final branchNames = {for (final b in branches) b.id: b.name};
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: adminSectionBar(
+        context,
+
         title: Text(l10n.staffTitle),
         actions: [
           IconButton(
@@ -88,56 +91,73 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-            child: Wrap(
-              spacing: AppDimensions.paddingMedium,
-              runSpacing: AppDimensions.paddingSmall,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SizedBox(
-                  width: 240,
-                  child: DropdownButtonFormField<String?>(
-                    key: const Key('staff-branch-filter'),
-                    initialValue: _branchId,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: l10n.staffBranch),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(l10n.allBranches),
-                      ),
-                      for (final b in branches)
-                        DropdownMenuItem(value: b.id, child: Text(b.name)),
-                    ],
-                    onChanged: (v) => setState(() => _branchId = v),
-                  ),
-                ),
-                SizedBox(
-                  width: 220,
-                  child: DropdownButtonFormField<Role?>(
-                    key: const Key('staff-role-filter'),
-                    initialValue: _role,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: l10n.staffRole),
-                    items: [
-                      DropdownMenuItem(value: null, child: Text(l10n.allRoles)),
-                      for (final r in Role.$valuesDefined)
+            padding: isAdminPhone(context)
+                ? const EdgeInsets.fromLTRB(16, 12, 16, 12)
+                : const EdgeInsets.all(AppDimensions.paddingMedium),
+            child: AdminFilterBar(
+              key: const Key('staff-filter-bar'),
+              activeCount:
+                  (_branchId == null ? 0 : 1) +
+                  (_role == null ? 0 : 1) +
+                  (_showInactive ? 1 : 0),
+              onClear: () => setState(() {
+                _branchId = null;
+                _role = null;
+                _showInactive = false;
+              }),
+              builder: (_) => Wrap(
+                spacing: AppDimensions.paddingMedium,
+                runSpacing: AppDimensions.paddingMedium,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 240,
+                    child: DropdownButtonFormField<String?>(
+                      key: const Key('staff-branch-filter'),
+                      initialValue: _branchId,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.staffBranch),
+                      items: [
                         DropdownMenuItem(
-                          value: r,
-                          child: Text(roleLabel(r, l10n)),
+                          value: null,
+                          child: Text(l10n.allBranches),
                         ),
-                    ],
-                    onChanged: (v) => setState(() => _role = v),
+                        for (final b in branches)
+                          DropdownMenuItem(value: b.id, child: Text(b.name)),
+                      ],
+                      onChanged: (v) => setState(() => _branchId = v),
+                    ),
                   ),
-                ),
-                FilterChip(
-                  key: const Key('staff-show-inactive'),
-                  label: Text(l10n.staffShowInactive),
-                  selected: _showInactive,
-                  onSelected: (v) => setState(() => _showInactive = v),
-                ),
-                const AdminViewToggle(section: 'staff'),
-              ],
+                  SizedBox(
+                    width: 220,
+                    child: DropdownButtonFormField<Role?>(
+                      key: const Key('staff-role-filter'),
+                      initialValue: _role,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.staffRole),
+                      items: [
+                        DropdownMenuItem(
+                          value: null,
+                          child: Text(l10n.allRoles),
+                        ),
+                        for (final r in Role.$valuesDefined)
+                          DropdownMenuItem(
+                            value: r,
+                            child: Text(roleLabel(r, l10n)),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => _role = v),
+                    ),
+                  ),
+                  FilterChip(
+                    key: const Key('staff-show-inactive'),
+                    label: Text(l10n.staffShowInactive),
+                    selected: _showInactive,
+                    onSelected: (v) => setState(() => _showInactive = v),
+                  ),
+                  const AdminViewToggle(section: 'staff'),
+                ],
+              ),
             ),
           ),
           Expanded(
@@ -174,6 +194,49 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                       ..sort((a, b) => a.fullName.compareTo(b.fullName));
                 if (rows.isEmpty) {
                   return Center(child: Text(l10n.staffEmpty));
+                }
+                if (isAdminPhone(context)) {
+                  return ListView(
+                    key: const Key('staff-list'),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    children: [
+                      AdminTableFrame(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, st) in rows.indexed)
+                              AdminListRow(
+                                key: Key('staff-row-${st.id}'),
+                                showDivider: i > 0,
+                                leading: _Avatar(
+                                  name: st.fullName,
+                                  size: 40,
+                                  faded: !st.isActive,
+                                ),
+                                title: st.fullName,
+                                subtitle: [
+                                  roleLabel(st.role, l10n),
+                                  st.branchIds
+                                      .map((id) => branchNames[id] ?? '—')
+                                      .join(', '),
+                                ].join(' · '),
+                                trailingBelow: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _status(st, l10n),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: _actions(st, l10n),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
                 }
                 if (ref.watch(adminViewProvider('staff')) == AdminView.cards) {
                   return SingleChildScrollView(

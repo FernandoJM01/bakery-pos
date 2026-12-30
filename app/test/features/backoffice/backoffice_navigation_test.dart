@@ -200,14 +200,14 @@ void main() {
       },
     );
 
-    testWidgets('on a phone the sections open from a menu button', (
+    testWidgets('on a tablet standing up the sections open from a menu', (
       tester,
     ) async {
       await tester.runAsync(
         () => authService.login('owner@panaderia.com', 'Admin123456!'),
       );
       authService.cancelSilentRefreshTimer();
-      desktop(tester, const Size(400, 800));
+      desktop(tester, const Size(700, 1000));
       await tester.pumpWidget(createTestApp());
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('backoffice-nav-rail')), findsNothing);
@@ -223,6 +223,40 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('backoffice-nav-rail')), findsNothing);
+    });
+
+    testWidgets('on a phone the main sections sit in a bar at the bottom and '
+        'the rest under Más', (tester) async {
+      await tester.runAsync(
+        () => authService.login('owner@panaderia.com', 'Admin123456!'),
+      );
+      authService.cancelSilentRefreshTimer();
+      desktop(tester, const Size(390, 844));
+      await tester.pumpWidget(createTestApp());
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('backoffice-nav-rail')), findsNothing);
+      expect(find.byKey(const Key('backoffice-bottom-bar')), findsOneWidget);
+      final bar = find.byKey(const Key('backoffice-bottom-bar'));
+      for (final label in ['Reportes', 'Ventas', 'Más']) {
+        expect(
+          find.descendant(of: bar, matching: find.text(label)),
+          findsOneWidget,
+        );
+      }
+
+      await tester.tap(find.byKey(const Key('bottom-more')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('backoffice-more-sheet')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('more-/backoffice/staff')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('backoffice-more-sheet')), findsNothing);
+      final top = find.byKey(const Key('backoffice-phone-bar'));
+      expect(
+        find.descendant(of: top, matching: find.text('Personal')),
+        findsOneWidget,
+      );
     });
   });
 }

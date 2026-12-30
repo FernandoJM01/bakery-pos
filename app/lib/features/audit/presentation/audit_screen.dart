@@ -13,6 +13,7 @@ import 'package:bakery_pos/features/reports/presentation/pulse_tab.dart';
 import 'package:bakery_pos/features/reports/presentation/report_tabs.dart';
 import 'package:bakery_pos/features/staff/data/staff_admin_service.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -550,7 +551,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
 
     return Scaffold(
       backgroundColor: BoColors.page,
-      appBar: AppBar(title: Text(l10n.auditTitle)),
+      appBar: adminSectionBar(context, title: Text(l10n.auditTitle)),
       body: ListView(
         key: const Key('audit-list'),
         padding: const EdgeInsets.all(20),

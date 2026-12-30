@@ -7,6 +7,7 @@ import 'package:bakery_pos/features/printing/domain/business_info.dart';
 import 'package:bakery_pos/features/printing/presentation/receipt_design_editor.dart';
 import 'package:bakery_pos/features/receipt_admin/presentation/branch_ticket_form.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -174,7 +175,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tkTitle)),
+      appBar: adminSectionBar(context, title: Text(l10n.tkTitle)),
       body: _error != null
           ? Padding(
               padding: const EdgeInsets.all(AppDimensions.paddingMedium),

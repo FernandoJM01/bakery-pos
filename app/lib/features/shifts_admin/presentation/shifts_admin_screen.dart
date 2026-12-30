@@ -20,6 +20,7 @@ import 'package:bakery_pos/features/printing/domain/z_document.dart';
 import 'package:bakery_pos/features/printing/presentation/document_view.dart';
 import 'package:bakery_pos/features/sale/domain/sale_totals.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -303,6 +304,10 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
       ),
     );
 
+    if (isAdminPhone(context)) {
+      return _phone(l10n, branches, pill, open: open, pending: pending);
+    }
+
     return Scaffold(
       backgroundColor: BoColors.page,
       body: Column(
@@ -493,6 +498,318 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
     );
   }
 
+  /// The phone page: one scrolling page with the filters in a sheet, the
+  /// figures two by two, and each shift as a two-line row that opens its
+  /// summary on the whole screen.
+  Widget _phone(
+    AppLocalizations l10n,
+    List<dynamic> branches,
+    Widget Function(String, bool, VoidCallback, {Key? key}) pill, {
+    required int open,
+    required int pending,
+  }) {
+    final visible = _visible;
+    Widget label(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: BoColors.body,
+        ),
+      ),
+    );
+    final filters = AdminFilterBar(
+      key: const Key('shifts-filter-bar'),
+      activeCount:
+          (_branchId == null ? 0 : 1) +
+          (_period == _Period.week ? 0 : 1) +
+          (_filter == _Filter.all ? 0 : 1),
+      leading: SizedBox(
+        height: 44,
+        child: TextField(
+          key: const Key('tu-search'),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: BoColors.surface,
+            prefixIcon: const Icon(Icons.search, size: 20),
+            hintText: l10n.tuSearch,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: const BorderSide(color: BoColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: const BorderSide(color: BoColors.border),
+            ),
+          ),
+          onChanged: (v) => setState(() => _search = v),
+        ),
+      ),
+      onClear: () => _reload(() {
+        _branchId = null;
+        _period = _Period.week;
+        _filter = _Filter.all;
+      }),
+      builder: (_) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DropdownButtonFormField<String?>(
+            key: const Key('shifts-branch-filter'),
+            isExpanded: true,
+            initialValue: _branchId,
+            decoration: InputDecoration(labelText: l10n.staffBranch),
+            items: [
+              DropdownMenuItem(value: null, child: Text(l10n.allBranches)),
+              for (final b in branches)
+                DropdownMenuItem(value: b.id, child: Text(b.name)),
+            ],
+            onChanged: (v) => _reload(() => _branchId = v),
+          ),
+          const SizedBox(height: 18),
+          label(l10n.salesFilterPeriod),
+          Wrap(
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              pill(
+                l10n.tuToday,
+                _period == _Period.today,
+                () => _reload(() => _period = _Period.today),
+                key: const Key('tu-period-today'),
+              ),
+              pill(
+                l10n.tuYesterday,
+                _period == _Period.yesterday,
+                () => _reload(() => _period = _Period.yesterday),
+                key: const Key('tu-period-yesterday'),
+              ),
+              pill(
+                l10n.tuWeek,
+                _period == _Period.week,
+                () => _reload(() => _period = _Period.week),
+                key: const Key('tu-period-week'),
+              ),
+              pill(
+                l10n.tuMonth,
+                _period == _Period.month,
+                () => _reload(() => _period = _Period.month),
+                key: const Key('tu-period-month'),
+              ),
+              BoDateRangeButton(
+                key: const Key('shifts-date-filter'),
+                label: _period == _Period.custom && _custom != null
+                    ? '${_day(_custom!.start)} – ${_day(_custom!.end)}'
+                    : l10n.tuRange,
+                range: _period == _Period.custom ? _custom : null,
+                firstDate: DateTime(DateTime.now().year - 2),
+                lastDate: DateTime.now(),
+                onPicked: (r) => _reload(() {
+                  _custom = r;
+                  _period = _Period.custom;
+                }),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          label(l10n.salesFilterStatus),
+          Wrap(
+            runSpacing: 6,
+            children: [
+              pill(
+                l10n.tuAll,
+                _filter == _Filter.all,
+                () => setState(() => _filter = _Filter.all),
+                key: const Key('tu-filter-all'),
+              ),
+              pill(
+                '${l10n.tuOpen} · $open',
+                _filter == _Filter.open,
+                () => setState(() => _filter = _Filter.open),
+                key: const Key('tu-filter-open'),
+              ),
+              pill(
+                '${l10n.tuToReview} · $pending',
+                _filter == _Filter.review,
+                () => setState(() => _filter = _Filter.review),
+                key: const Key('shifts-flagged-filter'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    Widget shiftRow(ShiftSummary s) => AdminListRow(
+      key: ValueKey('shift-${s.id}'),
+      title: [
+        s.closedByName ?? s.openedByName,
+        s.zLabel ??
+            l10n.tuTill(
+              '${s.tillNumber ?? ''}'.isEmpty
+                  ? s.deviceName
+                  : '${s.tillNumber}',
+            ),
+      ].join(' · '),
+      subtitle: [
+        s.branchName,
+        s.closedAt == null
+            ? '${formatAdminDateTime(s.openedAt)} · '
+                  '${l10n.tuInProgress(_duration(l10n, s.openedAt, DateTime.now()))}'
+            : '${_day(s.openedAt)} ${formatAdminTime(s.openedAt)}'
+                  '–${formatAdminTime(s.closedAt!)}',
+      ].join(' · '),
+      trailing: formatCents(s.salesCents),
+      trailingBelow: s.varianceCents == null || s.varianceCents == 0
+          ? _stateChip(l10n, s, key: Key('shift-state-${s.id}'))
+          : Text(
+              _signed(s.varianceCents!),
+              key: Key('shift-state-${s.id}'),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: _diffColor(s),
+              ),
+            ),
+      onTap: () => _openPanel(s),
+    );
+
+    return Scaffold(
+      backgroundColor: BoColors.page,
+      body: RefreshIndicator(
+        onRefresh: () async => _load(reset: true),
+        child: ListView(
+          key: const Key('shifts-list'),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            filters,
+            const SizedBox(height: 12),
+            _Kpis(items: _items, expectedNow: _expectedNow),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              AdminErrorBanner(message: _error!),
+            ],
+            const SizedBox(height: 8),
+            TabBar(
+              controller: _tabs,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              tabs: [
+                Tab(key: const Key('tu-tab-shifts'), text: l10n.tuTabShifts),
+                Tab(
+                  key: const Key('tu-tab-differences'),
+                  text: '${l10n.tuTabDifferences} · $pending',
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ListenableBuilder(
+              listenable: _tabs,
+              builder: (context, _) {
+                if (_tabs.index == 1) return _differencesTab(l10n, phone: true);
+                if (visible.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Center(
+                      child: _loading
+                          ? const CircularProgressIndicator()
+                          : Text(
+                              l10n.shiftsEmpty,
+                              key: const Key('shifts-empty'),
+                            ),
+                    ),
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Box(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (i, s) in visible.indexed)
+                            _divided(i, shiftRow(s)),
+                        ],
+                      ),
+                    ),
+                    if (_nextCursor != null)
+                      Center(
+                        child: TextButton(
+                          key: const Key('shifts-load-more'),
+                          onPressed: _loading
+                              ? null
+                              : () => _load(reset: false),
+                          child: Text(l10n.shiftsLoadMore),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The first row of a box has no line above it.
+  Widget _divided(int i, Widget row) => i == 0 && row is AdminListRow
+      ? AdminListRow(
+          key: row.key,
+          title: row.title,
+          subtitle: row.subtitle,
+          trailing: row.trailing,
+          trailingBelow: row.trailingBelow,
+          leading: row.leading,
+          onTap: row.onTap,
+          selected: row.selected,
+          showDivider: false,
+        )
+      : row;
+
+  /// A shift's summary on the whole phone screen, with the same buttons as
+  /// the side panel on a computer.
+  Future<void> _openPanel(ShiftSummary s) {
+    final l10n = AppLocalizations.of(context)!;
+    return showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialog) => AdminDialog(
+        child: Scaffold(
+          backgroundColor: BoColors.surface,
+          appBar: AppBar(
+            backgroundColor: BoColors.surface,
+            surfaceTintColor: Colors.transparent,
+            leading: IconButton(
+              key: const Key('tu-panel-close'),
+              icon: const Icon(Icons.close),
+              tooltip: l10n.commonClose,
+              onPressed: () => Navigator.of(dialog).pop(),
+            ),
+            title: Text(
+              s.zLabel ?? l10n.tuStatusOpen,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
+          ),
+          body: _SidePanel(
+            key: ValueKey('panel-${s.id}'),
+            shift: s,
+            onOpenCorte: () {
+              Navigator.of(dialog).pop();
+              _openCorte(s);
+            },
+            onReview: () {
+              Navigator.of(dialog).pop();
+              _openReview(s);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _shiftsTab(AppLocalizations l10n) {
     final visible = _visible;
     final selected = _items.where((s) => s.id == _selectedId).firstOrNull;
@@ -573,7 +890,7 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
     );
   }
 
-  Widget _differencesTab(AppLocalizations l10n) {
+  Widget _differencesTab(AppLocalizations l10n, {bool phone = false}) {
     final closed = _items.where((s) => s.status == ShiftStatus.closed).toList();
     final pending = closed.where((s) => s.needsReview).toList();
     final reviewed = closed.where((s) => s.reviewedAt != null).toList();
@@ -595,210 +912,226 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
     }
     final peak = byDay.values.fold<int>(1, (a, v) => v.abs() > a ? v.abs() : a);
 
-    Widget row(ShiftSummary s) => InkWell(
-      key: Key('diff-${s.id}'),
-      onTap: () => s.needsReview ? _openReview(s) : _openCorte(s),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: Text(
-                s.zLabel ?? l10n.tuStatusOpen,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-            Expanded(flex: 2, child: Text(_day(s.openedAt))),
-            Expanded(flex: 3, child: Text(s.closedByName ?? s.openedByName)),
-            Expanded(
-              flex: 2,
-              child: Text(
-                formatCents(s.expectedCents ?? 0),
-                textAlign: TextAlign.end,
-              ),
-            ),
-            Expanded(
-              flex: 2,
-              child: Text(
-                formatCents(s.countedCents ?? 0),
-                textAlign: TextAlign.end,
-              ),
-            ),
-            Expanded(
-              flex: 2,
-              child: Text(
-                _signed(s.varianceCents ?? 0),
-                textAlign: TextAlign.end,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: _diffColor(s),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 240,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: s.needsReview
-                    ? _stateChip(l10n, s)
-                    : Text(
-                        l10n.tuReviewedBy(
-                          s.reviewedByName ?? '',
-                          _reasonLabel(l10n, s.reviewReason),
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: BoColors.success,
-                          fontWeight: FontWeight.w600,
-                        ),
+    Widget row(ShiftSummary s) => phone
+        ? AdminListRow(
+            key: Key('diff-${s.id}'),
+            title: [
+              s.zLabel ?? l10n.tuStatusOpen,
+              s.closedByName ?? s.openedByName,
+            ].join(' · '),
+            subtitle: s.needsReview
+                ? '${_day(s.openedAt)} · ${s.branchName}'
+                : l10n.tuReviewedBy(
+                    s.reviewedByName ?? '',
+                    _reasonLabel(l10n, s.reviewReason),
+                  ),
+            trailing: _signed(s.varianceCents ?? 0),
+            trailingBelow: s.needsReview ? _stateChip(l10n, s) : null,
+            onTap: () => s.needsReview ? _openReview(s) : _openCorte(s),
+          )
+        : InkWell(
+            key: Key('diff-${s.id}'),
+            onTap: () => s.needsReview ? _openReview(s) : _openCorte(s),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      s.zLabel ?? l10n.tuStatusOpen,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Expanded(flex: 2, child: Text(_day(s.openedAt))),
+                  Expanded(
+                    flex: 3,
+                    child: Text(s.closedByName ?? s.openedByName),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      formatCents(s.expectedCents ?? 0),
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      formatCents(s.countedCents ?? 0),
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      _signed(s.varianceCents ?? 0),
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: _diffColor(s),
                       ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 240,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: s.needsReview
+                          ? _stateChip(l10n, s)
+                          : Text(
+                              l10n.tuReviewedBy(
+                                s.reviewedByName ?? '',
+                                _reasonLabel(l10n, s.reviewReason),
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: BoColors.success,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          );
+
+    final chart = _Box(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: _Section(l10n.tuDiffByDay)),
+              const Icon(Icons.square, size: 12, color: BoColors.dangerDot),
+              const SizedBox(width: 4),
+              Text(l10n.tuShortLegend, style: const TextStyle(fontSize: 12)),
+              const SizedBox(width: 10),
+              const Icon(Icons.square, size: 12, color: BoColors.successDot),
+              const SizedBox(width: 4),
+              Text(l10n.tuOverLegend, style: const TextStyle(fontSize: 12)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            key: const Key('tu-chart'),
+            height: 160,
+            child: days.isEmpty
+                ? Center(child: Text(l10n.tuNoDifferences))
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final d in days)
+                        Expanded(
+                          child: Tooltip(
+                            message: l10n.tuDayDiff(
+                              _day(d),
+                              _signed(byDay[d]!),
+                            ),
+                            child: _Bar(
+                              value: byDay[d]! / peak,
+                              label: _day(d),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
       ),
     );
-
-    return ListView(
-      key: const Key('tu-differences'),
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-      children: [
+    final byCashier = _Box(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        key: const Key('tu-by-cashier'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Section(l10n.tuByCashier),
+          const SizedBox(height: 6),
+          _kv(l10n.tuColCashier, [
+            l10n.tuShifts,
+            l10n.tuExactPct,
+            l10n.tuNet,
+          ], header: true),
+          for (final e in cashiers.entries)
+            _kv(e.key, [
+              '${e.value.$1}',
+              '${(e.value.$2 * 100 / e.value.$1).round()}%',
+              _signed(e.value.$3),
+            ]),
+        ],
+      ),
+    );
+    final children = <Widget>[
+      if (phone) ...[
+        chart,
+        const SizedBox(height: 14),
+        byCashier,
+      ] else
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: _Box(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: _Section(l10n.tuDiffByDay)),
-                        const Icon(
-                          Icons.square,
-                          size: 12,
-                          color: BoColors.dangerDot,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          l10n.tuShortLegend,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        const SizedBox(width: 10),
-                        const Icon(
-                          Icons.square,
-                          size: 12,
-                          color: BoColors.successDot,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          l10n.tuOverLegend,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      key: const Key('tu-chart'),
-                      height: 160,
-                      child: days.isEmpty
-                          ? Center(child: Text(l10n.tuNoDifferences))
-                          : Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final d in days)
-                                  Expanded(
-                                    child: Tooltip(
-                                      message: l10n.tuDayDiff(
-                                        _day(d),
-                                        _signed(byDay[d]!),
-                                      ),
-                                      child: _Bar(
-                                        value: byDay[d]! / peak,
-                                        label: _day(d),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            Expanded(child: chart),
             const SizedBox(width: 14),
-            SizedBox(
-              width: 360,
-              child: _Box(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  key: const Key('tu-by-cashier'),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Section(l10n.tuByCashier),
-                    const SizedBox(height: 6),
-                    _kv(l10n.tuColCashier, [
-                      l10n.tuShifts,
-                      l10n.tuExactPct,
-                      l10n.tuNet,
-                    ], header: true),
-                    for (final e in cashiers.entries)
-                      _kv(e.key, [
-                        '${e.value.$1}',
-                        '${(e.value.$2 * 100 / e.value.$1).round()}%',
-                        _signed(e.value.$3),
-                      ]),
-                  ],
-                ),
-              ),
-            ),
+            SizedBox(width: 360, child: byCashier),
           ],
         ),
-        const SizedBox(height: 14),
-        _Box(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+      const SizedBox(height: 14),
+      _Box(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(
+                l10n.tuQueue('${pending.length}'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+            if (pending.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                child: Text(
+                  l10n.tuNoPending,
+                  key: const Key('tu-no-pending'),
+                  style: const TextStyle(color: BoColors.muted),
+                ),
+              ),
+            for (final s in pending) row(s),
+            if (reviewed.isNotEmpty) ...[
+              const Divider(height: 1),
               Padding(
                 padding: const EdgeInsets.all(14),
                 child: Text(
-                  l10n.tuQueue('${pending.length}'),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
+                  l10n.tuReviewedList,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
-              if (pending.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                  child: Text(
-                    l10n.tuNoPending,
-                    key: const Key('tu-no-pending'),
-                    style: const TextStyle(color: BoColors.muted),
-                  ),
-                ),
-              for (final s in pending) row(s),
-              if (reviewed.isNotEmpty) ...[
-                const Divider(height: 1),
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Text(
-                    l10n.tuReviewedList,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-                for (final s in reviewed) row(s),
-              ],
+              for (final s in reviewed) row(s),
             ],
-          ),
+          ],
         ),
-      ],
+      ),
+    ];
+    if (phone) {
+      return Column(
+        key: const Key('tu-differences'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+    return ListView(
+      key: const Key('tu-differences'),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+      children: children,
     );
   }
 
@@ -943,6 +1276,7 @@ class _Kpis extends StatelessWidget {
     final exact = closed.where((s) => (s.varianceCents ?? 0) == 0).length;
     final pending = closed.where((s) => s.needsReview).length;
     final first = open.isEmpty ? null : open.last;
+    final phone = isAdminPhone(context);
 
     Widget card(
       Key key,
@@ -950,10 +1284,11 @@ class _Kpis extends StatelessWidget {
       String value,
       String sub, {
       Color color = BoColors.ink,
-    }) => Expanded(
+    }) => _Fill(
+      fill: !phone,
       child: Container(
         key: key,
-        margin: const EdgeInsets.only(right: 12),
+        margin: EdgeInsets.only(right: phone ? 0 : 12),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: BoColors.surface,
@@ -971,12 +1306,16 @@ class _Kpis extends StatelessWidget {
                 color: BoColors.body,
               ),
             ),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                color: color,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: TextStyle(
+                  fontSize: phone ? 20 : 24,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
               ),
             ),
             Text(
@@ -990,47 +1329,57 @@ class _Kpis extends StatelessWidget {
       ),
     );
 
-    return Row(
-      children: [
-        card(
-          const Key('tu-kpi-open'),
-          l10n.tuKpiOpen,
-          '${open.length}',
-          first == null
-              ? l10n.tuKpiOpenNone
-              : l10n.tuKpiOpenSub(
-                  first.branchName,
-                  formatAdminTime(first.openedAt),
-                ),
-          color: open.isEmpty ? BoColors.ink : BoColors.info,
-        ),
-        card(
-          const Key('tu-kpi-sold'),
-          l10n.tuKpiSold,
-          formatCents(sold),
-          l10n.tuKpiSoldSub('${items.length}', '$sales'),
-        ),
-        card(
-          const Key('tu-kpi-net'),
-          l10n.tuKpiNet,
-          _signed(net),
-          l10n.tuKpiNetSub(formatCents(short), formatCents(over)),
-          color: net < 0
-              ? BoColors.danger
-              : net > 0
-              ? BoColors.success
-              : BoColors.ink,
-        ),
-        card(
-          const Key('tu-kpi-exact'),
-          l10n.tuKpiExact,
-          l10n.tuKpiExactValue('$exact', '${closed.length}'),
-          l10n.tuKpiExactSub('$pending'),
-          color: BoColors.success,
-        ),
-      ],
-    );
+    final cards = [
+      card(
+        const Key('tu-kpi-open'),
+        l10n.tuKpiOpen,
+        '${open.length}',
+        first == null
+            ? l10n.tuKpiOpenNone
+            : l10n.tuKpiOpenSub(
+                first.branchName,
+                formatAdminTime(first.openedAt),
+              ),
+        color: open.isEmpty ? BoColors.ink : BoColors.accent,
+      ),
+      card(
+        const Key('tu-kpi-sold'),
+        l10n.tuKpiSold,
+        formatCents(sold),
+        l10n.tuKpiSoldSub('${items.length}', '$sales'),
+      ),
+      card(
+        const Key('tu-kpi-net'),
+        l10n.tuKpiNet,
+        _signed(net),
+        l10n.tuKpiNetSub(formatCents(short), formatCents(over)),
+        color: net < 0
+            ? BoColors.danger
+            : net > 0
+            ? BoColors.success
+            : BoColors.ink,
+      ),
+      card(
+        const Key('tu-kpi-exact'),
+        l10n.tuKpiExact,
+        l10n.tuKpiExactValue('$exact', '${closed.length}'),
+        l10n.tuKpiExactSub('$pending'),
+        color: BoColors.success,
+      ),
+    ];
+    if (phone) return AdminTileGrid(spacing: 8, children: cards);
+    return Row(children: cards);
   }
+}
+
+class _Fill extends StatelessWidget {
+  const _Fill({required this.fill, required this.child});
+
+  final bool fill;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => fill ? Expanded(child: child) : child;
 }
 
 class _ShiftTable extends StatelessWidget {
@@ -1611,12 +1960,15 @@ class _ShiftDetailDialogState extends ConsumerState<ShiftDetailDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final phone = isAdminPhone(context);
+    final screen = MediaQuery.sizeOf(context);
     return Dialog(
-      insetPadding: const EdgeInsets.all(24),
+      insetPadding: phone ? EdgeInsets.zero : const EdgeInsets.all(24),
       backgroundColor: BoColors.page,
+      shape: phone ? const RoundedRectangleBorder() : null,
       child: SizedBox(
-        width: 1120,
-        height: 760,
+        width: phone ? screen.width : 1120,
+        height: phone ? screen.height : 760,
         child: FutureBuilder<ShiftDetail>(
           future: _shift,
           builder: (context, snap) {

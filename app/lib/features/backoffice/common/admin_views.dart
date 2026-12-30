@@ -78,6 +78,8 @@ class AdminViewToggle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A phone always shows its own list, so there is nothing to switch.
+    if (MediaQuery.sizeOf(context).width < 600) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final view = ref.watch(adminViewProvider(section));
     void pick(AdminView v) =>
@@ -349,16 +351,17 @@ String adminInitials(String name) {
   return w.substring(0, w.length < 2 ? w.length : 2).toUpperCase();
 }
 
-/// A steady color per name, so a person's avatar keeps its color.
+/// A steady color per name, so a person's avatar keeps its color. Warm
+/// tones only: the Claro palette has no blue.
 Color adminAvatarColor(String key) {
   const colors = [
     Color(0xFFC2410C),
-    Color(0xFF0E7490),
-    Color(0xFF7C3AED),
+    Color(0xFF9A3412),
     Color(0xFFB45309),
+    Color(0xFF854D0E),
     Color(0xFFBE185D),
     Color(0xFF15803D),
-    Color(0xFF1D4ED8),
+    Color(0xFF57534E),
     Color(0xFF9F1239),
   ];
   var h = 0;
