@@ -7260,6 +7260,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'stock_count_adjusted': 'Conteo de inventario ajustado',
       'stock_production_entered': 'Producción capturada',
       'stock_waste_recorded': 'Merma registrada',
+      'stock_packed': 'Bolsas de pan frío armadas',
       'stock_ledger_mismatch': 'Diferencia en inventario',
       'stock_transfer_mismatch': 'Traspaso con diferencia',
       'stock_transfer_received': 'Traspaso recibido',

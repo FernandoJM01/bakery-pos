@@ -3608,6 +3608,7 @@ components:
         - stock.production_entered
         - stock.production_undone
         - stock.waste_recorded
+        - stock.packed
         - stock.transfer_sent
         - stock.transfer_received
         - stock.transfer_mismatch
