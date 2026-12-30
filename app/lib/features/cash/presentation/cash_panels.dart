@@ -1019,6 +1019,22 @@ class _Movements extends StatelessWidget {
                                     color: AppColors.textMuted,
                                   ),
                                 ),
+                              // Caja sin PIN: what the owner will look at.
+                              if (e.noPin)
+                                Text(
+                                  [
+                                    e.urgent ? l10n.npTagUrgent : l10n.npTag,
+                                    ?e.slipFolio,
+                                  ].join(' · '),
+                                  key: Key('cash-event-no-pin-$i'),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: e.urgent
+                                        ? AppColors.alertRed
+                                        : const Color(0xFFB54708),
+                                  ),
+                                ),
                             ],
                           ),
                           Text(

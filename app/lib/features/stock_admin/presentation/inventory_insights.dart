@@ -71,6 +71,8 @@ String wasteReasonLabel(String reason, AppLocalizations l10n) =>
       'BURNT' => l10n.wasteReasonBurnt,
       'EXPIRED' => l10n.wasteReasonExpired,
       'DAMAGED' => l10n.wasteReasonDamaged,
+      'EMPLOYEE' => l10n.wasteReasonEmployee,
+      'DEFECTIVE' => l10n.wasteReasonDefective,
       _ => l10n.wasteReasonUnsold,
     };
 
@@ -78,8 +80,21 @@ Color wasteReasonColor(String reason) => switch (reason) {
   'BURNT' => BoColors.danger,
   'EXPIRED' => BoColors.warningDot,
   'DAMAGED' => BoColors.neutralDot,
+  'EMPLOYEE' => BoColors.successDot,
+  'DEFECTIVE' => BoColors.accentInk,
   _ => BoColors.accent,
 };
+
+/// "Para Luis · Lo autorizó el dueño · M-T1-000012" under a merma line.
+String? _extra(AppLocalizations l10n, Map<String, dynamic> w) {
+  final parts = [
+    if (w['recipient'] case final String r when r.isNotEmpty)
+      l10n.ivWasteFor(r),
+    if (w['note'] case final String n when n.isNotEmpty) n,
+    if (w['folio'] case final String f when f.isNotEmpty) f,
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
 
 String _pct(AppLocalizations l10n, double v) =>
     l10n.rrPercent(v.toStringAsFixed(1));
@@ -355,8 +370,99 @@ class _WasteTabState extends ConsumerState<WasteTab> {
             mainFlex: 5,
             sideFlex: 4,
           ),
+          if (_list(d['byRecipient']) case final people
+              when people.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _people(l10n, people),
+          ],
         ],
       ],
+    );
+  }
+
+  /// Pan para empleados, por persona (30 Dec 2026).
+  Widget _people(AppLocalizations l10n, List<Map<String, dynamic>> people) {
+    const head = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+      color: BoColors.muted,
+    );
+    Widget row(List<Widget> cells, {Key? key, Color? color}) => Container(
+      key: key,
+      color: color,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+      child: Row(
+        children: [
+          Expanded(flex: 4, child: cells[0]),
+          Expanded(flex: 2, child: cells[1]),
+          Expanded(
+            flex: 2,
+            child: Align(alignment: Alignment.centerRight, child: cells[2]),
+          ),
+          Expanded(
+            flex: 3,
+            child: Align(alignment: Alignment.centerRight, child: cells[3]),
+          ),
+          Expanded(
+            flex: 3,
+            child: Align(alignment: Alignment.centerRight, child: cells[4]),
+          ),
+          const SizedBox(width: 16),
+          Expanded(flex: 4, child: cells[5]),
+        ],
+      ),
+    );
+    return Card2(
+      key: const Key('waste-people'),
+      padding: 0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+            child: Text(
+              l10n.ivWasteByPerson,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Text(
+              l10n.ivWasteByPersonHint,
+              style: const TextStyle(fontSize: 12.5, color: BoColors.muted),
+            ),
+          ),
+          row([
+            Text(l10n.ivWastePerson, style: head),
+            Text(l10n.ivWasteTimes, style: head),
+            Text(l10n.ivWastePiecesCol, style: head),
+            Text(l10n.ivWasteValue, style: head),
+            Text(l10n.ivWasteCostCol, style: head),
+            Text(l10n.ivWasteRecordedBy, style: head),
+          ], color: BoColors.header),
+          for (final (i, p) in people.indexed)
+            row([
+              Text(
+                p['name'] as String,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Text(_i(p['times']).toString()),
+              Text(_i(p['units']).toString()),
+              Text(formatCents(_i(p['valueCents']))),
+              Text(
+                _i(p['uncostedUnits']) == _i(p['units'])
+                    ? '—'
+                    : formatCents(_i(p['costCents'])),
+              ),
+              Text(
+                p['recordedBy'] as String? ?? '',
+                style: const TextStyle(color: BoColors.muted),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ], key: Key('waste-person-$i')),
+          const SizedBox(height: 6),
+        ],
+      ),
     );
   }
 
@@ -784,6 +890,15 @@ class _WasteTabState extends ConsumerState<WasteTab> {
                             : BoColors.muted,
                       ),
                     ),
+                    if (_extra(l10n, w) case final extra?)
+                      Text(
+                        extra,
+                        key: Key('waste-extra-${w['id']}'),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: BoColors.muted,
+                        ),
+                      ),
                   ],
                 ),
               ),

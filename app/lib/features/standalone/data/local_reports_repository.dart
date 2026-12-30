@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -70,6 +72,19 @@ class LocalReport {
   /// Net sold per hour of the day, 0 to 23.
   final byHour = List<int>.filled(24, 0);
   final shifts = <ReportShift>[];
+
+  /// Merma by reason code: pieces and value at the normal price (30 Dec 2026).
+  final wasteByReason = <String, ReportRow>{};
+
+  /// Bread given to employees, per person; tickets counts the slips.
+  final wasteByRecipient = <String, ReportRow>{};
+
+  List<ReportRow> get wasteReasons =>
+      wasteByReason.values.toList()
+        ..sort((a, b) => b.quantity.compareTo(a.quantity));
+  List<ReportRow> get wasteRecipients =>
+      wasteByRecipient.values.toList()
+        ..sort((a, b) => b.cents.compareTo(a.cents));
 
   int get averageCents => tickets == 0 ? 0 : (netCents / tickets).round();
 
@@ -157,7 +172,43 @@ class LocalReportsRepository {
           varianceCents: s.varianceCents,
         ),
     ]);
+    await _waste(r, from, to);
     return r;
+  }
+
+  /// Merma from the tablet's own records (`stock.wasted`).
+  Future<void> _waste(LocalReport r, DateTime from, DateTime to) async {
+    final records =
+        await (_db.select(_db.outboxEntries)..where(
+              (e) =>
+                  e.type.equals('stock.wasted') &
+                  e.occurredAt.isBiggerOrEqualValue(from.toUtc()) &
+                  e.occurredAt.isSmallerThanValue(to.toUtc()),
+            ))
+            .get();
+    if (records.isEmpty) return;
+    final prices = {
+      for (final v in await _db.select(_db.catalogVariants).get())
+        v.id: v.priceCents,
+    };
+    final slips = <String, Set<String>>{};
+    for (final e in records) {
+      final p = jsonDecode(e.payload) as Map<String, dynamic>;
+      final qty = (p['quantity'] as num).toInt();
+      final cents = qty * (prices[p['variantId']] ?? 0);
+      final reason = p['reason'] as String? ?? 'UNSOLD';
+      r.wasteByReason.putIfAbsent(reason, () => ReportRow(reason))
+        ..quantity += qty
+        ..cents += cents;
+      if (reason != 'EMPLOYEE') continue;
+      final name = (p['recipientName'] as String?)?.trim();
+      final who = name == null || name.isEmpty ? '—' : name;
+      final row = r.wasteByRecipient.putIfAbsent(who, () => ReportRow(who))
+        ..quantity += qty
+        ..cents += cents;
+      final slip = p['slipId'] as String? ?? e.id;
+      if ((slips[who] ??= {}).add(slip)) row.tickets += 1;
+    }
   }
 }
 

@@ -105,7 +105,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -230,6 +230,33 @@ class AppDatabase extends _$AppDatabase {
             ('charged_to_staff', localShifts.chargedToStaff),
           ]) {
             if (!have.contains(name)) await m.addColumn(localShifts, column);
+          }
+        }
+      }
+      // Caja sin PIN (30 Dec 2026). Made by step 8 with the columns when
+      // coming from before it. Checked by name, so it does not depend on
+      // what another version 17 added.
+      if (from < 18 && from >= 8) {
+        final have = {
+          for (final c in await customSelect(
+            "SELECT name FROM pragma_table_info('local_cash_movements')",
+          ).get())
+            c.read<String>('name'),
+        };
+        if (have.isNotEmpty) {
+          for (final (name, column) in <(String, GeneratedColumn)>[
+            ('no_pin', localCashMovements.noPin),
+            ('urgent', localCashMovements.urgent),
+            ('urgent_reason', localCashMovements.urgentReason),
+            ('slip_folio', localCashMovements.slipFolio),
+            ('review_outcome', localCashMovements.reviewOutcome),
+            ('review_note', localCashMovements.reviewNote),
+            ('reviewed_at', localCashMovements.reviewedAt),
+            ('reviewed_by_name', localCashMovements.reviewedByName),
+          ]) {
+            if (!have.contains(name)) {
+              await m.addColumn(localCashMovements, column);
+            }
           }
         }
       }

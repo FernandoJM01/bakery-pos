@@ -104,6 +104,7 @@ model Staff {
   reviewedShifts     CashShift[]      @relation("ShiftReviewedBy")
   cashMovements      CashMovement[]
   cashShiftNotes     CashShiftNote[]
+  cashMovementReviews CashMovementReview[] @relation("CashMovementReviewedBy")
 
   productionEntries ProductionEntry[] @relation("ProductionBy")
   productionUndone  ProductionEntry[] @relation("ProductionUndoneBy")
@@ -709,12 +710,59 @@ model CashMovement {
   approverStaffId String?          @map("approver_staff_id") @db.Uuid
   occurredAt      DateTime         @map("occurred_at") @db.Timestamptz(6)
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Caja sin PIN (30 Dec 2026): a cashier did it without a manager's PIN,
+  /// so the owner reviews it in Turnos › Movimientos sin PIN.
+  noPin           Boolean          @default(false) @map("no_pin")
+  /// Over the no-PIN limit with no manager there: «Urgente», with why.
+  urgent          Boolean          @default(false)
+  urgentReason    String?          @map("urgent_reason") @db.VarChar(200)
+  /// The «Comprobante de salida» it printed: S-<prefix>-000001.
+  slipFolio       String?          @map("slip_folio") @db.VarChar(30)
+  /// The server found it outside the owner's rules (over the limit, or a
+  /// toggle that was off): kept, never rejected, and shown first.
+  outsideRules    Boolean          @default(false) @map("outside_rules")
 
-  shift CashShift @relation(fields: [shiftId], references: [id], onDelete: Restrict)
-  staff Staff     @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  shift  CashShift           @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  staff  Staff               @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  review CashMovementReview?
 
   @@index([shiftId])
+  @@index([noPin, occurredAt])
   @@map("cash_movement")
+}
+
+/// The owner's look at a movement made without a PIN (30 Dec 2026): it was
+/// fine (`REVIEWED`) or it was not (`UNAUTHORIZED`). Written once; the
+/// money already left, so the shift's count does not change.
+model CashMovementReview {
+  movementId        String   @id @map("movement_id") @db.Uuid
+  outcome           String   @db.VarChar(20)
+  note              String?  @db.VarChar(500)
+  reviewedByStaffId String   @map("reviewed_by_staff_id") @db.Uuid
+  reviewedAt        DateTime @default(now()) @map("reviewed_at") @db.Timestamptz(6)
+
+  movement   CashMovement @relation(fields: [movementId], references: [id], onDelete: Restrict)
+  reviewedBy Staff        @relation("CashMovementReviewedBy", fields: [reviewedByStaffId], references: [id], onDelete: Restrict)
+
+  @@map("cash_movement_review")
+}
+
+/// What a cashier may do at the till without a manager's PIN (30 Dec
+/// 2026), and the merma limits. One row for the whole business; the tills
+/// fetch it when they sync and count the limit themselves offline.
+model CashSettings {
+  id                     String   @id @default("default") @db.VarChar(20)
+  cashInNoPin            Boolean  @default(true) @map("cash_in_no_pin")
+  cashOutNoPinLimitCents Int      @default(100000) @map("cash_out_no_pin_limit_cents")
+  safeDropNoPin          Boolean  @default(true) @map("safe_drop_no_pin")
+  bankDropNoPin          Boolean  @default(true) @map("bank_drop_no_pin")
+  allowUrgent            Boolean  @default(true) @map("allow_urgent")
+  mermaPieceLimit        Int      @default(20) @map("merma_piece_limit")
+  mermaValueLimitCents   Int      @default(20000) @map("merma_value_limit_cents")
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedById            String?  @map("updated_by_id") @db.Uuid
+
+  @@map("cash_settings")
 }
 
 model CashCount {
@@ -838,11 +886,22 @@ model StockWaste {
   occurredAt DateTime @map("occurred_at") @db.Timestamptz(6)
   costCents  Int?     @map("cost_cents")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// EMPLOYEE: who got the bread (a staff member, or a name typed in).
+  recipientStaffId String? @map("recipient_staff_id") @db.Uuid
+  recipientName    String? @map("recipient_name") @db.VarChar(60)
+  note             String? @db.VarChar(200)
+  /// The «Comprobante de merma» the line was printed on (several lines).
+  slipId           String? @map("slip_id") @db.Uuid
+  folio            String? @db.VarChar(30)
+  /// Selling price per piece when it was recorded, for the value shown.
+  priceCents       Int?    @map("price_cents")
+  approvedBy       String? @map("approved_by") @db.Uuid
 
   branch  Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
 
   @@index([branchId, occurredAt])
+  @@index([slipId])
   @@index([occurredAt])
   @@map("stock_waste")
 }

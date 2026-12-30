@@ -5,7 +5,9 @@ import 'package:bakery_pos/core/storage/secure_storage.dart';
 import 'package:bakery_pos/features/auth/data/till_auth_service.dart';
 import 'package:bakery_pos/features/auth/domain/approval_models.dart';
 import 'package:bakery_pos/features/auth/domain/till_auth_state.dart';
+import 'package:bakery_pos/features/cash/data/cash_rules_store.dart';
 import 'package:bakery_pos/features/cash/data/shift_repository.dart';
+import 'package:bakery_pos/features/cash/domain/cash_rules.dart';
 import 'package:bakery_pos/features/cash/domain/cash_totals.dart';
 import 'package:bakery_pos/features/cash/presentation/cash_screen.dart';
 import 'package:bakery_pos/features/cash/presentation/count_form.dart';
@@ -169,11 +171,21 @@ void main() {
     t,
   ) async {
     await t.runAsync(openShift);
+    // Caja sin PIN: the owner turned off bank drops without a PIN, and
+    // Urgente, so a manager is the only way.
+    await t.runAsync(
+      () => writeCashRules(
+        db,
+        CashRules.defaults.copyWith(bankDropNoPin: false, allowUrgent: false),
+      ),
+    );
     await pumpCash(t, sessionOf(cashier, cashierPerms));
     await tapKey(t, 'cash-out');
     await t.enterText(find.byKey(const Key('movement-amount')), '100');
     await t.pump();
     await tapKey(t, 'movement-reason-BANK_DROP');
+    await t.enterText(find.byKey(const Key('movement-payee')), 'Luis');
+    await t.pump();
     await tapKey(t, 'movement-save');
     expect(approvals, ['cash.movement']);
     expect(find.byKey(const Key('movement-error')), findsOneWidget);
@@ -195,6 +207,8 @@ void main() {
     );
     expect(m!.amountCents, 10000);
     expect(m.approverStaffId, manager.id);
+    expect(m.noPin, isFalse);
+    expect(m.slipFolio, isNull);
     await finish(t);
   });
 

@@ -22,6 +22,9 @@ class ShiftEvent {
     this.payee,
     this.approverName,
     this.amountCents,
+    this.noPin = false,
+    this.urgent = false,
+    this.slipFolio,
   });
 
   final DateTime at;
@@ -34,6 +37,11 @@ class ShiftEvent {
   final String staffName;
   final String? approverName;
   final int? amountCents;
+
+  /// Caja sin PIN: done without a PIN, Urgente, and its slip.
+  final bool noPin;
+  final bool urgent;
+  final String? slipFolio;
 }
 
 /// The open shift as it stands: what the drawer should hold and how it got
@@ -128,6 +136,9 @@ extension ShiftLiveRepository on ShiftRepository {
               ? null
               : names[m.approverStaffId],
           amountCents: m.amountCents,
+          noPin: m.noPin,
+          urgent: m.urgent,
+          slipFolio: m.slipFolio,
         ),
       for (final e in drawers)
         if ((jsonDecode(e.payload) as Map)['action'] == 'cash.drawer_opened')

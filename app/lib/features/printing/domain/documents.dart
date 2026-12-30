@@ -393,3 +393,137 @@ List<PrintLine> claimDocument(
   PrintLine(l10n.claimPaid, right: formatCents(amountCents), bold: true),
   PrintLine(l10n.receiptBalance, right: formatCents(balanceCents)),
 ];
+
+/// One product on a «Comprobante de merma».
+class MermaSlipLine {
+  const MermaSlipLine({
+    required this.name,
+    required this.quantity,
+    required this.valueCents,
+  });
+  final String name;
+  final int quantity;
+  final int valueCents;
+}
+
+/// The «Comprobante de merma» (30 Dec 2026): bread given to an employee or
+/// that came out wrong. Not a sale: it charges $0.00, has its own folio
+/// and lines for who received it and who authorised it.
+List<PrintLine> mermaSlipDocument(
+  AppLocalizations l10n, {
+  required String? branch,
+  required BusinessInfo business,
+  required String folio,
+  required DateTime at,
+  required String recordedBy,
+  required String reason,
+  String? recipient,
+  String? note,
+  String? approvedBy,
+  required List<MermaSlipLine> lines,
+  bool signatures = true,
+}) {
+  final pieces = lines.fold(0, (a, l) => a + l.quantity);
+  final value = lines.fold(0, (a, l) => a + l.valueCents);
+  return [
+    PrintLine(business.tradeName, bold: true, center: true),
+    if (branch != null) PrintLine(branch, center: true),
+    const PrintLine.rule('='),
+    PrintLine(l10n.mermaSlipTitle, bold: true, center: true),
+    PrintLine(l10n.mermaSlipNotSale, bold: true, center: true),
+    const PrintLine.rule('='),
+    PrintLine(l10n.mermaSlipFolio(folio)),
+    PrintLine(formatPrintDate(at)),
+    PrintLine(l10n.mermaSlipBy(recordedBy)),
+    const PrintLine.rule(),
+    PrintLine(l10n.mermaSlipReason(reason.toUpperCase()), bold: true),
+    if (recipient != null && recipient.isNotEmpty)
+      PrintLine(l10n.mermaSlipTo(recipient)),
+    if (note != null && note.isNotEmpty) PrintLine(l10n.mermaSlipNote(note)),
+    if (approvedBy != null) PrintLine(l10n.mermaSlipApproved(approvedBy)),
+    const PrintLine.rule(),
+    PrintLine(l10n.mermaSlipHeader, right: l10n.mermaSlipValueCol, bold: true),
+    for (final l in lines)
+      PrintLine(
+        '${l.quantity.toString().padLeft(3)}  ${l.name}',
+        right: formatCents(l.valueCents),
+      ),
+    const PrintLine.rule(),
+    PrintLine(l10n.mermaSlipPieces, right: '$pieces'),
+    PrintLine(l10n.mermaSlipValue, right: formatCents(value)),
+    PrintLine(l10n.mermaSlipCharged, right: formatCents(0), bold: true),
+    if (signatures) ...[
+      const PrintLine(''),
+      const PrintLine(''),
+      const PrintLine.rule('_'),
+      PrintLine(l10n.mermaSlipSignature, center: true),
+      const PrintLine(''),
+      const PrintLine(''),
+      const PrintLine.rule('_'),
+      PrintLine(l10n.mermaSlipAuthorized, center: true),
+    ],
+  ];
+}
+
+/// The «Comprobante de salida» (Caja sin PIN, 30 Dec 2026): cash a cashier
+/// took out without a manager's PIN, for whoever received it to sign. It
+/// has its own folio (`S-<prefix>-000001`) and says it waits for the owner,
+/// or that it was Urgente and why.
+List<PrintLine> cashOutSlipDocument(
+  AppLocalizations l10n, {
+  required String? branch,
+  required BusinessInfo business,
+  required String folio,
+  required DateTime at,
+  required DateTime shiftOpenedAt,
+  required String reason,
+  String? what,
+  String? receivedBy,
+  required String givenBy,
+  required int amountCents,
+  required String amountInWords,
+  bool urgent = false,
+  String? urgentReason,
+}) => [
+  PrintLine(business.tradeName, bold: true, center: true),
+  if (branch != null) PrintLine(branch, center: true),
+  const PrintLine.rule(),
+  PrintLine(l10n.cashSlipTitle, bold: true, center: true),
+  PrintLine(l10n.cashSlipFolio(folio), center: true),
+  PrintLine(l10n.cashSlipDate, right: formatPrintDate(at)),
+  PrintLine(
+    l10n.cashSlipShift,
+    right: l10n.cashSlipShiftOpened(formatPrintDate(shiftOpenedAt)),
+  ),
+  const PrintLine.rule(),
+  PrintLine(l10n.cashSlipReason, right: reason),
+  if (what != null && what.isNotEmpty) PrintLine(l10n.cashSlipWhat(what)),
+  if (receivedBy != null && receivedBy.isNotEmpty)
+    PrintLine(l10n.cashSlipReceived(receivedBy)),
+  PrintLine(l10n.cashSlipGiven(givenBy)),
+  const PrintLine(''),
+  PrintLine(
+    l10n.cashSlipAmount,
+    right: formatCents(amountCents),
+    bold: true,
+    tall: true,
+  ),
+  PrintLine(amountInWords, center: true),
+  const PrintLine.rule(),
+  if (urgent) ...[
+    PrintLine(l10n.cashSlipUrgent, bold: true, center: true),
+    if (urgentReason != null && urgentReason.isNotEmpty)
+      PrintLine(l10n.cashSlipUrgentWhy(urgentReason)),
+  ] else
+    PrintLine(l10n.cashSlipToReview, center: true),
+  const PrintLine(''),
+  const PrintLine(''),
+  const PrintLine.rule('_'),
+  PrintLine(l10n.cashSlipSignReceived, center: true),
+  const PrintLine(''),
+  const PrintLine(''),
+  const PrintLine.rule('_'),
+  PrintLine(l10n.cashSlipSignGiven, center: true),
+  const PrintLine.rule(),
+  PrintLine(l10n.cashSlipKeep, center: true),
+];

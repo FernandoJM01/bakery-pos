@@ -15,6 +15,8 @@ const REASONS: Record<string, string> = {
   BURNT: 'Quemado',
   EXPIRED: 'Caducado',
   DAMAGED: 'Dañado',
+  EMPLOYEE: 'Para empleado',
+  DEFECTIVE: 'Salió mal',
 };
 
 /** An instant as dd/mm/yyyy hh:mm in the business's time zone. */
@@ -169,7 +171,13 @@ export function wasteTable(r: Waste, timeZone: string): PdfTable {
     w.branchName,
     w.productName,
     w.variantName,
-    REASONS[w.reason] ?? w.reason,
+    [
+      REASONS[w.reason] ?? w.reason,
+      w.recipient ? `para ${w.recipient}` : null,
+      w.note,
+    ]
+      .filter(Boolean)
+      .join(' · '),
     w.quantity,
     pesos(w.costCents),
     w.staffName,

@@ -29,5 +29,7 @@ const _$WasteReasonEnumMap = {
   WasteReason.expired: 'EXPIRED',
   WasteReason.damaged: 'DAMAGED',
   WasteReason.unsold: 'UNSOLD',
+  WasteReason.employee: 'EMPLOYEE',
+  WasteReason.defective: 'DEFECTIVE',
   WasteReason.$unknown: r'$unknown',
 };
