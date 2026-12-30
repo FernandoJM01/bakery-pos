@@ -834,11 +834,22 @@ model StockWaste {
   occurredAt DateTime @map("occurred_at") @db.Timestamptz(6)
   costCents  Int?     @map("cost_cents")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// EMPLOYEE: who got the bread (a staff member, or a name typed in).
+  recipientStaffId String? @map("recipient_staff_id") @db.Uuid
+  recipientName    String? @map("recipient_name") @db.VarChar(60)
+  note             String? @db.VarChar(200)
+  /// The «Comprobante de merma» the line was printed on (several lines).
+  slipId           String? @map("slip_id") @db.Uuid
+  folio            String? @db.VarChar(30)
+  /// Selling price per piece when it was recorded, for the value shown.
+  priceCents       Int?    @map("price_cents")
+  approvedBy       String? @map("approved_by") @db.Uuid
 
   branch  Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
 
   @@index([branchId, occurredAt])
+  @@index([slipId])
   @@index([occurredAt])
   @@map("stock_waste")
 }

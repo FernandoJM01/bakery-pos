@@ -14,7 +14,9 @@ final wasteListProvider = FutureProvider<List<WasteDue>>(
   (ref) => ref.watch(stockRepositoryProvider).wasteList(DateTime.now()),
 );
 
-const wasteReasons = ['BURNT', 'DAMAGED', 'EXPIRED', 'UNSOLD'];
+/// What Inventario's Registrar merma offers. «Para empleado» (EMPLOYEE)
+/// needs to say who got the bread, so it is recorded from Caja › Merma.
+const wasteReasons = ['BURNT', 'DAMAGED', 'DEFECTIVE', 'EXPIRED', 'UNSOLD'];
 
 /// More than this many pieces in one waste needs a manager (M21).
 const bigWaste = 20;
@@ -39,6 +41,8 @@ String wasteReasonLabel(AppLocalizations l10n, String reason) =>
       'BURNT' => l10n.wasteReasonBurnt,
       'EXPIRED' => l10n.wasteReasonExpired,
       'DAMAGED' => l10n.wasteReasonDamaged,
+      'EMPLOYEE' => l10n.wasteReasonEmployee,
+      'DEFECTIVE' => l10n.wasteReasonDefective,
       _ => l10n.wasteReasonUnsold,
     };
 
@@ -46,6 +50,8 @@ String _reasonHint(AppLocalizations l10n, String reason) => switch (reason) {
   'BURNT' => l10n.invReasonBurntHint,
   'EXPIRED' => l10n.invReasonExpiredHint,
   'DAMAGED' => l10n.invReasonDamagedHint,
+  'EMPLOYEE' => l10n.invReasonEmployeeHint,
+  'DEFECTIVE' => l10n.invReasonDefectiveHint,
   _ => l10n.invReasonUnsoldHint,
 };
 
@@ -53,6 +59,8 @@ IconData _reasonIcon(String reason) => switch (reason) {
   'BURNT' => Icons.local_fire_department_outlined,
   'EXPIRED' => Icons.event_busy_outlined,
   'DAMAGED' => Icons.broken_image_outlined,
+  'EMPLOYEE' => Icons.badge_outlined,
+  'DEFECTIVE' => Icons.report_problem_outlined,
   _ => Icons.shopping_basket_outlined,
 };
 

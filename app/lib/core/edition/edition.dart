@@ -69,9 +69,10 @@ class EditionCapabilities {
         p,
   ];
 
+  // stock.waste is not here: the till's Merma (employee bread, bread that
+  // came out wrong) works with Producción off too (30 Dec 2026).
   static const _productionKeys = {
     'stock.production_entry',
-    'stock.waste',
     'stock.count_adjust',
     'stock.transfer',
   };
