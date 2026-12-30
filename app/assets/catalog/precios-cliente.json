@@ -264,6 +264,20 @@
       "color": "#B45309",
       "products": [
         {
+          "name": "Bolillo",
+          "optionKind": "OTHER",
+          "variants": [
+            {
+              "name": "Pedidos",
+              "price": "2.00"
+            },
+            {
+              "name": "Público",
+              "price": "2.50"
+            }
+          ]
+        },
+        {
           "name": "Rollito de jamón",
           "price": "12.00"
         },

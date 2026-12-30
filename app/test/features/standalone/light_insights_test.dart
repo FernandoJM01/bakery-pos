@@ -231,16 +231,16 @@ void main() {
     expect(p.heat, isNotEmpty);
   });
 
-  test('M28: the price list loads its 59 products once', () async {
+  test('M28: the price list loads its 60 products once', () async {
     final db = await _bakery();
     addTearDown(db.close);
     final repo = LocalCatalogRepository(db);
     final first = await repo.loadPriceList(_list());
-    expect(first.created, 59);
+    expect(first.created, 60);
     final again = await repo.loadPriceList(_list());
-    expect((again.created, again.updated, again.same), (0, 0, 59));
+    expect((again.created, again.updated, again.same), (0, 0, 60));
     final c = await repo.load();
-    expect(c.products, hasLength(59));
+    expect(c.products, hasLength(60));
     final concha = c.products.singleWhere((p) => p.product.name == 'Concha');
     expect(concha.variants.map((v) => (v.name, v.priceCents)), [
       ('Vainilla', 950),
