@@ -101,6 +101,24 @@ class _BakeryPosAppState extends ConsumerState<BakeryPosApp> {
           ).copyWith(textScaler: TextScaler.linear(settings.textScale.factor)),
           child: child ?? const SizedBox.shrink(),
         );
+        // On a phone, windows leave a thinner margin so forms keep their
+        // width (the back office's phone layout).
+        if (widget.mode == AppMode.backoffice &&
+            MediaQuery.sizeOf(context).width < 600) {
+          final theme = Theme.of(context);
+          final phoneChild = Theme(
+            data: theme.copyWith(
+              dialogTheme: theme.dialogTheme.copyWith(
+                insetPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 24,
+                ),
+              ),
+            ),
+            child: scaledChild,
+          );
+          return widget.appWrapper?.call(context, phoneChild) ?? phoneChild;
+        }
         return widget.appWrapper?.call(context, scaledChild) ?? scaledChild;
       },
     );

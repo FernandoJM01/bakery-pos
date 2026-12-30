@@ -16,6 +16,7 @@ import 'package:bakery_pos/features/backoffice/common/admin_views.dart';
 import 'package:bakery_pos/features/catalog/data/catalog_admin_service.dart';
 import 'package:bakery_pos/features/catalog/presentation/product_form.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,7 +30,9 @@ class CatalogScreen extends StatelessWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: adminSectionBar(
+          context,
+
           title: Text(l10n.catalogTitle),
           bottom: TabBar(
             // The theme aligns tabs to the start, which needs a scrollable bar.
@@ -107,6 +110,10 @@ class _ProductsTab extends ConsumerWidget {
     final categories = ref.watch(adminCategoriesProvider).value ?? const [];
     final products = ref.watch(adminProductsProvider);
     final names = {for (final c in categories) c.id: c.name};
+
+    if (isAdminPhone(context)) {
+      return _phone(context, ref, l10n, filter, categories, products, names);
+    }
 
     return Padding(
       padding: const EdgeInsets.all(AppDimensions.paddingMedium),
@@ -278,6 +285,148 @@ class _ProductsTab extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+extension on _ProductsTab {
+  /// The phone list: the search with the filters in a sheet, and one row
+  /// per product with its photo, category and price.
+  Widget _phone(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    ProductFilter filter,
+    List<Category> categories,
+    AsyncValue<List<Product>> products,
+    Map<String, String> names,
+  ) {
+    final baseUrl = ref.watch(serverBaseUrlProvider);
+    String? urlOf(Product p) =>
+        p.photoId == null ? null : photoUrl(baseUrl, p.photoId!);
+    final notifier = ref.read(productFilterProvider.notifier);
+    final header = <Widget>[
+      Align(
+        alignment: Alignment.centerRight,
+        child: FilledButton.icon(
+          key: const Key('create-product-button'),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.catalogNewProduct),
+          onPressed: () => _openForm(context, ref, null),
+        ),
+      ),
+      const SizedBox(height: 12),
+      AdminFilterBar(
+        key: const Key('products-filter-bar'),
+        activeCount:
+            (filter.categoryId == null ? 0 : 1) +
+            (filter.includeInactive ? 1 : 0),
+        onClear: () =>
+            notifier.set(clearCategory: true, includeInactive: false),
+        leading: SizedBox(
+          height: 44,
+          child: TextField(
+            key: const Key('product-search'),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: BoColors.surface,
+              prefixIcon: const Icon(Icons.search, size: 20),
+              hintText: l10n.catalogSearchHint,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(22),
+                borderSide: const BorderSide(color: BoColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(22),
+                borderSide: const BorderSide(color: BoColors.border),
+              ),
+            ),
+            onChanged: (v) => notifier.set(q: v),
+          ),
+        ),
+        builder: (_) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DropdownButtonFormField<String?>(
+              key: const Key('product-category-filter'),
+              isExpanded: true,
+              initialValue: filter.categoryId,
+              decoration: InputDecoration(labelText: l10n.catalogColCategory),
+              items: [
+                DropdownMenuItem(child: Text(l10n.catalogAllCategories)),
+                for (final c in categories)
+                  DropdownMenuItem(value: c.id, child: Text(c.name)),
+              ],
+              onChanged: (v) =>
+                  notifier.set(categoryId: v, clearCategory: v == null),
+            ),
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilterChip(
+                key: const Key('product-inactive-filter'),
+                label: Text(l10n.catalogShowInactive),
+                selected: filter.includeInactive,
+                onSelected: (v) => notifier.set(includeInactive: v),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+    ];
+    final Widget body = products.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, _) =>
+          _loadError(context, () => ref.invalidate(adminProductsProvider)),
+      data: (list) => list.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.all(32),
+              child: Center(child: Text(l10n.catalogNoProducts)),
+            )
+          : AdminTableFrame(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, p) in list.indexed)
+                    AdminListRow(
+                      key: Key('product-row-${p.id}'),
+                      showDivider: i > 0,
+                      leading: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: AdminPhoto(
+                          url: urlOf(p),
+                          initials: adminInitials(p.name),
+                          greyed: !p.isActive,
+                        ),
+                      ),
+                      title: p.name,
+                      subtitle: [
+                        names[p.categoryId] ?? '',
+                        l10n.catalogVariantCount(p.variants.length),
+                      ].where((t) => t.isNotEmpty).join(' · '),
+                      trailing: productPriceLabel(p),
+                      trailingBelow: p.isActive
+                          ? null
+                          : AdminStatusChip(
+                              label: l10n.catalogInactive,
+                              tone: BoTone.neutral,
+                            ),
+                      onTap: () => _openForm(context, ref, p),
+                    ),
+                ],
+              ),
+            ),
+    );
+    return ListView(
+      key: const Key('products-list'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [...header, body],
     );
   }
 }

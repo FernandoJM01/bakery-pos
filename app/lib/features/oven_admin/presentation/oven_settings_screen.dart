@@ -14,6 +14,7 @@ import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/catalog/data/catalog_admin_service.dart';
 import 'package:bakery_pos/features/oven/domain/oven_fee.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,7 +56,7 @@ class OvenSettingsScreen extends ConsumerWidget {
             .contains('branches.manage') ==
         true;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.ovenSettingsTitle)),
+      appBar: adminSectionBar(context, title: Text(l10n.ovenSettingsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('oven-fee-add'),
         icon: const Icon(Icons.add),

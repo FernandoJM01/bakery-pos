@@ -11,6 +11,7 @@ import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/devices/data/devices_admin_service.dart';
 import 'package:bakery_pos/features/devices/presentation/app_updates_dialog.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -86,7 +87,9 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
     final branchNames = {for (final b in branches) b.id: b.name};
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: adminSectionBar(
+        context,
+
         title: Text(l10n.devicesTitle),
         actions: [
           Padding(
@@ -148,37 +151,48 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-            child: Wrap(
-              spacing: AppDimensions.paddingMedium,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SizedBox(
-                  width: 240,
-                  child: DropdownButtonFormField<String?>(
-                    key: const Key('devices-branch-filter'),
-                    initialValue: _branchId,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: l10n.staffBranch),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(l10n.allBranches),
-                      ),
-                      for (final b in branches)
-                        DropdownMenuItem(value: b.id, child: Text(b.name)),
-                    ],
-                    onChanged: (v) => setState(() => _branchId = v),
+            padding: isAdminPhone(context)
+                ? const EdgeInsets.fromLTRB(16, 12, 16, 12)
+                : const EdgeInsets.all(AppDimensions.paddingMedium),
+            child: AdminFilterBar(
+              key: const Key('devices-filter-bar'),
+              activeCount: (_branchId == null ? 0 : 1) + (_showRevoked ? 1 : 0),
+              onClear: () => setState(() {
+                _branchId = null;
+                _showRevoked = false;
+              }),
+              builder: (_) => Wrap(
+                spacing: AppDimensions.paddingMedium,
+                runSpacing: AppDimensions.paddingMedium,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 240,
+                    child: DropdownButtonFormField<String?>(
+                      key: const Key('devices-branch-filter'),
+                      initialValue: _branchId,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.staffBranch),
+                      items: [
+                        DropdownMenuItem(
+                          value: null,
+                          child: Text(l10n.allBranches),
+                        ),
+                        for (final b in branches)
+                          DropdownMenuItem(value: b.id, child: Text(b.name)),
+                      ],
+                      onChanged: (v) => setState(() => _branchId = v),
+                    ),
                   ),
-                ),
-                FilterChip(
-                  key: const Key('devices-show-revoked'),
-                  label: Text(l10n.deviceShowRevoked),
-                  selected: _showRevoked,
-                  onSelected: (v) => setState(() => _showRevoked = v),
-                ),
-                const AdminViewToggle(section: 'devices'),
-              ],
+                  FilterChip(
+                    key: const Key('devices-show-revoked'),
+                    label: Text(l10n.deviceShowRevoked),
+                    selected: _showRevoked,
+                    onSelected: (v) => setState(() => _showRevoked = v),
+                  ),
+                  const AdminViewToggle(section: 'devices'),
+                ],
+              ),
             ),
           ),
           const _LicenseBanner(),
@@ -215,6 +229,42 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                         .toList()
                       ..sort((a, b) => a.name.compareTo(b.name));
                 if (rows.isEmpty) return Center(child: Text(l10n.devicesEmpty));
+                if (isAdminPhone(context)) {
+                  return ListView(
+                    key: const Key('devices-list'),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    children: [
+                      AdminTableFrame(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, d) in rows.indexed)
+                              AdminListRow(
+                                key: Key('device-row-${d.id}'),
+                                showDivider: i > 0,
+                                leading: _DeviceIcon(device: d, size: 40),
+                                title: d.name,
+                                subtitle: [
+                                  branchNames[d.branchId] ?? '—',
+                                  deviceTypeLabel(d.type, l10n),
+                                  if (d.lastSeenAt != null)
+                                    formatAdminDateTime(d.lastSeenAt!),
+                                ].join(' · '),
+                                trailingBelow: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _statusChip(d.status, l10n),
+                                    ..._actions(d, l10n),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                }
                 if (ref.watch(adminViewProvider('devices')) ==
                     AdminView.cards) {
                   return SingleChildScrollView(

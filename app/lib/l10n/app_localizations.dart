@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -14309,6 +14306,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{day} · {from}–{to}'**
   String trShiftWhen(String day, String from, String to);
+
+  /// No description provided for @adminFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get adminFilters;
+
+  /// No description provided for @adminFiltersClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar todos'**
+  String get adminFiltersClear;
+
+  /// No description provided for @adminFiltersDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get adminFiltersDone;
+
+  /// No description provided for @navMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más'**
+  String get navMore;
+
+  /// No description provided for @navMoreTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Más secciones'**
+  String get navMoreTitle;
+
+  /// No description provided for @salesFilterPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo'**
+  String get salesFilterPeriod;
+
+  /// No description provided for @salesFilterStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get salesFilterStatus;
 }
 
 class _AppLocalizationsDelegate

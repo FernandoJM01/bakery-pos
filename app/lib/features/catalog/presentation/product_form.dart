@@ -503,36 +503,46 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+        LayoutBuilder(
+          builder: (context, c) {
+            final heading = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: BoColors.ink,
+                  ),
+                ),
+                if (hint != null) ...[
+                  const SizedBox(height: 4),
                   Text(
-                    title,
+                    hint,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: BoColors.ink,
+                      fontSize: 12.5,
+                      color: BoColors.muted,
                     ),
                   ),
-                  if (hint != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      hint,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: BoColors.muted,
-                      ),
-                    ),
-                  ],
                 ],
-              ),
-            ),
-            ?trailing,
-          ],
+              ],
+            );
+            // On a narrow screen the control goes under the title.
+            if (trailing != null && c.maxWidth < 420) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [heading, const SizedBox(height: 12), trailing],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: heading),
+                ?trailing,
+              ],
+            );
+          },
         ),
         const SizedBox(height: 16),
         ...children,
@@ -1770,15 +1780,19 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
       _unitsCard(l10n),
     ];
 
+    // On a phone the form takes the whole screen.
+    final phone = size.width < 600;
     return Dialog(
       backgroundColor: const Color(0xFFF7F6F4),
-      insetPadding: const EdgeInsets.all(24),
+      insetPadding: phone ? EdgeInsets.zero : const EdgeInsets.all(24),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(phone ? 0 : 16),
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 1200,
-          maxHeight: size.height - 48,
+          maxHeight: phone ? size.height : size.height - 48,
         ),
         child: Form(
           key: _form,
@@ -1792,7 +1806,9 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
               _header(l10n),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
+                  padding: phone
+                      ? const EdgeInsets.fromLTRB(12, 12, 12, 24)
+                      : const EdgeInsets.fromLTRB(28, 24, 28, 24),
                   child: LayoutBuilder(
                     builder: (context, c) {
                       final error = _error == null

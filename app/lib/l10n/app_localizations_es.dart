@@ -8705,4 +8705,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String trShiftWhen(String day, String from, String to) {
     return '$day · $from–$to';
   }
+
+  @override
+  String get adminFilters => 'Filtros';
+
+  @override
+  String get adminFiltersClear => 'Quitar todos';
+
+  @override
+  String get adminFiltersDone => 'Listo';
+
+  @override
+  String get navMore => 'Más';
+
+  @override
+  String get navMoreTitle => 'Más secciones';
+
+  @override
+  String get salesFilterPeriod => 'Periodo';
+
+  @override
+  String get salesFilterStatus => 'Estado';
 }

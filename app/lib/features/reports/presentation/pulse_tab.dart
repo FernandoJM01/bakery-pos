@@ -6,6 +6,7 @@ import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/reports/data/insights.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -203,6 +204,7 @@ class _PulseTabState extends ConsumerState<PulseTab> {
             : now == 0 && ongoing
             ? (l10n.rpNormalWas(shown), 'flat')
             : _change(l10n, now, before);
+        final phone = isAdminPhone(context);
         Widget kpi(
           String key,
           String label,
@@ -211,7 +213,8 @@ class _PulseTabState extends ConsumerState<PulseTab> {
           (String, String) b,
           List<num> series,
           String note,
-        ) => Expanded(
+        ) => _Fill(
+          fill: !phone,
           child: Card2(
             key: Key(key),
             padding: 14,
@@ -247,7 +250,7 @@ class _PulseTabState extends ConsumerState<PulseTab> {
                     Tooltip(
                       message: l10n.rpMiniBars,
                       child: SizedBox(
-                        width: 96,
+                        width: phone ? 48 : 96,
                         height: 32,
                         child: CustomPaint(painter: _MiniBars(series)),
                       ),
@@ -287,8 +290,8 @@ class _PulseTabState extends ConsumerState<PulseTab> {
               style: _muted.copyWith(fontSize: 13.5),
             ),
             const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            _KpiRow(
+              phone: phone,
               children: [
                 kpi(
                   'pulse-net',
@@ -365,23 +368,28 @@ class _PulseTabState extends ConsumerState<PulseTab> {
                   children: [
                     _running(l10n, p, wd),
                     const SizedBox(height: 14),
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(flex: 5, child: _Heat(cells: p.heat)),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            flex: 4,
-                            child: _Movers(
-                              up: p.up,
-                              down: p.down,
-                              onProduct: _product,
+                    if (c.maxWidth < adminPhoneBreakpoint) ...[
+                      _Heat(cells: p.heat),
+                      const SizedBox(height: 14),
+                      _Movers(up: p.up, down: p.down, onProduct: _product),
+                    ] else
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(flex: 5, child: _Heat(cells: p.heat)),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              flex: 4,
+                              child: _Movers(
+                                up: p.up,
+                                down: p.down,
+                                onProduct: _product,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 );
                 if (c.maxWidth < 1000) {
@@ -636,6 +644,43 @@ class _PulseTabState extends ConsumerState<PulseTab> {
       }
     }
     return best < 0 ? '' : l10n.rpPeakHour(best, best + 1);
+  }
+}
+
+/// Takes the row's share of the width, or only its own width when [fill]
+/// is off (in the phone grid).
+class _Fill extends StatelessWidget {
+  const _Fill({required this.fill, required this.child});
+
+  final bool fill;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => fill ? Expanded(child: child) : child;
+}
+
+/// The four figures: in one row on a computer or tablet, two by two on a
+/// phone.
+class _KpiRow extends StatelessWidget {
+  const _KpiRow({required this.phone, required this.children});
+
+  final bool phone;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!phone) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      );
+    }
+    return AdminTileGrid(
+      children: [
+        for (final c in children)
+          if (c is! SizedBox) c,
+      ],
+    );
   }
 }
 

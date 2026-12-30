@@ -7,6 +7,7 @@ import 'package:bakery_pos/features/branches/presentation/branch_form_dialog.dar
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_views.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,7 +32,9 @@ class BranchesScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: adminSectionBar(
+        context,
+
         title: Text(l10n.branchesTitle),
         actions: [
           IconButton(

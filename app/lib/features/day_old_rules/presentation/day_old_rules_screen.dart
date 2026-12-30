@@ -7,6 +7,7 @@ import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/reports/presentation/pulse_tab.dart';
 import 'package:bakery_pos/features/reports/presentation/report_tabs.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -109,7 +110,7 @@ class _DayOldRulesScreenState extends ConsumerState<DayOldRulesScreen> {
     final overview = ref.watch(dayOldOverviewProvider).value;
     return Scaffold(
       backgroundColor: BoColors.page,
-      appBar: AppBar(title: Text(l10n.dayOldTitle)),
+      appBar: adminSectionBar(context, title: Text(l10n.dayOldTitle)),
       body: rules.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Padding(
@@ -212,7 +213,7 @@ class _DayOldRulesScreenState extends ConsumerState<DayOldRulesScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       SizedBox(
-                        width: 240,
+                        width: isAdminPhone(context) ? double.infinity : 240,
                         child: TextField(
                           key: const Key('dayold-search'),
                           decoration: InputDecoration(
@@ -247,39 +248,43 @@ class _DayOldRulesScreenState extends ConsumerState<DayOldRulesScreen> {
                     ],
                   ),
                 ),
-                Container(
-                  color: BoColors.hover,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 9,
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: BoColors.muted,
+                if (!isAdminPhone(context))
+                  Container(
+                    color: BoColors.hover,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 9,
                     ),
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 40),
-                        Expanded(flex: 4, child: Text(l10n.doProduct)),
-                        SizedBox(
-                          width: 80,
-                          child: Text(l10n.doPrice, textAlign: TextAlign.right),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(flex: 5, child: Text(l10n.doTimeline)),
-                        SizedBox(
-                          width: 90,
-                          child: Text(
-                            l10n.doReduced,
-                            textAlign: TextAlign.right,
+                    child: DefaultTextStyle.merge(
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: BoColors.muted,
+                      ),
+                      child: Row(
+                        children: [
+                          const SizedBox(width: 40),
+                          Expanded(flex: 4, child: Text(l10n.doProduct)),
+                          SizedBox(
+                            width: 80,
+                            child: Text(
+                              l10n.doPrice,
+                              textAlign: TextAlign.right,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 16),
+                          Expanded(flex: 5, child: Text(l10n.doTimeline)),
+                          SizedBox(
+                            width: 90,
+                            child: Text(
+                              l10n.doReduced,
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 for (final MapEntry(key: category, value: items)
                     in byCategory.entries) ...[
                   Padding(
@@ -352,7 +357,9 @@ class _DayOldRulesScreenState extends ConsumerState<DayOldRulesScreen> {
 
           return ListView(
             key: const Key('dayold-list'),
-            padding: const EdgeInsets.all(20),
+            padding: isAdminPhone(context)
+                ? const EdgeInsets.fromLTRB(16, 12, 16, 24)
+                : const EdgeInsets.all(20),
             children: [
               Text(
                 l10n.dayOldIntro,
@@ -488,6 +495,98 @@ class _RuleRow extends StatelessWidget {
     final reduced = r.dayOldDiscountBp == null || price == null
         ? null
         : price! - (price! * r.dayOldDiscountBp! / 10000).round();
+    final check = SizedBox(
+      width: 40,
+      child: Checkbox(
+        key: Key('dayold-${r.productId}'),
+        value: selected,
+        onChanged: (_) => onTap(),
+      ),
+    );
+    final name = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          r.productName,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        Text(
+          dayOldRuleLabel(
+            l10n,
+            r.dayOldDiscountAfterDays,
+            r.dayOldDiscountBp,
+            r.dayOldWasteAfterDays,
+          ),
+          key: Key('dayold-rule-${r.productId}'),
+          style: TextStyle(
+            fontSize: 12,
+            color: has ? BoColors.muted : BoColors.warning,
+            fontWeight: has ? FontWeight.w400 : FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+    final timeline = has
+        ? DayStrip(prices: strip)
+        : Container(
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border.all(color: BoColors.border),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              l10n.doAlwaysNormal,
+              style: const TextStyle(fontSize: 12, color: BoColors.muted),
+            ),
+          );
+    final reducedText = Text(
+      reduced == null ? '—' : formatCents(reduced),
+      textAlign: TextAlign.right,
+      style: TextStyle(
+        fontWeight: FontWeight.w700,
+        color: reduced == null ? BoColors.muted : BoColors.accentInk,
+      ),
+    );
+    if (isAdminPhone(context)) {
+      // On a phone: name and prices on one line, the days under them.
+      return Material(
+        color: selected ? BoColors.accentSoft : Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: BoColors.divider)),
+            ),
+            padding: const EdgeInsets.fromLTRB(8, 10, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    check,
+                    Expanded(child: name),
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(price == null ? '—' : formatCents(price!)),
+                        reducedText,
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.only(left: 40),
+                  child: timeline,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Material(
       color: selected ? BoColors.accentSoft : Colors.transparent,
       child: InkWell(

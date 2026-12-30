@@ -6021,5 +6021,12 @@
       "from": {"type": "String"},
       "to": {"type": "String"}
     }
-  }
+  },
+  "adminFilters": "Filtros",
+  "adminFiltersClear": "Quitar todos",
+  "adminFiltersDone": "Listo",
+  "navMore": "Más",
+  "navMoreTitle": "Más secciones",
+  "salesFilterPeriod": "Periodo",
+  "salesFilterStatus": "Estado"
 }

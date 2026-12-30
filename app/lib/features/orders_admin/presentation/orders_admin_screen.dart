@@ -218,7 +218,9 @@ class _CustomerDialogState extends ConsumerState<CustomerFormDialog> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 24, 28, 20),
+          padding: MediaQuery.sizeOf(context).width < 600
+              ? const EdgeInsets.fromLTRB(18, 18, 18, 16)
+              : const EdgeInsets.fromLTRB(28, 24, 28, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

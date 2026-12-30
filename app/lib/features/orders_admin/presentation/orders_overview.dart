@@ -12,6 +12,7 @@ import 'package:bakery_pos/core/money/money.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
+import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -160,15 +161,14 @@ class _OrdersAdminScreenState extends ConsumerState<OrdersAdminScreen> {
     }
     await showDialog<void>(
       context: context,
-      builder: (context) => Dialog(
-        insetPadding: const EdgeInsets.all(16),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520, maxHeight: 720),
-          child: CustomerPanel(
-            customerId: c.id,
-            onChanged: _reload,
-            onClose: () => Navigator.of(context).pop(),
-          ),
+      useRootNavigator: true,
+      builder: (context) => AdminDialog(
+        maxWidth: 520,
+        maxHeight: 720,
+        child: CustomerPanel(
+          customerId: c.id,
+          onChanged: _reload,
+          onClose: () => Navigator.of(context).pop(),
         ),
       ),
     );
@@ -201,6 +201,9 @@ class _OrdersAdminScreenState extends ConsumerState<OrdersAdminScreen> {
           future: _rows,
           builder: (context, snap) {
             final rows = snap.hasData ? _filtered(snap.data!, today) : null;
+            if (isAdminPhone(context)) {
+              return _phone(context, snap, rows, summary, today);
+            }
             return Scaffold(
               backgroundColor: BoColors.page,
               appBar: AppBar(
@@ -281,6 +284,162 @@ class _OrdersAdminScreenState extends ConsumerState<OrdersAdminScreen> {
           },
         );
       },
+    );
+  }
+
+  /// The phone page: buttons, figures two by two, the search with the
+  /// filters in a sheet, and one row per customer that opens their card on
+  /// the whole screen.
+  Widget _phone(
+    BuildContext context,
+    AsyncSnapshot<List<CustomerRow>> snap,
+    List<CustomerRow>? rows,
+    CustomersSummary? summary,
+    String today,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final all = snap.data;
+    int count(_Filter f) {
+      if (all == null) return 0;
+      final keep = _filter;
+      _filter = f;
+      final n = _filtered(all, today).length;
+      _filter = keep;
+      return n;
+    }
+
+    final filters = [
+      (_Filter.all, l10n.oaFilterAll),
+      (_Filter.owing, l10n.oaFilterOwing),
+      (_Filter.standing, l10n.oaFilterStanding),
+      (_Filter.today, l10n.oaFilterToday),
+      (_Filter.paused, l10n.oaFilterPaused),
+    ];
+    Widget list;
+    if (snap.hasError) {
+      list = AdminErrorBanner(message: commonAdminError(l10n, snap.error!));
+    } else if (rows == null) {
+      list = const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    } else if (all!.isEmpty || rows.isEmpty) {
+      list = Padding(
+        padding: const EdgeInsets.all(32),
+        child: Center(
+          child: Text(
+            all.isEmpty ? l10n.ordersNoCustomers : l10n.oaNoMatches,
+            key: all.isEmpty ? const Key('customers-empty') : null,
+            style: const TextStyle(color: BoColors.muted),
+          ),
+        ),
+      );
+    } else {
+      list = _Box(
+        child: Column(
+          key: const Key('customers-list'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, c) in rows.indexed)
+              AdminListRow(
+                key: Key('customer-${c.id}'),
+                leading: _Avatar(c.name, size: 40),
+                title: c.name,
+                subtitle: c.phone,
+                trailing: nextPickupLabel(l10n, c, today),
+                trailingBelow: _balancePill(l10n, c.balanceCents),
+                showDivider: i > 0,
+                onTap: () => _open(c, false),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: BoColors.page,
+      body: RefreshIndicator(
+        onRefresh: () async => _reload(),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            AdminPageHeader(
+              title: l10n.navOrders,
+              actions: [
+                IconButton(
+                  key: const Key('customers-export'),
+                  icon: const Icon(Icons.download_outlined),
+                  tooltip: l10n.oaExport,
+                  onPressed: rows == null || rows.isEmpty
+                      ? null
+                      : () => _export(rows, today),
+                ),
+                FilledButton.icon(
+                  key: const Key('customer-new'),
+                  icon: const Icon(Icons.person_add_alt, size: 18),
+                  label: Text(l10n.ordersNewCustomer),
+                  onPressed: _newCustomer,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (summary != null) ...[
+              _Kpis(summary),
+              const SizedBox(height: 12),
+            ],
+            AdminFilterBar(
+              key: const Key('customers-filter-bar'),
+              activeCount: _filter == _Filter.all ? 0 : 1,
+              onClear: () => setState(() => _filter = _Filter.all),
+              leading: SizedBox(
+                height: 44,
+                child: TextField(
+                  key: const Key('customers-search'),
+                  controller: _q,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _reload(),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: BoColors.surface,
+                    hintText: l10n.ordersSearchCustomer,
+                    prefixIcon: const Icon(Icons.search, size: 20),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(22),
+                      borderSide: const BorderSide(color: BoColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(22),
+                      borderSide: const BorderSide(color: BoColors.border),
+                    ),
+                  ),
+                ),
+              ),
+              builder: (_) => Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (f, label) in filters)
+                    ChoiceChip(
+                      key: Key('customers-filter-${f.name}'),
+                      label: Text(l10n.oaFilterCount(label, count(f))),
+                      selected: _filter == f,
+                      showCheckmark: false,
+                      selectedColor: BoColors.ink,
+                      labelStyle: TextStyle(
+                        color: _filter == f ? Colors.white : BoColors.body,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onSelected: (_) => setState(() => _filter = f),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            list,
+          ],
+        ),
+      ),
     );
   }
 
@@ -477,13 +636,15 @@ class _Kpis extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final phone = isAdminPhone(context);
     Widget tile(
       String key,
       String title,
       String value,
       String sub, {
       bool bad = false,
-    }) => Expanded(
+    }) => _Fill(
+      fill: !phone,
       child: Container(
         key: Key(key),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -527,39 +688,57 @@ class _Kpis extends StatelessWidget {
         ),
       ),
     );
-    return Row(
-      children: [
-        tile(
-          'kpi-customers',
-          l10n.oaKpiCustomers,
-          '${s.customers}',
-          l10n.oaKpiCustomersSub(s.standingCustomers),
-        ),
-        const SizedBox(width: 12),
-        tile(
-          'kpi-owed',
-          l10n.oaKpiOwed,
-          formatCents(s.owedCents),
-          l10n.oaKpiOwedSub(s.owingCustomers),
-          bad: s.owedCents > 0,
-        ),
-        const SizedBox(width: 12),
-        tile(
-          'kpi-today',
-          l10n.oaKpiToday,
-          '${s.todayOrders}',
-          l10n.oaKpiTodaySub(s.todayPickedUp, s.todayOrders - s.todayPickedUp),
-        ),
-        const SizedBox(width: 12),
-        tile(
-          'kpi-weekly',
-          l10n.oaKpiWeekly,
-          formatCents(s.weeklyCents),
-          l10n.oaKpiWeeklySub,
-        ),
-      ],
-    );
+    final tiles = [
+      tile(
+        'kpi-customers',
+        l10n.oaKpiCustomers,
+        '${s.customers}',
+        l10n.oaKpiCustomersSub(s.standingCustomers),
+      ),
+      const SizedBox(width: 12),
+      tile(
+        'kpi-owed',
+        l10n.oaKpiOwed,
+        formatCents(s.owedCents),
+        l10n.oaKpiOwedSub(s.owingCustomers),
+        bad: s.owedCents > 0,
+      ),
+      const SizedBox(width: 12),
+      tile(
+        'kpi-today',
+        l10n.oaKpiToday,
+        '${s.todayOrders}',
+        l10n.oaKpiTodaySub(s.todayPickedUp, s.todayOrders - s.todayPickedUp),
+      ),
+      const SizedBox(width: 12),
+      tile(
+        'kpi-weekly',
+        l10n.oaKpiWeekly,
+        formatCents(s.weeklyCents),
+        l10n.oaKpiWeeklySub,
+      ),
+    ];
+    if (phone) {
+      return AdminTileGrid(
+        spacing: 8,
+        children: [
+          for (final t in tiles)
+            if (t is! SizedBox) t,
+        ],
+      );
+    }
+    return Row(children: tiles);
   }
+}
+
+class _Fill extends StatelessWidget {
+  const _Fill({required this.fill, required this.child});
+
+  final bool fill;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => fill ? Expanded(child: child) : child;
 }
 
 class _Avatar extends StatelessWidget {
