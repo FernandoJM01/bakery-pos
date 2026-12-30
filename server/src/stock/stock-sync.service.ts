@@ -294,6 +294,13 @@ export class StockSyncService {
             staffId: p.staffId,
             occurredAt,
             costCents: variant.costCents,
+            priceCents: variant.priceCents,
+            recipientStaffId: p.recipientStaffId ?? null,
+            recipientName: p.recipientName?.trim() || null,
+            note: p.note?.trim() || null,
+            slipId: p.slipId ?? null,
+            folio: p.folio ?? null,
+            approvedBy: p.approvedBy ?? null,
           },
         });
         await this.ledger.take(
@@ -315,6 +322,9 @@ export class StockSyncService {
             variantId: p.variantId,
             quantity: p.quantity,
             reason: p.reason,
+            ...(p.recipientName ? { recipient: p.recipientName } : {}),
+            ...(p.folio ? { folio: p.folio } : {}),
+            ...(p.approvedBy ? { approvedBy: p.approvedBy } : {}),
           }),
         });
       },

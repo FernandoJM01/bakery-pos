@@ -8557,4 +8557,204 @@ class AppLocalizationsEs extends AppLocalizations {
   String trShiftWhen(String day, String from, String to) {
     return '$day · $from–$to';
   }
+
+  @override
+  String get wasteReasonEmployee => 'Para empleado';
+
+  @override
+  String get wasteReasonDefective => 'Salió mal';
+
+  @override
+  String get invReasonEmployeeHint => 'Pan que se le da a un empleado';
+
+  @override
+  String get invReasonDefectiveHint => 'Crudo, deforme, mala masa';
+
+  @override
+  String get mermaButton => 'Merma';
+
+  @override
+  String get mermaTitle => 'Registrar merma';
+
+  @override
+  String get mermaSubtitle =>
+      'No se cobra. Descuenta inventario y queda guardado con quién y por qué.';
+
+  @override
+  String get mermaWhy => '¿Por qué?';
+
+  @override
+  String get mermaWho => '¿Para quién?';
+
+  @override
+  String get mermaOther => 'Otra persona…';
+
+  @override
+  String get mermaOtherName => 'Nombre de la persona';
+
+  @override
+  String get mermaNote => 'Nota (opcional)';
+
+  @override
+  String get mermaNoteHint => 'Ej. lo autorizó el dueño';
+
+  @override
+  String get mermaLines => 'Pan elegido';
+
+  @override
+  String get mermaValue => 'Valor a precio de venta';
+
+  @override
+  String get mermaCharged => 'Se cobra: \$0.00 · No entra a la caja';
+
+  @override
+  String get mermaPrint => 'Imprimir comprobante';
+
+  @override
+  String get mermaSave => 'Registrar merma';
+
+  @override
+  String get mermaBack => 'Volver a la venta';
+
+  @override
+  String mermaBigHint(int pieces, String amount) {
+    return 'Más de $pieces piezas o más de $amount pide el PIN del gerente o del dueño.';
+  }
+
+  @override
+  String get mermaOffline =>
+      'Funciona sin internet: se sube sola cuando regresa la conexión.';
+
+  @override
+  String get mermaPickReason => 'Elige por qué';
+
+  @override
+  String get mermaPickWho => 'Elige para quién';
+
+  @override
+  String mermaSaved(String folio) {
+    return 'Merma registrada · $folio';
+  }
+
+  @override
+  String mermaPrintFailed(String folio) {
+    return 'Merma registrada · $folio. No se pudo imprimir el comprobante.';
+  }
+
+  @override
+  String get mermaSlipTitle => 'COMPROBANTE DE MERMA';
+
+  @override
+  String get mermaSlipNotSale => 'NO ES VENTA · \$0.00';
+
+  @override
+  String mermaSlipFolio(String folio) {
+    return 'Folio: $folio';
+  }
+
+  @override
+  String mermaSlipBy(String name) {
+    return 'Registró: $name';
+  }
+
+  @override
+  String mermaSlipReason(String reason) {
+    return 'Motivo: $reason';
+  }
+
+  @override
+  String mermaSlipTo(String name) {
+    return 'Entregado a: $name';
+  }
+
+  @override
+  String mermaSlipNote(String note) {
+    return 'Nota: $note';
+  }
+
+  @override
+  String mermaSlipApproved(String name) {
+    return 'Autorizó: $name';
+  }
+
+  @override
+  String get mermaSlipHeader => 'CANT PRODUCTO';
+
+  @override
+  String get mermaSlipValueCol => 'VALOR';
+
+  @override
+  String get mermaSlipPieces => 'Piezas';
+
+  @override
+  String get mermaSlipValue => 'Valor de venta';
+
+  @override
+  String get mermaSlipCharged => 'COBRADO';
+
+  @override
+  String get mermaSlipSignature => 'Firma de quien recibe';
+
+  @override
+  String get mermaSlipAuthorized => 'Autorizó';
+
+  @override
+  String get rpWaste => 'Merma';
+
+  @override
+  String get rpWasteNone => 'No hay merma en estas fechas.';
+
+  @override
+  String get rpWasteEmployees => 'Pan para empleados';
+
+  @override
+  String rpWasteTimes(int count, int pieces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count veces',
+      one: '1 vez',
+    );
+    return '$_temp0 · $pieces pzas';
+  }
+
+  @override
+  String rpWastePieces(int pieces) {
+    return '$pieces pzas';
+  }
+
+  @override
+  String get ivWasteByPerson => 'Pan para empleados, por persona';
+
+  @override
+  String get ivWasteByPersonHint =>
+      'Valor a precio de venta; costo solo si el producto lo tiene capturado.';
+
+  @override
+  String get ivWastePerson => 'Empleado';
+
+  @override
+  String get ivWasteTimes => 'Veces';
+
+  @override
+  String get ivWasteValue => 'Valor de venta';
+
+  @override
+  String get ivWasteRecordedBy => 'Lo registró';
+
+  @override
+  String get ivWastePiecesCol => 'Piezas';
+
+  @override
+  String get ivWasteCostCol => 'Costo';
+
+  @override
+  String mermaLine(int count, String name) {
+    return '$count × $name';
+  }
+
+  @override
+  String ivWasteFor(String name) {
+    return 'Para $name';
+  }
 }

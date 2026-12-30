@@ -14057,6 +14057,336 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{day} · {from}–{to}'**
   String trShiftWhen(String day, String from, String to);
+
+  /// No description provided for @wasteReasonEmployee.
+  ///
+  /// In es, this message translates to:
+  /// **'Para empleado'**
+  String get wasteReasonEmployee;
+
+  /// No description provided for @wasteReasonDefective.
+  ///
+  /// In es, this message translates to:
+  /// **'Salió mal'**
+  String get wasteReasonDefective;
+
+  /// No description provided for @invReasonEmployeeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan que se le da a un empleado'**
+  String get invReasonEmployeeHint;
+
+  /// No description provided for @invReasonDefectiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Crudo, deforme, mala masa'**
+  String get invReasonDefectiveHint;
+
+  /// No description provided for @mermaButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma'**
+  String get mermaButton;
+
+  /// No description provided for @mermaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar merma'**
+  String get mermaTitle;
+
+  /// No description provided for @mermaSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se cobra. Descuenta inventario y queda guardado con quién y por qué.'**
+  String get mermaSubtitle;
+
+  /// No description provided for @mermaWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por qué?'**
+  String get mermaWhy;
+
+  /// No description provided for @mermaWho.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Para quién?'**
+  String get mermaWho;
+
+  /// No description provided for @mermaOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra persona…'**
+  String get mermaOther;
+
+  /// No description provided for @mermaOtherName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la persona'**
+  String get mermaOtherName;
+
+  /// No description provided for @mermaNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota (opcional)'**
+  String get mermaNote;
+
+  /// No description provided for @mermaNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. lo autorizó el dueño'**
+  String get mermaNoteHint;
+
+  /// No description provided for @mermaLines.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan elegido'**
+  String get mermaLines;
+
+  /// No description provided for @mermaValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor a precio de venta'**
+  String get mermaValue;
+
+  /// No description provided for @mermaCharged.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cobra: \$0.00 · No entra a la caja'**
+  String get mermaCharged;
+
+  /// No description provided for @mermaPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir comprobante'**
+  String get mermaPrint;
+
+  /// No description provided for @mermaSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar merma'**
+  String get mermaSave;
+
+  /// No description provided for @mermaBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a la venta'**
+  String get mermaBack;
+
+  /// No description provided for @mermaBigHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de {pieces} piezas o más de {amount} pide el PIN del gerente o del dueño.'**
+  String mermaBigHint(int pieces, String amount);
+
+  /// No description provided for @mermaOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Funciona sin internet: se sube sola cuando regresa la conexión.'**
+  String get mermaOffline;
+
+  /// No description provided for @mermaPickReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige por qué'**
+  String get mermaPickReason;
+
+  /// No description provided for @mermaPickWho.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige para quién'**
+  String get mermaPickWho;
+
+  /// No description provided for @mermaSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma registrada · {folio}'**
+  String mermaSaved(String folio);
+
+  /// No description provided for @mermaPrintFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma registrada · {folio}. No se pudo imprimir el comprobante.'**
+  String mermaPrintFailed(String folio);
+
+  /// No description provided for @mermaSlipTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'COMPROBANTE DE MERMA'**
+  String get mermaSlipTitle;
+
+  /// No description provided for @mermaSlipNotSale.
+  ///
+  /// In es, this message translates to:
+  /// **'NO ES VENTA · \$0.00'**
+  String get mermaSlipNotSale;
+
+  /// No description provided for @mermaSlipFolio.
+  ///
+  /// In es, this message translates to:
+  /// **'Folio: {folio}'**
+  String mermaSlipFolio(String folio);
+
+  /// No description provided for @mermaSlipBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Registró: {name}'**
+  String mermaSlipBy(String name);
+
+  /// No description provided for @mermaSlipReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo: {reason}'**
+  String mermaSlipReason(String reason);
+
+  /// No description provided for @mermaSlipTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado a: {name}'**
+  String mermaSlipTo(String name);
+
+  /// No description provided for @mermaSlipNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota: {note}'**
+  String mermaSlipNote(String note);
+
+  /// No description provided for @mermaSlipApproved.
+  ///
+  /// In es, this message translates to:
+  /// **'Autorizó: {name}'**
+  String mermaSlipApproved(String name);
+
+  /// No description provided for @mermaSlipHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'CANT PRODUCTO'**
+  String get mermaSlipHeader;
+
+  /// No description provided for @mermaSlipValueCol.
+  ///
+  /// In es, this message translates to:
+  /// **'VALOR'**
+  String get mermaSlipValueCol;
+
+  /// No description provided for @mermaSlipPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas'**
+  String get mermaSlipPieces;
+
+  /// No description provided for @mermaSlipValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor de venta'**
+  String get mermaSlipValue;
+
+  /// No description provided for @mermaSlipCharged.
+  ///
+  /// In es, this message translates to:
+  /// **'COBRADO'**
+  String get mermaSlipCharged;
+
+  /// No description provided for @mermaSlipSignature.
+  ///
+  /// In es, this message translates to:
+  /// **'Firma de quien recibe'**
+  String get mermaSlipSignature;
+
+  /// No description provided for @mermaSlipAuthorized.
+  ///
+  /// In es, this message translates to:
+  /// **'Autorizó'**
+  String get mermaSlipAuthorized;
+
+  /// No description provided for @rpWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma'**
+  String get rpWaste;
+
+  /// No description provided for @rpWasteNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay merma en estas fechas.'**
+  String get rpWasteNone;
+
+  /// No description provided for @rpWasteEmployees.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan para empleados'**
+  String get rpWasteEmployees;
+
+  /// No description provided for @rpWasteTimes.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 vez} other{{count} veces}} · {pieces} pzas'**
+  String rpWasteTimes(int count, int pieces);
+
+  /// No description provided for @rpWastePieces.
+  ///
+  /// In es, this message translates to:
+  /// **'{pieces} pzas'**
+  String rpWastePieces(int pieces);
+
+  /// No description provided for @ivWasteByPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan para empleados, por persona'**
+  String get ivWasteByPerson;
+
+  /// No description provided for @ivWasteByPersonHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor a precio de venta; costo solo si el producto lo tiene capturado.'**
+  String get ivWasteByPersonHint;
+
+  /// No description provided for @ivWastePerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Empleado'**
+  String get ivWastePerson;
+
+  /// No description provided for @ivWasteTimes.
+  ///
+  /// In es, this message translates to:
+  /// **'Veces'**
+  String get ivWasteTimes;
+
+  /// No description provided for @ivWasteValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor de venta'**
+  String get ivWasteValue;
+
+  /// No description provided for @ivWasteRecordedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo registró'**
+  String get ivWasteRecordedBy;
+
+  /// No description provided for @ivWastePiecesCol.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas'**
+  String get ivWastePiecesCol;
+
+  /// No description provided for @ivWasteCostCol.
+  ///
+  /// In es, this message translates to:
+  /// **'Costo'**
+  String get ivWasteCostCol;
+
+  /// No description provided for @mermaLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} × {name}'**
+  String mermaLine(int count, String name);
+
+  /// No description provided for @ivWasteFor.
+  ///
+  /// In es, this message translates to:
+  /// **'Para {name}'**
+  String ivWasteFor(String name);
 }
 
 class _AppLocalizationsDelegate

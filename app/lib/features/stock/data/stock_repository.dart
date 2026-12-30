@@ -11,6 +11,30 @@ import '../../../core/api/generated/stock/stock_api_client.dart';
 import '../../../core/storage/local_database.dart';
 import '../domain/stock_math.dart';
 
+/// The last «Comprobante de merma» number this till used (sync state).
+const wasteSlipNumberKey = 'waste.slipNumber';
+
+/// "M-T1-000012": merma slips have their own series, apart from sales.
+String formatWasteFolio(String? prefix, int number) {
+  final n = number.toString().padLeft(6, '0');
+  return prefix == null || prefix.isEmpty ? 'M-$n' : 'M-$prefix-$n';
+}
+
+/// One product on a merma slip.
+class WasteSlipLine {
+  const WasteSlipLine({required this.variantId, required this.quantity});
+  final String variantId;
+  final int quantity;
+}
+
+/// A recorded merma slip.
+class WasteSlip {
+  const WasteSlip({required this.id, required this.folio, required this.at});
+  final String id;
+  final String folio;
+  final DateTime at;
+}
+
 /// A lot as the till sees it, with what is waiting in its outbox applied.
 class ViewLot {
   ViewLot({
@@ -380,6 +404,56 @@ class StockRepository {
     'reason': reason,
     'lotId': lotId,
     'staffId': staffId,
+  });
+
+  /// A «Comprobante de merma» from the till (30 Dec 2026): every line of
+  /// the ticket as one `stock.wasted` record sharing [slipId] and a folio
+  /// of its own series (`M-<prefix>-000001`), all written in one go. Works
+  /// offline: the outbox uploads it when the connection comes back.
+  Future<WasteSlip> wasteSlip({
+    required List<WasteSlipLine> lines,
+    required String reason,
+    required String staffId,
+    required DateTime now,
+    String? recipientStaffId,
+    String? recipientName,
+    String? note,
+    String? approvedBy,
+    String? folioPrefix,
+  }) => _db.transaction(() async {
+    final row = await (_db.select(
+      _db.syncStateEntries,
+    )..where((t) => t.key.equals(wasteSlipNumberKey))).getSingleOrNull();
+    final number = (row?.intValue ?? 0) + 1;
+    final folio = formatWasteFolio(folioPrefix, number);
+    final slipId = _uuid.v7();
+    final cleanNote = note?.trim();
+    final cleanName = recipientName?.trim();
+    for (final l in lines) {
+      await _record(_uuid.v7(), 'stock.wasted', now, staffId, {
+        'variantId': l.variantId,
+        'quantity': l.quantity,
+        'reason': reason,
+        'lotId': null,
+        'staffId': staffId,
+        'slipId': slipId,
+        'folio': folio,
+        'recipientStaffId': ?recipientStaffId,
+        if (cleanName != null && cleanName.isNotEmpty)
+          'recipientName': cleanName,
+        if (cleanNote != null && cleanNote.isNotEmpty) 'note': cleanNote,
+        'approvedBy': ?approvedBy,
+      });
+    }
+    await _db
+        .into(_db.syncStateEntries)
+        .insertOnConflictUpdate(
+          SyncStateEntriesCompanion.insert(
+            key: wasteSlipNumberKey,
+            intValue: number,
+          ),
+        );
+    return WasteSlip(id: slipId, folio: folio, at: now);
   });
 
   /// Units on hand per variant; the server works out each difference.

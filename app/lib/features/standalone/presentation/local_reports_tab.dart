@@ -15,6 +15,7 @@ import '../../printing/domain/business_info.dart';
 import '../../reports/presentation/till_reports_screen.dart';
 import '../../sale/domain/ticket.dart';
 import '../../shifts_admin/presentation/shifts_admin_screen.dart';
+import '../../stock/presentation/inventory_panel.dart' show wasteReasonLabel;
 import '../data/local_reports_repository.dart';
 import 'admin_widgets.dart';
 
@@ -362,6 +363,49 @@ class _LocalReportsTabState extends ConsumerState<LocalReportsTab> {
                         ],
                       ),
                     ),
+                  const SizedBox(height: 12),
+                  AdminPanel(
+                    key: const Key('report-waste'),
+                    title: l10n.rpWaste,
+                    child: r.wasteByReason.isEmpty
+                        ? Text(
+                            l10n.rpWasteNone,
+                            style: const TextStyle(color: AppColors.textMuted),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final w in r.wasteReasons)
+                                AdminBarRow(
+                                  key: Key('report-waste-${w.label}'),
+                                  label: wasteReasonLabel(l10n, w.label),
+                                  sub: l10n.rpWastePieces(w.quantity),
+                                  value: formatCents(w.cents),
+                                  share: 0,
+                                ),
+                              if (r.wasteByRecipient.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                Text(
+                                  l10n.rpWasteEmployees,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                for (final w in r.wasteRecipients)
+                                  AdminBarRow(
+                                    key: Key('report-waste-person-${w.label}'),
+                                    label: w.label,
+                                    sub: l10n.rpWasteTimes(
+                                      w.tickets,
+                                      w.quantity,
+                                    ),
+                                    value: formatCents(w.cents),
+                                    share: 0,
+                                  ),
+                              ],
+                            ],
+                          ),
+                  ),
                   const SizedBox(height: 12),
                   AdminPanel(
                     title: l10n.rpShifts,
