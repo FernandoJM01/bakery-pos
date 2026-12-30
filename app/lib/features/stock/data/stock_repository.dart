@@ -382,6 +382,42 @@ class StockRepository {
     'staffId': staffId,
   });
 
+  /// Pan frío: day-old pieces into [bags] bags of [packVariantId]. The
+  /// pieces in [lines] must fill the bags exactly; [leftovers] go to merma
+  /// as Sin vender. One transaction, so a bag never exists without its
+  /// pieces gone. Returns the bags' lot id.
+  Future<String> pack({
+    required String packVariantId,
+    required int bags,
+    required Map<String, int> lines,
+    Map<String, int> leftovers = const {},
+    required String staffId,
+    required DateTime now,
+  }) => _db.transaction(() async {
+    final id = _uuid.v7();
+    await _record(id, 'stock.packed', now, staffId, {
+      'staffId': staffId,
+      'packVariantId': packVariantId,
+      'bags': bags,
+      'producedOn': localDayOf(now),
+      'lines': [
+        for (final e in lines.entries)
+          if (e.value > 0) {'variantId': e.key, 'quantity': e.value},
+      ],
+    });
+    for (final e in leftovers.entries) {
+      if (e.value < 1) continue;
+      await waste(
+        variantId: e.key,
+        quantity: e.value,
+        reason: 'UNSOLD',
+        staffId: staffId,
+        now: now,
+      );
+    }
+    return id;
+  });
+
   /// Units on hand per variant; the server works out each difference.
   Future<void> count({
     required Map<String, int> counted,
@@ -472,6 +508,20 @@ class StockRepository {
             p['variantId'] as String,
             p['quantity'] as int,
             lotId: p['lotId'] as String?,
+          );
+        case 'stock.packed':
+          // The pieces leave oldest first and the bags come in as a lot.
+          for (final l in (p['lines'] as List).cast<Map<String, dynamic>>()) {
+            take(l['variantId'] as String, l['quantity'] as int);
+          }
+          final bag = p['packVariantId'] as String;
+          (lots[bag] ??= []).add(
+            ViewLot(
+              id: r.id,
+              variantId: bag,
+              producedOn: p['producedOn'] as String,
+              left: p['bags'] as int,
+            ),
           );
         case 'sale.completed':
           for (final l in (p['lines'] as List).cast<Map<String, dynamic>>()) {

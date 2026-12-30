@@ -3086,6 +3086,129 @@
   "gridFresh": "Frescos",
   "gridDayOld": "Día anterior",
   "gridDayOldBanner": "Solo productos con piezas del día anterior. El precio ya trae el descuento.",
+  "packTitle": "Armar bolsas de pan frío",
+  "packTitleShort": "Armar bolsas",
+  "invPackSub": "Pan frío en bolsas de {size}",
+  "@invPackSub": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "packSubtitle": "Pan de días anteriores que sobró. Se pueden mezclar panes en una bolsa.",
+  "packAll": "Poner todo en bolsas",
+  "packLess": "Una menos",
+  "packMore": "Una más",
+  "packLeft": "Hay {count} de días anteriores",
+  "@packLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packChosen": "Piezas elegidas",
+  "packBags": "{count, plural, =1{1 bolsa} other{{count} bolsas}}",
+  "@packBags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packBagOf": "de {size} piezas · {price} cada una",
+  "@packBagOf": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "packRest": "Sobran {rest} piezas. Agrega {missing} más para otra bolsa, o quítalas.",
+  "@packRest": {
+    "placeholders": {
+      "rest": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "packWaste": "{count, plural, =1{1 pieza que no va en bolsa se registra como merma (Sin vender).} other{{count} piezas que no van en bolsa se registran como merma (Sin vender).}}",
+  "@packWaste": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packWasteManager": "{count} piezas irían a merma. Más de {limit} necesita al gerente o al dueño.",
+  "@packWasteManager": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "packNote": "Las piezas salen del pan más viejo primero y las bolsas quedan listas para vender en Caja, en la pestaña Pan frío. Funciona sin internet.",
+  "packConfirm": "{count, plural, =1{Armar 1 bolsa} other{Armar {count} bolsas}}",
+  "@packConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packOnlyWaste": "{count, plural, =1{Registrar 1 pieza como merma} other{Registrar {count} piezas como merma}}",
+  "@packOnlyWaste": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packNothing": "No hay pan de días anteriores para poner en bolsas.",
+  "packDone": "{count, plural, =0{Merma registrada} =1{Se armó 1 bolsa} other{Se armaron {count} bolsas}}",
+  "@packDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogBag": "Bolsa de pan frío",
+  "catalogBagHint": "Si lo activas, este producto es la bolsa de pan frío: en Caja el pan de días anteriores se vende solo en esta bolsa, y se arma en Producción › Inventario › Armar bolsas.",
+  "catalogBagOn": "Este producto es una bolsa de pan frío",
+  "catalogBagPieces": "Piezas por bolsa",
+  "catalogBagInvalid": "Las piezas por bolsa van de 2 a 50.",
+  "ltBagHint": "Bolsa de {size} piezas. En Caja el pan de días anteriores se vende solo en esta bolsa; se arma en Producción › Inventario › Armar bolsas.",
+  "@ltBagHint": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "stockEventPackOut": "A bolsa de pan frío",
+  "stockEventPackIn": "Bolsas armadas",
+  "gridBags": "Pan frío",
+  "gridBagsBanner": "El pan frío se vende solo en bolsa. Para armar más bolsas: Producción › Inventario › Armar bolsas.",
+  "gridBagsLeft": "{count, plural, =1{Queda 1 bolsa} other{Quedan {count} bolsas}}",
+  "@gridBagsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gridDayOldLeft": "Quedan {count}",
   "@gridDayOldLeft": {
     "placeholders": {
@@ -5215,7 +5338,7 @@
   "sySuggestion": "Sugerencia:",
   "syLast24": "Últimas 24 horas",
   "syByHour": "Registros recibidos por hora",
-  "syTypeName": "{type, select, sale_completed{Venta} sale_refunded{Devolución} oven_received{Horneado recibido} oven_status{Estado de horneado} oven_picked_up{Horneado entregado} order_prepaid{Anticipo de pedido} stock_produced{Producción} stock_wasted{Merma} stock_production_undone{Producción deshecha} stock_counted{Conteo} shift_opened{Apertura de turno} cash_movement{Movimiento de caja} shift_closed{Corte} audit_offline_event{Evento sin conexión} other{-}}",
+  "syTypeName": "{type, select, sale_completed{Venta} sale_refunded{Devolución} oven_received{Horneado recibido} oven_status{Estado de horneado} oven_picked_up{Horneado entregado} order_prepaid{Anticipo de pedido} stock_produced{Producción} stock_wasted{Merma} stock_production_undone{Producción deshecha} stock_counted{Conteo} stock_packed{Bolsas de pan frío} shift_opened{Apertura de turno} cash_movement{Movimiento de caja} shift_closed{Corte} audit_offline_event{Evento sin conexión} other{-}}",
   "@syTypeName": {
     "placeholders": {
       "type": {

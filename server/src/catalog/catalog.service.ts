@@ -369,6 +369,7 @@ export class CatalogService {
             ivaRateId: dto.ivaRateId,
             iepsRateId: dto.iepsRateId ?? null,
             ...dayOld,
+            packSize: dto.packSize ?? null,
             sortOrder: dto.sortOrder ?? 0,
             variants: {
               create: dto.variants.map((v, i) => ({

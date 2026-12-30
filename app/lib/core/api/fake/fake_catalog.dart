@@ -93,6 +93,7 @@ class FakeCatalog {
     'shift.closed',
     'stock.produced',
     'stock.wasted',
+    'stock.packed',
     'stock.counted',
     'order.prepaid',
     'oven.received',

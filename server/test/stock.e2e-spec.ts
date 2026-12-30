@@ -395,6 +395,83 @@ describe('Stock (e2e)', () => {
     expect(body.totalCostCents).toBe(800);
   });
 
+  it('Pan frío: pieces go into bags, oldest first; the pieces must fill the bags', async () => {
+    const concha = await variant();
+    const cuerno = await variant();
+    const bagProduct = await prisma.product.create({
+      data: {
+        id: uuidv7(),
+        categoryId,
+        name: `Bolsa pan frío ${tag()}`,
+        unit: 'PIECE',
+        ivaRateId: IVA0,
+        packSize: 4,
+      },
+    });
+    const bag = (
+      await prisma.productVariant.create({
+        data: {
+          id: uuidv7(),
+          productId: bagProduct.id,
+          name: 'Pieza',
+          priceCents: 2000,
+        },
+      })
+    ).id;
+    const yesterday = daysBefore(today(), 1);
+    const old = produced(concha, 5, yesterday);
+    const fresh = produced(concha, 10, today());
+    await push(till, [old, fresh, produced(cuerno, 3, yesterday)]);
+    const packed = (bags: number, lines: [string, number][], v = bag) =>
+      record('stock.packed', {
+        staffId: bakerId,
+        packVariantId: v,
+        bags,
+        producedOn: today(),
+        lines: lines.map(([variantId, quantity]) => ({ variantId, quantity })),
+      });
+
+    // 7 pieces cannot fill 2 bags; a plain product is not a bag.
+    expect(
+      (
+        await pushOne(
+          till,
+          packed(2, [
+            [concha, 4],
+            [cuerno, 3],
+          ]),
+        )
+      ).errorCode,
+    ).toBe('SYNC_REJECTED');
+    expect(
+      (await pushOne(till, packed(1, [[concha, 4]], cuerno))).errorCode,
+    ).toBe('SYNC_REJECTED');
+
+    const ok = packed(2, [
+      [concha, 5],
+      [cuerno, 3],
+    ]);
+    expect((await pushOne(till, ok)).status).toBe('APPLIED');
+    expect(await lotLeft(old.id)).toBe(0);
+    expect(await lotLeft(fresh.id)).toBe(10);
+    expect(await onHand(cuerno)).toBe(0);
+    expect(await lotLeft(ok.id)).toBe(2);
+    expect(await onHand(bag)).toBe(2);
+    const kinds = await prisma.stockEvent.findMany({
+      where: { referenceId: ok.id },
+      select: { kind: true, quantity: true },
+    });
+    expect(kinds.filter((k) => k.kind === 'PACK_OUT').length).toBe(2);
+    expect(kinds.find((k) => k.kind === 'PACK_IN')?.quantity).toBe(2);
+    expect(
+      (await prisma.stockPack.findUnique({ where: { id: ok.id } }))?.pieces,
+    ).toBe(8);
+
+    // The bags sell like any product.
+    expect((await pushOne(till, sale(till, bag, 1))).status).toBe('APPLIED');
+    expect(await onHand(bag)).toBe(1);
+  });
+
   it('F6: 10 sent, 9 received: both recorded, 9 added, flagged, date kept', async () => {
     const v = await variant();
     const day = daysBefore(today(), 1);

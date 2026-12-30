@@ -45,5 +45,7 @@ const _$StockEventKindEnumMap = {
   StockEventKind.transferOut: 'TRANSFER_OUT',
   StockEventKind.transferIn: 'TRANSFER_IN',
   StockEventKind.countAdjust: 'COUNT_ADJUST',
+  StockEventKind.packOut: 'PACK_OUT',
+  StockEventKind.packIn: 'PACK_IN',
   StockEventKind.$unknown: r'$unknown',
 };

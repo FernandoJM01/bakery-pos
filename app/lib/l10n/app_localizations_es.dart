@@ -4323,6 +4323,163 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo productos con piezas del día anterior. El precio ya trae el descuento.';
 
   @override
+  String get packTitle => 'Armar bolsas de pan frío';
+
+  @override
+  String get packTitleShort => 'Armar bolsas';
+
+  @override
+  String invPackSub(int size) {
+    return 'Pan frío en bolsas de $size';
+  }
+
+  @override
+  String get packSubtitle =>
+      'Pan de días anteriores que sobró. Se pueden mezclar panes en una bolsa.';
+
+  @override
+  String get packAll => 'Poner todo en bolsas';
+
+  @override
+  String get packLess => 'Una menos';
+
+  @override
+  String get packMore => 'Una más';
+
+  @override
+  String packLeft(int count) {
+    return 'Hay $count de días anteriores';
+  }
+
+  @override
+  String get packChosen => 'Piezas elegidas';
+
+  @override
+  String packBags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bolsas',
+      one: '1 bolsa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packBagOf(int size, String price) {
+    return 'de $size piezas · $price cada una';
+  }
+
+  @override
+  String packRest(int rest, int missing) {
+    return 'Sobran $rest piezas. Agrega $missing más para otra bolsa, o quítalas.';
+  }
+
+  @override
+  String packWaste(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count piezas que no van en bolsa se registran como merma (Sin vender).',
+      one: '1 pieza que no va en bolsa se registra como merma (Sin vender).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packWasteManager(int count, int limit) {
+    return '$count piezas irían a merma. Más de $limit necesita al gerente o al dueño.';
+  }
+
+  @override
+  String get packNote =>
+      'Las piezas salen del pan más viejo primero y las bolsas quedan listas para vender en Caja, en la pestaña Pan frío. Funciona sin internet.';
+
+  @override
+  String packConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Armar $count bolsas',
+      one: 'Armar 1 bolsa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packOnlyWaste(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Registrar $count piezas como merma',
+      one: 'Registrar 1 pieza como merma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get packNothing =>
+      'No hay pan de días anteriores para poner en bolsas.';
+
+  @override
+  String packDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se armaron $count bolsas',
+      one: 'Se armó 1 bolsa',
+      zero: 'Merma registrada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogBag => 'Bolsa de pan frío';
+
+  @override
+  String get catalogBagHint =>
+      'Si lo activas, este producto es la bolsa de pan frío: en Caja el pan de días anteriores se vende solo en esta bolsa, y se arma en Producción › Inventario › Armar bolsas.';
+
+  @override
+  String get catalogBagOn => 'Este producto es una bolsa de pan frío';
+
+  @override
+  String get catalogBagPieces => 'Piezas por bolsa';
+
+  @override
+  String get catalogBagInvalid => 'Las piezas por bolsa van de 2 a 50.';
+
+  @override
+  String ltBagHint(int size) {
+    return 'Bolsa de $size piezas. En Caja el pan de días anteriores se vende solo en esta bolsa; se arma en Producción › Inventario › Armar bolsas.';
+  }
+
+  @override
+  String get stockEventPackOut => 'A bolsa de pan frío';
+
+  @override
+  String get stockEventPackIn => 'Bolsas armadas';
+
+  @override
+  String get gridBags => 'Pan frío';
+
+  @override
+  String get gridBagsBanner =>
+      'El pan frío se vende solo en bolsa. Para armar más bolsas: Producción › Inventario › Armar bolsas.';
+
+  @override
+  String gridBagsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count bolsas',
+      one: 'Queda 1 bolsa',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String gridDayOldLeft(int count) {
     return 'Quedan $count';
   }
@@ -7476,6 +7633,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'stock_wasted': 'Merma',
       'stock_production_undone': 'Producción deshecha',
       'stock_counted': 'Conteo',
+      'stock_packed': 'Bolsas de pan frío',
       'shift_opened': 'Apertura de turno',
       'cash_movement': 'Movimiento de caja',
       'shift_closed': 'Corte',
