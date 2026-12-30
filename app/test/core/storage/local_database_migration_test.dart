@@ -421,6 +421,49 @@ void main() {
       await appDb.close();
     });
 
+    test('upgrades v16: products gain the pan frío bag size and the '
+        'catalog is pulled again', () async {
+      final sqliteDb = sqlite3.openInMemory();
+      sqliteDb.execute('''
+        CREATE TABLE catalog_products (
+          id TEXT NOT NULL PRIMARY KEY,
+          category_id TEXT NOT NULL,
+          name TEXT NOT NULL,
+          unit TEXT NOT NULL,
+          photo_id TEXT,
+          option_kind TEXT,
+          production_units_json TEXT,
+          iva_rate_id TEXT NOT NULL,
+          ieps_rate_id TEXT,
+          day_old_discount_after_days INTEGER,
+          day_old_discount_bp INTEGER,
+          day_old_waste_after_days INTEGER,
+          sort_order INTEGER NOT NULL,
+          is_active INTEGER NOT NULL
+        );
+        CREATE TABLE sync_state_entries (
+          "key" TEXT NOT NULL PRIMARY KEY,
+          int_value INTEGER NOT NULL
+        );
+        INSERT INTO catalog_products (id, category_id, name, unit,
+          iva_rate_id, sort_order, is_active)
+          VALUES ('p1', 'c1', 'Concha', 'PIECE', 'iva', 0, 1);
+        INSERT INTO sync_state_entries VALUES ('lastCatalogSeq', 42);
+        PRAGMA user_version = 16;
+      ''');
+      final appDb = AppDatabase(NativeDatabase.opened(sqliteDb));
+      final p = (await appDb.select(appDb.catalogProducts).get()).single;
+      expect(p.packSize, isNull);
+      expect(
+        sqliteDb.select(
+          "SELECT * FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
+        ),
+        isEmpty,
+      );
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 18);
+      await appDb.close();
+    });
+
     test(
       'upgrades v16 to v18: cash movements keep their rows and gain the '
       'no-PIN columns (Caja sin PIN); a v17 that already has some is fine',

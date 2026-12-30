@@ -19,6 +19,7 @@ import {
 } from '../sync/sync-plan';
 import {
   StockCountedPayloadDto,
+  StockPackedPayloadDto,
   StockProducedPayloadDto,
   StockProductionUndonePayloadDto,
   StockWastedPayloadDto,
@@ -325,6 +326,97 @@ export class StockSyncService {
             ...(p.recipientName ? { recipient: p.recipientName } : {}),
             ...(p.folio ? { folio: p.folio } : {}),
             ...(p.approvedBy ? { approvedBy: p.approvedBy } : {}),
+          }),
+        });
+      },
+    };
+  }
+
+  /**
+   * Pan frío bags: the pieces leave their lots (oldest first) and one lot
+   * of bags, dated `producedOn`, comes in. The pieces must fill the bags
+   * exactly; what is left over the till sends as merma.
+   */
+  async planPacked(device: Device, record: SyncRecordDto): Promise<Plan> {
+    const parsed = parsePayload(StockPackedPayloadDto, record.payload);
+    if (isRejection(parsed)) return parsed;
+    const p = parsed.value;
+    const staff = await this.staffFor(device, record, p.staffId, 'stock.waste');
+    if (isRejection(staff)) return staff;
+    const ids = p.lines.map((l) => l.variantId);
+    if (new Set(ids).size !== ids.length) return rejected('A variant repeats');
+    const bag = await this.prisma.productVariant.findUnique({
+      where: { id: p.packVariantId },
+      include: { product: true },
+    });
+    const size = bag?.product.packSize;
+    if (!bag || !size) return rejected('packVariantId is not a bag');
+    const pieces = await this.prisma.productVariant.findMany({
+      where: { id: { in: ids } },
+      include: { product: true },
+    });
+    if (pieces.length !== ids.length) return rejected('Unknown variantId');
+    if (pieces.some((v) => v.product.packSize)) {
+      return rejected('A bag cannot go in a bag');
+    }
+    const total = p.lines.reduce((a, l) => a + l.quantity, 0);
+    if (total !== p.bags * size) {
+      return rejected(`${p.bags} bags need ${p.bags * size} pieces`);
+    }
+    const occurredAt = new Date(record.occurredAt);
+    const move = {
+      branchId: device.branchId,
+      referenceType: 'pack',
+      referenceId: record.id,
+      staffId: p.staffId,
+      occurredAt,
+    };
+
+    return {
+      ok: true,
+      apply: async (tx) => {
+        await tx.stockPack.create({
+          data: {
+            id: record.id,
+            branchId: device.branchId,
+            packVariantId: p.packVariantId,
+            bags: p.bags,
+            pieces: total,
+            staffId: p.staffId,
+            occurredAt,
+          },
+        });
+        for (const l of [...p.lines].sort((a, b) =>
+          a.variantId.localeCompare(b.variantId),
+        )) {
+          await this.ledger.lock(tx, device.branchId, l.variantId);
+          await this.ledger.take(tx, {
+            ...move,
+            variantId: l.variantId,
+            quantity: l.quantity,
+            kind: StockEventKind.PACK_OUT,
+          });
+        }
+        await this.ledger.lock(tx, device.branchId, p.packVariantId);
+        await this.ledger.addLot(
+          tx,
+          {
+            ...move,
+            variantId: p.packVariantId,
+            quantity: p.bags,
+            kind: StockEventKind.PACK_IN,
+          },
+          p.producedOn,
+          record.id,
+        );
+        await tx.auditLog.create({
+          data: this.audit(device, record, p.staffId, 'stock.packed', {
+            packVariantId: p.packVariantId,
+            bags: p.bags,
+            lines: p.lines.map((l) => ({
+              variantId: l.variantId,
+              quantity: l.quantity,
+            })),
           }),
         });
       },

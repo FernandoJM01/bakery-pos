@@ -449,6 +449,73 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Pan frío: with a bag product the second tab sells only bags, at their '
+    'own price, and day-old pieces are not sold one by one',
+    (tester) async {
+      await tester.runAsync(() async {
+        await seedTill(db);
+        await db
+            .update(db.catalogProducts)
+            .write(
+              const CatalogProductsCompanion(
+                dayOldDiscountAfterDays: Value(1),
+                dayOldDiscountBp: Value(3000),
+              ),
+            );
+        await (db.update(
+          db.catalogProducts,
+        )..where((p) => p.name.equals('Pastel'))).write(
+          const CatalogProductsCompanion(
+            packSize: Value(4),
+            dayOldDiscountAfterDays: Value(null),
+            dayOldDiscountBp: Value(null),
+          ),
+        );
+        for (final (id, v, day, n) in [
+          ('old', concha.variantId, '2020-01-01', 4),
+          ('bags', pastel.variantId, '2099-01-01', 3),
+        ]) {
+          await db
+              .into(db.localLots)
+              .insert(
+                LocalLotsCompanion.insert(
+                  id: id,
+                  variantId: v,
+                  producedOn: day,
+                  quantityLeft: n,
+                ),
+              );
+        }
+      });
+      await pumpSale(
+        tester,
+        sessionOf(cashier, cashierPermissions),
+        seed: false,
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SaleScreen)),
+      );
+
+      // The bag is not on the fresh tab; the second tab counts bags.
+      expect(find.text('Pastel'), findsNothing);
+      expect(find.text('Pan frío'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('grid-dayold-count'))).data,
+        '3',
+      );
+      await tester.tap(find.byKey(const Key('grid-mode-dayold')));
+      await settle(tester);
+      expect(find.text('Concha'), findsNothing);
+      expect(find.text('Quedan 3 bolsas'), findsOneWidget);
+      await tester.tap(find.text('Pastel'));
+      await settle(tester);
+      final line = container.read(ticketProvider).lines.single;
+      expect(line.item.dayOld, isFalse);
+      expect(line.item.unitPriceCents, 2200);
+    },
+  );
+
   testWidgets('option A: a long press types how many', (tester) async {
     await pumpSale(tester, sessionOf(cashier, cashierPermissions));
     await tester.longPress(find.text('Concha'));

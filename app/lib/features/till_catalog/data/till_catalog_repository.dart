@@ -29,7 +29,14 @@ class GridProduct {
     this.dayOldAfterDays,
     this.dayOldBp,
     this.productionUnits = const [],
+    this.packSize,
   });
+
+  /// Set on a pan frío bag: the day-old pieces in one bag (4). The till
+  /// then sells day-old bread only in these bags.
+  final int? packSize;
+
+  bool get isBag => packSize != null;
 
   final String id;
   final String categoryId;
@@ -231,6 +238,7 @@ class TillCatalogRepository {
             dayOldDiscountAfterDays: Value(p.dayOldDiscountAfterDays),
             dayOldDiscountBp: Value(p.dayOldDiscountBp),
             dayOldWasteAfterDays: Value(p.dayOldWasteAfterDays),
+            packSize: Value(p.packSize),
             sortOrder: p.sortOrder,
             isActive: p.isActive,
           ),
@@ -351,6 +359,7 @@ class TillCatalogRepository {
               dayOldAfterDays: p.dayOldDiscountAfterDays,
               dayOldBp: p.dayOldDiscountBp,
               productionUnits: BakeUnit.parse(p.productionUnitsJson),
+              packSize: p.packSize,
             ),
       ],
     );

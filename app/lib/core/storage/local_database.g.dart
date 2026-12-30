@@ -2407,6 +2407,17 @@ class $CatalogProductsTable extends CatalogProducts
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _packSizeMeta = const VerificationMeta(
+    'packSize',
+  );
+  @override
+  late final GeneratedColumn<int> packSize = GeneratedColumn<int>(
+    'pack_size',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sortOrderMeta = const VerificationMeta(
     'sortOrder',
   );
@@ -2446,6 +2457,7 @@ class $CatalogProductsTable extends CatalogProducts
     dayOldDiscountAfterDays,
     dayOldDiscountBp,
     dayOldWasteAfterDays,
+    packSize,
     sortOrder,
     isActive,
   ];
@@ -2555,6 +2567,12 @@ class $CatalogProductsTable extends CatalogProducts
         ),
       );
     }
+    if (data.containsKey('pack_size')) {
+      context.handle(
+        _packSizeMeta,
+        packSize.isAcceptableOrUnknown(data['pack_size']!, _packSizeMeta),
+      );
+    }
     if (data.containsKey('sort_order')) {
       context.handle(
         _sortOrderMeta,
@@ -2628,6 +2646,10 @@ class $CatalogProductsTable extends CatalogProducts
         DriftSqlType.int,
         data['${effectivePrefix}day_old_waste_after_days'],
       ),
+      packSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pack_size'],
+      ),
       sortOrder: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
@@ -2663,6 +2685,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
   final int? dayOldDiscountAfterDays;
   final int? dayOldDiscountBp;
   final int? dayOldWasteAfterDays;
+
+  /// Set on a pan frío bag: the day-old pieces in one bag (4).
+  final int? packSize;
   final int sortOrder;
   final bool isActive;
   const CatalogProduct({
@@ -2678,6 +2703,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     this.dayOldDiscountAfterDays,
     this.dayOldDiscountBp,
     this.dayOldWasteAfterDays,
+    this.packSize,
     required this.sortOrder,
     required this.isActive,
   });
@@ -2712,6 +2738,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     if (!nullToAbsent || dayOldWasteAfterDays != null) {
       map['day_old_waste_after_days'] = Variable<int>(dayOldWasteAfterDays);
     }
+    if (!nullToAbsent || packSize != null) {
+      map['pack_size'] = Variable<int>(packSize);
+    }
     map['sort_order'] = Variable<int>(sortOrder);
     map['is_active'] = Variable<bool>(isActive);
     return map;
@@ -2745,6 +2774,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       dayOldWasteAfterDays: dayOldWasteAfterDays == null && nullToAbsent
           ? const Value.absent()
           : Value(dayOldWasteAfterDays),
+      packSize: packSize == null && nullToAbsent
+          ? const Value.absent()
+          : Value(packSize),
       sortOrder: Value(sortOrder),
       isActive: Value(isActive),
     );
@@ -2774,6 +2806,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       dayOldWasteAfterDays: serializer.fromJson<int?>(
         json['dayOldWasteAfterDays'],
       ),
+      packSize: serializer.fromJson<int?>(json['packSize']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       isActive: serializer.fromJson<bool>(json['isActive']),
     );
@@ -2796,6 +2829,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       ),
       'dayOldDiscountBp': serializer.toJson<int?>(dayOldDiscountBp),
       'dayOldWasteAfterDays': serializer.toJson<int?>(dayOldWasteAfterDays),
+      'packSize': serializer.toJson<int?>(packSize),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'isActive': serializer.toJson<bool>(isActive),
     };
@@ -2814,6 +2848,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     Value<int?> dayOldDiscountAfterDays = const Value.absent(),
     Value<int?> dayOldDiscountBp = const Value.absent(),
     Value<int?> dayOldWasteAfterDays = const Value.absent(),
+    Value<int?> packSize = const Value.absent(),
     int? sortOrder,
     bool? isActive,
   }) => CatalogProduct(
@@ -2837,6 +2872,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     dayOldWasteAfterDays: dayOldWasteAfterDays.present
         ? dayOldWasteAfterDays.value
         : this.dayOldWasteAfterDays,
+    packSize: packSize.present ? packSize.value : this.packSize,
     sortOrder: sortOrder ?? this.sortOrder,
     isActive: isActive ?? this.isActive,
   );
@@ -2868,6 +2904,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       dayOldWasteAfterDays: data.dayOldWasteAfterDays.present
           ? data.dayOldWasteAfterDays.value
           : this.dayOldWasteAfterDays,
+      packSize: data.packSize.present ? data.packSize.value : this.packSize,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
@@ -2888,6 +2925,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
           ..write('dayOldDiscountAfterDays: $dayOldDiscountAfterDays, ')
           ..write('dayOldDiscountBp: $dayOldDiscountBp, ')
           ..write('dayOldWasteAfterDays: $dayOldWasteAfterDays, ')
+          ..write('packSize: $packSize, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isActive: $isActive')
           ..write(')'))
@@ -2908,6 +2946,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     dayOldDiscountAfterDays,
     dayOldDiscountBp,
     dayOldWasteAfterDays,
+    packSize,
     sortOrder,
     isActive,
   );
@@ -2927,6 +2966,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
           other.dayOldDiscountAfterDays == this.dayOldDiscountAfterDays &&
           other.dayOldDiscountBp == this.dayOldDiscountBp &&
           other.dayOldWasteAfterDays == this.dayOldWasteAfterDays &&
+          other.packSize == this.packSize &&
           other.sortOrder == this.sortOrder &&
           other.isActive == this.isActive);
 }
@@ -2944,6 +2984,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
   final Value<int?> dayOldDiscountAfterDays;
   final Value<int?> dayOldDiscountBp;
   final Value<int?> dayOldWasteAfterDays;
+  final Value<int?> packSize;
   final Value<int> sortOrder;
   final Value<bool> isActive;
   final Value<int> rowid;
@@ -2960,6 +3001,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     this.dayOldDiscountAfterDays = const Value.absent(),
     this.dayOldDiscountBp = const Value.absent(),
     this.dayOldWasteAfterDays = const Value.absent(),
+    this.packSize = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2977,6 +3019,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     this.dayOldDiscountAfterDays = const Value.absent(),
     this.dayOldDiscountBp = const Value.absent(),
     this.dayOldWasteAfterDays = const Value.absent(),
+    this.packSize = const Value.absent(),
     required int sortOrder,
     required bool isActive,
     this.rowid = const Value.absent(),
@@ -3000,6 +3043,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     Expression<int>? dayOldDiscountAfterDays,
     Expression<int>? dayOldDiscountBp,
     Expression<int>? dayOldWasteAfterDays,
+    Expression<int>? packSize,
     Expression<int>? sortOrder,
     Expression<bool>? isActive,
     Expression<int>? rowid,
@@ -3020,6 +3064,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
       if (dayOldDiscountBp != null) 'day_old_discount_bp': dayOldDiscountBp,
       if (dayOldWasteAfterDays != null)
         'day_old_waste_after_days': dayOldWasteAfterDays,
+      if (packSize != null) 'pack_size': packSize,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
@@ -3039,6 +3084,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     Value<int?>? dayOldDiscountAfterDays,
     Value<int?>? dayOldDiscountBp,
     Value<int?>? dayOldWasteAfterDays,
+    Value<int?>? packSize,
     Value<int>? sortOrder,
     Value<bool>? isActive,
     Value<int>? rowid,
@@ -3057,6 +3103,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
           dayOldDiscountAfterDays ?? this.dayOldDiscountAfterDays,
       dayOldDiscountBp: dayOldDiscountBp ?? this.dayOldDiscountBp,
       dayOldWasteAfterDays: dayOldWasteAfterDays ?? this.dayOldWasteAfterDays,
+      packSize: packSize ?? this.packSize,
       sortOrder: sortOrder ?? this.sortOrder,
       isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
@@ -3108,6 +3155,9 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
         dayOldWasteAfterDays.value,
       );
     }
+    if (packSize.present) {
+      map['pack_size'] = Variable<int>(packSize.value);
+    }
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
@@ -3135,6 +3185,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
           ..write('dayOldDiscountAfterDays: $dayOldDiscountAfterDays, ')
           ..write('dayOldDiscountBp: $dayOldDiscountBp, ')
           ..write('dayOldWasteAfterDays: $dayOldWasteAfterDays, ')
+          ..write('packSize: $packSize, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
@@ -10328,7 +10379,7 @@ class LocalCashMovement extends DataClass
   final bool urgent;
   final String? urgentReason;
 
-  /// The «Comprobante de salida» it printed: S-<prefix>-000001.
+  /// The «Comprobante de salida» it printed: `S-<prefix>-000001`.
   final String? slipFolio;
 
   /// Light: the owner's review in Administrar › Caja: `REVIEWED` or
@@ -15587,6 +15638,7 @@ typedef $$CatalogProductsTableCreateCompanionBuilder =
       Value<int?> dayOldDiscountAfterDays,
       Value<int?> dayOldDiscountBp,
       Value<int?> dayOldWasteAfterDays,
+      Value<int?> packSize,
       required int sortOrder,
       required bool isActive,
       Value<int> rowid,
@@ -15605,6 +15657,7 @@ typedef $$CatalogProductsTableUpdateCompanionBuilder =
       Value<int?> dayOldDiscountAfterDays,
       Value<int?> dayOldDiscountBp,
       Value<int?> dayOldWasteAfterDays,
+      Value<int?> packSize,
       Value<int> sortOrder,
       Value<bool> isActive,
       Value<int> rowid,
@@ -15676,6 +15729,11 @@ class $$CatalogProductsTableFilterComposer
 
   ColumnFilters<int> get dayOldWasteAfterDays => $composableBuilder(
     column: $table.dayOldWasteAfterDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get packSize => $composableBuilder(
+    column: $table.packSize,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15759,6 +15817,11 @@ class $$CatalogProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get packSize => $composableBuilder(
+    column: $table.packSize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
@@ -15829,6 +15892,9 @@ class $$CatalogProductsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get packSize =>
+      $composableBuilder(column: $table.packSize, builder: (column) => column);
+
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
@@ -15885,6 +15951,7 @@ class $$CatalogProductsTableTableManager
                 Value<int?> dayOldDiscountAfterDays = const Value.absent(),
                 Value<int?> dayOldDiscountBp = const Value.absent(),
                 Value<int?> dayOldWasteAfterDays = const Value.absent(),
+                Value<int?> packSize = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -15901,6 +15968,7 @@ class $$CatalogProductsTableTableManager
                 dayOldDiscountAfterDays: dayOldDiscountAfterDays,
                 dayOldDiscountBp: dayOldDiscountBp,
                 dayOldWasteAfterDays: dayOldWasteAfterDays,
+                packSize: packSize,
                 sortOrder: sortOrder,
                 isActive: isActive,
                 rowid: rowid,
@@ -15919,6 +15987,7 @@ class $$CatalogProductsTableTableManager
                 Value<int?> dayOldDiscountAfterDays = const Value.absent(),
                 Value<int?> dayOldDiscountBp = const Value.absent(),
                 Value<int?> dayOldWasteAfterDays = const Value.absent(),
+                Value<int?> packSize = const Value.absent(),
                 required int sortOrder,
                 required bool isActive,
                 Value<int> rowid = const Value.absent(),
@@ -15935,6 +16004,7 @@ class $$CatalogProductsTableTableManager
                 dayOldDiscountAfterDays: dayOldDiscountAfterDays,
                 dayOldDiscountBp: dayOldDiscountBp,
                 dayOldWasteAfterDays: dayOldWasteAfterDays,
+                packSize: packSize,
                 sortOrder: sortOrder,
                 isActive: isActive,
                 rowid: rowid,

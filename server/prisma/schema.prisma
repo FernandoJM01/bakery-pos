@@ -56,6 +56,7 @@ model Branch {
   stockLots     StockLot[]
   stockEvents   StockEvent[]
   stockWaste    StockWaste[]
+  stockPacks    StockPack[]
   stockCounts   StockCount[]
   transfersOut  StockTransfer[] @relation("TransferFrom")
   transfersIn   StockTransfer[] @relation("TransferTo")
@@ -337,6 +338,8 @@ model Product {
   dayOldDiscountAfterDays Int?               @map("day_old_discount_after_days")
   dayOldDiscountBp        Int?               @map("day_old_discount_bp")
   dayOldWasteAfterDays    Int?               @map("day_old_waste_after_days")
+  /// Set on a pan frío bag: how many day-old pieces go in one (4).
+  packSize                Int?               @map("pack_size")
   /// How bakers count it out of the oven: `[{name, pieces, isDefault}]`
   /// (Charola 20, Rejilla 60…). Pieza is always there and is not stored.
   productionUnits         Json               @default("[]") @map("production_units")
@@ -380,6 +383,7 @@ model ProductVariant {
   stockLots         StockLot[]
   stockEvents       StockEvent[]
   stockWaste        StockWaste[]
+  stockPacks        StockPack[]
   orderLines        CustomerOrderLine[]
   ovenFeeRule       OvenFeeRule?
   transferLines     StockTransferLine[]
@@ -795,6 +799,8 @@ enum StockEventKind {
   TRANSFER_OUT
   TRANSFER_IN
   COUNT_ADJUST
+  PACK_OUT
+  PACK_IN
 }
 
 enum TransferStatus {
@@ -900,6 +906,25 @@ model StockWaste {
   @@index([slipId])
   @@index([occurredAt])
   @@map("stock_waste")
+}
+
+/// A pan frío packing: day-old pieces out of their lots, bags in (PACK_*
+/// stock events). The record id is also the bags' lot id.
+model StockPack {
+  id            String   @id @db.Uuid
+  branchId      String   @map("branch_id") @db.Uuid
+  packVariantId String   @map("pack_variant_id") @db.Uuid
+  bags          Int
+  pieces        Int
+  staffId       String   @map("staff_id") @db.Uuid
+  occurredAt    DateTime @map("occurred_at") @db.Timestamptz(6)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch      Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  packVariant ProductVariant @relation(fields: [packVariantId], references: [id], onDelete: Restrict)
+
+  @@index([branchId, occurredAt])
+  @@map("stock_pack")
 }
 
 model StockTransfer {

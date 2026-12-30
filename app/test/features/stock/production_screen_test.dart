@@ -358,6 +358,69 @@ void main() {
   );
 
   testWidgets(
+    'Pan frío: Armar bolsas fills whole bags with yesterday\'s bread of any '
+    'kind and sends what is left to merma, offline',
+    (t) async {
+      final yesterday = daysBefore(localDayOf(now), 1);
+      await t.runAsync(() async {
+        await seedTill(db);
+        await (db.update(db.catalogProducts)
+              ..where((p) => p.name.equals('Pastel')))
+            .write(const CatalogProductsCompanion(packSize: Value(4)));
+        for (final (id, v, day, n) in [
+          ('c-old', concha.variantId, yesterday, 5),
+          ('c-new', concha.variantId, localDayOf(now), 8),
+          ('g-old', galletas.variantId, yesterday, 4),
+        ]) {
+          await db
+              .into(db.localLots)
+              .insert(
+                LocalLotsCompanion.insert(
+                  id: id,
+                  variantId: v,
+                  producedOn: day,
+                  quantityLeft: n,
+                ),
+              );
+        }
+      });
+      await pump2(
+        t,
+        db,
+        now,
+        permissions: const ['stock.production_entry', 'stock.waste'],
+      );
+      await tap(t, 'tab-inventory');
+      await tap(t, 'pack-open');
+      // 9 old pieces: 2 bags, the last one left out goes to merma.
+      expect(t.widget<Text>(find.byKey(const Key('pack-chosen'))).data, '8');
+      expect(
+        t.widget<Text>(find.byKey(const Key('pack-bags'))).data,
+        '2 bolsas',
+      );
+      expect(find.byKey(const Key('pack-waste')), findsOneWidget);
+      // One more makes 9: not a whole bag, so it cannot be saved.
+      await tap(t, 'pack-inc-${galletas.variantId}');
+      expect(find.byKey(const Key('pack-rest')), findsOneWidget);
+      expect(
+        t.widget<FilledButton>(find.byKey(const Key('pack-save'))).onPressed,
+        isNull,
+      );
+      await tap(t, 'pack-dec-${galletas.variantId}');
+      await tap(t, 'pack-save');
+      final rows = await t.runAsync(() => db.select(db.outboxEntries).get());
+      expect(rows!.map((r) => r.type), ['stock.packed', 'stock.wasted']);
+      final p = jsonDecode(rows.first.payload) as Map<String, dynamic>;
+      expect(p['bags'], 2);
+      expect(p['packVariantId'], pastel.variantId);
+      final w = jsonDecode(rows.last.payload) as Map<String, dynamic>;
+      expect(w['variantId'], galletas.variantId);
+      expect(w['quantity'], 1);
+      expect(w['reason'], 'UNSOLD');
+    },
+  );
+
+  testWidgets(
     'M21: counting shows the expected, "= N" takes it, and the summary '
     'lists the differences before saving',
     (t) async {

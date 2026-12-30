@@ -3736,6 +3736,7 @@ components:
         - stock.production_entered
         - stock.production_undone
         - stock.waste_recorded
+        - stock.packed
         - stock.transfer_sent
         - stock.transfer_received
         - stock.transfer_mismatch
@@ -3883,6 +3884,11 @@ components:
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
         dayOldDiscountBp: { type: [integer, 'null'], minimum: 1, maximum: 10000 }
         dayOldWasteAfterDays: { $ref: '#/components/schemas/DayOldDays' }
+        packSize:
+          type: [integer, 'null']
+          minimum: 2
+          maximum: 50
+          description: Set on a pan frío bag product, the day-old pieces in one bag (4). Null for every other product.
         sortOrder: { type: integer }
         isActive: { type: boolean }
         updatedAt: { type: string, format: date-time }
@@ -3930,6 +3936,11 @@ components:
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
         dayOldDiscountBp: { type: [integer, 'null'], minimum: 1, maximum: 10000 }
         dayOldWasteAfterDays: { $ref: '#/components/schemas/DayOldDays' }
+        packSize:
+          type: [integer, 'null']
+          minimum: 2
+          maximum: 50
+          description: Set on a pan frío bag product, the day-old pieces in one bag (4). Null for every other product.
         sortOrder: { type: integer, minimum: 0, maximum: 10000 }
         variants:
           type: array
@@ -3960,6 +3971,11 @@ components:
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
         dayOldDiscountBp: { type: [integer, 'null'], minimum: 1, maximum: 10000 }
         dayOldWasteAfterDays: { $ref: '#/components/schemas/DayOldDays' }
+        packSize:
+          type: [integer, 'null']
+          minimum: 2
+          maximum: 50
+          description: Set on a pan frío bag product, the day-old pieces in one bag (4). Null for every other product.
         sortOrder: { type: integer, minimum: 0, maximum: 10000 }
         isActive: { type: boolean }
     ProductPage:
@@ -4094,6 +4110,11 @@ components:
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
         dayOldDiscountBp: { type: [integer, 'null'], minimum: 1, maximum: 10000 }
         dayOldWasteAfterDays: { $ref: '#/components/schemas/DayOldDays' }
+        packSize:
+          type: [integer, 'null']
+          minimum: 2
+          maximum: 50
+          description: Set on a pan frío bag product, the day-old pieces in one bag (4). Null for every other product.
         sortOrder: { type: integer }
         isActive: { type: boolean }
     CatalogVariant:
@@ -4127,13 +4148,13 @@ components:
         (payload `SaleCompletedPayload`, record `id` = sale ID) and `sale.refunded` (payload
         `SaleRefundedPayload`, record `id` = refund ID), `shift.opened` (payload `ShiftOpenedPayload`, record `id` = shift ID),
         `cash.movement` (payload `CashMovementPayload`), `shift.closed` (payload `ShiftClosedPayload`), `stock.produced`
-        (payload `StockProducedPayload`, record `id` = lot ID), `stock.wasted` (payload `StockWastedPayload`), `stock.production_undone` (payload `StockProductionUndonePayload`) and `stock.counted`
+        (payload `StockProducedPayload`, record `id` = lot ID), `stock.wasted` (payload `StockWastedPayload`), `stock.production_undone` (payload `StockProductionUndonePayload`), `stock.packed` (payload `StockPackedPayload`, record `id` = the bags' lot ID) and `stock.counted`
         (payload `StockCountedPayload`) and `order.prepaid`
         (payload `OrderPrepaidPayload`, record `id` = prepaid entry ID), `oven.received`
         (payload `OvenReceivedPayload`, record `id` = oven ticket ID), `oven.status` (payload `OvenStatusPayload`) and
         `oven.picked_up` (payload `OvenPickedUpPayload`). The server accepts any string and quarantines
         unknown types with `SYNC_UNKNOWN_TYPE`, so an older server never rejects a whole batch.
-      examples: [audit.offline_event, sale.completed, sale.refunded, shift.opened, cash.movement, shift.closed, stock.produced, stock.production_undone, stock.wasted, stock.counted, order.prepaid, oven.received, oven.status, oven.picked_up]
+      examples: [audit.offline_event, sale.completed, sale.refunded, shift.opened, cash.movement, shift.closed, stock.produced, stock.production_undone, stock.wasted, stock.packed, stock.counted, order.prepaid, oven.received, oven.status, oven.picked_up]
     SyncRecord:
       type: object
       required: [id, type, occurredAt, payload]
@@ -4851,6 +4872,27 @@ components:
             properties:
               variantId: { type: string, format: uuid }
               counted: { type: integer, minimum: 0, maximum: 999999 }
+    StockPackedPayload:
+      type: object
+      description: Payload of `stock.packed`. Day-old pieces put in pan frío bags; they leave their lots oldest first (PACK_OUT) and one lot of `bags` dated `producedOn` comes in (PACK_IN). The pieces must be exactly `bags` × the bag product's `packSize`. Pieces left over are sent as `stock.wasted` (UNSOLD).
+      required: [staffId, packVariantId, bags, producedOn, lines]
+      additionalProperties: false
+      properties:
+        staffId: { type: string, format: uuid }
+        packVariantId: { type: string, format: uuid, description: The bag product's variant }
+        bags: { type: integer, minimum: 1, maximum: 999 }
+        producedOn: { $ref: '#/components/schemas/LocalDate' }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: object
+            required: [variantId, quantity]
+            additionalProperties: false
+            properties:
+              variantId: { type: string, format: uuid }
+              quantity: { type: integer, minimum: 1, maximum: 9999 }
     BranchLot:
       type: object
       required: [id, variantId, producedOn, quantityLeft]
@@ -4890,7 +4932,7 @@ components:
         wasteDueUnits: { type: integer }
     StockEventKind:
       type: string
-      enum: [PRODUCTION, SALE, REFUND_RETURN, WASTE, TRANSFER_OUT, TRANSFER_IN, COUNT_ADJUST]
+      enum: [PRODUCTION, SALE, REFUND_RETURN, WASTE, TRANSFER_OUT, TRANSFER_IN, COUNT_ADJUST, PACK_OUT, PACK_IN]
     StockEvent:
       type: object
       required: [id, kind, quantity, occurredAt]
@@ -5404,6 +5446,7 @@ components:
         wasted: { type: integer }
         transferredIn: { type: integer }
         transferredOut: { type: integer }
+        packed: { type: integer, description: 'Pieces put in pan frío bags' }
         adjusted: { type: integer }
         onHand: { type: integer, description: 'At the end of the last day' }
         wasteCostCents: { type: [integer, 'null'] }

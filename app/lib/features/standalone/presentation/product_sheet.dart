@@ -67,6 +67,10 @@ class _ProductEditDialogState extends ConsumerState<ProductEditDialog> {
   late String _iva = widget.product?.product.ivaRateId ?? _defaultIva();
   late bool _ieps = widget.product?.product.iepsRateId != null;
   late bool _active = widget.product?.product.isActive ?? true;
+
+  /// Pan frío bag, 4 pieces unless it already has another size.
+  late bool _bag = widget.product?.product.packSize != null;
+  late final int _bagSize = widget.product?.product.packSize ?? 4;
   final List<_Row> _rows = [];
   bool _saving = false;
   bool _savedAny = false;
@@ -151,6 +155,7 @@ class _ProductEditDialogState extends ConsumerState<ProductEditDialog> {
           ivaRateId: _iva,
           iepsRateId: _ieps && ieps.isNotEmpty ? ieps.first.id : null,
           active: _active,
+          packSize: _bag ? _bagSize : null,
           variants: [
             for (final (d, name, price) in _rows)
               d
@@ -464,6 +469,26 @@ class _ProductEditDialogState extends ConsumerState<ProductEditDialog> {
               ),
             ),
           ],
+        ],
+      ),
+      const SizedBox(height: 18),
+      Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.catalogBagOn),
+                const SizedBox(height: 4),
+                _Hint(l10n.ltBagHint(_bagSize)),
+              ],
+            ),
+          ),
+          Switch(
+            key: const Key('product-bag'),
+            value: _bag,
+            onChanged: (v) => setState(() => _bag = v),
+          ),
         ],
       ),
     ],
