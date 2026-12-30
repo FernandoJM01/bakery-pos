@@ -7,6 +7,7 @@ part of 'product.dart';
 // **************************************************************************
 
 Product _$ProductFromJson(Map<String, dynamic> json) => Product(
+  packSize: (json['packSize'] as num?)?.toInt(),
   id: json['id'] as String,
   categoryId: json['categoryId'] as String,
   name: json['name'] as String,
@@ -50,6 +51,7 @@ Map<String, dynamic> _$ProductToJson(Product instance) => <String, dynamic>{
   'isActive': instance.isActive,
   'updatedAt': instance.updatedAt.toIso8601String(),
   'variants': instance.variants,
+  'packSize': ?instance.packSize,
 };
 
 const _$ProductUnitEnumMap = {

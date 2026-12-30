@@ -8,6 +8,7 @@ part of 'catalog_product.dart';
 
 CatalogProduct _$CatalogProductFromJson(Map<String, dynamic> json) =>
     CatalogProduct(
+      packSize: (json['packSize'] as num?)?.toInt(),
       id: json['id'] as String,
       categoryId: json['categoryId'] as String,
       name: json['name'] as String,
@@ -45,6 +46,7 @@ Map<String, dynamic> _$CatalogProductToJson(CatalogProduct instance) =>
       'dayOldWasteAfterDays': ?instance.dayOldWasteAfterDays,
       'sortOrder': instance.sortOrder,
       'isActive': instance.isActive,
+      'packSize': ?instance.packSize,
     };
 
 const _$ProductUnitEnumMap = {

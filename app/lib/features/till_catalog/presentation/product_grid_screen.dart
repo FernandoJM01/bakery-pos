@@ -35,6 +35,7 @@ class ProductGridScreen extends ConsumerStatefulWidget {
     this.onTicket = const {},
     this.onTicketDayOld = const {},
     this.dayOldStock = const {},
+    this.bagStock = const {},
   });
 
   /// A tap: [dayOld] is true on the "Día anterior" tab.
@@ -54,6 +55,11 @@ class ProductGridScreen extends ConsumerStatefulWidget {
   /// Day-old pieces on hand by variant id; the tab shows when any remain.
   final Map<String, int> dayOldStock;
 
+  /// Pan frío bags on hand by variant id. When the catalog has a bag
+  /// product, day-old bread is sold only in bags: the second tab becomes
+  /// "Pan frío" and lists the bags at their own price.
+  final Map<String, int> bagStock;
+
   @override
   ConsumerState<ProductGridScreen> createState() => _ProductGridScreenState();
 }
@@ -67,6 +73,10 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
   int _dayOldOf(GridProduct p) => p.dayOldBp == null
       ? 0
       : p.variants.fold(0, (a, v) => a + (widget.dayOldStock[v.id] ?? 0));
+
+  /// Bags on hand of a bag product.
+  int _bagsOf(GridProduct p) =>
+      p.variants.fold(0, (a, v) => a + (widget.bagStock[v.id] ?? 0));
 
   @override
   Widget build(BuildContext context) {
@@ -95,13 +105,18 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           );
         }
         final colors = {for (final cat in c.categories) cat.id: cat.color};
-        final dayOldTotal = c.products.fold(0, (a, p) => a + _dayOldOf(p));
+        // Pan frío in bags: no single day-old pieces, the tab lists the
+        // bags and stays while the catalog has one.
+        final bags = c.products.any((p) => p.isBag);
+        final dayOldTotal = bags
+            ? c.products.where((p) => p.isBag).fold(0, (a, p) => a + _bagsOf(p))
+            : c.products.fold(0, (a, p) => a + _dayOldOf(p));
         // The tab leaves when the last day-old piece is sold.
-        final dayOld = _dayOld && dayOldTotal > 0;
+        final dayOld = _dayOld && (bags || dayOldTotal > 0);
         final inCategory = [
           for (final p in c.products)
             if ((_categoryId == null || p.categoryId == _categoryId) &&
-                (!dayOld || _dayOldOf(p) > 0))
+                (bags ? p.isBag == dayOld : !dayOld || _dayOldOf(p) > 0))
               p,
         ];
         final shown = searchProducts(inCategory, _query);
@@ -113,10 +128,11 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (dayOldTotal > 0) ...[
+              if (bags || dayOldTotal > 0) ...[
                 _FreshDayOldSwitch(
                   dayOld: dayOld,
                   dayOldCount: dayOldTotal,
+                  bags: bags,
                   onChanged: (v) => setState(() => _dayOld = v),
                 ),
                 const SizedBox(height: 12),
@@ -134,7 +150,7 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                     border: Border.all(color: _DayOld.border),
                   ),
                   child: Text(
-                    l10n.gridDayOldBanner,
+                    bags ? l10n.gridBagsBanner : l10n.gridDayOldBanner,
                     style: const TextStyle(color: _DayOld.ink, fontSize: 14),
                   ),
                 ),
@@ -193,20 +209,26 @@ class _ProductGridScreenState extends ConsumerState<ProductGridScreen> {
                           showPhoto: style == ProductButtonStyle.photoAndName,
                           onTicket: countOf(
                             shown[i],
-                            dayOld ? widget.onTicketDayOld : widget.onTicket,
+                            dayOld && !bags
+                                ? widget.onTicketDayOld
+                                : widget.onTicket,
                           ),
-                          dayOldLeft: dayOld ? _dayOldOf(shown[i]) : null,
+                          dayOldLeft: dayOld && !bags
+                              ? _dayOldOf(shown[i])
+                              : null,
+                          bagsLeft: shown[i].isBag ? _bagsOf(shown[i]) : null,
+                          // A bag is a normal sale at its own price.
                           onTap: widget.onProductTap == null
                               ? null
                               : () => widget.onProductTap!(
                                   shown[i],
-                                  dayOld: dayOld,
+                                  dayOld: dayOld && !bags,
                                 ),
                           onLongPress: widget.onProductLongPress == null
                               ? null
                               : () => widget.onProductLongPress!(
                                   shown[i],
-                                  dayOld: dayOld,
+                                  dayOld: dayOld && !bags,
                                 ),
                         ),
                       ),
@@ -249,6 +271,7 @@ class ProductTile extends StatelessWidget {
     required this.showPhoto,
     this.onTicket = 0,
     this.dayOldLeft,
+    this.bagsLeft,
     this.onTap,
     this.onLongPress,
   });
@@ -261,6 +284,9 @@ class ProductTile extends StatelessWidget {
   /// Set on the "Día anterior" tab: pieces left, and the card shows the
   /// discounted price next to the full one.
   final int? dayOldLeft;
+
+  /// Set on a pan frío bag: bags left.
+  final int? bagsLeft;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
@@ -356,6 +382,16 @@ class ProductTile extends StatelessWidget {
                       ],
                     ],
                   ),
+                  if (bagsLeft != null)
+                    Text(
+                      l10n.gridBagsLeft(bagsLeft!),
+                      key: Key('grid-bags-left-${product.id}'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: _DayOld.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   if (dayOld)
                     Text(
                       l10n.gridDayOldLeft(dayOldLeft!),
@@ -418,10 +454,14 @@ class _FreshDayOldSwitch extends StatelessWidget {
     required this.dayOld,
     required this.dayOldCount,
     required this.onChanged,
+    this.bags = false,
   });
 
   final bool dayOld;
   final int dayOldCount;
+
+  /// "Pan frío" with bags in place of "Día anterior" with pieces.
+  final bool bags;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -469,7 +509,7 @@ class _FreshDayOldSwitch extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      l10n.gridDayOld,
+                      bags ? l10n.gridBags : l10n.gridDayOld,
                       overflow: TextOverflow.ellipsis,
                       style: label.copyWith(
                         color: dayOld ? _DayOld.ink : const Color(0xFF6B655E),

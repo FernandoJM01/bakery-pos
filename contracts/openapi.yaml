@@ -672,6 +672,115 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /v1/cash/settings:
+    get:
+      tags: [shifts]
+      operationId: getCashSettings
+      summary: What a cashier may do without a PIN, for the tills (Caja sin PIN)
+      security:
+        - deviceToken: []
+      x-public: true
+      x-device: required
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CashSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [shifts]
+      operationId: saveCashSettings
+      summary: Save what a cashier may do without a PIN, and the merma limits
+      x-permission: settings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CashSettings' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CashSettings' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/cash/settings/admin:
+    get:
+      tags: [shifts]
+      operationId: getCashSettingsAdmin
+      summary: The no-PIN rules, for the back office
+      x-permission: settings.manage
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CashSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/cash/no-pin:
+    get:
+      tags: [shifts]
+      operationId: listNoPinMovements
+      summary: Movements made without a PIN, what needs the owner first
+      x-permission: reports.branch
+      parameters:
+        - name: branchId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: status
+          in: query
+          required: false
+          description: '`pending` (default) or `all`, reviewed ones too'
+          schema: { type: string, enum: [pending, all] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NoPinPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /v1/cash/no-pin/{movementId}/review:
+    parameters:
+      - name: movementId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [shifts]
+      operationId: reviewNoPinMovement
+      summary: The owner marks a no-PIN movement reviewed, or not authorised
+      description: Once. It stays in the cashier's history; the shift's count does not change.
+      x-permission: reports.branch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoPinReviewInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NoPinMovement' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Already reviewed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /v1/shifts:
     get:
       tags: [shifts]
@@ -1198,7 +1307,7 @@ paths:
                         - $ref: '#/components/schemas/VariantCost'
                         - type: object
                           properties:
-                            costUpdatedAt: { type: string, format: date-time, nullable: true }
+                            costUpdatedAt: { type: [string, 'null'], format: date-time }
                             soldUnits30: { type: integer }
   /v1/costs/{variantId}:
     put:
@@ -1935,7 +2044,24 @@ paths:
                         variantName: { type: string }
                         quantity: { type: integer }
                         reason: { type: string }
-                        costCents: { type: integer, nullable: true, description: "The record's total cost" }
+                        costCents: { type: [integer, 'null'], description: "The record's total cost" }
+                        valueCents: { type: [integer, 'null'], description: 'Selling price × pieces when it was recorded' }
+                        recipient: { type: [string, 'null'], description: 'EMPLOYEE: who got the bread' }
+                        note: { type: [string, 'null'] }
+                        folio: { type: [string, 'null'], description: 'The «Comprobante de merma» folio' }
+                  byRecipient:
+                    type: array
+                    description: Bread given to employees (reason EMPLOYEE), per person
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        times: { type: integer, description: 'Slips (comprobantes) recorded' }
+                        units: { type: integer }
+                        valueCents: { type: integer }
+                        costCents: { type: integer }
+                        uncostedUnits: { type: integer }
+                        recordedBy: { type: string, description: 'Who recorded them, comma separated' }
   /v1/reports/counts:
     get:
       tags: [reports]
@@ -1984,7 +2110,7 @@ paths:
                         expected: { type: integer }
                         counted: { type: integer }
                         difference: { type: integer }
-                        costCents: { type: integer, nullable: true }
+                        costCents: { type: [integer, 'null'] }
                   repeat:
                     type: array
                     items:
@@ -3776,10 +3902,13 @@ components:
         - cash.drawer_opened
         - cash.note_added
         - cash.shift_reviewed
+        - cash.movement_reviewed
+        - settings.cash_changed
         - catalog.cost_changed
         - stock.production_entered
         - stock.production_undone
         - stock.waste_recorded
+        - stock.packed
         - stock.transfer_sent
         - stock.transfer_received
         - stock.transfer_mismatch
@@ -3927,6 +4056,11 @@ components:
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
         dayOldDiscountBp: { type: [integer, 'null'], minimum: 1, maximum: 10000 }
         dayOldWasteAfterDays: { $ref: '#/components/schemas/DayOldDays' }
+        packSize:
+          type: [integer, 'null']
+          minimum: 2
+          maximum: 50
+          description: Set on a pan frío bag product, the day-old pieces in one bag (4). Null for every other product.
         sortOrder: { type: integer }
         isActive: { type: boolean }
         updatedAt: { type: string, format: date-time }
@@ -3974,6 +4108,11 @@ components:
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
         dayOldDiscountBp: { type: [integer, 'null'], minimum: 1, maximum: 10000 }
         dayOldWasteAfterDays: { $ref: '#/components/schemas/DayOldDays' }
+        packSize:
+          type: [integer, 'null']
+          minimum: 2
+          maximum: 50
+          description: Set on a pan frío bag product, the day-old pieces in one bag (4). Null for every other product.
         sortOrder: { type: integer, minimum: 0, maximum: 10000 }
         variants:
           type: array
@@ -4004,6 +4143,11 @@ components:
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
         dayOldDiscountBp: { type: [integer, 'null'], minimum: 1, maximum: 10000 }
         dayOldWasteAfterDays: { $ref: '#/components/schemas/DayOldDays' }
+        packSize:
+          type: [integer, 'null']
+          minimum: 2
+          maximum: 50
+          description: Set on a pan frío bag product, the day-old pieces in one bag (4). Null for every other product.
         sortOrder: { type: integer, minimum: 0, maximum: 10000 }
         isActive: { type: boolean }
     ProductPage:
@@ -4138,6 +4282,11 @@ components:
         dayOldDiscountAfterDays: { $ref: '#/components/schemas/DayOldDays' }
         dayOldDiscountBp: { type: [integer, 'null'], minimum: 1, maximum: 10000 }
         dayOldWasteAfterDays: { $ref: '#/components/schemas/DayOldDays' }
+        packSize:
+          type: [integer, 'null']
+          minimum: 2
+          maximum: 50
+          description: Set on a pan frío bag product, the day-old pieces in one bag (4). Null for every other product.
         sortOrder: { type: integer }
         isActive: { type: boolean }
     CatalogVariant:
@@ -4171,13 +4320,13 @@ components:
         (payload `SaleCompletedPayload`, record `id` = sale ID) and `sale.refunded` (payload
         `SaleRefundedPayload`, record `id` = refund ID), `shift.opened` (payload `ShiftOpenedPayload`, record `id` = shift ID),
         `cash.movement` (payload `CashMovementPayload`), `shift.closed` (payload `ShiftClosedPayload`), `stock.produced`
-        (payload `StockProducedPayload`, record `id` = lot ID), `stock.wasted` (payload `StockWastedPayload`), `stock.production_undone` (payload `StockProductionUndonePayload`) and `stock.counted`
+        (payload `StockProducedPayload`, record `id` = lot ID), `stock.wasted` (payload `StockWastedPayload`), `stock.production_undone` (payload `StockProductionUndonePayload`), `stock.packed` (payload `StockPackedPayload`, record `id` = the bags' lot ID) and `stock.counted`
         (payload `StockCountedPayload`) and `order.prepaid`
         (payload `OrderPrepaidPayload`, record `id` = prepaid entry ID), `oven.received`
         (payload `OvenReceivedPayload`, record `id` = oven ticket ID), `oven.status` (payload `OvenStatusPayload`) and
         `oven.picked_up` (payload `OvenPickedUpPayload`). The server accepts any string and quarantines
         unknown types with `SYNC_UNKNOWN_TYPE`, so an older server never rejects a whole batch.
-      examples: [audit.offline_event, sale.completed, sale.refunded, shift.opened, cash.movement, shift.closed, stock.produced, stock.production_undone, stock.wasted, stock.counted, order.prepaid, oven.received, oven.status, oven.picked_up]
+      examples: [audit.offline_event, sale.completed, sale.refunded, shift.opened, cash.movement, shift.closed, stock.produced, stock.production_undone, stock.wasted, stock.packed, stock.counted, order.prepaid, oven.received, oven.status, oven.picked_up]
     SyncRecord:
       type: object
       required: [id, type, occurredAt, payload]
@@ -4286,6 +4435,70 @@ components:
       properties:
         note: { type: string, minLength: 1, maxLength: 500 }
 
+    CashSettings:
+      type: object
+      description: |
+        Caja sin PIN (30 Dec 2026): what a cashier may do at the till without a manager's PIN, and the merma limits.
+        One set for the whole business. Refunds, voiding a paid sale and discounts over the limit keep the PIN.
+      required: [cashInNoPin, cashOutNoPinLimitCents, safeDropNoPin, bankDropNoPin, allowUrgent, mermaPieceLimit, mermaValueLimitCents]
+      properties:
+        cashInNoPin: { type: boolean, description: Meter dinero without a PIN }
+        cashOutNoPinLimitCents:
+          allOf: [{ $ref: '#/components/schemas/AnyCents' }]
+          description: No-PIN salidas of one shift may add up to this (`100000` = $1,000.00); 0 turns them off
+        safeDropNoPin: { type: boolean, description: Retiro a caja fuerte without a PIN; never counts in the limit }
+        bankDropNoPin: { type: boolean, description: Depósito al banco without a PIN; never counts in the limit }
+        allowUrgent: { type: boolean, description: 'Over the limit with no manager, save it as Urgente' }
+        mermaPieceLimit: { type: integer, minimum: 0, maximum: 10000, description: Merma over this many pieces needs a PIN }
+        mermaValueLimitCents:
+          allOf: [{ $ref: '#/components/schemas/AnyCents' }]
+          description: Merma worth more than this needs a PIN
+        updatedAt: { type: [string, 'null'], format: date-time, readOnly: true }
+    NoPinState:
+      type: string
+      enum: [URGENT, PENDING, NOTICE, REVIEWED, UNAUTHORIZED]
+      description: Urgente and Por revisar wait for the owner; an entrada is only an Aviso
+    NoPinMovement:
+      type: object
+      required: [id, shiftId, branchId, branchName, deviceName, kind, amountCents, reason, staffId, staffName, occurredAt, urgent, outsideRules, state]
+      properties:
+        id: { type: string, format: uuid }
+        shiftId: { type: string, format: uuid }
+        branchId: { type: string, format: uuid }
+        branchName: { type: string }
+        deviceName: { type: string }
+        tillNumber: { type: [integer, 'null'] }
+        shiftOpenedAt: { type: string, format: date-time }
+        kind: { $ref: '#/components/schemas/CashMovementKind' }
+        amountCents: { $ref: '#/components/schemas/AnyCents' }
+        reason: { $ref: '#/components/schemas/CashMovementReason' }
+        note: { type: [string, 'null'] }
+        payee: { type: [string, 'null'] }
+        staffId: { type: string, format: uuid }
+        staffName: { type: string }
+        occurredAt: { type: string, format: date-time }
+        urgent: { type: boolean }
+        urgentReason: { type: [string, 'null'] }
+        slipFolio: { type: [string, 'null'] }
+        outsideRules: { type: boolean, description: The server found it outside the rules it has now }
+        state: { $ref: '#/components/schemas/NoPinState' }
+        reviewNote: { type: [string, 'null'] }
+        reviewedAt: { type: [string, 'null'], format: date-time }
+        reviewedByName: { type: [string, 'null'] }
+    NoPinPage:
+      type: object
+      required: [items, pendingCount]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/NoPinMovement' }
+        pendingCount: { type: integer, minimum: 0, description: 'Urgente and Por revisar, for the badge' }
+    NoPinReviewInput:
+      type: object
+      required: [outcome]
+      properties:
+        outcome: { type: string, enum: [REVIEWED, UNAUTHORIZED] }
+        note: { type: string, maxLength: 500 }
     SaleSettings:
       type: object
       required: [discountLimitBp, cashVarianceFlagCents]
@@ -4511,7 +4724,16 @@ components:
         approverStaffId:
           type: [string, 'null']
           format: uuid
-          description: Required when `staffId` lacks `cash.movement`; the approver must hold it
+          description: Required when `staffId` lacks `cash.movement`, unless `noPin`; the approver must hold it
+        noPin:
+          type: boolean
+          description: |
+            Caja sin PIN (30 Dec 2026): a cashier holding `cash.open_shift` did it without a PIN, inside the owner's
+            `CashSettings` as the till had them. The server counts the shift's no-PIN salidas again and marks one
+            outside the rules (`outsideRules`) instead of rejecting it: the money already moved.
+        urgent: { type: boolean, description: Over the no-PIN limit with no manager there (`OUT` only) }
+        urgentReason: { type: [string, 'null'], maxLength: 200, description: Why it could not wait }
+        slipFolio: { type: [string, 'null'], maxLength: 30, description: 'The «Comprobante de salida» it printed, `S-<prefix>-000001`' }
     ShiftClosedPayload:
       type: object
       description: |
@@ -4638,6 +4860,9 @@ components:
         staffId: { type: string, format: uuid }
         approverStaffId: { type: [string, 'null'], format: uuid }
         occurredAt: { type: string, format: date-time }
+        noPin: { type: boolean, description: 'Made by a cashier without a PIN (Caja sin PIN, 30 Dec 2026)' }
+        urgent: { type: boolean, description: 'Over the no-PIN limit with no manager there' }
+        slipFolio: { type: [string, 'null'], description: 'The «Comprobante de salida» it printed' }
     ShiftNote:
       type: object
       required: [staffId, note, createdAt]
@@ -4782,7 +5007,8 @@ components:
         sold: { type: integer, description: 'Pieces sold that day, for products baked that day' }
     WasteReason:
       type: string
-      enum: [BURNT, EXPIRED, DAMAGED, UNSOLD]
+      description: EMPLOYEE = bread given to an employee («Para empleado»); DEFECTIVE = bread that came out wrong («Salió mal»).
+      enum: [BURNT, EXPIRED, DAMAGED, UNSOLD, EMPLOYEE, DEFECTIVE]
     StockWastedPayload:
       type: object
       description: Payload of `stock.wasted`. Oldest lots first unless `lotId` names one.
@@ -4794,6 +5020,12 @@ components:
         reason: { $ref: '#/components/schemas/WasteReason' }
         lotId: { type: [string, 'null'], format: uuid }
         staffId: { type: string, format: uuid }
+        recipientStaffId: { type: [string, 'null'], format: uuid, description: 'EMPLOYEE: the staff member who got the bread' }
+        recipientName: { type: [string, 'null'], maxLength: 60 }
+        note: { type: [string, 'null'], maxLength: 200 }
+        slipId: { type: [string, 'null'], format: uuid, description: 'The printed «Comprobante de merma» the line belongs to' }
+        folio: { type: [string, 'null'], maxLength: 30 }
+        approvedBy: { type: [string, 'null'], format: uuid, description: 'Manager or owner whose PIN allowed a big merma' }
     StockCountedPayload:
       type: object
       description: Payload of `stock.counted`. The server works out each difference from its own on-hand. M5 brief 4.6.
@@ -4812,6 +5044,27 @@ components:
             properties:
               variantId: { type: string, format: uuid }
               counted: { type: integer, minimum: 0, maximum: 999999 }
+    StockPackedPayload:
+      type: object
+      description: Payload of `stock.packed`. Day-old pieces put in pan frío bags; they leave their lots oldest first (PACK_OUT) and one lot of `bags` dated `producedOn` comes in (PACK_IN). The pieces must be exactly `bags` × the bag product's `packSize`. Pieces left over are sent as `stock.wasted` (UNSOLD).
+      required: [staffId, packVariantId, bags, producedOn, lines]
+      additionalProperties: false
+      properties:
+        staffId: { type: string, format: uuid }
+        packVariantId: { type: string, format: uuid, description: The bag product's variant }
+        bags: { type: integer, minimum: 1, maximum: 999 }
+        producedOn: { $ref: '#/components/schemas/LocalDate' }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: object
+            required: [variantId, quantity]
+            additionalProperties: false
+            properties:
+              variantId: { type: string, format: uuid }
+              quantity: { type: integer, minimum: 1, maximum: 9999 }
     BranchLot:
       type: object
       required: [id, variantId, producedOn, quantityLeft]
@@ -4851,7 +5104,7 @@ components:
         wasteDueUnits: { type: integer }
     StockEventKind:
       type: string
-      enum: [PRODUCTION, SALE, REFUND_RETURN, WASTE, TRANSFER_OUT, TRANSFER_IN, COUNT_ADJUST]
+      enum: [PRODUCTION, SALE, REFUND_RETURN, WASTE, TRANSFER_OUT, TRANSFER_IN, COUNT_ADJUST, PACK_OUT, PACK_IN]
     StockEvent:
       type: object
       required: [id, kind, quantity, occurredAt]
@@ -5086,7 +5339,7 @@ components:
         today: { type: string, format: date }
         customers: { type: integer }
         owingCustomers: { type: integer }
-        owedCents: { type: integer, description: What customers owe the business, positive }
+        owedCents: { type: integer, description: 'What customers owe the business, positive' }
         standingCustomers: { type: integer }
         weeklyCents: { type: integer }
         todayOrders: { type: integer }
@@ -5365,6 +5618,7 @@ components:
         wasted: { type: integer }
         transferredIn: { type: integer }
         transferredOut: { type: integer }
+        packed: { type: integer, description: 'Pieces put in pan frío bags' }
         adjusted: { type: integer }
         onHand: { type: integer, description: 'At the end of the last day' }
         wasteCostCents: { type: [integer, 'null'] }

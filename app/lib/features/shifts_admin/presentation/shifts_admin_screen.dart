@@ -12,7 +12,10 @@ import 'package:bakery_pos/core/theme/backoffice_colors.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/backoffice/common/date_range_popover.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
+import 'package:bakery_pos/features/cash/domain/no_pin_item.dart';
 import 'package:bakery_pos/features/cash/domain/z_report.dart';
+import 'package:bakery_pos/features/cash/presentation/no_pin_review.dart';
+import 'package:bakery_pos/features/shifts_admin/data/no_pin_api.dart';
 import 'package:bakery_pos/features/printing/domain/z_document.dart';
 import 'package:bakery_pos/features/printing/presentation/document_view.dart';
 import 'package:bakery_pos/features/sale/domain/sale_totals.dart';
@@ -133,7 +136,7 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
     with SingleTickerProviderStateMixin {
   static const _pageSize = 200;
 
-  late final TabController _tabs = TabController(length: 2, vsync: this);
+  late final TabController _tabs = TabController(length: 3, vsync: this);
   String? _branchId;
   _Period _period = _Period.week;
   DateTimeRange? _custom;
@@ -153,6 +156,10 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
   @override
   void initState() {
     super.initState();
+    // The Movimientos sin PIN chip follows the tab.
+    _tabs.addListener(() {
+      if (mounted && !_tabs.indexIsChanging) setState(() {});
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) => _load(reset: true));
   }
 
@@ -282,6 +289,8 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
     final branches = ref.watch(branchesServiceProvider).value ?? const [];
     final pending = _items.where((s) => s.needsReview).length;
     final open = _items.where((s) => s.status == ShiftStatus.open).length;
+    // Caja sin PIN (30 Dec 2026): what cashiers did without a PIN.
+    final noPin = ref.watch(noPinPendingCountProvider).value ?? 0;
 
     Widget pill(String label, bool on, VoidCallback tap, {Key? key}) => Padding(
       padding: const EdgeInsets.only(right: 6),
@@ -415,6 +424,12 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
                   () => setState(() => _filter = _Filter.review),
                   key: const Key('shifts-flagged-filter'),
                 ),
+                pill(
+                  '${l10n.npTabTitle} · $noPin',
+                  _tabs.index == 2,
+                  () => setState(() => _tabs.animateTo(2)),
+                  key: const Key('tu-filter-no-pin'),
+                ),
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 220,
@@ -453,13 +468,24 @@ class _ShiftsAdminScreenState extends ConsumerState<ShiftsAdminScreen>
                   key: const Key('tu-tab-differences'),
                   text: '${l10n.tuTabDifferences} · $pending',
                 ),
+                Tab(
+                  key: const Key('tu-tab-no-pin'),
+                  text: '${l10n.npTabTitle} · $noPin',
+                ),
               ],
             ),
           ),
           Expanded(
             child: TabBarView(
               controller: _tabs,
-              children: [_shiftsTab(l10n), _differencesTab(l10n)],
+              children: [
+                _shiftsTab(l10n),
+                _differencesTab(l10n),
+                _NoPinTab(
+                  key: ValueKey('no-pin-${_branchId ?? 'all'}'),
+                  branchId: _branchId,
+                ),
+              ],
             ),
           ),
         ],
@@ -2156,6 +2182,112 @@ class _ShiftReviewDialogState extends ConsumerState<ShiftReviewDialog> {
           child: Text(l10n.tuMarkReviewed),
         ),
       ],
+    );
+  }
+}
+
+/// Turnos › Movimientos sin PIN (Caja sin PIN, 30 Dec 2026): what cashiers
+/// did without a PIN, Urgente first, for the owner to mark reviewed or not
+/// authorised. It stays in the cashier's history; the corte doesn't change.
+class _NoPinTab extends ConsumerStatefulWidget {
+  const _NoPinTab({super.key, required this.branchId});
+
+  final String? branchId;
+
+  @override
+  ConsumerState<_NoPinTab> createState() => _NoPinTabState();
+}
+
+class _NoPinTabState extends ConsumerState<_NoPinTab> {
+  List<NoPinItem> _items = const [];
+  bool _all = false;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final page = await ref
+          .read(noPinApiProvider)
+          .list(branchId: widget.branchId, all: _all);
+      if (mounted) setState(() => _items = page.items);
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => _error = commonAdminError(AppLocalizations.of(context)!, e),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<String?> _review(NoPinItem item, String outcome, String? note) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await ref.read(noPinApiProvider).review(item.id, outcome, note);
+    } catch (e) {
+      return apiErrorCode(e) == 'ALREADY_REVIEWED'
+          ? l10n.npAlreadyReviewed
+          : commonAdminError(l10n, e);
+    }
+    ref.invalidate(noPinPendingCountProvider);
+    await _load();
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.npTabHint,
+                  style: const TextStyle(color: BoColors.muted),
+                ),
+              ),
+              FilterChip(
+                key: const Key('no-pin-show-all'),
+                label: Text(l10n.npShowReviewed),
+                selected: _all,
+                showCheckmark: false,
+                onSelected: (v) {
+                  setState(() => _all = v);
+                  _load();
+                },
+              ),
+            ],
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: AdminErrorBanner(message: _error!),
+            ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: NoPinReviewPanel(
+              items: _items,
+              loading: _loading,
+              onReview: _review,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

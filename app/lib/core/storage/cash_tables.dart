@@ -50,6 +50,24 @@ class LocalCashMovements extends Table {
   TextColumn get approverStaffId => text().nullable()();
   DateTimeColumn get occurredAt => dateTime()();
 
+  /// Caja sin PIN (30 Dec 2026): a cashier did it without a PIN.
+  BoolColumn get noPin => boolean().withDefault(const Constant(false))();
+
+  /// Over the no-PIN limit with no manager there, and why.
+  BoolColumn get urgent => boolean().withDefault(const Constant(false))();
+  TextColumn get urgentReason => text().nullable()();
+
+  /// The «Comprobante de salida» it printed: `S-<prefix>-000001`.
+  TextColumn get slipFolio => text().nullable()();
+
+  /// Light: the owner's review in Administrar › Caja: `REVIEWED` or
+  /// `UNAUTHORIZED`, with a note, when and by whom. A connected till is
+  /// reviewed in the back office instead.
+  TextColumn get reviewOutcome => text().nullable()();
+  TextColumn get reviewNote => text().nullable()();
+  DateTimeColumn get reviewedAt => dateTime().nullable()();
+  TextColumn get reviewedByName => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

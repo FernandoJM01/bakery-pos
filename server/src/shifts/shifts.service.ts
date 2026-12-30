@@ -191,6 +191,10 @@ export class ShiftsService {
         staffId: m.staffId,
         approverStaffId: m.approverStaffId,
         occurredAt: m.occurredAt.toISOString(),
+        // Caja sin PIN (30 Dec 2026)
+        noPin: m.noPin,
+        urgent: m.urgent,
+        slipFolio: m.slipFolio,
       })),
       notes: shift.notes.map((n) => ({
         staffId: n.staffId,

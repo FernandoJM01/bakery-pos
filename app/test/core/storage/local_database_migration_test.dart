@@ -69,7 +69,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVerAfter, 16);
+      expect(userVerAfter, 18);
 
       await appDb.close();
     });
@@ -123,7 +123,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVer, 16);
+      expect(userVer, 18);
 
       await appDb.close();
     });
@@ -201,7 +201,7 @@ void main() {
           reason: table,
         );
       }
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 16);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 18);
       await appDb.close();
     });
 
@@ -383,7 +383,7 @@ void main() {
       final m = (await appDb.select(appDb.localCashMovements).get()).single;
       expect(m.amountCents, 5000);
       expect(m.payee, isNull);
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 16);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 18);
       await appDb.close();
     });
 
@@ -417,8 +417,95 @@ void main() {
       expect(s.varianceCents, -4000);
       expect(s.reviewedAt, isNull);
       expect(s.chargedToStaff, isFalse);
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 16);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 18);
       await appDb.close();
     });
+
+    test('upgrades v16: products gain the pan frío bag size and the '
+        'catalog is pulled again', () async {
+      final sqliteDb = sqlite3.openInMemory();
+      sqliteDb.execute('''
+        CREATE TABLE catalog_products (
+          id TEXT NOT NULL PRIMARY KEY,
+          category_id TEXT NOT NULL,
+          name TEXT NOT NULL,
+          unit TEXT NOT NULL,
+          photo_id TEXT,
+          option_kind TEXT,
+          production_units_json TEXT,
+          iva_rate_id TEXT NOT NULL,
+          ieps_rate_id TEXT,
+          day_old_discount_after_days INTEGER,
+          day_old_discount_bp INTEGER,
+          day_old_waste_after_days INTEGER,
+          sort_order INTEGER NOT NULL,
+          is_active INTEGER NOT NULL
+        );
+        CREATE TABLE sync_state_entries (
+          "key" TEXT NOT NULL PRIMARY KEY,
+          int_value INTEGER NOT NULL
+        );
+        INSERT INTO catalog_products (id, category_id, name, unit,
+          iva_rate_id, sort_order, is_active)
+          VALUES ('p1', 'c1', 'Concha', 'PIECE', 'iva', 0, 1);
+        INSERT INTO sync_state_entries VALUES ('lastCatalogSeq', 42);
+        PRAGMA user_version = 16;
+      ''');
+      final appDb = AppDatabase(NativeDatabase.opened(sqliteDb));
+      final p = (await appDb.select(appDb.catalogProducts).get()).single;
+      expect(p.packSize, isNull);
+      expect(
+        sqliteDb.select(
+          "SELECT * FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
+        ),
+        isEmpty,
+      );
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 18);
+      await appDb.close();
+    });
+
+    test(
+      'upgrades v16 to v18: cash movements keep their rows and gain the '
+      'no-PIN columns (Caja sin PIN); a v17 that already has some is fine',
+      () async {
+        for (final (version, extra) in [
+          (16, ''),
+          (17, ', no_pin INTEGER NOT NULL DEFAULT 0'),
+        ]) {
+          final sqliteDb = sqlite3.openInMemory();
+          sqliteDb.execute('''
+          CREATE TABLE local_cash_movements (
+            id TEXT NOT NULL PRIMARY KEY,
+            shift_id TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            amount_cents INTEGER NOT NULL,
+            reason TEXT NOT NULL,
+            note TEXT,
+            payee TEXT,
+            staff_id TEXT NOT NULL,
+            approver_staff_id TEXT,
+            occurred_at INTEGER NOT NULL$extra
+          );
+          INSERT INTO local_cash_movements (id, shift_id, kind, amount_cents,
+            reason, note, payee, staff_id, approver_staff_id, occurred_at)
+            VALUES ('m1', 's1', 'OUT', 5000, 'PURCHASE', 'Gas', 'Beto',
+            'st1', 'st2', 0);
+          PRAGMA user_version = $version;
+        ''');
+          final appDb = AppDatabase(NativeDatabase.opened(sqliteDb));
+          final m = (await appDb.select(appDb.localCashMovements).get()).single;
+          expect(m.payee, 'Beto');
+          expect(m.noPin, isFalse);
+          expect(m.urgent, isFalse);
+          expect(m.slipFolio, isNull);
+          expect(m.reviewOutcome, isNull);
+          expect(
+            sqliteDb.select('PRAGMA user_version;').first.values.first,
+            18,
+          );
+          await appDb.close();
+        }
+      },
+    );
   });
 }

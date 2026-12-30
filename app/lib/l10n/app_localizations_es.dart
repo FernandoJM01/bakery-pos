@@ -4323,6 +4323,163 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo productos con piezas del día anterior. El precio ya trae el descuento.';
 
   @override
+  String get packTitle => 'Armar bolsas de pan frío';
+
+  @override
+  String get packTitleShort => 'Armar bolsas';
+
+  @override
+  String invPackSub(int size) {
+    return 'Pan frío en bolsas de $size';
+  }
+
+  @override
+  String get packSubtitle =>
+      'Pan de días anteriores que sobró. Se pueden mezclar panes en una bolsa.';
+
+  @override
+  String get packAll => 'Poner todo en bolsas';
+
+  @override
+  String get packLess => 'Una menos';
+
+  @override
+  String get packMore => 'Una más';
+
+  @override
+  String packLeft(int count) {
+    return 'Hay $count de días anteriores';
+  }
+
+  @override
+  String get packChosen => 'Piezas elegidas';
+
+  @override
+  String packBags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bolsas',
+      one: '1 bolsa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packBagOf(int size, String price) {
+    return 'de $size piezas · $price cada una';
+  }
+
+  @override
+  String packRest(int rest, int missing) {
+    return 'Sobran $rest piezas. Agrega $missing más para otra bolsa, o quítalas.';
+  }
+
+  @override
+  String packWaste(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count piezas que no van en bolsa se registran como merma (Sin vender).',
+      one: '1 pieza que no va en bolsa se registra como merma (Sin vender).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packWasteManager(int count, int limit) {
+    return '$count piezas irían a merma. Más de $limit necesita al gerente o al dueño.';
+  }
+
+  @override
+  String get packNote =>
+      'Las piezas salen del pan más viejo primero y las bolsas quedan listas para vender en Caja, en la pestaña Pan frío. Funciona sin internet.';
+
+  @override
+  String packConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Armar $count bolsas',
+      one: 'Armar 1 bolsa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packOnlyWaste(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Registrar $count piezas como merma',
+      one: 'Registrar 1 pieza como merma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get packNothing =>
+      'No hay pan de días anteriores para poner en bolsas.';
+
+  @override
+  String packDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se armaron $count bolsas',
+      one: 'Se armó 1 bolsa',
+      zero: 'Merma registrada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogBag => 'Bolsa de pan frío';
+
+  @override
+  String get catalogBagHint =>
+      'Si lo activas, este producto es la bolsa de pan frío: en Caja el pan de días anteriores se vende solo en esta bolsa, y se arma en Producción › Inventario › Armar bolsas.';
+
+  @override
+  String get catalogBagOn => 'Este producto es una bolsa de pan frío';
+
+  @override
+  String get catalogBagPieces => 'Piezas por bolsa';
+
+  @override
+  String get catalogBagInvalid => 'Las piezas por bolsa van de 2 a 50.';
+
+  @override
+  String ltBagHint(int size) {
+    return 'Bolsa de $size piezas. En Caja el pan de días anteriores se vende solo en esta bolsa; se arma en Producción › Inventario › Armar bolsas.';
+  }
+
+  @override
+  String get stockEventPackOut => 'A bolsa de pan frío';
+
+  @override
+  String get stockEventPackIn => 'Bolsas armadas';
+
+  @override
+  String get gridBags => 'Pan frío';
+
+  @override
+  String get gridBagsBanner =>
+      'El pan frío se vende solo en bolsa. Para armar más bolsas: Producción › Inventario › Armar bolsas.';
+
+  @override
+  String gridBagsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count bolsas',
+      one: 'Queda 1 bolsa',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String gridDayOldLeft(int count) {
     return 'Quedan $count';
   }
@@ -7251,6 +7408,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'stock_count_adjusted': 'Conteo de inventario ajustado',
       'stock_production_entered': 'Producción capturada',
       'stock_waste_recorded': 'Merma registrada',
+      'stock_packed': 'Bolsas de pan frío armadas',
       'stock_ledger_mismatch': 'Diferencia en inventario',
       'stock_transfer_mismatch': 'Traspaso con diferencia',
       'stock_transfer_received': 'Traspaso recibido',
@@ -7624,6 +7782,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'stock_wasted': 'Merma',
       'stock_production_undone': 'Producción deshecha',
       'stock_counted': 'Conteo',
+      'stock_packed': 'Bolsas de pan frío',
       'shift_opened': 'Apertura de turno',
       'cash_movement': 'Movimiento de caja',
       'shift_closed': 'Corte',
@@ -8704,5 +8863,569 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String trShiftWhen(String day, String from, String to) {
     return '$day · $from–$to';
+  }
+
+  @override
+  String get wasteReasonEmployee => 'Para empleado';
+
+  @override
+  String get wasteReasonDefective => 'Salió mal';
+
+  @override
+  String get invReasonEmployeeHint => 'Pan que se le da a un empleado';
+
+  @override
+  String get invReasonDefectiveHint => 'Crudo, deforme, mala masa';
+
+  @override
+  String get mermaButton => 'Merma';
+
+  @override
+  String get mermaTitle => 'Registrar merma';
+
+  @override
+  String get mermaSubtitle =>
+      'No se cobra. Descuenta inventario y queda guardado con quién y por qué.';
+
+  @override
+  String get mermaWhy => '¿Por qué?';
+
+  @override
+  String get mermaWho => '¿Para quién?';
+
+  @override
+  String get mermaOther => 'Otra persona…';
+
+  @override
+  String get mermaOtherName => 'Nombre de la persona';
+
+  @override
+  String get mermaNote => 'Nota (opcional)';
+
+  @override
+  String get mermaNoteHint => 'Ej. lo autorizó el dueño';
+
+  @override
+  String get mermaLines => 'Pan elegido';
+
+  @override
+  String get mermaValue => 'Valor a precio de venta';
+
+  @override
+  String get mermaCharged => 'Se cobra: \$0.00 · No entra a la caja';
+
+  @override
+  String get mermaPrint => 'Imprimir comprobante';
+
+  @override
+  String get mermaSave => 'Registrar merma';
+
+  @override
+  String get mermaBack => 'Volver a la venta';
+
+  @override
+  String mermaBigHint(int pieces, String amount) {
+    return 'Más de $pieces piezas o más de $amount pide el PIN del gerente o del dueño.';
+  }
+
+  @override
+  String get mermaOffline =>
+      'Funciona sin internet: se sube sola cuando regresa la conexión.';
+
+  @override
+  String get mermaPickReason => 'Elige por qué';
+
+  @override
+  String get mermaPickWho => 'Elige para quién';
+
+  @override
+  String mermaSaved(String folio) {
+    return 'Merma registrada · $folio';
+  }
+
+  @override
+  String mermaPrintFailed(String folio) {
+    return 'Merma registrada · $folio. No se pudo imprimir el comprobante.';
+  }
+
+  @override
+  String get mermaSlipTitle => 'COMPROBANTE DE MERMA';
+
+  @override
+  String get mermaSlipNotSale => 'NO ES VENTA · \$0.00';
+
+  @override
+  String mermaSlipFolio(String folio) {
+    return 'Folio: $folio';
+  }
+
+  @override
+  String mermaSlipBy(String name) {
+    return 'Registró: $name';
+  }
+
+  @override
+  String mermaSlipReason(String reason) {
+    return 'Motivo: $reason';
+  }
+
+  @override
+  String mermaSlipTo(String name) {
+    return 'Entregado a: $name';
+  }
+
+  @override
+  String mermaSlipNote(String note) {
+    return 'Nota: $note';
+  }
+
+  @override
+  String mermaSlipApproved(String name) {
+    return 'Autorizó: $name';
+  }
+
+  @override
+  String get mermaSlipHeader => 'CANT PRODUCTO';
+
+  @override
+  String get mermaSlipValueCol => 'VALOR';
+
+  @override
+  String get mermaSlipPieces => 'Piezas';
+
+  @override
+  String get mermaSlipValue => 'Valor de venta';
+
+  @override
+  String get mermaSlipCharged => 'COBRADO';
+
+  @override
+  String get mermaSlipSignature => 'Firma de quien recibe';
+
+  @override
+  String get mermaSlipAuthorized => 'Autorizó';
+
+  @override
+  String get rpWaste => 'Merma';
+
+  @override
+  String get rpWasteNone => 'No hay merma en estas fechas.';
+
+  @override
+  String get rpWasteEmployees => 'Pan para empleados';
+
+  @override
+  String rpWasteTimes(int count, int pieces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count veces',
+      one: '1 vez',
+    );
+    return '$_temp0 · $pieces pzas';
+  }
+
+  @override
+  String rpWastePieces(int pieces) {
+    return '$pieces pzas';
+  }
+
+  @override
+  String get ivWasteByPerson => 'Pan para empleados, por persona';
+
+  @override
+  String get ivWasteByPersonHint =>
+      'Valor a precio de venta; costo solo si el producto lo tiene capturado.';
+
+  @override
+  String get ivWastePerson => 'Empleado';
+
+  @override
+  String get ivWasteTimes => 'Veces';
+
+  @override
+  String get ivWasteValue => 'Valor de venta';
+
+  @override
+  String get ivWasteRecordedBy => 'Lo registró';
+
+  @override
+  String get ivWastePiecesCol => 'Piezas';
+
+  @override
+  String get ivWasteCostCol => 'Costo';
+
+  @override
+  String mermaLine(int count, String name) {
+    return '$count × $name';
+  }
+
+  @override
+  String ivWasteFor(String name) {
+    return 'Para $name';
+  }
+
+  @override
+  String get cashSlipTitle => 'COMPROBANTE DE SALIDA';
+
+  @override
+  String cashSlipFolio(String folio) {
+    return 'Folio $folio';
+  }
+
+  @override
+  String get cashSlipDate => 'Fecha';
+
+  @override
+  String get cashSlipShift => 'Turno';
+
+  @override
+  String cashSlipShiftOpened(String at) {
+    return 'abierto $at';
+  }
+
+  @override
+  String get cashSlipReason => 'Motivo';
+
+  @override
+  String cashSlipWhat(String what) {
+    return 'Qué: $what';
+  }
+
+  @override
+  String cashSlipReceived(String name) {
+    return 'Recibió: $name';
+  }
+
+  @override
+  String cashSlipGiven(String name) {
+    return 'Entregó: $name';
+  }
+
+  @override
+  String get cashSlipAmount => 'CANTIDAD';
+
+  @override
+  String get cashSlipUrgent => '*** URGENTE ***';
+
+  @override
+  String cashSlipUrgentWhy(String why) {
+    return 'Por qué: $why';
+  }
+
+  @override
+  String get cashSlipToReview => 'Sin PIN · Por revisar del dueño';
+
+  @override
+  String get cashSlipSignReceived => 'Firma de quien recibe';
+
+  @override
+  String get cashSlipSignGiven => 'Firma de quien entrega';
+
+  @override
+  String get cashSlipKeep => 'Guarde este papel en la caja.';
+
+  @override
+  String get npHintDropFree => 'Sin PIN · no cuenta';
+
+  @override
+  String get npHintDropPin => 'Con PIN';
+
+  @override
+  String get npWhoReceived => '¿Quién recibió el dinero? (obligatorio)';
+
+  @override
+  String get npSlipNotice =>
+      'Se imprime un comprobante para que firme quien recibe. El dueño lo verá en Turnos como «Por revisar».';
+
+  @override
+  String get npOverNotice =>
+      'Esta salida pasa del límite sin PIN: al guardar se pide el PIN del encargado o dueño, o se guarda como Urgente.';
+
+  @override
+  String get npInNotice => 'Sin PIN. El dueño lo verá en Turnos como aviso.';
+
+  @override
+  String get npInPinNotice =>
+      'El dueño pide PIN del encargado para meter dinero.';
+
+  @override
+  String get npSaveAndPrint => 'Guardar e imprimir comprobante';
+
+  @override
+  String npOnBehalf(String name) {
+    return 'Sin PIN. Queda a nombre de: $name';
+  }
+
+  @override
+  String get npBadgeIn => 'Sin PIN · queda como aviso';
+
+  @override
+  String get npBadgeInPin => 'Meter dinero pide PIN';
+
+  @override
+  String get npBadgeDrop => 'Sin PIN · no cuenta en el límite';
+
+  @override
+  String get npBadgeDropPin => 'Con PIN del encargado';
+
+  @override
+  String npBadgeLeft(String left, String limit) {
+    return 'Sin PIN · te quedan $left de $limit en este turno';
+  }
+
+  @override
+  String get npOverTitle => 'Esta salida pasa del límite sin PIN';
+
+  @override
+  String get npOverTitleDrop => 'Esta salida necesita PIN';
+
+  @override
+  String npOverWhat(String reason, String amount) {
+    return '$reason de $amount.';
+  }
+
+  @override
+  String npOverWhatTo(String reason, String amount, String payee) {
+    return '$reason de $amount a «$payee».';
+  }
+
+  @override
+  String npOverLeft(String left) {
+    return 'En este turno puedes sacar hasta $left más sin PIN.';
+  }
+
+  @override
+  String get npAskPin => 'Pedir PIN del encargado o dueño';
+
+  @override
+  String get npAskPinDetail =>
+      'Como siempre. Funciona sin internet si ya entró en esta tableta.';
+
+  @override
+  String get npUrgent => 'No hay encargado: guardar como Urgente';
+
+  @override
+  String get npUrgentDetail =>
+      'Se guarda sin PIN, sale primero en la lista del dueño y él decide si estuvo bien.';
+
+  @override
+  String get npUrgentWhy => '¿Por qué no podía esperar? (obligatorio)';
+
+  @override
+  String get npUrgentWhyMissing => 'Escribe por qué no podía esperar';
+
+  @override
+  String get npUrgentPrints =>
+      'Se imprime el comprobante con la leyenda URGENTE para que firme quien recibe.';
+
+  @override
+  String get npUrgentSave => 'Guardar como Urgente e imprimir';
+
+  @override
+  String npSlipPrinted(String folio) {
+    return 'Salida guardada. Comprobante $folio impreso.';
+  }
+
+  @override
+  String npSlipNotPrinted(String folio) {
+    return 'Salida guardada ($folio), pero no se imprimió el comprobante.';
+  }
+
+  @override
+  String get npReprint => 'Reimprimir';
+
+  @override
+  String get npTag => 'Sin PIN';
+
+  @override
+  String get npTagUrgent => 'Urgente';
+
+  @override
+  String get npStateUrgent => 'Urgente';
+
+  @override
+  String get npStatePending => 'Por revisar';
+
+  @override
+  String get npStateNotice => 'Aviso';
+
+  @override
+  String get npStateReviewed => 'Revisado';
+
+  @override
+  String get npStateUnauthorized => 'No autorizado';
+
+  @override
+  String get npEmpty => 'No hay movimientos sin PIN por revisar.';
+
+  @override
+  String get npListHint =>
+      'Las entradas sin PIN solo se muestran como aviso. Las salidas con PIN no aparecen aquí: ya las aprobó alguien.';
+
+  @override
+  String get npPickOne => 'Elige un movimiento para ver el detalle.';
+
+  @override
+  String get npDetailReason => 'Motivo';
+
+  @override
+  String get npDetailWhat => 'Qué';
+
+  @override
+  String get npDetailReceived => 'Recibió';
+
+  @override
+  String get npDetailGiven => 'Entregó';
+
+  @override
+  String get npDetailWhen => 'Cuándo';
+
+  @override
+  String npDetailShift(String at) {
+    return 'turno abierto $at';
+  }
+
+  @override
+  String get npDetailWhyUrgent => 'Por qué urgente';
+
+  @override
+  String get npDetailRules => 'Reglas';
+
+  @override
+  String get npDetailOutside =>
+      'Fuera de lo que permites sin PIN (pasó del límite o la opción estaba apagada)';
+
+  @override
+  String npDetailFolio(String folio) {
+    return 'Folio $folio';
+  }
+
+  @override
+  String npReviewedBy(String name, String at) {
+    return 'Revisado por $name · $at';
+  }
+
+  @override
+  String get npOwnerNote => 'Nota del dueño (opcional)';
+
+  @override
+  String get npMarkReviewed => 'Marcar como revisado';
+
+  @override
+  String get npMarkUnauthorized => 'No estuvo bien: marcar como no autorizado';
+
+  @override
+  String get npStaysInHistory =>
+      'Queda en el historial del cajero con tu nota. El dinero ya salió; el corte no cambia.';
+
+  @override
+  String get npAlreadyReviewed => 'Alguien ya revisó este movimiento.';
+
+  @override
+  String get npTabTitle => 'Movimientos sin PIN';
+
+  @override
+  String get npTabHint =>
+      'Lo que el cajero hizo sin PIN del encargado. Urgente primero.';
+
+  @override
+  String get npShowReviewed => 'Ver también los revisados';
+
+  @override
+  String get npToReview => 'Por revisar';
+
+  @override
+  String get npSettings => 'Ajustes de caja';
+
+  @override
+  String get ltTabCash => 'Caja';
+
+  @override
+  String get crTitle => 'Lo que el cajero puede hacer sin PIN';
+
+  @override
+  String get crIntro =>
+      'Para cuando en la panadería solo están el cajero y el panadero. Todo lo que se haga sin PIN queda «Por revisar» en Turnos. Funciona igual sin internet: la tableta lleva la cuenta del turno.';
+
+  @override
+  String get crIntroLight =>
+      'Para cuando en la panadería solo están el cajero y el panadero. Todo lo que se haga sin PIN queda «Por revisar» aquí, en Administrar › Caja.';
+
+  @override
+  String get crCashIn => 'Meter dinero sin PIN';
+
+  @override
+  String get crCashInDetail =>
+      'Fondo de cambio, regreso de cambio u otro. Siempre con motivo.';
+
+  @override
+  String get crCashOut => 'Sacar dinero sin PIN';
+
+  @override
+  String get crCashOutDetail =>
+      'Compras, pagos a personas y proveedores. Pide a quién se le dio e imprime comprobante. 0 lo apaga.';
+
+  @override
+  String get crUpTo => 'hasta';
+
+  @override
+  String get crPerShift => 'por turno';
+
+  @override
+  String get crSafeDrop => 'Retiro a caja fuerte sin PIN';
+
+  @override
+  String get crSafeDropDetail =>
+      'No cuenta en el límite: el dinero sigue en la panadería. Sigue el aviso al pasar de \$3,000.';
+
+  @override
+  String get crBankDrop => 'Depósito al banco sin PIN';
+
+  @override
+  String get crBankDropDetail =>
+      'No cuenta en el límite. Pide quién lo llevó e imprime comprobante.';
+
+  @override
+  String get crUrgent => 'Permitir «Urgente» si no hay encargado';
+
+  @override
+  String get crUrgentDetail =>
+      'Para salidas arriba del límite que no pueden esperar. Sale primero en Por revisar.';
+
+  @override
+  String get crMerma => 'Merma sin PIN';
+
+  @override
+  String get crMermaDetail =>
+      'El límite del botón «Merma» de Caja y de Inventario: arriba de esto se pide PIN.';
+
+  @override
+  String get crPiecesOr => 'pzas o';
+
+  @override
+  String get crAlwaysPin =>
+      'Siempre con PIN, como hoy: devoluciones, cancelar una venta ya cobrada y descuentos sobre el límite. El cajero nunca ve cuánto debería haber en la caja; solo ve cuánto le queda del límite sin PIN.';
+
+  @override
+  String get crInvalid => 'Revisa las cantidades: solo números, sin negativos.';
+
+  @override
+  String get crSave => 'Guardar';
+
+  @override
+  String get crSaved => 'Guardado. Las tabletas lo reciben al sincronizar.';
+
+  @override
+  String get crSavedLight => 'Guardado en esta tableta.';
+
+  @override
+  String npToReviewCount(int count) {
+    return 'Por revisar · $count';
+  }
+
+  @override
+  String npQuoted(String text) {
+    return '«$text»';
   }
 }
