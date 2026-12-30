@@ -179,17 +179,54 @@ export class InventoryInsightsService {
         quantity: number;
         reason: string;
         cost_cents: number | null;
+        price_cents: number | null;
+        recipient: string | null;
+        note: string | null;
+        folio: string | null;
       }[]
     >(
       `SELECT w.id::text AS id, w.occurred_at, b.name AS branch_name,
          s.display_name AS staff_name, p.name AS product_name, v.name AS variant_name,
-         w.quantity, w.reason, w.cost_cents
+         w.quantity, w.reason, w.cost_cents, w.price_cents,
+         COALESCE(r.display_name, w.recipient_name) AS recipient, w.note, w.folio
        FROM stock_waste w JOIN branch b ON b.id = w.branch_id
+       LEFT JOIN staff r ON r.id = w.recipient_staff_id
        JOIN product_variant v ON v.id = w.variant_id JOIN product p ON p.id = v.product_id
        LEFT JOIN staff s ON s.id = w.staff_id
        WHERE ${local('w.occurred_at')} BETWEEN $1::date AND $2::date
        ${scope ? 'AND w.branch_id = ANY($3::uuid[])' : ''}
        ORDER BY w.occurred_at DESC, w.id DESC LIMIT ${Math.trunc(limit)}`,
+      q.from,
+      q.to,
+      ...(scope ? [scope] : []),
+    );
+
+    // Bread given to employees, per person (30 Dec 2026).
+    const byRecipient = await this.prisma.$queryRawUnsafe<
+      {
+        name: string;
+        times: bigint;
+        units: bigint;
+        value: bigint;
+        cost: bigint;
+        uncosted: bigint;
+        recorded_by: string | null;
+      }[]
+    >(
+      `SELECT COALESCE(r.display_name, NULLIF(w.recipient_name, ''), '—') AS name,
+         COUNT(DISTINCT COALESCE(w.slip_id, w.id)) AS times, SUM(w.quantity) AS units,
+         SUM(w.quantity * COALESCE(w.price_cents, v.price_cents)) AS value,
+         SUM(w.quantity * COALESCE(w.cost_cents, 0)) AS cost,
+         SUM(CASE WHEN w.cost_cents IS NULL THEN w.quantity ELSE 0 END) AS uncosted,
+         string_agg(DISTINCT s.display_name, ', ') AS recorded_by
+       FROM stock_waste w JOIN branch b ON b.id = w.branch_id
+       JOIN product_variant v ON v.id = w.variant_id
+       LEFT JOIN staff r ON r.id = w.recipient_staff_id
+       LEFT JOIN staff s ON s.id = w.staff_id
+       WHERE w.reason = 'EMPLOYEE'
+         AND ${local('w.occurred_at')} BETWEEN $1::date AND $2::date
+       ${scope ? 'AND w.branch_id = ANY($3::uuid[])' : ''}
+       GROUP BY 1 ORDER BY 4 DESC, 3 DESC`,
       q.from,
       q.to,
       ...(scope ? [scope] : []),
@@ -277,6 +314,19 @@ export class InventoryInsightsService {
         quantity: w.quantity,
         reason: w.reason,
         costCents: w.cost_cents == null ? null : w.cost_cents * w.quantity,
+        valueCents: w.price_cents == null ? null : w.price_cents * w.quantity,
+        recipient: w.recipient,
+        note: w.note,
+        folio: w.folio,
+      })),
+      byRecipient: byRecipient.map((r) => ({
+        name: r.name,
+        times: n(r.times),
+        units: n(r.units),
+        valueCents: n(r.value),
+        costCents: n(r.cost),
+        uncostedUnits: n(r.uncosted),
+        recordedBy: r.recorded_by ?? '',
       })),
     };
   }

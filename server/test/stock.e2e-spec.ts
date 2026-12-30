@@ -472,6 +472,74 @@ describe('Stock (e2e)', () => {
     expect(await onHand(bag)).toBe(1);
   });
 
+  it('Merma: a cashier gives bread to an employee on one slip; the report shows it per person', async () => {
+    const a = await variant({}, 100);
+    const b = await variant({}, 300);
+    await push(till, [produced(a, 10, today()), produced(b, 10, today())]);
+    const slipId = uuidv7();
+    const line = (variantId: string, quantity: number) =>
+      record('stock.wasted', {
+        variantId,
+        quantity,
+        reason: 'EMPLOYEE',
+        lotId: null,
+        staffId: cashierId,
+        recipientStaffId: bakerId,
+        recipientName: 'BAKER',
+        note: '  Lo autorizó el dueño  ',
+        slipId,
+        folio: 'M-T1-000001',
+      });
+    const results = await push(till, [line(a, 4), line(b, 1)]);
+    expect(results.map((r) => r.status)).toEqual(['APPLIED', 'APPLIED']);
+    expect(await onHand(a)).toBe(6);
+    const rows = await prisma.stockWaste.findMany({ where: { slipId } });
+    expect(rows).toHaveLength(2);
+    for (const r of rows) {
+      expect(r.reason).toBe('EMPLOYEE');
+      expect(r.recipientStaffId).toBe(bakerId);
+      expect(r.note).toBe('Lo autorizó el dueño');
+      expect(r.folio).toBe('M-T1-000001');
+      expect(r.priceCents).not.toBeNull();
+    }
+
+    const defective = record('stock.wasted', {
+      variantId: a,
+      quantity: 1,
+      reason: 'DEFECTIVE',
+      staffId: cashierId,
+      note: 'Crudo',
+    });
+    expect((await pushOne(till, defective)).status).toBe('APPLIED');
+
+    const res = await request(server)
+      .get('/v1/reports/waste')
+      .query({ from: today(), to: today(), branchId })
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(res.status).toBe(200);
+    const body = res.body as {
+      byRecipient: { name: string; times: number; units: number }[];
+      byReason: { reason: string; units: number }[];
+      items: {
+        reason: string;
+        recipient: string | null;
+        folio: string | null;
+      }[];
+    };
+    const baker = body.byRecipient.find((r) => r.name === 'BAKER');
+    expect(baker?.times).toBeGreaterThanOrEqual(1);
+    expect(baker?.units).toBeGreaterThanOrEqual(5);
+    expect(body.byReason.some((r) => r.reason === 'DEFECTIVE')).toBe(true);
+    expect(
+      body.items.some(
+        (i) =>
+          i.reason === 'EMPLOYEE' &&
+          i.recipient === 'BAKER' &&
+          i.folio === 'M-T1-000001',
+      ),
+    ).toBe(true);
+  });
+
   it('F6: 10 sent, 9 received: both recorded, 9 added, flagged, date kept', async () => {
     const v = await variant();
     const day = daysBefore(today(), 1);

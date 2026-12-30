@@ -373,9 +373,11 @@ void main() {
     final last = await SaleRepository(db).lastFolioNumber();
     expect(last, greaterThan(150));
 
-    // Turning Producción off takes it away from every role.
+    // Turning Producción off takes production away from every role; Merma
+    // (stock.waste) stays, the till records employee bread without it.
     await applyLightRoles(db, EditionCapabilities.standalone);
-    expect(await db.getPermissionsForRole('BAKER'), isEmpty);
+    expect(await db.getPermissionsForRole('BAKER'), ['stock.waste']);
+    expect(await db.getPermissionsForRole('CASHIER'), contains('stock.waste'));
     expect(
       await db.getPermissionsForRole('OWNER'),
       isNot(contains('stock.production_entry')),

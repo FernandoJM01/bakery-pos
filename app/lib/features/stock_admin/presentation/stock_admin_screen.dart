@@ -74,6 +74,8 @@ String _wasteReason(String reason, AppLocalizations l10n) => switch (reason) {
   'BURNT' => l10n.wasteReasonBurnt,
   'EXPIRED' => l10n.wasteReasonExpired,
   'DAMAGED' => l10n.wasteReasonDamaged,
+  'EMPLOYEE' => l10n.wasteReasonEmployee,
+  'DEFECTIVE' => l10n.wasteReasonDefective,
   _ => l10n.wasteReasonUnsold,
 };
 

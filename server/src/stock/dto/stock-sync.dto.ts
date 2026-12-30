@@ -17,7 +17,16 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-export const WASTE_REASONS = ['BURNT', 'EXPIRED', 'DAMAGED', 'UNSOLD'] as const;
+export const WASTE_REASONS = [
+  'BURNT',
+  'EXPIRED',
+  'DAMAGED',
+  'UNSOLD',
+  /** Bread the owner gives to an employee («Para empleado»). */
+  'EMPLOYEE',
+  /** Bread that came out wrong («Salió mal»). */
+  'DEFECTIVE',
+] as const;
 export const LOCAL_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** `StockProducedPayload`; the record id is the lot id. */
@@ -105,6 +114,37 @@ export class StockWastedPayloadDto {
 
   @IsUUID()
   staffId!: string;
+
+  /** EMPLOYEE: the staff member who got the bread. */
+  @IsOptional()
+  @IsUUID()
+  recipientStaffId?: string | null;
+
+  /** EMPLOYEE: their name, or a name typed in («Otra persona»). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  recipientName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  note?: string | null;
+
+  /** The printed «Comprobante de merma» the line belongs to. */
+  @IsOptional()
+  @IsUUID()
+  slipId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  folio?: string | null;
+
+  /** The manager or owner whose PIN allowed a big merma. */
+  @IsOptional()
+  @IsUUID()
+  approvedBy?: string | null;
 }
 
 export class StockPackLineDto {

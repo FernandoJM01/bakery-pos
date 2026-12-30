@@ -1848,6 +1848,23 @@ paths:
                         quantity: { type: integer }
                         reason: { type: string }
                         costCents: { type: [integer, 'null'], description: "The record's total cost" }
+                        valueCents: { type: [integer, 'null'], description: 'Selling price × pieces when it was recorded' }
+                        recipient: { type: [string, 'null'], description: 'EMPLOYEE: who got the bread' }
+                        note: { type: [string, 'null'] }
+                        folio: { type: [string, 'null'], description: 'The «Comprobante de merma» folio' }
+                  byRecipient:
+                    type: array
+                    description: Bread given to employees (reason EMPLOYEE), per person
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        times: { type: integer, description: 'Slips (comprobantes) recorded' }
+                        units: { type: integer }
+                        valueCents: { type: integer }
+                        costCents: { type: integer }
+                        uncostedUnits: { type: integer }
+                        recordedBy: { type: string, description: 'Who recorded them, comma separated' }
   /v1/reports/counts:
     get:
       tags: [reports]
@@ -4631,7 +4648,8 @@ components:
         sold: { type: integer, description: 'Pieces sold that day, for products baked that day' }
     WasteReason:
       type: string
-      enum: [BURNT, EXPIRED, DAMAGED, UNSOLD]
+      description: EMPLOYEE = bread given to an employee («Para empleado»); DEFECTIVE = bread that came out wrong («Salió mal»).
+      enum: [BURNT, EXPIRED, DAMAGED, UNSOLD, EMPLOYEE, DEFECTIVE]
     StockWastedPayload:
       type: object
       description: Payload of `stock.wasted`. Oldest lots first unless `lotId` names one.
@@ -4643,6 +4661,12 @@ components:
         reason: { $ref: '#/components/schemas/WasteReason' }
         lotId: { type: [string, 'null'], format: uuid }
         staffId: { type: string, format: uuid }
+        recipientStaffId: { type: [string, 'null'], format: uuid, description: 'EMPLOYEE: the staff member who got the bread' }
+        recipientName: { type: [string, 'null'], maxLength: 60 }
+        note: { type: [string, 'null'], maxLength: 200 }
+        slipId: { type: [string, 'null'], format: uuid, description: 'The printed «Comprobante de merma» the line belongs to' }
+        folio: { type: [string, 'null'], maxLength: 30 }
+        approvedBy: { type: [string, 'null'], format: uuid, description: 'Manager or owner whose PIN allowed a big merma' }
     StockCountedPayload:
       type: object
       description: Payload of `stock.counted`. The server works out each difference from its own on-hand. M5 brief 4.6.
