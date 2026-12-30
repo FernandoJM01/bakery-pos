@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../cash/data/cash_rules_store.dart';
+import '../../cash/domain/cash_rules.dart';
+
 import '../../../core/storage/local_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/till_auth_service.dart';
@@ -9,14 +12,19 @@ import '../../till_catalog/data/till_catalog_repository.dart';
 import '../../till_catalog/presentation/product_grid_screen.dart';
 import '../data/stock_repository.dart';
 import '../domain/stock_math.dart';
+import 'pack_bags_dialog.dart';
 
 final wasteListProvider = FutureProvider<List<WasteDue>>(
   (ref) => ref.watch(stockRepositoryProvider).wasteList(DateTime.now()),
 );
 
-const wasteReasons = ['BURNT', 'DAMAGED', 'EXPIRED', 'UNSOLD'];
+/// What Inventario's Registrar merma offers. «Para empleado» (EMPLOYEE)
+/// needs to say who got the bread, so it is recorded from Caja › Merma.
+const wasteReasons = ['BURNT', 'DAMAGED', 'DEFECTIVE', 'EXPIRED', 'UNSOLD'];
 
 /// More than this many pieces in one waste needs a manager (M21).
+/// Over this many pieces a waste needs a manager, unless the owner set
+/// another limit (CashRules.mermaPieceLimit).
 const bigWaste = 20;
 
 /// Pieces at or under this count as "por agotarse".
@@ -39,6 +47,8 @@ String wasteReasonLabel(AppLocalizations l10n, String reason) =>
       'BURNT' => l10n.wasteReasonBurnt,
       'EXPIRED' => l10n.wasteReasonExpired,
       'DAMAGED' => l10n.wasteReasonDamaged,
+      'EMPLOYEE' => l10n.wasteReasonEmployee,
+      'DEFECTIVE' => l10n.wasteReasonDefective,
       _ => l10n.wasteReasonUnsold,
     };
 
@@ -46,6 +56,8 @@ String _reasonHint(AppLocalizations l10n, String reason) => switch (reason) {
   'BURNT' => l10n.invReasonBurntHint,
   'EXPIRED' => l10n.invReasonExpiredHint,
   'DAMAGED' => l10n.invReasonDamagedHint,
+  'EMPLOYEE' => l10n.invReasonEmployeeHint,
+  'DEFECTIVE' => l10n.invReasonDefectiveHint,
   _ => l10n.invReasonUnsoldHint,
 };
 
@@ -53,6 +65,8 @@ IconData _reasonIcon(String reason) => switch (reason) {
   'BURNT' => Icons.local_fire_department_outlined,
   'EXPIRED' => Icons.event_busy_outlined,
   'DAMAGED' => Icons.broken_image_outlined,
+  'EMPLOYEE' => Icons.badge_outlined,
+  'DEFECTIVE' => Icons.report_problem_outlined,
   _ => Icons.shopping_basket_outlined,
 };
 
@@ -274,6 +288,7 @@ class _InventoryPanelState extends ConsumerState<InventoryPanel> {
     final mayCount = session?.hasPermission('stock.count_adjust') == true;
 
     final items = _items(catalog);
+    final bag = bagProducts(catalog).firstOrNull;
     int onHand(_Item i) => stock[i.variant.id]?.onHand ?? 0;
     final fresh = stock.values.fold(0, (a, s) => a + s.fresh);
     final dayOld = stock.values.fold(0, (a, s) => a + s.dayOld);
@@ -653,6 +668,17 @@ class _InventoryPanelState extends ConsumerState<InventoryPanel> {
                     l10n.invWasteSub,
                     const WasteDialog(),
                   ),
+                if (mayWaste && bag != null) ...[
+                  const SizedBox(width: 12),
+                  action(
+                    'pack-open',
+                    Icons.shopping_bag_outlined,
+                    const Color(0xFFFFEDD5),
+                    l10n.packTitleShort,
+                    l10n.invPackSub(bag.packSize ?? 4),
+                    const PackBagsDialog(),
+                  ),
+                ],
                 if (mayWaste && mayCount) const SizedBox(width: 12),
                 if (mayCount)
                   action(
@@ -1710,6 +1736,9 @@ class _WasteDialogState extends ConsumerState<WasteDialog> {
     ];
     final chosen = items.where((i) => i.variant.id == _variantId).firstOrNull;
     final onHand = chosen == null ? 0 : stock[chosen.variant.id]?.onHand ?? 0;
+    // The owner sets the limit in Administración › Caja (30 Dec 2026).
+    final bigWaste = (ref.watch(cashRulesProvider).value ?? CashRules.defaults)
+        .mermaPieceLimit;
     final tooBig = _qty > bigWaste && !manager;
     final ready = chosen != null && _reason != null && _qty > 0 && !tooBig;
     const label = TextStyle(

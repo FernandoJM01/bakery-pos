@@ -445,6 +445,7 @@ export class ReportsService {
         wasted: number;
         transferredIn: number;
         transferredOut: number;
+        packed: number;
         adjusted: number;
         onHand: number;
         wasteCostCents: number | null;
@@ -466,6 +467,7 @@ export class ReportsService {
             wasted: 0,
             transferredIn: 0,
             transferredOut: 0,
+            packed: 0,
             adjusted: 0,
             onHand: 0,
             wasteCostCents: null,
@@ -479,7 +481,11 @@ export class ReportsService {
       const qty = n(m.qty);
       switch (m.kind) {
         case 'PRODUCTION':
+        case 'PACK_IN':
           r.produced += qty;
+          break;
+        case 'PACK_OUT':
+          r.packed -= qty;
           break;
         case 'SALE':
           r.sold -= qty;

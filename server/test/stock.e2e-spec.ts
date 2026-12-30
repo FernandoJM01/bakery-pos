@@ -395,6 +395,151 @@ describe('Stock (e2e)', () => {
     expect(body.totalCostCents).toBe(800);
   });
 
+  it('Pan frío: pieces go into bags, oldest first; the pieces must fill the bags', async () => {
+    const concha = await variant();
+    const cuerno = await variant();
+    const bagProduct = await prisma.product.create({
+      data: {
+        id: uuidv7(),
+        categoryId,
+        name: `Bolsa pan frío ${tag()}`,
+        unit: 'PIECE',
+        ivaRateId: IVA0,
+        packSize: 4,
+      },
+    });
+    const bag = (
+      await prisma.productVariant.create({
+        data: {
+          id: uuidv7(),
+          productId: bagProduct.id,
+          name: 'Pieza',
+          priceCents: 2000,
+        },
+      })
+    ).id;
+    const yesterday = daysBefore(today(), 1);
+    const old = produced(concha, 5, yesterday);
+    const fresh = produced(concha, 10, today());
+    await push(till, [old, fresh, produced(cuerno, 3, yesterday)]);
+    const packed = (bags: number, lines: [string, number][], v = bag) =>
+      record('stock.packed', {
+        staffId: bakerId,
+        packVariantId: v,
+        bags,
+        producedOn: today(),
+        lines: lines.map(([variantId, quantity]) => ({ variantId, quantity })),
+      });
+
+    // 7 pieces cannot fill 2 bags; a plain product is not a bag.
+    expect(
+      (
+        await pushOne(
+          till,
+          packed(2, [
+            [concha, 4],
+            [cuerno, 3],
+          ]),
+        )
+      ).errorCode,
+    ).toBe('SYNC_REJECTED');
+    expect(
+      (await pushOne(till, packed(1, [[concha, 4]], cuerno))).errorCode,
+    ).toBe('SYNC_REJECTED');
+
+    const ok = packed(2, [
+      [concha, 5],
+      [cuerno, 3],
+    ]);
+    expect((await pushOne(till, ok)).status).toBe('APPLIED');
+    expect(await lotLeft(old.id)).toBe(0);
+    expect(await lotLeft(fresh.id)).toBe(10);
+    expect(await onHand(cuerno)).toBe(0);
+    expect(await lotLeft(ok.id)).toBe(2);
+    expect(await onHand(bag)).toBe(2);
+    const kinds = await prisma.stockEvent.findMany({
+      where: { referenceId: ok.id },
+      select: { kind: true, quantity: true },
+    });
+    expect(kinds.filter((k) => k.kind === 'PACK_OUT').length).toBe(2);
+    expect(kinds.find((k) => k.kind === 'PACK_IN')?.quantity).toBe(2);
+    expect(
+      (await prisma.stockPack.findUnique({ where: { id: ok.id } }))?.pieces,
+    ).toBe(8);
+
+    // The bags sell like any product.
+    expect((await pushOne(till, sale(till, bag, 1))).status).toBe('APPLIED');
+    expect(await onHand(bag)).toBe(1);
+  });
+
+  it('Merma: a cashier gives bread to an employee on one slip; the report shows it per person', async () => {
+    const a = await variant({}, 100);
+    const b = await variant({}, 300);
+    await push(till, [produced(a, 10, today()), produced(b, 10, today())]);
+    const slipId = uuidv7();
+    const line = (variantId: string, quantity: number) =>
+      record('stock.wasted', {
+        variantId,
+        quantity,
+        reason: 'EMPLOYEE',
+        lotId: null,
+        staffId: cashierId,
+        recipientStaffId: bakerId,
+        recipientName: 'BAKER',
+        note: '  Lo autorizó el dueño  ',
+        slipId,
+        folio: 'M-T1-000001',
+      });
+    const results = await push(till, [line(a, 4), line(b, 1)]);
+    expect(results.map((r) => r.status)).toEqual(['APPLIED', 'APPLIED']);
+    expect(await onHand(a)).toBe(6);
+    const rows = await prisma.stockWaste.findMany({ where: { slipId } });
+    expect(rows).toHaveLength(2);
+    for (const r of rows) {
+      expect(r.reason).toBe('EMPLOYEE');
+      expect(r.recipientStaffId).toBe(bakerId);
+      expect(r.note).toBe('Lo autorizó el dueño');
+      expect(r.folio).toBe('M-T1-000001');
+      expect(r.priceCents).not.toBeNull();
+    }
+
+    const defective = record('stock.wasted', {
+      variantId: a,
+      quantity: 1,
+      reason: 'DEFECTIVE',
+      staffId: cashierId,
+      note: 'Crudo',
+    });
+    expect((await pushOne(till, defective)).status).toBe('APPLIED');
+
+    const res = await request(server)
+      .get('/v1/reports/waste')
+      .query({ from: today(), to: today(), branchId })
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(res.status).toBe(200);
+    const body = res.body as {
+      byRecipient: { name: string; times: number; units: number }[];
+      byReason: { reason: string; units: number }[];
+      items: {
+        reason: string;
+        recipient: string | null;
+        folio: string | null;
+      }[];
+    };
+    const baker = body.byRecipient.find((r) => r.name === 'BAKER');
+    expect(baker?.times).toBeGreaterThanOrEqual(1);
+    expect(baker?.units).toBeGreaterThanOrEqual(5);
+    expect(body.byReason.some((r) => r.reason === 'DEFECTIVE')).toBe(true);
+    expect(
+      body.items.some(
+        (i) =>
+          i.reason === 'EMPLOYEE' &&
+          i.recipient === 'BAKER' &&
+          i.folio === 'M-T1-000001',
+      ),
+    ).toBe(true);
+  });
+
   it('F6: 10 sent, 9 received: both recorded, 9 added, flagged, date kept', async () => {
     const v = await variant();
     const day = daysBefore(today(), 1);

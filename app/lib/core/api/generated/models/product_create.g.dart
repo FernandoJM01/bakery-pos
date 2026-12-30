@@ -8,6 +8,7 @@ part of 'product_create.dart';
 
 ProductCreate _$ProductCreateFromJson(Map<String, dynamic> json) =>
     ProductCreate(
+      packSize: (json['packSize'] as num?)?.toInt(),
       categoryId: json['categoryId'] as String,
       name: json['name'] as String,
       unit: ProductUnit.fromJson(json['unit'] as String),
@@ -47,6 +48,7 @@ Map<String, dynamic> _$ProductCreateToJson(ProductCreate instance) =>
       'dayOldWasteAfterDays': ?instance.dayOldWasteAfterDays,
       'sortOrder': ?instance.sortOrder,
       'variants': instance.variants,
+      'packSize': ?instance.packSize,
     };
 
 const _$ProductUnitEnumMap = {

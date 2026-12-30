@@ -16,6 +16,7 @@ import '../../../core/api/generated/sync/sync_api_client.dart';
 import '../../../core/storage/local_database.dart';
 import '../../orders/data/orders_repository.dart';
 import '../../oven/data/oven_repository.dart';
+import '../../cash/data/cash_rules_store.dart';
 import '../../printing/data/receipt_settings_sync.dart';
 import '../../stock/data/stock_repository.dart';
 
@@ -43,6 +44,7 @@ class SyncWorker extends ChangeNotifier {
     this.onOrdersUpdated,
     this.onOvenUpdated,
     this.receipt,
+    this.cashRules,
     this.cycleLimit = defaultCycleLimit,
     this.stepLimit = defaultStepLimit,
   }) : _clock = clock ?? DateTime.now;
@@ -63,6 +65,10 @@ class SyncWorker extends ChangeNotifier {
   /// the cycle: a server without it, or a hiccup, leaves the ticket as it
   /// was.
   final Future<void> Function()? receipt;
+
+  /// Fetches the owner's Caja sin PIN rules (30 Dec 2026); a failure
+  /// leaves the ones the till has.
+  final Future<void> Function()? cashRules;
 
   static const interval = Duration(seconds: 15);
   static const _backoff = [
@@ -155,6 +161,7 @@ class SyncWorker extends ChangeNotifier {
       // new ticket logo from ever arriving). The ticket goes first: it is
       // the smallest.
       await _side('receipt', () async => receipt?.call());
+      await _side('cash', () async => cashRules?.call());
       await _side('stock', () async {
         await stock?.pull();
         onStockUpdated?.call();
@@ -306,6 +313,7 @@ final syncWorkerProvider = Provider<SyncWorker>((ref) {
       ref.invalidate(ovenRulesProvider);
     },
     receipt: () => pullReceiptSettings(ref),
+    cashRules: () => pullCashRules(ref),
   );
   ref.onDispose(worker.dispose);
   return worker;

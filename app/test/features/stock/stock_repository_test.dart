@@ -151,4 +151,37 @@ void main() {
     expect(line['fullPriceCents'], 1500);
     expect(line['unitPriceCents'], 1050);
   });
+
+  test('Pan frío: pieces of two breads fill bags, the rest goes to merma, '
+      'offline', () async {
+    await lot('a', yesterday, 5);
+    await lot('b', today, 10);
+    await lot('g', yesterday, 4, galletas);
+    final id = await stock.pack(
+      packVariantId: pastel.variantId,
+      bags: 2,
+      lines: {concha.variantId: 4, galletas.variantId: 4},
+      leftovers: {concha.variantId: 1},
+      staffId: cashier.id,
+      now: now,
+    );
+    final rows = await db.select(db.outboxEntries).get();
+    expect(rows.map((r) => r.type), ['stock.packed', 'stock.wasted']);
+    final p = jsonDecode(rows.first.payload) as Map<String, dynamic>;
+    expect(rows.first.id, id);
+    expect(p['bags'], 2);
+    expect(p['producedOn'], today);
+    expect((p['lines'] as List).length, 2);
+    final w = jsonDecode(rows.last.payload) as Map<String, dynamic>;
+    expect(w['reason'], 'UNSOLD');
+    expect(w['quantity'], 1);
+
+    final v = await stock.view(now);
+    // Yesterday's 5 conchas are gone (4 in bags, 1 to merma); today's stay.
+    expect(v[concha.variantId]!.onHand, 10);
+    expect(v[concha.variantId]!.lots.map((l) => l.id), ['b']);
+    expect(v[galletas.variantId]!.onHand, 0);
+    expect(v[pastel.variantId]!.onHand, 2);
+    expect(v[pastel.variantId]!.lots.single.id, id);
+  });
 }

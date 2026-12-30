@@ -106,6 +106,8 @@ export const ROLE_PERMISSIONS: Record<
     'orders.manage',
     'orders.pickup',
     'oven.intake_pickup',
+    // Merma at the till: employee bread, bread that came out wrong (30 Dec 2026).
+    'stock.waste',
   ],
   BAKER: ['stock.production_entry', 'stock.waste', 'oven.board'],
 };

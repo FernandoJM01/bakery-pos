@@ -14,6 +14,7 @@ part 'product_update.g.dart';
 @JsonSerializable()
 class ProductUpdate {
   const ProductUpdate({
+    this.packSize,
     this.categoryId,
     this.name,
     this.description,
@@ -51,6 +52,9 @@ class ProductUpdate {
   final DayOldDays? dayOldWasteAfterDays;
   final int? sortOrder;
   final bool? isActive;
+
+  /// Set on a pan frío bag product, the day-old pieces in one bag (4).
+  final int? packSize;
 
   Map<String, Object?> toJson() => _$ProductUpdateToJson(this);
 }

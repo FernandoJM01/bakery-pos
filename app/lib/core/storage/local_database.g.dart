@@ -2407,6 +2407,17 @@ class $CatalogProductsTable extends CatalogProducts
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _packSizeMeta = const VerificationMeta(
+    'packSize',
+  );
+  @override
+  late final GeneratedColumn<int> packSize = GeneratedColumn<int>(
+    'pack_size',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sortOrderMeta = const VerificationMeta(
     'sortOrder',
   );
@@ -2446,6 +2457,7 @@ class $CatalogProductsTable extends CatalogProducts
     dayOldDiscountAfterDays,
     dayOldDiscountBp,
     dayOldWasteAfterDays,
+    packSize,
     sortOrder,
     isActive,
   ];
@@ -2555,6 +2567,12 @@ class $CatalogProductsTable extends CatalogProducts
         ),
       );
     }
+    if (data.containsKey('pack_size')) {
+      context.handle(
+        _packSizeMeta,
+        packSize.isAcceptableOrUnknown(data['pack_size']!, _packSizeMeta),
+      );
+    }
     if (data.containsKey('sort_order')) {
       context.handle(
         _sortOrderMeta,
@@ -2628,6 +2646,10 @@ class $CatalogProductsTable extends CatalogProducts
         DriftSqlType.int,
         data['${effectivePrefix}day_old_waste_after_days'],
       ),
+      packSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pack_size'],
+      ),
       sortOrder: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
@@ -2663,6 +2685,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
   final int? dayOldDiscountAfterDays;
   final int? dayOldDiscountBp;
   final int? dayOldWasteAfterDays;
+
+  /// Set on a pan frío bag: the day-old pieces in one bag (4).
+  final int? packSize;
   final int sortOrder;
   final bool isActive;
   const CatalogProduct({
@@ -2678,6 +2703,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     this.dayOldDiscountAfterDays,
     this.dayOldDiscountBp,
     this.dayOldWasteAfterDays,
+    this.packSize,
     required this.sortOrder,
     required this.isActive,
   });
@@ -2712,6 +2738,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     if (!nullToAbsent || dayOldWasteAfterDays != null) {
       map['day_old_waste_after_days'] = Variable<int>(dayOldWasteAfterDays);
     }
+    if (!nullToAbsent || packSize != null) {
+      map['pack_size'] = Variable<int>(packSize);
+    }
     map['sort_order'] = Variable<int>(sortOrder);
     map['is_active'] = Variable<bool>(isActive);
     return map;
@@ -2745,6 +2774,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       dayOldWasteAfterDays: dayOldWasteAfterDays == null && nullToAbsent
           ? const Value.absent()
           : Value(dayOldWasteAfterDays),
+      packSize: packSize == null && nullToAbsent
+          ? const Value.absent()
+          : Value(packSize),
       sortOrder: Value(sortOrder),
       isActive: Value(isActive),
     );
@@ -2774,6 +2806,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       dayOldWasteAfterDays: serializer.fromJson<int?>(
         json['dayOldWasteAfterDays'],
       ),
+      packSize: serializer.fromJson<int?>(json['packSize']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       isActive: serializer.fromJson<bool>(json['isActive']),
     );
@@ -2796,6 +2829,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       ),
       'dayOldDiscountBp': serializer.toJson<int?>(dayOldDiscountBp),
       'dayOldWasteAfterDays': serializer.toJson<int?>(dayOldWasteAfterDays),
+      'packSize': serializer.toJson<int?>(packSize),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'isActive': serializer.toJson<bool>(isActive),
     };
@@ -2814,6 +2848,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     Value<int?> dayOldDiscountAfterDays = const Value.absent(),
     Value<int?> dayOldDiscountBp = const Value.absent(),
     Value<int?> dayOldWasteAfterDays = const Value.absent(),
+    Value<int?> packSize = const Value.absent(),
     int? sortOrder,
     bool? isActive,
   }) => CatalogProduct(
@@ -2837,6 +2872,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     dayOldWasteAfterDays: dayOldWasteAfterDays.present
         ? dayOldWasteAfterDays.value
         : this.dayOldWasteAfterDays,
+    packSize: packSize.present ? packSize.value : this.packSize,
     sortOrder: sortOrder ?? this.sortOrder,
     isActive: isActive ?? this.isActive,
   );
@@ -2868,6 +2904,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       dayOldWasteAfterDays: data.dayOldWasteAfterDays.present
           ? data.dayOldWasteAfterDays.value
           : this.dayOldWasteAfterDays,
+      packSize: data.packSize.present ? data.packSize.value : this.packSize,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
@@ -2888,6 +2925,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
           ..write('dayOldDiscountAfterDays: $dayOldDiscountAfterDays, ')
           ..write('dayOldDiscountBp: $dayOldDiscountBp, ')
           ..write('dayOldWasteAfterDays: $dayOldWasteAfterDays, ')
+          ..write('packSize: $packSize, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isActive: $isActive')
           ..write(')'))
@@ -2908,6 +2946,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     dayOldDiscountAfterDays,
     dayOldDiscountBp,
     dayOldWasteAfterDays,
+    packSize,
     sortOrder,
     isActive,
   );
@@ -2927,6 +2966,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
           other.dayOldDiscountAfterDays == this.dayOldDiscountAfterDays &&
           other.dayOldDiscountBp == this.dayOldDiscountBp &&
           other.dayOldWasteAfterDays == this.dayOldWasteAfterDays &&
+          other.packSize == this.packSize &&
           other.sortOrder == this.sortOrder &&
           other.isActive == this.isActive);
 }
@@ -2944,6 +2984,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
   final Value<int?> dayOldDiscountAfterDays;
   final Value<int?> dayOldDiscountBp;
   final Value<int?> dayOldWasteAfterDays;
+  final Value<int?> packSize;
   final Value<int> sortOrder;
   final Value<bool> isActive;
   final Value<int> rowid;
@@ -2960,6 +3001,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     this.dayOldDiscountAfterDays = const Value.absent(),
     this.dayOldDiscountBp = const Value.absent(),
     this.dayOldWasteAfterDays = const Value.absent(),
+    this.packSize = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2977,6 +3019,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     this.dayOldDiscountAfterDays = const Value.absent(),
     this.dayOldDiscountBp = const Value.absent(),
     this.dayOldWasteAfterDays = const Value.absent(),
+    this.packSize = const Value.absent(),
     required int sortOrder,
     required bool isActive,
     this.rowid = const Value.absent(),
@@ -3000,6 +3043,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     Expression<int>? dayOldDiscountAfterDays,
     Expression<int>? dayOldDiscountBp,
     Expression<int>? dayOldWasteAfterDays,
+    Expression<int>? packSize,
     Expression<int>? sortOrder,
     Expression<bool>? isActive,
     Expression<int>? rowid,
@@ -3020,6 +3064,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
       if (dayOldDiscountBp != null) 'day_old_discount_bp': dayOldDiscountBp,
       if (dayOldWasteAfterDays != null)
         'day_old_waste_after_days': dayOldWasteAfterDays,
+      if (packSize != null) 'pack_size': packSize,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
@@ -3039,6 +3084,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     Value<int?>? dayOldDiscountAfterDays,
     Value<int?>? dayOldDiscountBp,
     Value<int?>? dayOldWasteAfterDays,
+    Value<int?>? packSize,
     Value<int>? sortOrder,
     Value<bool>? isActive,
     Value<int>? rowid,
@@ -3057,6 +3103,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
           dayOldDiscountAfterDays ?? this.dayOldDiscountAfterDays,
       dayOldDiscountBp: dayOldDiscountBp ?? this.dayOldDiscountBp,
       dayOldWasteAfterDays: dayOldWasteAfterDays ?? this.dayOldWasteAfterDays,
+      packSize: packSize ?? this.packSize,
       sortOrder: sortOrder ?? this.sortOrder,
       isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
@@ -3108,6 +3155,9 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
         dayOldWasteAfterDays.value,
       );
     }
+    if (packSize.present) {
+      map['pack_size'] = Variable<int>(packSize.value);
+    }
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
@@ -3135,6 +3185,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
           ..write('dayOldDiscountAfterDays: $dayOldDiscountAfterDays, ')
           ..write('dayOldDiscountBp: $dayOldDiscountBp, ')
           ..write('dayOldWasteAfterDays: $dayOldWasteAfterDays, ')
+          ..write('packSize: $packSize, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
@@ -9955,6 +10006,98 @@ class $LocalCashMovementsTable extends LocalCashMovements
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _noPinMeta = const VerificationMeta('noPin');
+  @override
+  late final GeneratedColumn<bool> noPin = GeneratedColumn<bool>(
+    'no_pin',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("no_pin" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _urgentMeta = const VerificationMeta('urgent');
+  @override
+  late final GeneratedColumn<bool> urgent = GeneratedColumn<bool>(
+    'urgent',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("urgent" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _urgentReasonMeta = const VerificationMeta(
+    'urgentReason',
+  );
+  @override
+  late final GeneratedColumn<String> urgentReason = GeneratedColumn<String>(
+    'urgent_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _slipFolioMeta = const VerificationMeta(
+    'slipFolio',
+  );
+  @override
+  late final GeneratedColumn<String> slipFolio = GeneratedColumn<String>(
+    'slip_folio',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewOutcomeMeta = const VerificationMeta(
+    'reviewOutcome',
+  );
+  @override
+  late final GeneratedColumn<String> reviewOutcome = GeneratedColumn<String>(
+    'review_outcome',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewNoteMeta = const VerificationMeta(
+    'reviewNote',
+  );
+  @override
+  late final GeneratedColumn<String> reviewNote = GeneratedColumn<String>(
+    'review_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+    'reviewed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewedByNameMeta = const VerificationMeta(
+    'reviewedByName',
+  );
+  @override
+  late final GeneratedColumn<String> reviewedByName = GeneratedColumn<String>(
+    'reviewed_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -9967,6 +10110,14 @@ class $LocalCashMovementsTable extends LocalCashMovements
     staffId,
     approverStaffId,
     occurredAt,
+    noPin,
+    urgent,
+    urgentReason,
+    slipFolio,
+    reviewOutcome,
+    reviewNote,
+    reviewedAt,
+    reviewedByName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10057,6 +10208,63 @@ class $LocalCashMovementsTable extends LocalCashMovements
     } else if (isInserting) {
       context.missing(_occurredAtMeta);
     }
+    if (data.containsKey('no_pin')) {
+      context.handle(
+        _noPinMeta,
+        noPin.isAcceptableOrUnknown(data['no_pin']!, _noPinMeta),
+      );
+    }
+    if (data.containsKey('urgent')) {
+      context.handle(
+        _urgentMeta,
+        urgent.isAcceptableOrUnknown(data['urgent']!, _urgentMeta),
+      );
+    }
+    if (data.containsKey('urgent_reason')) {
+      context.handle(
+        _urgentReasonMeta,
+        urgentReason.isAcceptableOrUnknown(
+          data['urgent_reason']!,
+          _urgentReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('slip_folio')) {
+      context.handle(
+        _slipFolioMeta,
+        slipFolio.isAcceptableOrUnknown(data['slip_folio']!, _slipFolioMeta),
+      );
+    }
+    if (data.containsKey('review_outcome')) {
+      context.handle(
+        _reviewOutcomeMeta,
+        reviewOutcome.isAcceptableOrUnknown(
+          data['review_outcome']!,
+          _reviewOutcomeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_note')) {
+      context.handle(
+        _reviewNoteMeta,
+        reviewNote.isAcceptableOrUnknown(data['review_note']!, _reviewNoteMeta),
+      );
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    }
+    if (data.containsKey('reviewed_by_name')) {
+      context.handle(
+        _reviewedByNameMeta,
+        reviewedByName.isAcceptableOrUnknown(
+          data['reviewed_by_name']!,
+          _reviewedByNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -10106,6 +10314,38 @@ class $LocalCashMovementsTable extends LocalCashMovements
         DriftSqlType.dateTime,
         data['${effectivePrefix}occurred_at'],
       )!,
+      noPin: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}no_pin'],
+      )!,
+      urgent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}urgent'],
+      )!,
+      urgentReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}urgent_reason'],
+      ),
+      slipFolio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slip_folio'],
+      ),
+      reviewOutcome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_outcome'],
+      ),
+      reviewNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_note'],
+      ),
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reviewed_at'],
+      ),
+      reviewedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reviewed_by_name'],
+      ),
     );
   }
 
@@ -10131,6 +10371,24 @@ class LocalCashMovement extends DataClass
   final String staffId;
   final String? approverStaffId;
   final DateTime occurredAt;
+
+  /// Caja sin PIN (30 Dec 2026): a cashier did it without a PIN.
+  final bool noPin;
+
+  /// Over the no-PIN limit with no manager there, and why.
+  final bool urgent;
+  final String? urgentReason;
+
+  /// The «Comprobante de salida» it printed: `S-<prefix>-000001`.
+  final String? slipFolio;
+
+  /// Light: the owner's review in Administrar › Caja: `REVIEWED` or
+  /// `UNAUTHORIZED`, with a note, when and by whom. A connected till is
+  /// reviewed in the back office instead.
+  final String? reviewOutcome;
+  final String? reviewNote;
+  final DateTime? reviewedAt;
+  final String? reviewedByName;
   const LocalCashMovement({
     required this.id,
     required this.shiftId,
@@ -10142,6 +10400,14 @@ class LocalCashMovement extends DataClass
     required this.staffId,
     this.approverStaffId,
     required this.occurredAt,
+    required this.noPin,
+    required this.urgent,
+    this.urgentReason,
+    this.slipFolio,
+    this.reviewOutcome,
+    this.reviewNote,
+    this.reviewedAt,
+    this.reviewedByName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -10162,6 +10428,26 @@ class LocalCashMovement extends DataClass
       map['approver_staff_id'] = Variable<String>(approverStaffId);
     }
     map['occurred_at'] = Variable<DateTime>(occurredAt);
+    map['no_pin'] = Variable<bool>(noPin);
+    map['urgent'] = Variable<bool>(urgent);
+    if (!nullToAbsent || urgentReason != null) {
+      map['urgent_reason'] = Variable<String>(urgentReason);
+    }
+    if (!nullToAbsent || slipFolio != null) {
+      map['slip_folio'] = Variable<String>(slipFolio);
+    }
+    if (!nullToAbsent || reviewOutcome != null) {
+      map['review_outcome'] = Variable<String>(reviewOutcome);
+    }
+    if (!nullToAbsent || reviewNote != null) {
+      map['review_note'] = Variable<String>(reviewNote);
+    }
+    if (!nullToAbsent || reviewedAt != null) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    }
+    if (!nullToAbsent || reviewedByName != null) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName);
+    }
     return map;
   }
 
@@ -10181,6 +10467,26 @@ class LocalCashMovement extends DataClass
           ? const Value.absent()
           : Value(approverStaffId),
       occurredAt: Value(occurredAt),
+      noPin: Value(noPin),
+      urgent: Value(urgent),
+      urgentReason: urgentReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(urgentReason),
+      slipFolio: slipFolio == null && nullToAbsent
+          ? const Value.absent()
+          : Value(slipFolio),
+      reviewOutcome: reviewOutcome == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewOutcome),
+      reviewNote: reviewNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewNote),
+      reviewedAt: reviewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedAt),
+      reviewedByName: reviewedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedByName),
     );
   }
 
@@ -10200,6 +10506,14 @@ class LocalCashMovement extends DataClass
       staffId: serializer.fromJson<String>(json['staffId']),
       approverStaffId: serializer.fromJson<String?>(json['approverStaffId']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
+      noPin: serializer.fromJson<bool>(json['noPin']),
+      urgent: serializer.fromJson<bool>(json['urgent']),
+      urgentReason: serializer.fromJson<String?>(json['urgentReason']),
+      slipFolio: serializer.fromJson<String?>(json['slipFolio']),
+      reviewOutcome: serializer.fromJson<String?>(json['reviewOutcome']),
+      reviewNote: serializer.fromJson<String?>(json['reviewNote']),
+      reviewedAt: serializer.fromJson<DateTime?>(json['reviewedAt']),
+      reviewedByName: serializer.fromJson<String?>(json['reviewedByName']),
     );
   }
   @override
@@ -10216,6 +10530,14 @@ class LocalCashMovement extends DataClass
       'staffId': serializer.toJson<String>(staffId),
       'approverStaffId': serializer.toJson<String?>(approverStaffId),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
+      'noPin': serializer.toJson<bool>(noPin),
+      'urgent': serializer.toJson<bool>(urgent),
+      'urgentReason': serializer.toJson<String?>(urgentReason),
+      'slipFolio': serializer.toJson<String?>(slipFolio),
+      'reviewOutcome': serializer.toJson<String?>(reviewOutcome),
+      'reviewNote': serializer.toJson<String?>(reviewNote),
+      'reviewedAt': serializer.toJson<DateTime?>(reviewedAt),
+      'reviewedByName': serializer.toJson<String?>(reviewedByName),
     };
   }
 
@@ -10230,6 +10552,14 @@ class LocalCashMovement extends DataClass
     String? staffId,
     Value<String?> approverStaffId = const Value.absent(),
     DateTime? occurredAt,
+    bool? noPin,
+    bool? urgent,
+    Value<String?> urgentReason = const Value.absent(),
+    Value<String?> slipFolio = const Value.absent(),
+    Value<String?> reviewOutcome = const Value.absent(),
+    Value<String?> reviewNote = const Value.absent(),
+    Value<DateTime?> reviewedAt = const Value.absent(),
+    Value<String?> reviewedByName = const Value.absent(),
   }) => LocalCashMovement(
     id: id ?? this.id,
     shiftId: shiftId ?? this.shiftId,
@@ -10243,6 +10573,18 @@ class LocalCashMovement extends DataClass
         ? approverStaffId.value
         : this.approverStaffId,
     occurredAt: occurredAt ?? this.occurredAt,
+    noPin: noPin ?? this.noPin,
+    urgent: urgent ?? this.urgent,
+    urgentReason: urgentReason.present ? urgentReason.value : this.urgentReason,
+    slipFolio: slipFolio.present ? slipFolio.value : this.slipFolio,
+    reviewOutcome: reviewOutcome.present
+        ? reviewOutcome.value
+        : this.reviewOutcome,
+    reviewNote: reviewNote.present ? reviewNote.value : this.reviewNote,
+    reviewedAt: reviewedAt.present ? reviewedAt.value : this.reviewedAt,
+    reviewedByName: reviewedByName.present
+        ? reviewedByName.value
+        : this.reviewedByName,
   );
   LocalCashMovement copyWithCompanion(LocalCashMovementsCompanion data) {
     return LocalCashMovement(
@@ -10262,6 +10604,24 @@ class LocalCashMovement extends DataClass
       occurredAt: data.occurredAt.present
           ? data.occurredAt.value
           : this.occurredAt,
+      noPin: data.noPin.present ? data.noPin.value : this.noPin,
+      urgent: data.urgent.present ? data.urgent.value : this.urgent,
+      urgentReason: data.urgentReason.present
+          ? data.urgentReason.value
+          : this.urgentReason,
+      slipFolio: data.slipFolio.present ? data.slipFolio.value : this.slipFolio,
+      reviewOutcome: data.reviewOutcome.present
+          ? data.reviewOutcome.value
+          : this.reviewOutcome,
+      reviewNote: data.reviewNote.present
+          ? data.reviewNote.value
+          : this.reviewNote,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+      reviewedByName: data.reviewedByName.present
+          ? data.reviewedByName.value
+          : this.reviewedByName,
     );
   }
 
@@ -10277,7 +10637,15 @@ class LocalCashMovement extends DataClass
           ..write('payee: $payee, ')
           ..write('staffId: $staffId, ')
           ..write('approverStaffId: $approverStaffId, ')
-          ..write('occurredAt: $occurredAt')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('noPin: $noPin, ')
+          ..write('urgent: $urgent, ')
+          ..write('urgentReason: $urgentReason, ')
+          ..write('slipFolio: $slipFolio, ')
+          ..write('reviewOutcome: $reviewOutcome, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName')
           ..write(')'))
         .toString();
   }
@@ -10294,6 +10662,14 @@ class LocalCashMovement extends DataClass
     staffId,
     approverStaffId,
     occurredAt,
+    noPin,
+    urgent,
+    urgentReason,
+    slipFolio,
+    reviewOutcome,
+    reviewNote,
+    reviewedAt,
+    reviewedByName,
   );
   @override
   bool operator ==(Object other) =>
@@ -10308,7 +10684,15 @@ class LocalCashMovement extends DataClass
           other.payee == this.payee &&
           other.staffId == this.staffId &&
           other.approverStaffId == this.approverStaffId &&
-          other.occurredAt == this.occurredAt);
+          other.occurredAt == this.occurredAt &&
+          other.noPin == this.noPin &&
+          other.urgent == this.urgent &&
+          other.urgentReason == this.urgentReason &&
+          other.slipFolio == this.slipFolio &&
+          other.reviewOutcome == this.reviewOutcome &&
+          other.reviewNote == this.reviewNote &&
+          other.reviewedAt == this.reviewedAt &&
+          other.reviewedByName == this.reviewedByName);
 }
 
 class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
@@ -10322,6 +10706,14 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
   final Value<String> staffId;
   final Value<String?> approverStaffId;
   final Value<DateTime> occurredAt;
+  final Value<bool> noPin;
+  final Value<bool> urgent;
+  final Value<String?> urgentReason;
+  final Value<String?> slipFolio;
+  final Value<String?> reviewOutcome;
+  final Value<String?> reviewNote;
+  final Value<DateTime?> reviewedAt;
+  final Value<String?> reviewedByName;
   final Value<int> rowid;
   const LocalCashMovementsCompanion({
     this.id = const Value.absent(),
@@ -10334,6 +10726,14 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     this.staffId = const Value.absent(),
     this.approverStaffId = const Value.absent(),
     this.occurredAt = const Value.absent(),
+    this.noPin = const Value.absent(),
+    this.urgent = const Value.absent(),
+    this.urgentReason = const Value.absent(),
+    this.slipFolio = const Value.absent(),
+    this.reviewOutcome = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalCashMovementsCompanion.insert({
@@ -10347,6 +10747,14 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     required String staffId,
     this.approverStaffId = const Value.absent(),
     required DateTime occurredAt,
+    this.noPin = const Value.absent(),
+    this.urgent = const Value.absent(),
+    this.urgentReason = const Value.absent(),
+    this.slipFolio = const Value.absent(),
+    this.reviewOutcome = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shiftId = Value(shiftId),
@@ -10366,6 +10774,14 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     Expression<String>? staffId,
     Expression<String>? approverStaffId,
     Expression<DateTime>? occurredAt,
+    Expression<bool>? noPin,
+    Expression<bool>? urgent,
+    Expression<String>? urgentReason,
+    Expression<String>? slipFolio,
+    Expression<String>? reviewOutcome,
+    Expression<String>? reviewNote,
+    Expression<DateTime>? reviewedAt,
+    Expression<String>? reviewedByName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -10379,6 +10795,14 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
       if (staffId != null) 'staff_id': staffId,
       if (approverStaffId != null) 'approver_staff_id': approverStaffId,
       if (occurredAt != null) 'occurred_at': occurredAt,
+      if (noPin != null) 'no_pin': noPin,
+      if (urgent != null) 'urgent': urgent,
+      if (urgentReason != null) 'urgent_reason': urgentReason,
+      if (slipFolio != null) 'slip_folio': slipFolio,
+      if (reviewOutcome != null) 'review_outcome': reviewOutcome,
+      if (reviewNote != null) 'review_note': reviewNote,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (reviewedByName != null) 'reviewed_by_name': reviewedByName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -10394,6 +10818,14 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     Value<String>? staffId,
     Value<String?>? approverStaffId,
     Value<DateTime>? occurredAt,
+    Value<bool>? noPin,
+    Value<bool>? urgent,
+    Value<String?>? urgentReason,
+    Value<String?>? slipFolio,
+    Value<String?>? reviewOutcome,
+    Value<String?>? reviewNote,
+    Value<DateTime?>? reviewedAt,
+    Value<String?>? reviewedByName,
     Value<int>? rowid,
   }) {
     return LocalCashMovementsCompanion(
@@ -10407,6 +10839,14 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
       staffId: staffId ?? this.staffId,
       approverStaffId: approverStaffId ?? this.approverStaffId,
       occurredAt: occurredAt ?? this.occurredAt,
+      noPin: noPin ?? this.noPin,
+      urgent: urgent ?? this.urgent,
+      urgentReason: urgentReason ?? this.urgentReason,
+      slipFolio: slipFolio ?? this.slipFolio,
+      reviewOutcome: reviewOutcome ?? this.reviewOutcome,
+      reviewNote: reviewNote ?? this.reviewNote,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      reviewedByName: reviewedByName ?? this.reviewedByName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -10444,6 +10884,30 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     if (occurredAt.present) {
       map['occurred_at'] = Variable<DateTime>(occurredAt.value);
     }
+    if (noPin.present) {
+      map['no_pin'] = Variable<bool>(noPin.value);
+    }
+    if (urgent.present) {
+      map['urgent'] = Variable<bool>(urgent.value);
+    }
+    if (urgentReason.present) {
+      map['urgent_reason'] = Variable<String>(urgentReason.value);
+    }
+    if (slipFolio.present) {
+      map['slip_folio'] = Variable<String>(slipFolio.value);
+    }
+    if (reviewOutcome.present) {
+      map['review_outcome'] = Variable<String>(reviewOutcome.value);
+    }
+    if (reviewNote.present) {
+      map['review_note'] = Variable<String>(reviewNote.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (reviewedByName.present) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -10463,6 +10927,14 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
           ..write('staffId: $staffId, ')
           ..write('approverStaffId: $approverStaffId, ')
           ..write('occurredAt: $occurredAt, ')
+          ..write('noPin: $noPin, ')
+          ..write('urgent: $urgent, ')
+          ..write('urgentReason: $urgentReason, ')
+          ..write('slipFolio: $slipFolio, ')
+          ..write('reviewOutcome: $reviewOutcome, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15892,6 +16364,7 @@ typedef $$CatalogProductsTableCreateCompanionBuilder =
       Value<int?> dayOldDiscountAfterDays,
       Value<int?> dayOldDiscountBp,
       Value<int?> dayOldWasteAfterDays,
+      Value<int?> packSize,
       required int sortOrder,
       required bool isActive,
       Value<int> rowid,
@@ -15910,6 +16383,7 @@ typedef $$CatalogProductsTableUpdateCompanionBuilder =
       Value<int?> dayOldDiscountAfterDays,
       Value<int?> dayOldDiscountBp,
       Value<int?> dayOldWasteAfterDays,
+      Value<int?> packSize,
       Value<int> sortOrder,
       Value<bool> isActive,
       Value<int> rowid,
@@ -15981,6 +16455,11 @@ class $$CatalogProductsTableFilterComposer
 
   ColumnFilters<int> get dayOldWasteAfterDays => $composableBuilder(
     column: $table.dayOldWasteAfterDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get packSize => $composableBuilder(
+    column: $table.packSize,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16064,6 +16543,11 @@ class $$CatalogProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get packSize => $composableBuilder(
+    column: $table.packSize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
@@ -16134,6 +16618,9 @@ class $$CatalogProductsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get packSize =>
+      $composableBuilder(column: $table.packSize, builder: (column) => column);
+
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
@@ -16190,6 +16677,7 @@ class $$CatalogProductsTableTableManager
                 Value<int?> dayOldDiscountAfterDays = const Value.absent(),
                 Value<int?> dayOldDiscountBp = const Value.absent(),
                 Value<int?> dayOldWasteAfterDays = const Value.absent(),
+                Value<int?> packSize = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -16206,6 +16694,7 @@ class $$CatalogProductsTableTableManager
                 dayOldDiscountAfterDays: dayOldDiscountAfterDays,
                 dayOldDiscountBp: dayOldDiscountBp,
                 dayOldWasteAfterDays: dayOldWasteAfterDays,
+                packSize: packSize,
                 sortOrder: sortOrder,
                 isActive: isActive,
                 rowid: rowid,
@@ -16224,6 +16713,7 @@ class $$CatalogProductsTableTableManager
                 Value<int?> dayOldDiscountAfterDays = const Value.absent(),
                 Value<int?> dayOldDiscountBp = const Value.absent(),
                 Value<int?> dayOldWasteAfterDays = const Value.absent(),
+                Value<int?> packSize = const Value.absent(),
                 required int sortOrder,
                 required bool isActive,
                 Value<int> rowid = const Value.absent(),
@@ -16240,6 +16730,7 @@ class $$CatalogProductsTableTableManager
                 dayOldDiscountAfterDays: dayOldDiscountAfterDays,
                 dayOldDiscountBp: dayOldDiscountBp,
                 dayOldWasteAfterDays: dayOldWasteAfterDays,
+                packSize: packSize,
                 sortOrder: sortOrder,
                 isActive: isActive,
                 rowid: rowid,
@@ -19645,6 +20136,14 @@ typedef $$LocalCashMovementsTableCreateCompanionBuilder =
       required String staffId,
       Value<String?> approverStaffId,
       required DateTime occurredAt,
+      Value<bool> noPin,
+      Value<bool> urgent,
+      Value<String?> urgentReason,
+      Value<String?> slipFolio,
+      Value<String?> reviewOutcome,
+      Value<String?> reviewNote,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
       Value<int> rowid,
     });
 typedef $$LocalCashMovementsTableUpdateCompanionBuilder =
@@ -19659,6 +20158,14 @@ typedef $$LocalCashMovementsTableUpdateCompanionBuilder =
       Value<String> staffId,
       Value<String?> approverStaffId,
       Value<DateTime> occurredAt,
+      Value<bool> noPin,
+      Value<bool> urgent,
+      Value<String?> urgentReason,
+      Value<String?> slipFolio,
+      Value<String?> reviewOutcome,
+      Value<String?> reviewNote,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
       Value<int> rowid,
     });
 
@@ -19718,6 +20225,46 @@ class $$LocalCashMovementsTableFilterComposer
 
   ColumnFilters<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get noPin => $composableBuilder(
+    column: $table.noPin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get urgent => $composableBuilder(
+    column: $table.urgent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get urgentReason => $composableBuilder(
+    column: $table.urgentReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slipFolio => $composableBuilder(
+    column: $table.slipFolio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewOutcome => $composableBuilder(
+    column: $table.reviewOutcome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -19780,6 +20327,46 @@ class $$LocalCashMovementsTableOrderingComposer
     column: $table.occurredAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get noPin => $composableBuilder(
+    column: $table.noPin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get urgent => $composableBuilder(
+    column: $table.urgent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get urgentReason => $composableBuilder(
+    column: $table.urgentReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get slipFolio => $composableBuilder(
+    column: $table.slipFolio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewOutcome => $composableBuilder(
+    column: $table.reviewOutcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalCashMovementsTableAnnotationComposer
@@ -19824,6 +20411,40 @@ class $$LocalCashMovementsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get noPin =>
+      $composableBuilder(column: $table.noPin, builder: (column) => column);
+
+  GeneratedColumn<bool> get urgent =>
+      $composableBuilder(column: $table.urgent, builder: (column) => column);
+
+  GeneratedColumn<String> get urgentReason => $composableBuilder(
+    column: $table.urgentReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get slipFolio =>
+      $composableBuilder(column: $table.slipFolio, builder: (column) => column);
+
+  GeneratedColumn<String> get reviewOutcome => $composableBuilder(
+    column: $table.reviewOutcome,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
     builder: (column) => column,
   );
 }
@@ -19878,6 +20499,14 @@ class $$LocalCashMovementsTableTableManager
                 Value<String> staffId = const Value.absent(),
                 Value<String?> approverStaffId = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
+                Value<bool> noPin = const Value.absent(),
+                Value<bool> urgent = const Value.absent(),
+                Value<String?> urgentReason = const Value.absent(),
+                Value<String?> slipFolio = const Value.absent(),
+                Value<String?> reviewOutcome = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalCashMovementsCompanion(
                 id: id,
@@ -19890,6 +20519,14 @@ class $$LocalCashMovementsTableTableManager
                 staffId: staffId,
                 approverStaffId: approverStaffId,
                 occurredAt: occurredAt,
+                noPin: noPin,
+                urgent: urgent,
+                urgentReason: urgentReason,
+                slipFolio: slipFolio,
+                reviewOutcome: reviewOutcome,
+                reviewNote: reviewNote,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -19904,6 +20541,14 @@ class $$LocalCashMovementsTableTableManager
                 required String staffId,
                 Value<String?> approverStaffId = const Value.absent(),
                 required DateTime occurredAt,
+                Value<bool> noPin = const Value.absent(),
+                Value<bool> urgent = const Value.absent(),
+                Value<String?> urgentReason = const Value.absent(),
+                Value<String?> slipFolio = const Value.absent(),
+                Value<String?> reviewOutcome = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalCashMovementsCompanion.insert(
                 id: id,
@@ -19916,6 +20561,14 @@ class $$LocalCashMovementsTableTableManager
                 staffId: staffId,
                 approverStaffId: approverStaffId,
                 occurredAt: occurredAt,
+                noPin: noPin,
+                urgent: urgent,
+                urgentReason: urgentReason,
+                slipFolio: slipFolio,
+                reviewOutcome: reviewOutcome,
+                reviewNote: reviewNote,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
