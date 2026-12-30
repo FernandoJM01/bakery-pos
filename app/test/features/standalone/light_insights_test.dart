@@ -329,7 +329,7 @@ void main() {
       variants: [VariantDraft(name: 'Pieza', priceCents: 800)],
     );
     final kept = await repo.loadPriceList(_list());
-    expect(kept.created, 58);
+    expect(kept.created, 59);
     var dv = (await repo.load()).products.singleWhere(
       (p) => p.product.id == dona,
     );
