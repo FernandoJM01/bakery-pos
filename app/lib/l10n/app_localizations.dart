@@ -14675,6 +14675,336 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Urgente'**
   String get npTagUrgent;
+
+  /// No description provided for @npStateUrgent.
+  ///
+  /// In es, this message translates to:
+  /// **'Urgente'**
+  String get npStateUrgent;
+
+  /// No description provided for @npStatePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar'**
+  String get npStatePending;
+
+  /// No description provided for @npStateNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso'**
+  String get npStateNotice;
+
+  /// No description provided for @npStateReviewed.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisado'**
+  String get npStateReviewed;
+
+  /// No description provided for @npStateUnauthorized.
+  ///
+  /// In es, this message translates to:
+  /// **'No autorizado'**
+  String get npStateUnauthorized;
+
+  /// No description provided for @npEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay movimientos sin PIN por revisar.'**
+  String get npEmpty;
+
+  /// No description provided for @npListHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las entradas sin PIN solo se muestran como aviso. Las salidas con PIN no aparecen aquí: ya las aprobó alguien.'**
+  String get npListHint;
+
+  /// No description provided for @npPickOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un movimiento para ver el detalle.'**
+  String get npPickOne;
+
+  /// No description provided for @npDetailReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get npDetailReason;
+
+  /// No description provided for @npDetailWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué'**
+  String get npDetailWhat;
+
+  /// No description provided for @npDetailReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibió'**
+  String get npDetailReceived;
+
+  /// No description provided for @npDetailGiven.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregó'**
+  String get npDetailGiven;
+
+  /// No description provided for @npDetailWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo'**
+  String get npDetailWhen;
+
+  /// No description provided for @npDetailShift.
+  ///
+  /// In es, this message translates to:
+  /// **'turno abierto {at}'**
+  String npDetailShift(String at);
+
+  /// No description provided for @npDetailWhyUrgent.
+  ///
+  /// In es, this message translates to:
+  /// **'Por qué urgente'**
+  String get npDetailWhyUrgent;
+
+  /// No description provided for @npDetailRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas'**
+  String get npDetailRules;
+
+  /// No description provided for @npDetailOutside.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuera de lo que permites sin PIN (pasó del límite o la opción estaba apagada)'**
+  String get npDetailOutside;
+
+  /// No description provided for @npDetailFolio.
+  ///
+  /// In es, this message translates to:
+  /// **'Folio {folio}'**
+  String npDetailFolio(String folio);
+
+  /// No description provided for @npReviewedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisado por {name} · {at}'**
+  String npReviewedBy(String name, String at);
+
+  /// No description provided for @npOwnerNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota del dueño (opcional)'**
+  String get npOwnerNote;
+
+  /// No description provided for @npMarkReviewed.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como revisado'**
+  String get npMarkReviewed;
+
+  /// No description provided for @npMarkUnauthorized.
+  ///
+  /// In es, this message translates to:
+  /// **'No estuvo bien: marcar como no autorizado'**
+  String get npMarkUnauthorized;
+
+  /// No description provided for @npStaysInHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda en el historial del cajero con tu nota. El dinero ya salió; el corte no cambia.'**
+  String get npStaysInHistory;
+
+  /// No description provided for @npAlreadyReviewed.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien ya revisó este movimiento.'**
+  String get npAlreadyReviewed;
+
+  /// No description provided for @npTabTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos sin PIN'**
+  String get npTabTitle;
+
+  /// No description provided for @npTabHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que el cajero hizo sin PIN del encargado. Urgente primero.'**
+  String get npTabHint;
+
+  /// No description provided for @npShowReviewed.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver también los revisados'**
+  String get npShowReviewed;
+
+  /// No description provided for @npToReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar'**
+  String get npToReview;
+
+  /// No description provided for @npSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes de caja'**
+  String get npSettings;
+
+  /// No description provided for @ltTabCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get ltTabCash;
+
+  /// No description provided for @crTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que el cajero puede hacer sin PIN'**
+  String get crTitle;
+
+  /// No description provided for @crIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Para cuando en la panadería solo están el cajero y el panadero. Todo lo que se haga sin PIN queda «Por revisar» en Turnos. Funciona igual sin internet: la tableta lleva la cuenta del turno.'**
+  String get crIntro;
+
+  /// No description provided for @crIntroLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Para cuando en la panadería solo están el cajero y el panadero. Todo lo que se haga sin PIN queda «Por revisar» aquí, en Administrar › Caja.'**
+  String get crIntroLight;
+
+  /// No description provided for @crCashIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Meter dinero sin PIN'**
+  String get crCashIn;
+
+  /// No description provided for @crCashInDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Fondo de cambio, regreso de cambio u otro. Siempre con motivo.'**
+  String get crCashInDetail;
+
+  /// No description provided for @crCashOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Sacar dinero sin PIN'**
+  String get crCashOut;
+
+  /// No description provided for @crCashOutDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Compras, pagos a personas y proveedores. Pide a quién se le dio e imprime comprobante. 0 lo apaga.'**
+  String get crCashOutDetail;
+
+  /// No description provided for @crUpTo.
+  ///
+  /// In es, this message translates to:
+  /// **'hasta'**
+  String get crUpTo;
+
+  /// No description provided for @crPerShift.
+  ///
+  /// In es, this message translates to:
+  /// **'por turno'**
+  String get crPerShift;
+
+  /// No description provided for @crSafeDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiro a caja fuerte sin PIN'**
+  String get crSafeDrop;
+
+  /// No description provided for @crSafeDropDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'No cuenta en el límite: el dinero sigue en la panadería. Sigue el aviso al pasar de \$3,000.'**
+  String get crSafeDropDetail;
+
+  /// No description provided for @crBankDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'Depósito al banco sin PIN'**
+  String get crBankDrop;
+
+  /// No description provided for @crBankDropDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'No cuenta en el límite. Pide quién lo llevó e imprime comprobante.'**
+  String get crBankDropDetail;
+
+  /// No description provided for @crUrgent.
+  ///
+  /// In es, this message translates to:
+  /// **'Permitir «Urgente» si no hay encargado'**
+  String get crUrgent;
+
+  /// No description provided for @crUrgentDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Para salidas arriba del límite que no pueden esperar. Sale primero en Por revisar.'**
+  String get crUrgentDetail;
+
+  /// No description provided for @crMerma.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma sin PIN'**
+  String get crMerma;
+
+  /// No description provided for @crMermaDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'El límite del botón «Merma» de Caja y de Inventario: arriba de esto se pide PIN.'**
+  String get crMermaDetail;
+
+  /// No description provided for @crPiecesOr.
+  ///
+  /// In es, this message translates to:
+  /// **'pzas o'**
+  String get crPiecesOr;
+
+  /// No description provided for @crAlwaysPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre con PIN, como hoy: devoluciones, cancelar una venta ya cobrada y descuentos sobre el límite. El cajero nunca ve cuánto debería haber en la caja; solo ve cuánto le queda del límite sin PIN.'**
+  String get crAlwaysPin;
+
+  /// No description provided for @crInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa las cantidades: solo números, sin negativos.'**
+  String get crInvalid;
+
+  /// No description provided for @crSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get crSave;
+
+  /// No description provided for @crSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado. Las tabletas lo reciben al sincronizar.'**
+  String get crSaved;
+
+  /// No description provided for @crSavedLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en esta tableta.'**
+  String get crSavedLight;
+
+  /// No description provided for @npToReviewCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Por revisar · {count}'**
+  String npToReviewCount(int count);
+
+  /// No description provided for @npQuoted.
+  ///
+  /// In es, this message translates to:
+  /// **'«{text}»'**
+  String npQuoted(String text);
 }
 
 class _AppLocalizationsDelegate

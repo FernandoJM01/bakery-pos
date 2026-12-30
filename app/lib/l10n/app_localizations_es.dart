@@ -8933,4 +8933,192 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get npTagUrgent => 'Urgente';
+
+  @override
+  String get npStateUrgent => 'Urgente';
+
+  @override
+  String get npStatePending => 'Por revisar';
+
+  @override
+  String get npStateNotice => 'Aviso';
+
+  @override
+  String get npStateReviewed => 'Revisado';
+
+  @override
+  String get npStateUnauthorized => 'No autorizado';
+
+  @override
+  String get npEmpty => 'No hay movimientos sin PIN por revisar.';
+
+  @override
+  String get npListHint =>
+      'Las entradas sin PIN solo se muestran como aviso. Las salidas con PIN no aparecen aquí: ya las aprobó alguien.';
+
+  @override
+  String get npPickOne => 'Elige un movimiento para ver el detalle.';
+
+  @override
+  String get npDetailReason => 'Motivo';
+
+  @override
+  String get npDetailWhat => 'Qué';
+
+  @override
+  String get npDetailReceived => 'Recibió';
+
+  @override
+  String get npDetailGiven => 'Entregó';
+
+  @override
+  String get npDetailWhen => 'Cuándo';
+
+  @override
+  String npDetailShift(String at) {
+    return 'turno abierto $at';
+  }
+
+  @override
+  String get npDetailWhyUrgent => 'Por qué urgente';
+
+  @override
+  String get npDetailRules => 'Reglas';
+
+  @override
+  String get npDetailOutside =>
+      'Fuera de lo que permites sin PIN (pasó del límite o la opción estaba apagada)';
+
+  @override
+  String npDetailFolio(String folio) {
+    return 'Folio $folio';
+  }
+
+  @override
+  String npReviewedBy(String name, String at) {
+    return 'Revisado por $name · $at';
+  }
+
+  @override
+  String get npOwnerNote => 'Nota del dueño (opcional)';
+
+  @override
+  String get npMarkReviewed => 'Marcar como revisado';
+
+  @override
+  String get npMarkUnauthorized => 'No estuvo bien: marcar como no autorizado';
+
+  @override
+  String get npStaysInHistory =>
+      'Queda en el historial del cajero con tu nota. El dinero ya salió; el corte no cambia.';
+
+  @override
+  String get npAlreadyReviewed => 'Alguien ya revisó este movimiento.';
+
+  @override
+  String get npTabTitle => 'Movimientos sin PIN';
+
+  @override
+  String get npTabHint =>
+      'Lo que el cajero hizo sin PIN del encargado. Urgente primero.';
+
+  @override
+  String get npShowReviewed => 'Ver también los revisados';
+
+  @override
+  String get npToReview => 'Por revisar';
+
+  @override
+  String get npSettings => 'Ajustes de caja';
+
+  @override
+  String get ltTabCash => 'Caja';
+
+  @override
+  String get crTitle => 'Lo que el cajero puede hacer sin PIN';
+
+  @override
+  String get crIntro =>
+      'Para cuando en la panadería solo están el cajero y el panadero. Todo lo que se haga sin PIN queda «Por revisar» en Turnos. Funciona igual sin internet: la tableta lleva la cuenta del turno.';
+
+  @override
+  String get crIntroLight =>
+      'Para cuando en la panadería solo están el cajero y el panadero. Todo lo que se haga sin PIN queda «Por revisar» aquí, en Administrar › Caja.';
+
+  @override
+  String get crCashIn => 'Meter dinero sin PIN';
+
+  @override
+  String get crCashInDetail =>
+      'Fondo de cambio, regreso de cambio u otro. Siempre con motivo.';
+
+  @override
+  String get crCashOut => 'Sacar dinero sin PIN';
+
+  @override
+  String get crCashOutDetail =>
+      'Compras, pagos a personas y proveedores. Pide a quién se le dio e imprime comprobante. 0 lo apaga.';
+
+  @override
+  String get crUpTo => 'hasta';
+
+  @override
+  String get crPerShift => 'por turno';
+
+  @override
+  String get crSafeDrop => 'Retiro a caja fuerte sin PIN';
+
+  @override
+  String get crSafeDropDetail =>
+      'No cuenta en el límite: el dinero sigue en la panadería. Sigue el aviso al pasar de \$3,000.';
+
+  @override
+  String get crBankDrop => 'Depósito al banco sin PIN';
+
+  @override
+  String get crBankDropDetail =>
+      'No cuenta en el límite. Pide quién lo llevó e imprime comprobante.';
+
+  @override
+  String get crUrgent => 'Permitir «Urgente» si no hay encargado';
+
+  @override
+  String get crUrgentDetail =>
+      'Para salidas arriba del límite que no pueden esperar. Sale primero en Por revisar.';
+
+  @override
+  String get crMerma => 'Merma sin PIN';
+
+  @override
+  String get crMermaDetail =>
+      'El límite del botón «Merma» de Caja y de Inventario: arriba de esto se pide PIN.';
+
+  @override
+  String get crPiecesOr => 'pzas o';
+
+  @override
+  String get crAlwaysPin =>
+      'Siempre con PIN, como hoy: devoluciones, cancelar una venta ya cobrada y descuentos sobre el límite. El cajero nunca ve cuánto debería haber en la caja; solo ve cuánto le queda del límite sin PIN.';
+
+  @override
+  String get crInvalid => 'Revisa las cantidades: solo números, sin negativos.';
+
+  @override
+  String get crSave => 'Guardar';
+
+  @override
+  String get crSaved => 'Guardado. Las tabletas lo reciben al sincronizar.';
+
+  @override
+  String get crSavedLight => 'Guardado en esta tableta.';
+
+  @override
+  String npToReviewCount(int count) {
+    return 'Por revisar · $count';
+  }
+
+  @override
+  String npQuoted(String text) {
+    return '«$text»';
+  }
 }

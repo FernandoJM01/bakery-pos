@@ -114,6 +114,7 @@ void main() {
           restClientProvider.overrideWithValue(
             RestClient(Dio()..interceptors.add(fake)),
           ),
+          dioProvider.overrideWithValue(Dio()..interceptors.add(fake)),
         ],
         child: MaterialApp(
           locale: Locale('es', 'MX'),

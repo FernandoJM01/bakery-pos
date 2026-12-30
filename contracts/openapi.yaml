@@ -3730,6 +3730,8 @@ components:
         - cash.drawer_opened
         - cash.note_added
         - cash.shift_reviewed
+        - cash.movement_reviewed
+        - settings.cash_changed
         - catalog.cost_changed
         - stock.production_entered
         - stock.production_undone

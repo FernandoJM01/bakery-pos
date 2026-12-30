@@ -115,6 +115,22 @@ class FakeApiInterceptor extends Interceptor {
   /// The bodies of every save, for tests.
   final List<Map<String, dynamic>> receiptPuts = [];
 
+  /// Caja sin PIN (30 Dec 2026): the owner's rules, and the movements made
+  /// without a PIN with how each was reviewed.
+  Map<String, dynamic> cashSettings = {
+    'cashInNoPin': true,
+    'cashOutNoPinLimitCents': 100000,
+    'safeDropNoPin': true,
+    'bankDropNoPin': true,
+    'allowUrgent': true,
+    'mermaPieceLimit': 20,
+    'mermaValueLimitCents': 20000,
+    'updatedAt': null,
+  };
+  final List<Map<String, dynamic>> cashSettingsPuts = [];
+  final List<Map<String, dynamic>> noPinMovements = [];
+  final List<Map<String, dynamic>> noPinReviews = [];
+
   /// Each branch's own ticket (M28) and what was saved, in order.
   final Map<String, Map<String, dynamic>> branchReceipts = {};
   final List<Map<String, dynamic>> branchReceiptPuts = [];
@@ -265,6 +281,61 @@ class FakeApiInterceptor extends Interceptor {
         ),
         true,
       );
+    }
+
+    // Caja sin PIN (30 Dec 2026).
+    if (path.endsWith('/v1/cash/settings') && method == 'PUT') {
+      final body = Map<String, dynamic>.from(options.data as Map);
+      cashSettingsPuts.add(body);
+      cashSettings = {
+        ...cashSettings,
+        ...body,
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      };
+      return ok(cashSettings);
+    }
+    if ((path.endsWith('/v1/cash/settings') ||
+            path.endsWith('/v1/cash/settings/admin')) &&
+        method == 'GET') {
+      return ok(cashSettings);
+    }
+    final noPinReview = RegExp(r'/v1/cash/no-pin/([^/]+)/review$')
+        .firstMatch(path);
+    if (noPinReview != null && method == 'POST') {
+      final id = noPinReview.group(1)!;
+      final i = noPinMovements.indexWhere((m) => m['id'] == id);
+      if (i < 0) {
+        return ok({'code': 'NOT_FOUND', 'message': 'Not found'}, status: 404);
+      }
+      if (noPinMovements[i]['reviewedAt'] != null) {
+        return ok({
+          'code': 'ALREADY_REVIEWED',
+          'message': 'Already reviewed',
+        }, status: 409);
+      }
+      final body = Map<String, dynamic>.from(options.data as Map);
+      noPinReviews.add({'id': id, ...body});
+      noPinMovements[i] = {
+        ...noPinMovements[i],
+        'state': body['outcome'],
+        'reviewNote': body['note'],
+        'reviewedAt': DateTime.now().toUtc().toIso8601String(),
+        'reviewedByName': 'Dueña',
+      };
+      return ok(noPinMovements[i]);
+    }
+    if (path.endsWith('/v1/cash/no-pin') && method == 'GET') {
+      const open = {'URGENT', 'PENDING'};
+      final all = options.queryParameters['status'] == 'all';
+      return ok({
+        'items': [
+          for (final m in noPinMovements)
+            if (all || m['reviewedAt'] == null) m,
+        ],
+        'pendingCount': noPinMovements
+            .where((m) => open.contains(m['state']))
+            .length,
+      });
     }
 
     // Ticket settings (M28): one record; the logo is kept only if sent.
