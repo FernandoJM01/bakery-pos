@@ -97,6 +97,8 @@ class OfflineApprovalEntries extends Table {
     LocalPrepayments,
     LocalOvenRules,
     LocalOvenTickets,
+    LocalCustomers,
+    LocalOrders,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -105,7 +107,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -232,6 +234,11 @@ class AppDatabase extends _$AppDatabase {
             if (!have.contains(name)) await m.addColumn(localShifts, column);
           }
         }
+      }
+      // Pedidos offline (M33): customers and orders kept on the till.
+      if (from < 17) {
+        await m.createTable(localCustomers);
+        await m.createTable(localOrders);
       }
     },
   );

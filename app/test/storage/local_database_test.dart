@@ -29,8 +29,8 @@ void main() {
   });
 
   group('LocalDatabase', () {
-    test('schemaVersion is 14', () {
-      expect(db.schemaVersion, 16);
+    test('schemaVersion is 17', () {
+      expect(db.schemaVersion, 17);
     });
 
     test(

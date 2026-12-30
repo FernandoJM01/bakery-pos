@@ -8022,6 +8022,12 @@ abstract class AppLocalizations {
   /// **'Se necesita conexión con el servidor para guardar el pedido'**
   String get pdNeedsServer;
 
+  /// No description provided for @pdSaveFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el pedido. Intenta de nuevo.'**
+  String get pdSaveFailed;
+
   /// No description provided for @pdSaved.
   ///
   /// In es, this message translates to:

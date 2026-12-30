@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_client_provider.dart';
 import '../../../core/api/generated/models/customer.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/data/till_auth_service.dart';
 import '../../orders_admin/presentation/orders_admin_screen.dart';
+import '../data/orders_repository.dart';
+import 'order_actions.dart';
 
 /// Two letters for a customer's round badge: "Doña Rosa" → "DR".
 String customerInitials(String name) {
@@ -42,12 +44,43 @@ class CustomerBadge extends StatelessWidget {
   );
 }
 
+/// Saves the customer form on the till (M33): no server needed, it goes
+/// with the next sync.
+CustomerSaver tillCustomerSaver(WidgetRef ref, {String? id}) =>
+    ({required name, phone, rfc, notes}) async {
+      final staffId = ref.read(tillSessionProvider)?.staff.id;
+      if (staffId == null) throw const CustomerSaveError();
+      try {
+        final saved = await ref
+            .read(ordersRepositoryProvider)
+            .saveCustomer(
+              id: id,
+              name: name,
+              phone: phone,
+              rfc: rfc,
+              notes: notes,
+              staffId: staffId,
+            );
+        refreshTickets(ref);
+        syncSoon(ref);
+        return saved;
+      } on PhoneTakenException {
+        throw const CustomerSaveError(phoneInUse: true);
+      }
+    };
+
 /// Opens the customer form to fix a name or phone; the saved customer.
-Future<Customer?> editCustomer(BuildContext context, Customer c) =>
-    showDialog<Customer>(
-      context: context,
-      builder: (_) => CustomerFormDialog(customer: c),
-    );
+Future<Customer?> editCustomer(
+  BuildContext context,
+  WidgetRef ref,
+  Customer c,
+) => showDialog<Customer>(
+  context: context,
+  builder: (_) => CustomerFormDialog(
+    customer: c,
+    save: tillCustomerSaver(ref, id: c.id),
+  ),
+);
 
 /// "¿Para quién es el pedido?" (M25): one search by name or phone that
 /// ignores accents, each result with Editar, and "Cliente nuevo" right
@@ -95,10 +128,10 @@ class _CustomerPickerDialogState extends ConsumerState<CustomerPickerDialog> {
       return;
     }
     try {
-      final res = await ref.read(restClientProvider).orders.listCustomers(q: q);
+      final found = await ref.read(ordersRepositoryProvider).searchCustomers(q);
       if (!mounted || generation != _generation) return;
       setState(() {
-        _found = res.items;
+        _found = found;
         _failed = false;
         _searched = true;
       });
@@ -112,13 +145,16 @@ class _CustomerPickerDialogState extends ConsumerState<CustomerPickerDialog> {
   Future<void> _create() async {
     final c = await showDialog<Customer>(
       context: context,
-      builder: (_) => CustomerFormDialog(initialName: _q.text.trim()),
+      builder: (_) => CustomerFormDialog(
+        initialName: _q.text.trim(),
+        save: tillCustomerSaver(ref),
+      ),
     );
     if (c != null && mounted) Navigator.of(context).pop(c);
   }
 
   Future<void> _edit(Customer c) async {
-    final saved = await editCustomer(context, c);
+    final saved = await editCustomer(context, ref, c);
     if (saved == null || !mounted) return;
     setState(() {
       _found = [
