@@ -8757,4 +8757,180 @@ class AppLocalizationsEs extends AppLocalizations {
   String ivWasteFor(String name) {
     return 'Para $name';
   }
+
+  @override
+  String get cashSlipTitle => 'COMPROBANTE DE SALIDA';
+
+  @override
+  String cashSlipFolio(String folio) {
+    return 'Folio $folio';
+  }
+
+  @override
+  String get cashSlipDate => 'Fecha';
+
+  @override
+  String get cashSlipShift => 'Turno';
+
+  @override
+  String cashSlipShiftOpened(String at) {
+    return 'abierto $at';
+  }
+
+  @override
+  String get cashSlipReason => 'Motivo';
+
+  @override
+  String cashSlipWhat(String what) {
+    return 'Qué: $what';
+  }
+
+  @override
+  String cashSlipReceived(String name) {
+    return 'Recibió: $name';
+  }
+
+  @override
+  String cashSlipGiven(String name) {
+    return 'Entregó: $name';
+  }
+
+  @override
+  String get cashSlipAmount => 'CANTIDAD';
+
+  @override
+  String get cashSlipUrgent => '*** URGENTE ***';
+
+  @override
+  String cashSlipUrgentWhy(String why) {
+    return 'Por qué: $why';
+  }
+
+  @override
+  String get cashSlipToReview => 'Sin PIN · Por revisar del dueño';
+
+  @override
+  String get cashSlipSignReceived => 'Firma de quien recibe';
+
+  @override
+  String get cashSlipSignGiven => 'Firma de quien entrega';
+
+  @override
+  String get cashSlipKeep => 'Guarde este papel en la caja.';
+
+  @override
+  String get npHintDropFree => 'Sin PIN · no cuenta';
+
+  @override
+  String get npHintDropPin => 'Con PIN';
+
+  @override
+  String get npWhoReceived => '¿Quién recibió el dinero? (obligatorio)';
+
+  @override
+  String get npSlipNotice =>
+      'Se imprime un comprobante para que firme quien recibe. El dueño lo verá en Turnos como «Por revisar».';
+
+  @override
+  String get npOverNotice =>
+      'Esta salida pasa del límite sin PIN: al guardar se pide el PIN del encargado o dueño, o se guarda como Urgente.';
+
+  @override
+  String get npInNotice => 'Sin PIN. El dueño lo verá en Turnos como aviso.';
+
+  @override
+  String get npInPinNotice =>
+      'El dueño pide PIN del encargado para meter dinero.';
+
+  @override
+  String get npSaveAndPrint => 'Guardar e imprimir comprobante';
+
+  @override
+  String npOnBehalf(String name) {
+    return 'Sin PIN. Queda a nombre de: $name';
+  }
+
+  @override
+  String get npBadgeIn => 'Sin PIN · queda como aviso';
+
+  @override
+  String get npBadgeInPin => 'Meter dinero pide PIN';
+
+  @override
+  String get npBadgeDrop => 'Sin PIN · no cuenta en el límite';
+
+  @override
+  String get npBadgeDropPin => 'Con PIN del encargado';
+
+  @override
+  String npBadgeLeft(String left, String limit) {
+    return 'Sin PIN · te quedan $left de $limit en este turno';
+  }
+
+  @override
+  String get npOverTitle => 'Esta salida pasa del límite sin PIN';
+
+  @override
+  String get npOverTitleDrop => 'Esta salida necesita PIN';
+
+  @override
+  String npOverWhat(String reason, String amount) {
+    return '$reason de $amount.';
+  }
+
+  @override
+  String npOverWhatTo(String reason, String amount, String payee) {
+    return '$reason de $amount a «$payee».';
+  }
+
+  @override
+  String npOverLeft(String left) {
+    return 'En este turno puedes sacar hasta $left más sin PIN.';
+  }
+
+  @override
+  String get npAskPin => 'Pedir PIN del encargado o dueño';
+
+  @override
+  String get npAskPinDetail =>
+      'Como siempre. Funciona sin internet si ya entró en esta tableta.';
+
+  @override
+  String get npUrgent => 'No hay encargado: guardar como Urgente';
+
+  @override
+  String get npUrgentDetail =>
+      'Se guarda sin PIN, sale primero en la lista del dueño y él decide si estuvo bien.';
+
+  @override
+  String get npUrgentWhy => '¿Por qué no podía esperar? (obligatorio)';
+
+  @override
+  String get npUrgentWhyMissing => 'Escribe por qué no podía esperar';
+
+  @override
+  String get npUrgentPrints =>
+      'Se imprime el comprobante con la leyenda URGENTE para que firme quien recibe.';
+
+  @override
+  String get npUrgentSave => 'Guardar como Urgente e imprimir';
+
+  @override
+  String npSlipPrinted(String folio) {
+    return 'Salida guardada. Comprobante $folio impreso.';
+  }
+
+  @override
+  String npSlipNotPrinted(String folio) {
+    return 'Salida guardada ($folio), pero no se imprimió el comprobante.';
+  }
+
+  @override
+  String get npReprint => 'Reimprimir';
+
+  @override
+  String get npTag => 'Sin PIN';
+
+  @override
+  String get npTagUrgent => 'Urgente';
 }

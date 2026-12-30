@@ -14387,6 +14387,294 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Para {name}'**
   String ivWasteFor(String name);
+
+  /// No description provided for @cashSlipTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'COMPROBANTE DE SALIDA'**
+  String get cashSlipTitle;
+
+  /// No description provided for @cashSlipFolio.
+  ///
+  /// In es, this message translates to:
+  /// **'Folio {folio}'**
+  String cashSlipFolio(String folio);
+
+  /// No description provided for @cashSlipDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get cashSlipDate;
+
+  /// No description provided for @cashSlipShift.
+  ///
+  /// In es, this message translates to:
+  /// **'Turno'**
+  String get cashSlipShift;
+
+  /// No description provided for @cashSlipShiftOpened.
+  ///
+  /// In es, this message translates to:
+  /// **'abierto {at}'**
+  String cashSlipShiftOpened(String at);
+
+  /// No description provided for @cashSlipReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get cashSlipReason;
+
+  /// No description provided for @cashSlipWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué: {what}'**
+  String cashSlipWhat(String what);
+
+  /// No description provided for @cashSlipReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibió: {name}'**
+  String cashSlipReceived(String name);
+
+  /// No description provided for @cashSlipGiven.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregó: {name}'**
+  String cashSlipGiven(String name);
+
+  /// No description provided for @cashSlipAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'CANTIDAD'**
+  String get cashSlipAmount;
+
+  /// No description provided for @cashSlipUrgent.
+  ///
+  /// In es, this message translates to:
+  /// **'*** URGENTE ***'**
+  String get cashSlipUrgent;
+
+  /// No description provided for @cashSlipUrgentWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'Por qué: {why}'**
+  String cashSlipUrgentWhy(String why);
+
+  /// No description provided for @cashSlipToReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin PIN · Por revisar del dueño'**
+  String get cashSlipToReview;
+
+  /// No description provided for @cashSlipSignReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Firma de quien recibe'**
+  String get cashSlipSignReceived;
+
+  /// No description provided for @cashSlipSignGiven.
+  ///
+  /// In es, this message translates to:
+  /// **'Firma de quien entrega'**
+  String get cashSlipSignGiven;
+
+  /// No description provided for @cashSlipKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarde este papel en la caja.'**
+  String get cashSlipKeep;
+
+  /// No description provided for @npHintDropFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin PIN · no cuenta'**
+  String get npHintDropFree;
+
+  /// No description provided for @npHintDropPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Con PIN'**
+  String get npHintDropPin;
+
+  /// No description provided for @npWhoReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién recibió el dinero? (obligatorio)'**
+  String get npWhoReceived;
+
+  /// No description provided for @npSlipNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Se imprime un comprobante para que firme quien recibe. El dueño lo verá en Turnos como «Por revisar».'**
+  String get npSlipNotice;
+
+  /// No description provided for @npOverNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta salida pasa del límite sin PIN: al guardar se pide el PIN del encargado o dueño, o se guarda como Urgente.'**
+  String get npOverNotice;
+
+  /// No description provided for @npInNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin PIN. El dueño lo verá en Turnos como aviso.'**
+  String get npInNotice;
+
+  /// No description provided for @npInPinNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'El dueño pide PIN del encargado para meter dinero.'**
+  String get npInPinNotice;
+
+  /// No description provided for @npSaveAndPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar e imprimir comprobante'**
+  String get npSaveAndPrint;
+
+  /// No description provided for @npOnBehalf.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin PIN. Queda a nombre de: {name}'**
+  String npOnBehalf(String name);
+
+  /// No description provided for @npBadgeIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin PIN · queda como aviso'**
+  String get npBadgeIn;
+
+  /// No description provided for @npBadgeInPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Meter dinero pide PIN'**
+  String get npBadgeInPin;
+
+  /// No description provided for @npBadgeDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin PIN · no cuenta en el límite'**
+  String get npBadgeDrop;
+
+  /// No description provided for @npBadgeDropPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Con PIN del encargado'**
+  String get npBadgeDropPin;
+
+  /// No description provided for @npBadgeLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin PIN · te quedan {left} de {limit} en este turno'**
+  String npBadgeLeft(String left, String limit);
+
+  /// No description provided for @npOverTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta salida pasa del límite sin PIN'**
+  String get npOverTitle;
+
+  /// No description provided for @npOverTitleDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta salida necesita PIN'**
+  String get npOverTitleDrop;
+
+  /// No description provided for @npOverWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'{reason} de {amount}.'**
+  String npOverWhat(String reason, String amount);
+
+  /// No description provided for @npOverWhatTo.
+  ///
+  /// In es, this message translates to:
+  /// **'{reason} de {amount} a «{payee}».'**
+  String npOverWhatTo(String reason, String amount, String payee);
+
+  /// No description provided for @npOverLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'En este turno puedes sacar hasta {left} más sin PIN.'**
+  String npOverLeft(String left);
+
+  /// No description provided for @npAskPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedir PIN del encargado o dueño'**
+  String get npAskPin;
+
+  /// No description provided for @npAskPinDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Como siempre. Funciona sin internet si ya entró en esta tableta.'**
+  String get npAskPinDetail;
+
+  /// No description provided for @npUrgent.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay encargado: guardar como Urgente'**
+  String get npUrgent;
+
+  /// No description provided for @npUrgentDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda sin PIN, sale primero en la lista del dueño y él decide si estuvo bien.'**
+  String get npUrgentDetail;
+
+  /// No description provided for @npUrgentWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por qué no podía esperar? (obligatorio)'**
+  String get npUrgentWhy;
+
+  /// No description provided for @npUrgentWhyMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe por qué no podía esperar'**
+  String get npUrgentWhyMissing;
+
+  /// No description provided for @npUrgentPrints.
+  ///
+  /// In es, this message translates to:
+  /// **'Se imprime el comprobante con la leyenda URGENTE para que firme quien recibe.'**
+  String get npUrgentPrints;
+
+  /// No description provided for @npUrgentSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar como Urgente e imprimir'**
+  String get npUrgentSave;
+
+  /// No description provided for @npSlipPrinted.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida guardada. Comprobante {folio} impreso.'**
+  String npSlipPrinted(String folio);
+
+  /// No description provided for @npSlipNotPrinted.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida guardada ({folio}), pero no se imprimió el comprobante.'**
+  String npSlipNotPrinted(String folio);
+
+  /// No description provided for @npReprint.
+  ///
+  /// In es, this message translates to:
+  /// **'Reimprimir'**
+  String get npReprint;
+
+  /// No description provided for @npTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin PIN'**
+  String get npTag;
+
+  /// No description provided for @npTagUrgent.
+  ///
+  /// In es, this message translates to:
+  /// **'Urgente'**
+  String get npTagUrgent;
 }
 
 class _AppLocalizationsDelegate
