@@ -4,10 +4,18 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Branch, Device, DeviceStatus, Prisma, Role } from '@prisma/client';
+import {
+  Branch,
+  Device,
+  DeviceStatus,
+  DeviceType,
+  Prisma,
+  Role,
+} from '@prisma/client';
 import { v7 as uuidv7 } from 'uuid';
 import { AuditService } from '../audit/audit.service';
 import { ClockService } from '../common/clock.service';
@@ -16,8 +24,9 @@ import {
   generateToken,
   hashTokenWithPepper,
 } from '../common/crypto';
-import { ROLE_PERMISSIONS } from '../common/permissions';
+import { ROLE_PERMISSIONS, permissionsOnDevice } from '../common/permissions';
 import { SALE_SETTINGS } from '../sales/sale-settings';
+import { License, readLicense } from '../license/license';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivateDeviceDto } from './dto/activate-device.dto';
 import { CreateDeviceDto } from './dto/create-device.dto';
@@ -70,6 +79,64 @@ export class DevicesService {
     config: ConfigService,
   ) {
     this.pepper = config.getOrThrow<string>('DEVICE_TOKEN_PEPPER');
+    this.license = readLicense(
+      config.get?.<string>('POS_LICENSE'),
+      config.get?.<string>('NODE_ENV') === 'production',
+    );
+    if (!this.license.valid && this.license.tills !== null) {
+      this.logger.warn(
+        `No valid licence (${this.license.problem}): allowing ${this.license.tills} till`,
+      );
+    }
+  }
+
+  private readonly license: License;
+  private readonly logger = new Logger('License');
+
+  /** The licence and how much of it is in use, for Dispositivos. */
+  async licenseStatus() {
+    const [tillsUsed, productionUsed] = await Promise.all([
+      this.countInUse(DeviceType.TILL),
+      this.countInUse(DeviceType.PRODUCTION),
+    ]);
+    return {
+      valid: this.license.valid,
+      problem: this.license.problem,
+      customer: this.license.customer,
+      tills: this.license.tills,
+      tillsUsed,
+      productionDevices: this.license.productionDevices,
+      productionUsed,
+    };
+  }
+
+  /** Devices of [type] that hold a place: active, or waiting for their code. */
+  private countInUse(type: DeviceType, onlyActive = false, exceptId?: string) {
+    return this.prisma.device.count({
+      where: {
+        type,
+        status: onlyActive
+          ? DeviceStatus.ACTIVE
+          : { in: [DeviceStatus.PENDING, DeviceStatus.ACTIVE] },
+        ...(exceptId ? { id: { not: exceptId } } : {}),
+      },
+    });
+  }
+
+  private limitFor(type: DeviceType): number | null {
+    return type === DeviceType.TILL
+      ? this.license.tills
+      : this.license.productionDevices;
+  }
+
+  private licenseFull(type: DeviceType): never {
+    throw new ConflictException({
+      code: 'LICENSE_LIMIT',
+      message:
+        type === DeviceType.TILL
+          ? 'The licence allows no more sales tills'
+          : 'The licence allows no more production devices',
+    });
   }
 
   async listDevices(branchId?: string) {
@@ -89,6 +156,12 @@ export class DevicesService {
         code: 'VALIDATION_FAILED',
         message: 'Branch not found or inactive',
       });
+    }
+
+    // Licence: a new till needs a free place (revoking one frees it).
+    const limit = this.limitFor(dto.type);
+    if (limit !== null && (await this.countInUse(dto.type)) >= limit) {
+      this.licenseFull(dto.type);
     }
 
     const enrollmentCode = generateEnrollmentCode();
@@ -212,6 +285,15 @@ export class DevicesService {
         },
         HttpStatus.GONE,
       );
+    }
+
+    // Codes made before the licence was installed: still within it to start.
+    const limit = this.limitFor(device.type);
+    if (
+      limit !== null &&
+      (await this.countInUse(device.type, true, device.id)) >= limit
+    ) {
+      this.licenseFull(device.type);
     }
 
     const deviceToken = generateToken();
@@ -354,12 +436,17 @@ export class DevicesService {
         offlinePinVerifier: s.offlinePinVerifier,
         pinUpdatedAt: s.pinUpdatedAt.toISOString(),
       })),
+      // A production station only offers production, whoever signs in.
       roles: {
-        OWNER: [...ROLE_PERMISSIONS.OWNER],
-        BRANCH_MANAGER: [...ROLE_PERMISSIONS.BRANCH_MANAGER],
-        CASHIER: [...ROLE_PERMISSIONS.CASHIER],
-        BAKER: [...ROLE_PERMISSIONS.BAKER],
+        OWNER: permissionsOnDevice(ROLE_PERMISSIONS.OWNER, device.type),
+        BRANCH_MANAGER: permissionsOnDevice(
+          ROLE_PERMISSIONS.BRANCH_MANAGER,
+          device.type,
+        ),
+        CASHIER: permissionsOnDevice(ROLE_PERMISSIONS.CASHIER, device.type),
+        BAKER: permissionsOnDevice(ROLE_PERMISSIONS.BAKER, device.type),
       },
+      deviceType: device.type,
     };
   }
 }

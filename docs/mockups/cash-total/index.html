@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta: abrir y cerrar turno escribiendo el total</title>
+<style>
+  :root {
+    --accent: #C2410C; --accent-bg: #FFF1EA; --page: #F7F7F8; --ink: #1C1917;
+    --muted: #57534E; --line: #E7E5E4; --card: #FFFFFF;
+    --ok: #067647; --ok-bg: #ECFDF3; --bad: #B42318; --bad-bg: #FEF3F2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+  h2 { font-size: 18px; margin: 40px 0 6px; }
+  .why { color: var(--muted); margin: 0 0 14px; max-width: 760px; }
+
+  /* Tablet frame */
+  .tablet { background: #111; border-radius: 28px; padding: 14px; max-width: 1040px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  .screen { background: var(--page); border-radius: 16px; overflow: hidden;
+    display: grid; grid-template-columns: 74px 1fr; min-height: 560px; }
+  .rail { background: #fff; border-right: 1px solid var(--line); padding: 14px 0;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    font-size: 11px; color: var(--muted); }
+  .rail .logo { width: 40px; height: 40px; border-radius: 10px; background: #000; }
+  .rail .item { display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 6px 8px; border-radius: 12px; }
+  .rail .item.on { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+  .rail .ico { width: 20px; height: 16px; border: 2px solid currentColor; border-radius: 4px; }
+  .content { display: flex; flex-direction: column; }
+  .bar { height: 56px; background: #fff; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; padding: 0 20px; gap: 10px; }
+  .bar b { font-size: 18px; } .bar span { color: var(--muted); }
+  .bar .online { margin-left: auto; color: var(--ok); font-size: 14px; }
+  .body { padding: 18px 20px; display: grid; grid-template-columns: 1fr 300px; gap: 18px; flex: 1; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .card h3 { margin: 0 0 12px; font-size: 16px; }
+
+  /* Segmented control: the new choice */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px; background: #F5F5F4; margin-bottom: 16px; }
+  .seg div { text-align: center; padding: 10px 8px; border-radius: 999px; font-weight: 600;
+    color: var(--muted); font-size: 14px; }
+  .seg .on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .new { display: inline-block; background: var(--accent); color: #fff; font-size: 11px;
+    border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+
+  /* Amount and keypad */
+  .amount { border: 2px solid var(--accent); border-radius: 14px; padding: 14px 18px;
+    font-size: 40px; font-weight: 700; text-align: right; letter-spacing: .5px; background: #fff; }
+  .amount small { float: left; font-size: 14px; font-weight: 500; color: var(--muted); margin-top: 16px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 2px 14px; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .keys div { background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    text-align: center; padding: 14px 0; font-size: 22px; font-weight: 600; }
+  .keys .soft { color: var(--muted); font-size: 18px; }
+  .quick { display: flex; gap: 8px; margin: 0 0 14px; flex-wrap: wrap; }
+  .quick div { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px;
+    font-size: 13px; background: #fff; }
+  .btn { display: block; text-align: center; border-radius: 12px; padding: 15px;
+    font-weight: 700; font-size: 16px; margin-top: 14px; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--ink); background: #fff; font-weight: 600; }
+  .switch { color: var(--accent); font-weight: 600; font-size: 14px; margin-top: 12px; text-align: center; }
+
+  /* Bill rows (today's way, kept) */
+  .row { display: grid; grid-template-columns: 96px 40px 60px 40px 1fr; gap: 8px; align-items: center;
+    border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; background: #fff; }
+  .row .b { width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line);
+    display: grid; place-items: center; font-size: 18px; }
+  .row .n { border: 1px solid var(--line); border-radius: 8px; text-align: center; padding: 6px 0; }
+  .row .t { text-align: right; color: var(--muted); }
+
+  .side h4 { margin: 0 0 8px; font-size: 14px; }
+  .side p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  .blind { background: #F5F5F4; border-radius: 12px; padding: 12px; font-size: 13px; color: var(--muted); }
+
+  /* Result after closing */
+  .result { display: grid; gap: 10px; }
+  .line { display: flex; justify-content: space-between; padding: 12px 14px; border-radius: 12px;
+    background: #fff; border: 1px solid var(--line); font-size: 16px; }
+  .line b { font-size: 18px; }
+  .diff { background: var(--bad-bg); border-color: #FECDCA; color: var(--bad); }
+  .diff.ok { background: var(--ok-bg); border-color: #ABEFC6; color: var(--ok); }
+  .reason { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: var(--muted); background: #fff; }
+
+  .notes { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; margin-top: 40px; }
+  .notes h2 { margin-top: 0; }
+  .notes li { margin-bottom: 8px; }
+  .tag { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Abrir y cerrar turno escribiendo el total</h1>
+  <p class="lead">Arriba del conteo aparece una opción nueva: <b>contar billetes y monedas</b> (como hoy) o <b>escribir el total</b> de una vez. El total se escribe con un teclado grande de números. El cierre sigue siendo a ciegas: la cajera no ve lo que debería haber hasta que confirma.</p>
+
+  <!-- 1. Abrir turno, escribir el total -->
+  <span class="tag">Pantalla 1</span>
+  <h2>Abrir turno: escribir el total</h2>
+  <p class="why">La cajera toca "Escribir el total", teclea el fondo y abre el turno. Los botones de montos rápidos son los fondos más usados en esta caja.</p>
+  <div class="tablet"><div class="screen">
+    <div class="rail"><div class="logo"></div>
+      <div class="item"><div class="ico"></div>Ventas</div>
+      <div class="item on"><div class="ico"></div>Caja</div>
+      <div class="item"><div class="ico"></div>Pedidos</div>
+      <div class="item"><div class="ico"></div>Horno</div>
+    </div>
+    <div class="content">
+      <div class="bar"><b>Caja</b><span>Sucursal Centro</span><span class="online">● En línea</span></div>
+      <div class="body">
+        <div class="card">
+          <h3>Fondo de caja para abrir el turno</h3>
+          <div class="seg"><div>Contar billetes y monedas</div><div class="on">Escribir el total<span class="new">Nuevo</span></div></div>
+          <div class="amount"><small>Total en el cajón</small>$500.00</div>
+          <div class="hint">Escribe cuánto dinero hay en el cajón para empezar.</div>
+          <div class="quick"><div>$500</div><div>$1,000</div><div>$1,500</div><div>Igual que ayer: $500</div></div>
+          <div class="keys">
+            <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
+            <div>7</div><div>8</div><div>9</div><div class="soft">.</div><div>0</div><div class="soft">⌫</div>
+          </div>
+          <div class="btn primary">Abrir turno con $500.00</div>
+        </div>
+        <div class="card side">
+          <h4>¿Por qué dos formas?</h4>
+          <p>Contar por billete ayuda a no equivocarse, pero toma tiempo. Si ya sabes el total, escríbelo.</p>
+          <p>La caja recuerda la forma que usaste la última vez.</p>
+          <div class="blind">El monto queda en el corte igual que hoy. Solo cambia cómo se escribe.</div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 2. Abrir turno, contar (hoy) -->
+  <span class="tag">Pantalla 2</span>
+  <h2>La forma de hoy se queda: contar billetes y monedas</h2>
+  <p class="why">Con la otra pestaña se cuenta igual que ahora. Si la cajera cambia de pestaña, el total contado pasa al campo de "Escribir el total" y no se pierde.</p>
+  <div class="tablet"><div class="screen">
+    <div class="rail"><div class="logo"></div>
+      <div class="item"><div class="ico"></div>Ventas</div>
+      <div class="item on"><div class="ico"></div>Caja</div>
+      <div class="item"><div class="ico"></div>Pedidos</div>
+      <div class="item"><div class="ico"></div>Horno</div>
+    </div>
+    <div class="content">
+      <div class="bar"><b>Caja</b><span>Sucursal Centro</span><span class="online">● En línea</span></div>
+      <div class="body">
+        <div class="card">
+          <h3>Fondo de caja para abrir el turno</h3>
+          <div class="seg"><div class="on">Contar billetes y monedas</div><div>Escribir el total<span class="new">Nuevo</span></div></div>
+          <div class="row"><b>$200.00</b><div class="b">−</div><div class="n">2</div><div class="b">+</div><div class="t">$400.00</div></div>
+          <div class="row"><b>$50.00</b><div class="b">−</div><div class="n">1</div><div class="b">+</div><div class="t">$50.00</div></div>
+          <div class="row"><b>$20.00</b><div class="b">−</div><div class="n">2</div><div class="b">+</div><div class="t">$40.00</div></div>
+          <div class="row"><b>$10.00</b><div class="b">−</div><div class="n">1</div><div class="b">+</div><div class="t">$10.00</div></div>
+          <div class="btn primary">Abrir turno con $500.00</div>
+        </div>
+        <div class="card side">
+          <h4>Total: $500.00</h4>
+          <p>Se suma solo mientras cuentas.</p>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 3. Cerrar turno, escribir el total -->
+  <span class="tag">Pantalla 3</span>
+  <h2>Cerrar turno: escribir el total, a ciegas</h2>
+  <p class="why">Igual que al abrir, pero no se muestra cuánto debería haber. Así el conteo es honesto. Antes de confirmar se pregunta una vez: "¿Seguro? $3,245.50".</p>
+  <div class="tablet"><div class="screen">
+    <div class="rail"><div class="logo"></div>
+      <div class="item"><div class="ico"></div>Ventas</div>
+      <div class="item on"><div class="ico"></div>Caja</div>
+      <div class="item"><div class="ico"></div>Pedidos</div>
+      <div class="item"><div class="ico"></div>Horno</div>
+    </div>
+    <div class="content">
+      <div class="bar"><b>Caja</b><span>Turno de Ana · abierto 8 h 15 min</span><span class="online">● En línea</span></div>
+      <div class="body">
+        <div class="card">
+          <h3>Cerrar turno: ¿cuánto efectivo hay en el cajón?</h3>
+          <div class="seg"><div>Contar billetes y monedas</div><div class="on">Escribir el total</div></div>
+          <div class="amount"><small>Efectivo contado</small>$3,245.50</div>
+          <div class="hint">Cuenta todo el efectivo, incluido el fondo. Lo que debe haber se ve al confirmar.</div>
+          <div class="keys">
+            <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
+            <div>7</div><div>8</div><div>9</div><div class="soft">.</div><div>0</div><div class="soft">⌫</div>
+          </div>
+          <div class="btn primary">Confirmar conteo</div>
+        </div>
+        <div class="card side">
+          <h4>Conteo a ciegas</h4>
+          <div class="blind">Lo que debe haber se ve después de confirmar, como hoy.</div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- 4. Resultado -->
+  <span class="tag">Pantalla 4</span>
+  <h2>Al confirmar: lo contado contra lo esperado</h2>
+  <p class="why">Es el mismo resultado de hoy. Si falta o sobra más de lo permitido, se pide un motivo. En el corte Z impreso dice "Total escrito" en lugar del desglose de billetes.</p>
+  <div class="tablet"><div class="screen">
+    <div class="rail"><div class="logo"></div>
+      <div class="item"><div class="ico"></div>Ventas</div>
+      <div class="item on"><div class="ico"></div>Caja</div>
+      <div class="item"><div class="ico"></div>Pedidos</div>
+      <div class="item"><div class="ico"></div>Horno</div>
+    </div>
+    <div class="content">
+      <div class="bar"><b>Caja</b><span>Cierre de turno</span><span class="online">● En línea</span></div>
+      <div class="body">
+        <div class="card result">
+          <h3>Resultado del conteo</h3>
+          <div class="line"><span>Contado (total escrito)</span><b>$3,245.50</b></div>
+          <div class="line"><span>Debía haber</span><b>$3,275.50</b></div>
+          <div class="line diff"><span>Falta</span><b>−$30.00</b></div>
+          <div class="reason">Motivo de la diferencia: <i>"Se dio cambio de más a un cliente"</i></div>
+          <div class="btn ghost">Volver a contar</div>
+          <div class="btn primary">Cerrar turno e imprimir corte</div>
+        </div>
+        <div class="card side">
+          <h4>Corte Z</h4>
+          <p>Efectivo contado: $3,245.50<br>(total escrito)</p>
+          <p>Esperado: $3,275.50<br>Diferencia: −$30.00</p>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <h2>Lo que cambia y lo que no</h2>
+    <ul>
+      <li><b>Nuevo:</b> la opción "Escribir el total" al abrir y al cerrar turno, con teclado de números grande.</li>
+      <li><b>Se queda igual:</b> contar por billetes y monedas, el conteo a ciegas, el motivo cuando hay diferencia y quién puede cerrar.</li>
+      <li><b>La caja recuerda</b> la forma que se usó la última vez en esa tableta.</li>
+      <li><b>Montos rápidos al abrir:</b> los fondos más comunes, incluido "igual que ayer".</li>
+      <li><b>En Administración y en el corte Z</b> se ve si el conteo fue por billetes o escribiendo el total.</li>
+      <li><b>Por decidir:</b> ¿quieres que "Escribir el total" sea la forma inicial, o que empiece en "Contar"?</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

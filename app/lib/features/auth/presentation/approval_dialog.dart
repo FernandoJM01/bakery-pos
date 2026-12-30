@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -123,14 +123,16 @@ class _ManagerApprovalDialogState extends ConsumerState<ManagerApprovalDialog> {
     // Online approval flow
     final restClient = ref.read(restClientProvider);
     try {
-      final response = await restClient.auth.createApproval(
-        body: ApprovalRequest(
-          approverStaffId: _selectedApprover!.id,
-          pin: _pin,
-          action: PermissionKey.fromJson(widget.action),
-          reference: widget.reference,
-        ),
-      );
+      final response = await restClient.auth
+          .createApproval(
+            body: ApprovalRequest(
+              approverStaffId: _selectedApprover!.id,
+              pin: _pin,
+              action: PermissionKey.fromJson(widget.action),
+              reference: widget.reference,
+            ),
+          )
+          .timeout(pinOnlineBudget);
 
       await db.resetLockout(_selectedApprover!.id);
 
@@ -144,8 +146,12 @@ class _ManagerApprovalDialogState extends ConsumerState<ManagerApprovalDialog> {
           ),
         );
       }
+    } on TimeoutException {
+      // A bad connection must not hold up the sale: check it here.
+      await _executeOfflineApproval(db, l10n, now);
+      return;
     } on DioException catch (e) {
-      if (_isUnreachable(e)) {
+      if (TillAuthService.isUnreachable(e)) {
         await _executeOfflineApproval(db, l10n, now);
         return;
       }
@@ -288,18 +294,6 @@ class _ManagerApprovalDialogState extends ConsumerState<ManagerApprovalDialog> {
       );
     }
   }
-
-  static const _unreachableTypes = {
-    DioExceptionType.connectionTimeout,
-    DioExceptionType.sendTimeout,
-    DioExceptionType.receiveTimeout,
-    DioExceptionType.connectionError,
-  };
-
-  static bool _isUnreachable(DioException e) =>
-      e.response == null &&
-      (_unreachableTypes.contains(e.type) ||
-          (e.type == DioExceptionType.unknown && e.error is SocketException));
 
   String _getInitials(String name) {
     final clean = name.trim();

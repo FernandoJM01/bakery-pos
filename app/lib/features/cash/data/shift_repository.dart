@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/storage/local_database.dart';
+import '../domain/cash_rules.dart';
 import '../domain/cash_totals.dart';
 import '../domain/z_report.dart';
 
@@ -14,8 +15,29 @@ const cashVarianceFlagKey = 'cash.varianceFlagCents';
 /// The last Z number this till used (sync state table).
 const zNumberKey = 'cash.zNumber';
 
+/// The last «Comprobante de salida» number this till used (sync state).
+const cashSlipNumberKey = 'cash.slipNumber';
+
+/// "S-T1-000012": salida slips have their own series, apart from sales
+/// and merma.
+String formatCashSlipFolio(String? prefix, int number) {
+  final n = number.toString().padLeft(6, '0');
+  return prefix == null || prefix.isEmpty ? 'S-$n' : 'S-$prefix-$n';
+}
+
+/// A movement just recorded: its id and, without a PIN, its slip folio.
+typedef SavedMovement = ({String id, String? slipFolio});
+
 /// What a difference is flagged above when the server has not said yet.
 const defaultCashVarianceFlagCents = 5000;
+
+/// The open shift's drawer right now (Caja ahora).
+typedef CashNow = ({
+  LocalShift shift,
+  int expectedCents,
+  int salesCents,
+  int saleCount,
+});
 
 /// The till already has a shift that is not closed.
 class ShiftAlreadyOpenException implements Exception {
@@ -73,15 +95,18 @@ class ShiftRepository {
       {'denominationCents': e.key, 'quantity': e.value},
   ];
 
-  /// Stores the shift, its count and `shift.opened` together (E2).
+  /// Stores the shift, its count and `shift.opened` together (E2). An empty
+  /// [count] with [typedTotalCents] is a total typed instead of counted
+  /// (M31): no bills are listed and the amount alone is the count.
   Future<String> open({
     required StaffEntry staff,
     required Map<int, int> count,
     required DateTime now,
+    int? typedTotalCents,
   }) async {
     final id = _uuid.v7();
     final at = now.toUtc();
-    final total = countTotal(count);
+    final total = count.isEmpty ? typedTotalCents ?? 0 : countTotal(count);
     await _db.transaction(() async {
       if (await current() != null) throw const ShiftAlreadyOpenException();
       await _db
@@ -118,6 +143,21 @@ class ShiftRepository {
     return id;
   }
 
+  /// The float the last shift opened with, offered as a quick amount (M31).
+  Future<int?> lastFloatCents() async {
+    final row =
+        await (_db.select(_db.localShifts)
+              ..orderBy([
+                (s) => OrderingTerm(
+                  expression: s.openedAt,
+                  mode: OrderingMode.desc,
+                ),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    return row?.floatCents;
+  }
+
   /// The last closed shift's count, to warn about a different float.
   Future<int?> lastCountedCents() async {
     final row =
@@ -134,19 +174,45 @@ class ShiftRepository {
     return row?.countedCents;
   }
 
-  Future<void> addMovement({
+  /// Records a movement with its outbox record. [noPin] (Caja sin PIN, 30
+  /// Dec 2026): a cashier did it without a manager, so a salida takes the
+  /// next «Comprobante de salida» folio of this till ([folioPrefix]).
+  Future<SavedMovement> addMovement({
     required String shiftId,
     required CashKind kind,
     required int amountCents,
     required CashReason reason,
     String? note,
+    String? payee,
     required String staffId,
     String? approverStaffId,
     required DateTime now,
+    bool noPin = false,
+    bool urgent = false,
+    String? urgentReason,
+    String? folioPrefix,
   }) {
     final id = _uuid.v7();
     final at = now.toUtc();
+    final isUrgent = noPin && urgent && kind == CashKind.cashOut;
+    final why = isUrgent ? urgentReason?.trim() : null;
     return _db.transaction(() async {
+      String? folio;
+      if (noPin && kind == CashKind.cashOut) {
+        final row = await (_db.select(
+          _db.syncStateEntries,
+        )..where((t) => t.key.equals(cashSlipNumberKey))).getSingleOrNull();
+        final number = (row?.intValue ?? 0) + 1;
+        folio = formatCashSlipFolio(folioPrefix, number);
+        await _db
+            .into(_db.syncStateEntries)
+            .insertOnConflictUpdate(
+              SyncStateEntriesCompanion.insert(
+                key: cashSlipNumberKey,
+                intValue: number,
+              ),
+            );
+      }
       await _db
           .into(_db.localCashMovements)
           .insert(
@@ -157,9 +223,14 @@ class ShiftRepository {
               amountCents: amountCents,
               reason: reason.json,
               note: Value(note),
+              payee: Value(payee),
               staffId: staffId,
               approverStaffId: Value(approverStaffId),
               occurredAt: at,
+              noPin: Value(noPin),
+              urgent: Value(isUrgent),
+              urgentReason: Value(why),
+              slipFolio: Value(folio),
             ),
           );
       await _db
@@ -176,13 +247,151 @@ class ShiftRepository {
                 'amountCents': amountCents,
                 'reason': reason.json,
                 'note': note,
+                'payee': ?payee,
                 'staffId': staffId,
                 'approverStaffId': approverStaffId,
+                if (noPin) 'noPin': true,
+                if (isUrgent) 'urgent': true,
+                'urgentReason': ?why,
+                'slipFolio': ?folio,
               }),
             ),
           );
+      return (id: id, slipFolio: folio);
     });
   }
+
+  /// What the no-PIN salidas of [shiftId] add up to against the limit
+  /// (not the drops, not the Urgentes), counted here so it works offline.
+  Future<int> noPinUsedCents(String shiftId) async {
+    final rows = await (_db.select(
+      _db.localCashMovements,
+    )..where((m) => m.shiftId.equals(shiftId) & m.noPin.equals(true))).get();
+    return usedOfLimit([
+      for (final m in rows)
+        (
+          kind: m.kind,
+          reason: m.reason,
+          amountCents: m.amountCents,
+          urgent: m.urgent,
+        ),
+    ]);
+  }
+
+  /// Light: movements made without a PIN, newest first: what the owner
+  /// has not looked at yet, or all of them with [all].
+  Future<List<LocalCashMovement>> noPinMovements({bool all = false}) =>
+      (_db.select(_db.localCashMovements)
+            ..where(
+              (m) =>
+                  m.noPin.equals(true) &
+                  (all ? const Constant(true) : m.reviewOutcome.isNull()),
+            )
+            ..orderBy([(m) => OrderingTerm.desc(m.occurredAt)]))
+          .get();
+
+  /// Light: the owner marks a no-PIN movement `REVIEWED` or
+  /// `UNAUTHORIZED`, once. It stays in the cashier's history and the
+  /// shift's count does not change.
+  Future<void> reviewNoPin(
+    String movementId, {
+    required String outcome,
+    String? note,
+    required String reviewerName,
+    required DateTime now,
+  }) async {
+    final clean = note?.trim();
+    await (_db.update(
+      _db.localCashMovements,
+    )..where((m) => m.id.equals(movementId) & m.reviewOutcome.isNull())).write(
+      LocalCashMovementsCompanion(
+        reviewOutcome: Value(outcome),
+        reviewNote: Value(clean == null || clean.isEmpty ? null : clean),
+        reviewedAt: Value(now.toUtc()),
+        reviewedByName: Value(reviewerName),
+      ),
+    );
+  }
+
+  /// What earlier movements said, newest first, to offer again: the notes
+  /// of [reason] and everyone paid. Up to [limit] of each.
+  Future<({List<String> notes, List<String> payees})> recentTexts(
+    CashReason reason, {
+    int limit = 4,
+  }) async {
+    final rows =
+        await (_db.select(_db.localCashMovements)
+              ..orderBy([(m) => OrderingTerm.desc(m.occurredAt)])
+              ..limit(300))
+            .get();
+    List<String> distinct(Iterable<String?> xs) {
+      final seen = <String>{};
+      return [
+        for (final x in xs)
+          if (x != null &&
+              x.trim().isNotEmpty &&
+              seen.add(x.trim().toLowerCase()))
+            x.trim(),
+      ].take(limit).toList();
+    }
+
+    return (
+      notes: distinct([
+        for (final r in rows)
+          if (r.reason == reason.json) r.note,
+      ]),
+      payees: distinct([for (final r in rows) r.payee]),
+    );
+  }
+
+  /// The movements of [shiftId], oldest first.
+  /// What the drawer of the shift still open should hold now, with what
+  /// it sold (Light's Caja ahora). Null with no open shift. The cashier
+  /// never sees this: their close stays blind.
+  Future<CashNow?> cashNow() async {
+    final shift = await current();
+    if (shift == null) return null;
+    final sales =
+        await (_db.select(_db.localSales)..where(
+              (s) => s.shiftId.equals(shift.id) & s.status.isNotValue('VOIDED'),
+            ))
+            .get();
+    final result = await _compute(shift, 0, await varianceFlagCents());
+    return (
+      shift: shift,
+      expectedCents: result.expectedCents,
+      salesCents: sales.fold<int>(
+        0,
+        (a, s) => a + s.totalCents - s.refundedCents,
+      ),
+      saleCount: sales.length,
+    );
+  }
+
+  /// The owner's review of a closed shift's difference (Light): why it
+  /// happened, a note, and whether it is charged to the cashier.
+  Future<void> review(
+    String shiftId, {
+    required String reason,
+    String? note,
+    required bool chargeToStaff,
+    required String reviewerName,
+    required DateTime now,
+  }) => (_db.update(_db.localShifts)..where((s) => s.id.equals(shiftId))).write(
+    LocalShiftsCompanion(
+      reviewedAt: Value(now.toUtc()),
+      reviewedByName: Value(reviewerName),
+      reviewReason: Value(reason),
+      reviewNote: Value(note),
+      chargedToStaff: Value(chargeToStaff),
+    ),
+  );
+
+  Future<List<LocalCashMovement>> movements(String shiftId) =>
+      (_db.select(_db.localCashMovements)
+            ..where((m) => m.shiftId.equals(shiftId))
+            ..orderBy([(m) => OrderingTerm.asc(m.occurredAt)]))
+          .get();
 
   Future<CloseResult> _compute(LocalShift shift, int counted, int flag) async {
     final sales = await (_db.select(
@@ -227,9 +436,10 @@ class ShiftRepository {
     required StaffEntry staff,
     required Map<int, int> count,
     required DateTime now,
+    int? typedTotalCents,
   }) {
     final at = now.toUtc();
-    final counted = countTotal(count);
+    final counted = count.isEmpty ? typedTotalCents ?? 0 : countTotal(count);
     return _db.transaction(() async {
       final flag = await varianceFlagCents();
       final result = await _compute(shift, counted, flag);

@@ -17,7 +17,16 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-export const WASTE_REASONS = ['BURNT', 'EXPIRED', 'DAMAGED', 'UNSOLD'] as const;
+export const WASTE_REASONS = [
+  'BURNT',
+  'EXPIRED',
+  'DAMAGED',
+  'UNSOLD',
+  /** Bread the owner gives to an employee («Para empleado»). */
+  'EMPLOYEE',
+  /** Bread that came out wrong («Salió mal»). */
+  'DEFECTIVE',
+] as const;
 export const LOCAL_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** `StockProducedPayload`; the record id is the lot id. */
@@ -105,6 +114,76 @@ export class StockWastedPayloadDto {
 
   @IsUUID()
   staffId!: string;
+
+  /** EMPLOYEE: the staff member who got the bread. */
+  @IsOptional()
+  @IsUUID()
+  recipientStaffId?: string | null;
+
+  /** EMPLOYEE: their name, or a name typed in («Otra persona»). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  recipientName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  note?: string | null;
+
+  /** The printed «Comprobante de merma» the line belongs to. */
+  @IsOptional()
+  @IsUUID()
+  slipId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  folio?: string | null;
+
+  /** The manager or owner whose PIN allowed a big merma. */
+  @IsOptional()
+  @IsUUID()
+  approvedBy?: string | null;
+}
+
+export class StockPackLineDto {
+  @IsUUID()
+  variantId!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(9999)
+  quantity!: number;
+}
+
+/**
+ * `StockPackedPayload`: day-old pieces put in pan frío bags. The record id
+ * is the bags' lot id. Pieces left over are sent as `stock.wasted`.
+ */
+export class StockPackedPayloadDto {
+  @IsUUID()
+  staffId!: string;
+
+  /** The bag product's variant. */
+  @IsUUID()
+  packVariantId!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(999)
+  bags!: number;
+
+  /** The day the bags are for, at the branch. */
+  @Matches(LOCAL_DATE)
+  producedOn!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => StockPackLineDto)
+  lines!: StockPackLineDto[];
 }
 
 export class StockCountLineDto {

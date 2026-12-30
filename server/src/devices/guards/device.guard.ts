@@ -80,16 +80,43 @@ export class DeviceGuard implements CanActivate {
     request.device = device;
 
     const now = this.clock.now();
-    if (
+    const pending = pendingHeader(request.headers['x-pending-records']);
+    const stale =
       !device.lastSeenAt ||
-      now.getTime() - device.lastSeenAt.getTime() >= 60000
+      now.getTime() - device.lastSeenAt.getTime() >= 60000;
+    const version = versionHeader(request.headers['x-app-version']);
+    const newVersion = version !== null && version !== device.appVersion;
+    if (
+      stale ||
+      newVersion ||
+      (pending !== null && pending !== device.pendingRecords)
     ) {
       await this.prisma.device.update({
         where: { id: device.id },
-        data: { lastSeenAt: now },
+        data: {
+          lastSeenAt: now,
+          ...(newVersion ? { appVersion: version } : {}),
+          ...(pending === null
+            ? {}
+            : { pendingRecords: pending, pendingReportedAt: now }),
+        },
       });
     }
 
     return true;
   }
+}
+
+/** The till's "X-Pending-Records" count (M29), or null when absent or odd. */
+export function pendingHeader(v: string | string[] | undefined): number | null {
+  const raw = Array.isArray(v) ? v[0] : v;
+  if (raw === undefined || !/^\d{1,7}$/.test(raw.trim())) return null;
+  return Number(raw.trim());
+}
+
+/** The till's "X-App-Version" (M30), like "1.0.3+7", or null when odd. */
+export function versionHeader(v: string | string[] | undefined): string | null {
+  const raw = (Array.isArray(v) ? v[0] : v)?.trim();
+  if (!raw || !/^\d{1,4}\.\d{1,4}\.\d{1,4}\+\d{1,9}$/.test(raw)) return null;
+  return raw;
 }

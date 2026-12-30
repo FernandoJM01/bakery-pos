@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.1.11+13
 
 environment:
   sdk: ^3.13.4
@@ -48,6 +48,8 @@ dependencies:
   argon2: ^1.0.1
   file_picker: ^13.3.0
   web: ^1.1.1
+  print_bluetooth_thermal: ^1.2.5
+  qr_flutter: ^4.1.0
 
 hooks:
   user_defines:
@@ -81,6 +83,11 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    # The bakery's price list, the same file as server/catalog (M28).
+    - assets/catalog/precios-cliente.json
+    # The Cowbread POS logo (brand mark in the apps).
+    - assets/brand/cowbread-logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

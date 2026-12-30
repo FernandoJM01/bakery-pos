@@ -7,7 +7,6 @@ import '../../../core/api/api_client_provider.dart';
 import '../../../core/api/generated/rest_client.dart';
 import '../../../core/storage/local_database.dart';
 import '../../auth/data/till_auth_service.dart';
-import '../../auth/domain/till_auth_state.dart';
 import '../../sale/data/sale_repository.dart';
 
 final staffSyncServiceProvider = Provider<StaffSyncService>((ref) {
@@ -33,9 +32,8 @@ class StaffSyncService {
   final TillAuthService authService;
 
   Future<int> syncStaffBundle() async {
-    if (authService.currentSession?.isOffline == true) {
-      throw const TillAuthGenericException('Online re-authentication required');
-    }
+    // The staff list comes on the device token: it is fetched during an
+    // offline session too (M28).
     final bundle = await restClient.devices.getDeviceStaffBundle();
 
     final staffCompanions = bundle.staff.map((s) {

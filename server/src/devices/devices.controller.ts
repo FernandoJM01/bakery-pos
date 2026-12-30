@@ -32,6 +32,12 @@ export class DevicesController {
     return this.devicesService.listDevices(query.branchId);
   }
 
+  @Get('license')
+  @RequirePermission('devices.manage')
+  async license() {
+    return this.devicesService.licenseStatus();
+  }
+
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @RequirePermission('devices.manage')

@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../printing/domain/documents.dart';
 import '../data/sale_repository.dart';
+import '../../printing/data/printer_service.dart';
 import '../domain/sale_totals.dart';
 
 String _two(int n) => n.toString().padLeft(2, '0');
@@ -105,9 +106,16 @@ class _ReceiptDialogState extends ConsumerState<ReceiptDialog>
   }
 
   Future<void> _reprint() async {
+    // After a failed print (M31): reconnect first, then print the same
+    // ticket again.
+    final reconnect = _print == _PrintState.failed;
     _stopCountdown();
     setState(() => _print = _PrintState.printing);
     _feed.forward(from: 0);
+    if (reconnect && !await ref.read(printerServiceProvider).reconnect()) {
+      _printed(false);
+      return;
+    }
     final ok = await widget.onPrint!();
     _printed(ok);
   }
@@ -358,7 +366,11 @@ class _StatusPanel extends StatelessWidget {
                     key: const Key('receipt-reprint'),
                     icon: const Icon(Icons.refresh),
                     onPressed: onReprint,
-                    label: Text(l10n.printReprint),
+                    label: Text(
+                      print == _PrintState.failed
+                          ? l10n.prReconnectPrint
+                          : l10n.printReprint,
+                    ),
                   ),
               ],
             ),

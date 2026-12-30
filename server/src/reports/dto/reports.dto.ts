@@ -31,18 +31,18 @@ export class SalesReportQueryDto extends RangeQueryDto {
 }
 
 export class ExportQueryDto {
-  @IsIn(['csv', 'xlsx'])
-  format!: 'csv' | 'xlsx';
+  @IsIn(['csv', 'xlsx', 'pdf'])
+  format!: 'csv' | 'xlsx' | 'pdf';
 }
 
 export class SalesExportQueryDto extends SalesReportQueryDto {
-  @IsIn(['csv', 'xlsx'])
-  format!: 'csv' | 'xlsx';
+  @IsIn(['csv', 'xlsx', 'pdf'])
+  format!: 'csv' | 'xlsx' | 'pdf';
 }
 
 export class RangeExportQueryDto extends RangeQueryDto {
-  @IsIn(['csv', 'xlsx'])
-  format!: 'csv' | 'xlsx';
+  @IsIn(['csv', 'xlsx', 'pdf'])
+  format!: 'csv' | 'xlsx' | 'pdf';
 }
 
 export class DashboardQueryDto {
@@ -53,6 +53,11 @@ export class DashboardQueryDto {
   @IsOptional()
   @IsUUID()
   branchId?: string;
+}
+
+export class ProductionItemQueryDto extends DashboardQueryDto {
+  @IsUUID()
+  variantId!: string;
 }
 
 export class BranchQueryDto {

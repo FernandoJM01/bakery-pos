@@ -108,7 +108,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -202,6 +202,81 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           "DELETE FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
         );
+      }
+      // Made by step 8 with the column when coming from before it (M27).
+      if (from < 15 && from >= 8) {
+        final cols = await customSelect(
+          "SELECT name FROM pragma_table_info('local_cash_movements')",
+        ).get();
+        // Only a table without the column; a partial copy may lack both.
+        if (cols.isNotEmpty &&
+            !cols.any((c) => c.read<String>('name') == 'payee')) {
+          await m.addColumn(localCashMovements, localCashMovements.payee);
+        }
+      }
+      // The owner's review of a shift difference on a Light tablet. Made
+      // by step 8 with the columns when coming from before it.
+      if (from < 16 && from >= 8) {
+        final have = {
+          for (final c in await customSelect(
+            "SELECT name FROM pragma_table_info('local_shifts')",
+          ).get())
+            c.read<String>('name'),
+        };
+        // Only a table that is there and lacks the column.
+        if (have.isNotEmpty) {
+          for (final (name, column) in <(String, GeneratedColumn)>[
+            ('reviewed_at', localShifts.reviewedAt),
+            ('reviewed_by_name', localShifts.reviewedByName),
+            ('review_reason', localShifts.reviewReason),
+            ('review_note', localShifts.reviewNote),
+            ('charged_to_staff', localShifts.chargedToStaff),
+          ]) {
+            if (!have.contains(name)) await m.addColumn(localShifts, column);
+          }
+        }
+      }
+      // Caja sin PIN (30 Dec 2026). Made by step 8 with the columns when
+      // coming from before it. Checked by name, so it does not depend on
+      // what another version 17 added.
+      if (from < 18 && from >= 8) {
+        final have = {
+          for (final c in await customSelect(
+            "SELECT name FROM pragma_table_info('local_cash_movements')",
+          ).get())
+            c.read<String>('name'),
+        };
+        if (have.isNotEmpty) {
+          for (final (name, column) in <(String, GeneratedColumn)>[
+            ('no_pin', localCashMovements.noPin),
+            ('urgent', localCashMovements.urgent),
+            ('urgent_reason', localCashMovements.urgentReason),
+            ('slip_folio', localCashMovements.slipFolio),
+            ('review_outcome', localCashMovements.reviewOutcome),
+            ('review_note', localCashMovements.reviewNote),
+            ('reviewed_at', localCashMovements.reviewedAt),
+            ('reviewed_by_name', localCashMovements.reviewedByName),
+          ]) {
+            if (!have.contains(name)) {
+              await m.addColumn(localCashMovements, column);
+            }
+          }
+        }
+      }
+      // Pan frío bags. Made by step 4 with the column when coming from
+      // before it; pull the catalog again so the bag arrives marked.
+      if (from < 18 && from >= 4) {
+        final cols = await customSelect(
+          "SELECT name FROM pragma_table_info('catalog_products')",
+        ).get();
+        // Only a table that is there and lacks the column.
+        if (cols.isNotEmpty &&
+            !cols.any((c) => c.read<String>('name') == 'pack_size')) {
+          await m.addColumn(catalogProducts, catalogProducts.packSize);
+          await customStatement(
+            "DELETE FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
+          );
+        }
       }
     },
   );
@@ -381,6 +456,17 @@ class AppDatabase extends _$AppDatabase {
       localShifts,
     )..where((s) => s.status.equals('OPEN'))).getSingleOrNull();
     return row?.id;
+  }
+
+  /// How many records still wait to be sent (M29).
+  Future<int> pendingOutboxCount() async {
+    final n = outboxEntries.id.count();
+    final row =
+        await (selectOnly(outboxEntries)
+              ..addColumns([n])
+              ..where(outboxEntries.status.equals('PENDING')))
+            .getSingle();
+    return row.read(n) ?? 0;
   }
 
   /// Pending records, oldest first.

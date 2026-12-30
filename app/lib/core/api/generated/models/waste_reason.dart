@@ -14,6 +14,10 @@ enum WasteReason {
   damaged('DAMAGED'),
   @JsonValue('UNSOLD')
   unsold('UNSOLD'),
+  @JsonValue('EMPLOYEE')
+  employee('EMPLOYEE'),
+  @JsonValue('DEFECTIVE')
+  defective('DEFECTIVE'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

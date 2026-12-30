@@ -30,6 +30,16 @@ export class ListAuditQueryDto {
   @IsString()
   action?: string;
 
+  /** Several actions at once, comma separated (M29: a category). */
+  @IsOptional()
+  @IsString()
+  actions?: string;
+
+  /** Actions to leave out, comma separated (M29: hide routine). */
+  @IsOptional()
+  @IsString()
+  excludeActions?: string;
+
   @IsOptional()
   @IsString()
   cursor?: string;
@@ -40,4 +50,23 @@ export class ListAuditQueryDto {
   @Min(1)
   @Max(200)
   limit?: number = 50;
+}
+
+/** The counts behind Auditoría's categories (M29). */
+export class AuditSummaryQueryDto {
+  @IsOptional()
+  @IsISO8601()
+  from?: string;
+
+  @IsOptional()
+  @IsISO8601()
+  to?: string;
+
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  staffId?: string;
 }

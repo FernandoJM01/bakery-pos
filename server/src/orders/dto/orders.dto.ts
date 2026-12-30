@@ -187,3 +187,21 @@ export class OrderPrepaidPayloadDto {
   @IsUUID()
   staffId!: string;
 }
+
+/** How a payment taken in the back office came in (M28). */
+export const PAYMENT_METHODS = ['CASH', 'TRANSFER', 'CARD'] as const;
+
+export class CustomerPaymentDto {
+  @IsInt()
+  @Min(1)
+  @Max(10_000_000)
+  amountCents!: number;
+
+  @IsIn(PAYMENT_METHODS)
+  method!: (typeof PAYMENT_METHODS)[number];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  note?: string;
+}

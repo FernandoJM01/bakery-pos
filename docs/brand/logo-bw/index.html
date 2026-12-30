@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo Cowbread POS en blanco y negro</title>
+<meta name="claude:search" content="Comparación de versiones de un logo de punto de venta: dorado original, blanco sobre negro, negro sobre blanco y blanco sobre terracota. Cada versión se ve como ícono de app y en la barra de una caja. Sirve para elegir el color del logo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1e21);--ink:light-dark(#141517,#eceef0);--mute:light-dark(#5b5f66,#a3a7ad);--acc:#c2410c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;font-weight:700}
+p.lead{margin:0 0 28px;color:var(--mute);max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.big{aspect-ratio:1;border-radius:14px;overflow:hidden}
+.big img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.9)}
+h2{font-size:19px;margin:0}
+.note{margin:-8px 0 0;color:var(--mute);font-size:14px}
+.row{display:flex;gap:14px;align-items:center}
+.icon{width:64px;height:64px;border-radius:16px;overflow:hidden;flex:none;box-shadow:0 2px 8px #0003}
+.icon img{width:100%;height:100%;object-fit:cover;transform:scale(1.9)}
+.bar{flex:1;display:flex;align-items:center;gap:10px;background:#3b1a0b;color:#fff;border-radius:12px;padding:10px 12px;font-weight:500}
+.bar .m{width:36px;height:36px;border-radius:9px;overflow:hidden;flex:none}
+.bar .m img{width:100%;height:100%;object-fit:cover;transform:scale(1.9)}
+.cur{color:var(--acc);font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>El logo en blanco y negro</h1>
+<p class="lead">La misma figura en cuatro colores: grande, como ícono de la app en la tableta y en la barra de la caja. Hoy se usa la dorada.</p>
+<div class="grid" id="g"></div>
+</main>
+<script>
+{
+const v=[
+ ['dorado.png','Dorado sobre negro','La de hoy.',true],
+ ['blanco-sobre-negro.png','Blanco sobre negro','Sobria; se ve bien en el ícono y en la caja.'],
+ ['negro-sobre-blanco.png','Negro sobre blanco','Para el ticket impreso, documentos y fondos claros.'],
+ ['blanco-sobre-terracota.png','Blanco sobre terracota','Con el color de la app.']
+];
+document.getElementById('g').innerHTML=v.map(([f,t,n,cur])=>`
+<section class="card">
+ <div class="big"><img src="${f}" alt="${t}"></div>
+ <h2>${t}${cur?' <span class="cur">actual</span>':''}</h2>
+ <p class="note">${n}</p>
+ <div class="row">
+  <div class="icon"><img src="${f}" alt=""></div>
+  <div class="bar"><span class="m"><img src="${f}" alt=""></span>Sucursal Centro</div>
+ </div>
+</section>`).join('');
+}
+</script>
+</body>
+</html>

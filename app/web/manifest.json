@@ -1,11 +1,11 @@
 {
-    "name": "bakery_pos",
-    "short_name": "bakery_pos",
+    "name": "Cowbread POS",
+    "short_name": "Cowbread POS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0D0D0F",
+    "theme_color": "#0D0D0F",
+    "description": "Cowbread POS: punto de venta y administración de la panadería.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

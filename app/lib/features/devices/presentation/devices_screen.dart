@@ -8,8 +8,15 @@ import 'package:bakery_pos/core/theme/app_dimensions.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_ui.dart';
 import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/devices/data/devices_admin_service.dart';
+import 'package:bakery_pos/features/devices/presentation/app_updates_dialog.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../data/license_api.dart';
+import 'kiosk_qr_dialog.dart';
+import '../../../core/router/app_router.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,6 +70,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
     if (!ok) return;
     try {
       await ref.read(devicesAdminProvider.notifier).revoke(d.id);
+      ref.invalidate(licenseProvider);
       _snack(l10n.deviceRevoked);
     } catch (e) {
       _snack(commonAdminError(l10n, e));
@@ -80,6 +88,27 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       appBar: AppBar(
         title: Text(l10n.devicesTitle),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: AppDimensions.paddingSmall),
+            child: OutlinedButton.icon(
+              key: const Key('app-updates-button'),
+              icon: const Icon(Icons.system_update_alt),
+              label: Text(l10n.updOpen),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => const AppUpdatesDialog(),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: AppDimensions.paddingSmall),
+            child: OutlinedButton.icon(
+              key: const Key('devices-download-button'),
+              icon: const Icon(Icons.qr_code_2_rounded),
+              label: Text(l10n.devicesDownload),
+              onPressed: () => context.go(AppRoutes.download),
+            ),
+          ),
           IconButton(
             key: const Key('refresh-devices-button'),
             icon: const Icon(Icons.refresh),
@@ -93,12 +122,21 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               icon: const Icon(Icons.add),
               label: Text(l10n.deviceNew),
               onPressed: () async {
-                final enrollment = await showDialog<DeviceEnrollment>(
+                final created = await showDialog<CreatedDevice>(
                   context: context,
                   builder: (_) => const DeviceCreateDialog(),
                 );
-                if (enrollment != null && context.mounted) {
-                  await showEnrollmentCode(context, enrollment);
+                ref.invalidate(licenseProvider);
+                if (created == null || !context.mounted) return;
+                if (created.kiosk) {
+                  await showDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) =>
+                        KioskQrDialog(enrollment: created.enrollment),
+                  );
+                } else {
+                  await showEnrollmentCode(context, created.enrollment);
                 }
               },
             ),
@@ -141,6 +179,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               ],
             ),
           ),
+          const _LicenseBanner(),
           Expanded(
             child: devicesState.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -272,6 +311,14 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   }
 }
 
+/// What the create dialog made, and whether to show the kiosk QR for it.
+class CreatedDevice {
+  const CreatedDevice(this.enrollment, {required this.kiosk});
+
+  final DeviceEnrollment enrollment;
+  final bool kiosk;
+}
+
 class DeviceCreateDialog extends ConsumerStatefulWidget {
   const DeviceCreateDialog({super.key});
 
@@ -284,6 +331,8 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
   final _name = TextEditingController();
   String? _branchId;
   DeviceType _type = DeviceType.till;
+  // The kiosk QR is still being tried out; the code is the usual way.
+  bool _kiosk = false;
   bool _saving = false;
   String? _error;
 
@@ -310,12 +359,20 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
               type: _type,
             ),
           );
-      if (mounted) Navigator.of(context).pop(enrollment);
+      if (mounted) {
+        Navigator.of(context).pop(
+          CreatedDevice(enrollment, kiosk: _type == DeviceType.till && _kiosk),
+        );
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
           // The server answers 400 for an inactive branch.
-          _error = apiErrorCode(e) == 'VALIDATION_FAILED'
+          _error = isLicenseLimit(e)
+              ? (_type == DeviceType.till
+                    ? l10n.licenseLimitTill
+                    : l10n.licenseLimitPhone)
+              : apiErrorCode(e) == 'VALIDATION_FAILED'
               ? l10n.deviceBranchInactive
               : commonAdminError(l10n, e);
         });
@@ -382,6 +439,35 @@ class _DeviceCreateDialogState extends ConsumerState<DeviceCreateDialog> {
                 selected: {_type},
                 onSelectionChanged: (s) => setState(() => _type = s.first),
               ),
+              if (_type == DeviceType.till)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppDimensions.paddingSmall,
+                  ),
+                  child: Text(
+                    l10n.deviceTillHint,
+                    style: const TextStyle(color: BoColors.muted),
+                  ),
+                ),
+              if (_type == DeviceType.till)
+                CheckboxListTile(
+                  key: const Key('device-kiosk-input'),
+                  contentPadding: EdgeInsets.zero,
+                  value: _kiosk,
+                  onChanged: (v) => setState(() => _kiosk = v ?? false),
+                  title: Text(l10n.kioskQrOption),
+                  subtitle: Text(l10n.kioskQrOptionHint),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppDimensions.paddingSmall,
+                  ),
+                  child: Text(
+                    l10n.devicePhoneHint,
+                    style: const TextStyle(color: BoColors.muted),
+                  ),
+                ),
             ],
           ),
         ),
@@ -454,4 +540,72 @@ Future<void> showEnrollmentCode(
       ],
     ),
   );
+}
+
+/// How much of the licence is in use: tills (and production phones).
+class _LicenseBanner extends ConsumerWidget {
+  const _LicenseBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final license = ref.watch(licenseProvider).value;
+    if (license == null) return const SizedBox.shrink();
+    final warn = !license.valid || license.tillsFull;
+    final parts = [
+      if (license.customer != null) l10n.licenseCustomer(license.customer!),
+      if (license.tills != null)
+        l10n.licenseTills(license.tillsUsed, license.tills!)
+      else
+        l10n.licenseTillsUnlimited(license.tillsUsed),
+      if (license.productionDevices != null)
+        l10n.licensePhones(license.productionUsed, license.productionDevices!)
+      else
+        l10n.licensePhonesUnlimited(license.productionUsed),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimensions.paddingMedium,
+        0,
+        AppDimensions.paddingMedium,
+        AppDimensions.paddingMedium,
+      ),
+      child: Container(
+        key: const Key('devices-license'),
+        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+        decoration: BoxDecoration(
+          color: warn
+              ? BoColors.warning.withValues(alpha: 0.10)
+              : BoColors.accent.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              warn ? Icons.info_outline : Icons.verified_outlined,
+              color: warn ? BoColors.warning : BoColors.accent,
+              size: 20,
+            ),
+            const SizedBox(width: AppDimensions.paddingSmall),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    parts.join('  ·  '),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  if (!license.valid)
+                    Text(l10n.licenseMissing)
+                  else if (license.tillsFull)
+                    Text(l10n.licenseTillsFull),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

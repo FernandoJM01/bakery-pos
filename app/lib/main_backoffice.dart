@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/api/api_client_provider.dart';
 import 'core/router/app_router.dart';
+import 'features/cash/presentation/cash_settings_screen.dart';
 import 'features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'features/backoffice/auth/presentation/backoffice_login_screen.dart';
 import 'features/backoffice/shell/presentation/backoffice_shell.dart';
@@ -16,6 +17,7 @@ import 'features/staff/presentation/staff_screen.dart';
 import 'features/day_old_rules/presentation/day_old_rules_screen.dart';
 import 'features/orders_admin/presentation/orders_admin_screen.dart';
 import 'features/oven_admin/presentation/oven_settings_screen.dart';
+import 'features/receipt_admin/presentation/receipt_settings_screen.dart';
 import 'features/reports/presentation/reports_screen.dart';
 import 'features/sales_admin/presentation/sales_admin_screen.dart';
 import 'features/shifts_admin/presentation/shifts_admin_screen.dart';
@@ -67,6 +69,12 @@ class BackofficeAppRoot extends ConsumerWidget {
         }
         if (route == AppRoutes.backofficeSync) {
           return const SyncAdminScreen();
+        }
+        if (route == AppRoutes.backofficeReceipt) {
+          return const ReceiptSettingsScreen();
+        }
+        if (route == AppRoutes.backofficeCash) {
+          return const CashSettingsScreen();
         }
         if (route == AppRoutes.backofficeSales) {
           return const SalesAdminScreen();

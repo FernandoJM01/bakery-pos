@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -27,7 +29,14 @@ class GridProduct {
     this.dayOldAfterDays,
     this.dayOldBp,
     this.productionUnits = const [],
+    this.packSize,
   });
+
+  /// Set on a pan frío bag: the day-old pieces in one bag (4). The till
+  /// then sells day-old bread only in these bags.
+  final int? packSize;
+
+  bool get isBag => packSize != null;
 
   final String id;
   final String categoryId;
@@ -39,11 +48,11 @@ class GridProduct {
   /// plain variants.
   final String? optionKind;
 
-  /// Flavors and fillings can be mixed in one go ("3 de vainilla y 2 de
-  /// chocolate"); sizes and plain variants are picked one at a time.
-  bool get picksSeveral =>
-      variants.length > 1 &&
-      (optionKind == 'FLAVOR' || optionKind == 'FILLING');
+  /// Any product with options is picked several at a time: each tap on an
+  /// option adds one more and Agregar puts them all on the ticket ("3 de
+  /// vainilla y 2 de chocolate", "2 chicos y 1 grande"). Sizes closed on the
+  /// first tap before; Fernando asked that they work like the rest (M31).
+  bool get picksSeveral => variants.length > 1;
 
   /// The product's tax rates as the till's copy has them; a sale line keeps
   /// the id and the rate (M3 brief 4.5).
@@ -153,9 +162,16 @@ class TillCatalogRepository {
   Future<int> pull({int pageSize = 500}) async {
     var since = await lastSeq();
     var applied = 0;
+    final sw = Stopwatch()..start();
     for (;;) {
       final page = await _api.pullCatalog(since: since, limit: pageSize);
+      if (kDebugMode) {
+        debugPrint('sync: catalog page received +${sw.elapsedMilliseconds}ms');
+      }
       await applyPage(page);
+      if (kDebugMode) {
+        debugPrint('sync: catalog page saved +${sw.elapsedMilliseconds}ms');
+      }
       applied +=
           page.taxRates.length +
           page.categories.length +
@@ -222,6 +238,7 @@ class TillCatalogRepository {
             dayOldDiscountAfterDays: Value(p.dayOldDiscountAfterDays),
             dayOldDiscountBp: Value(p.dayOldDiscountBp),
             dayOldWasteAfterDays: Value(p.dayOldWasteAfterDays),
+            packSize: Value(p.packSize),
             sortOrder: p.sortOrder,
             isActive: p.isActive,
           ),
@@ -342,6 +359,7 @@ class TillCatalogRepository {
               dayOldAfterDays: p.dayOldDiscountAfterDays,
               dayOldBp: p.dayOldDiscountBp,
               productionUnits: BakeUnit.parse(p.productionUnitsJson),
+              packSize: p.packSize,
             ),
       ],
     );

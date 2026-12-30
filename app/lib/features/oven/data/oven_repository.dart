@@ -300,3 +300,15 @@ final ovenRepositoryProvider = Provider<OvenRepository>(
 final ovenDishesProvider = FutureProvider<List<OvenDish>>(
   (ref) => ref.watch(ovenRepositoryProvider).dishes(),
 );
+
+/// The oven's rules from the last pull; the sync worker refreshes them.
+final ovenRulesProvider = FutureProvider<List<LocalOvenRule>>(
+  (ref) => ref.watch(ovenRepositoryProvider).rules(),
+);
+
+/// Whether this branch has the oven service on, from the last pull; the sync
+/// worker refreshes it, so turning it on in the back office shows here
+/// without restarting the app.
+final ovenEnabledProvider = FutureProvider<bool>(
+  (ref) => ref.watch(ovenRepositoryProvider).enabled(),
+);

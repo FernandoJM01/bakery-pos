@@ -48,6 +48,10 @@ String cashReasonLabel(AppLocalizations l10n, String reason) =>
       'CHANGE_FUND' => l10n.cashReasonChangeFund,
       'SUPPLIER_PAYMENT' => l10n.cashReasonSupplier,
       'BANK_DROP' => l10n.cashReasonBankDrop,
+      'PURCHASE' => l10n.cashReasonPurchase,
+      'PERSON_PAYMENT' => l10n.cashReasonPerson,
+      'SAFE_DROP' => l10n.cashReasonSafeDrop,
+      'CHANGE_RETURN' => l10n.cashReasonChangeReturn,
       _ => l10n.cashReasonOther,
     };
 

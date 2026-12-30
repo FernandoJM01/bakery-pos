@@ -10,6 +10,7 @@ import {
 import {
   Device,
   MissedRule,
+  OrderKind,
   OrderStatus,
   Prisma,
   PrepaidKind,
@@ -23,13 +24,122 @@ import { PrismaService } from '../prisma/prisma.service';
 import { daysBefore, dayOf } from '../stock/fifo-days';
 import {
   CustomerDto,
+  CustomerPaymentDto,
   CustomerUpdateDto,
   OrderCreateDto,
   OrderEndDto,
   OrderPauseDto,
   OrderUpdateDto,
 } from './dto/orders.dto';
+import { isDue, type Schedule } from './schedule';
 import { TICKET_DAYS_AHEAD, TicketsService } from './tickets.service';
+
+/** How far ahead the back office looks for a customer's next pickup. */
+const NEXT_PICKUP_DAYS = 62;
+
+/** Days in a weekday bit set. */
+const dayCount = (bits: number) => {
+  let n = 0;
+  for (let b = bits; b; b >>= 1) n += b & 1;
+  return n;
+};
+
+/** Where a customer's orders stand, for the back office list (M28). */
+export interface OrderFacts {
+  /** The days of the active standing orders, Monday = 1 ... Sunday = 64. */
+  standingWeekdays: number;
+  /** ACTIVE: an order runs; PAUSED: all are paused; NONE: no open order. */
+  orderState: 'ACTIVE' | 'PAUSED' | 'NONE';
+  pausedUntil: string | null;
+  nextPickup: { date: string; time: string } | null;
+  /** What a week of the active standing orders comes to. */
+  weeklyCents: number;
+}
+
+const NO_ORDERS: OrderFacts = {
+  standingWeekdays: 0,
+  orderState: 'NONE',
+  pausedUntil: null,
+  nextPickup: null,
+  weeklyCents: 0,
+};
+
+const FACTS_INCLUDE = {
+  skips: true,
+  lines: { include: { variant: { select: { priceCents: true } } } },
+} satisfies Prisma.CustomerOrderInclude;
+
+type FactsRow = Prisma.CustomerOrderGetPayload<{
+  include: typeof FACTS_INCLUDE;
+}>;
+
+/**
+ * Folds one customer's open orders into [OrderFacts]. [doneToday] holds
+ * the orders whose ticket for [today] was already picked up or missed, so
+ * the next pickup moves on to the next day.
+ */
+export function orderFacts(
+  orders: readonly FactsRow[],
+  today: string,
+  doneToday: ReadonlySet<string>,
+): OrderFacts {
+  if (orders.length === 0) return NO_ORDERS;
+  let weekdays = 0;
+  let weekly = 0;
+  let active = false;
+  let paused = false;
+  let pausedUntil: string | null = null;
+  let next: { date: string; time: string } | null = null;
+  for (const o of orders) {
+    if (o.status === OrderStatus.ENDED) continue;
+    const perDay = o.lines.reduce(
+      (a, l) => a + l.quantity * l.variant.priceCents,
+      0,
+    );
+    if (o.status === OrderStatus.ACTIVE) {
+      active = true;
+      if (o.kind === OrderKind.STANDING) {
+        weekdays |= o.weekdays;
+        weekly += perDay * dayCount(o.weekdays);
+      }
+    } else {
+      paused = true;
+      const until = o.pausedUntil ? dayOf(o.pausedUntil) : null;
+      if (until && (!pausedUntil || until > pausedUntil)) pausedUntil = until;
+    }
+    const schedule: Schedule = {
+      kind: o.kind,
+      weekdays: o.weekdays,
+      startDate: dayOf(o.startDate),
+      endDate: o.endDate ? dayOf(o.endDate) : null,
+      status: o.status,
+      pausedFrom: o.pausedFrom ? dayOf(o.pausedFrom) : null,
+      pausedUntil: o.pausedUntil ? dayOf(o.pausedUntil) : null,
+      skips: o.skips.map((k) => dayOf(k.date)),
+    };
+    for (let i = 0; i <= NEXT_PICKUP_DAYS; i++) {
+      if (i === 0 && doneToday.has(o.id)) continue;
+      const day = daysBefore(today, -i);
+      if (next && day > next.date) break;
+      if (!isDue(schedule, day)) continue;
+      if (
+        !next ||
+        day < next.date ||
+        (day === next.date && o.pickupTime < next.time)
+      ) {
+        next = { date: day, time: o.pickupTime };
+      }
+      break;
+    }
+  }
+  return {
+    standingWeekdays: weekdays,
+    orderState: active ? 'ACTIVE' : paused ? 'PAUSED' : 'NONE',
+    pausedUntil: active ? null : pausedUntil,
+    nextPickup: next,
+    weeklyCents: weekly,
+  };
+}
 
 type Tx = Prisma.TransactionClient;
 
@@ -240,10 +350,150 @@ export class OrdersService
       orderBy: { name: 'asc' },
       take: 100,
     });
-    const balances = await this.balances(rows.map((c) => c.id));
+    const customerIds = rows.map((c) => c.id);
+    const [balances, facts] = await Promise.all([
+      this.balances(customerIds),
+      this.factsFor(customerIds),
+    ]);
     return {
-      items: rows.map((c) => this.formatCustomer(c, balances.get(c.id) ?? 0)),
+      items: rows.map((c) => ({
+        ...this.formatCustomer(c, balances.get(c.id) ?? 0),
+        ...(facts.get(c.id) ?? NO_ORDERS),
+      })),
     };
+  }
+
+  /** The business's day: the first branch's time zone. */
+  private async businessToday(): Promise<string> {
+    const branch = await this.prisma.branch.findFirst({
+      orderBy: { createdAt: 'asc' },
+      select: { timezone: true },
+    });
+    return localDay(
+      this.clock.now(),
+      branch?.timezone ?? 'America/Mexico_City',
+    );
+  }
+
+  private async factsFor(customerIds: string[]) {
+    const today = await this.businessToday();
+    const [orders, done] = await Promise.all([
+      this.prisma.customerOrder.findMany({
+        where: {
+          customerId: { in: customerIds },
+          status: { not: OrderStatus.ENDED },
+        },
+        include: FACTS_INCLUDE,
+      }),
+      this.prisma.orderTicket.findMany({
+        where: {
+          customerId: { in: customerIds },
+          dueDate: asDate(today),
+          status: { in: [TicketStatus.PICKED_UP, TicketStatus.MISSED] },
+        },
+        select: { orderId: true },
+      }),
+    ]);
+    const doneToday = new Set(done.map((t) => t.orderId));
+    const byCustomer = new Map<string, FactsRow[]>();
+    for (const o of orders) {
+      byCustomer.set(o.customerId, [
+        ...(byCustomer.get(o.customerId) ?? []),
+        o,
+      ]);
+    }
+    return new Map(
+      [...byCustomer].map(([id, os]) => [id, orderFacts(os, today, doneToday)]),
+    );
+  }
+
+  /**
+   * The figures over the back office's Pedidos (M28): customers, what they
+   * owe the business, the standing orders and today's pickups.
+   */
+  async customersSummary() {
+    const today = await this.businessToday();
+    const [customers, sums, standing, tickets] = await Promise.all([
+      this.prisma.customer.count({ where: { isActive: true } }),
+      this.prisma.prepaidEntry.groupBy({
+        by: ['customerId'],
+        _sum: { amountCents: true },
+        orderBy: { customerId: 'asc' },
+      }),
+      this.prisma.customerOrder.findMany({
+        where: { status: OrderStatus.ACTIVE, kind: OrderKind.STANDING },
+        include: FACTS_INCLUDE,
+      }),
+      this.prisma.orderTicket.groupBy({
+        by: ['status'],
+        where: {
+          dueDate: asDate(today),
+          status: { not: TicketStatus.SKIPPED },
+        },
+        _count: { _all: true },
+        orderBy: { status: 'asc' },
+      }),
+    ]);
+    const owing = sums
+      .map((r) => r._sum?.amountCents ?? 0)
+      .filter((cents) => cents < 0);
+    const count = (s: TicketStatus) =>
+      tickets.find((t) => t.status === s)?._count?._all ?? 0;
+    return {
+      today,
+      customers,
+      owingCustomers: owing.length,
+      owedCents: -owing.reduce((a, b) => a + b, 0),
+      standingCustomers: new Set(standing.map((o) => o.customerId)).size,
+      weeklyCents: standing.reduce(
+        (a, o) =>
+          a +
+          dayCount(o.weekdays) *
+            o.lines.reduce((x, l) => x + l.quantity * l.variant.priceCents, 0),
+        0,
+      ),
+      todayOrders:
+        count(TicketStatus.PENDING) +
+        count(TicketStatus.PICKED_UP) +
+        count(TicketStatus.MISSED),
+      todayPickedUp: count(TicketStatus.PICKED_UP),
+    };
+  }
+
+  /**
+   * A payment taken in the back office (M28): a transfer, a card, or cash
+   * handed over outside a till. It isn't in any shift's cash.
+   */
+  async addPayment(
+    user: AuthenticatedUser,
+    customerId: string,
+    dto: CustomerPaymentDto,
+  ) {
+    const c = await this.prisma.customer.findUnique({
+      where: { id: customerId },
+    });
+    if (!c) throw notFound('Customer');
+    const id = uuidv7();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.prepaidEntry.create({
+        data: {
+          id,
+          customerId,
+          kind: PrepaidKind.PAYMENT,
+          amountCents: dto.amountCents,
+          staffId: user.staffId,
+          method: dto.method,
+          note: dto.note?.trim() || null,
+          occurredAt: this.clock.now(),
+        },
+      });
+      await this.audit(tx, user, 'customer.payment', 'customer', customerId, {
+        entryId: id,
+        amountCents: dto.amountCents,
+        method: dto.method,
+      });
+    });
+    return this.getCustomer(customerId);
   }
 
   private async withUniquePhone<T>(fn: () => Promise<T>): Promise<T> {
@@ -342,6 +592,8 @@ export class OrdersService
         kind: e.kind,
         amountCents: e.amountCents,
         ticketId: e.ticketId,
+        method: e.method,
+        note: e.note,
         occurredAt: e.occurredAt.toISOString(),
       })),
     };

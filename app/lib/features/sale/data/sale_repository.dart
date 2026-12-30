@@ -5,8 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/storage/local_database.dart';
-import '../domain/sale_totals.dart';
 import '../domain/ticket.dart';
+
+import '../domain/sale_receipt.dart';
+
+export '../domain/sale_receipt.dart';
 
 /// Keys in the till's settings (session state table), from the staff bundle.
 const folioPrefixKey = 'sale.folioPrefix';
@@ -31,50 +34,6 @@ class InsufficientCashException implements Exception {
 /// No shift is open on this till (M4.1).
 class NoOpenShiftException implements Exception {
   const NoOpenShiftException();
-}
-
-/// Everything the receipt shows (M3 brief 4.1).
-class SaleReceipt {
-  const SaleReceipt({
-    required this.saleId,
-    required this.folio,
-    required this.occurredAt,
-    required this.cashierName,
-    required this.ticket,
-    required this.totals,
-    required this.tenderedCents,
-    required this.changeCents,
-    this.prepaid = false,
-    this.balanceAfterCents,
-  });
-
-  final String saleId;
-  final String folio;
-  final DateTime occurredAt;
-  final String cashierName;
-  final Ticket ticket;
-  final SaleTotals totals;
-  final int tenderedCents;
-  final int changeCents;
-
-  /// An order pickup paid from the customer's balance (M6).
-  final bool prepaid;
-
-  /// The balance after the pickup, as this till knows it.
-  final int? balanceAfterCents;
-
-  SaleReceipt withBalance(int cents) => SaleReceipt(
-    saleId: saleId,
-    folio: folio,
-    occurredAt: occurredAt,
-    cashierName: cashierName,
-    ticket: ticket,
-    totals: totals,
-    tenderedCents: tenderedCents,
-    changeCents: changeCents,
-    prepaid: prepaid,
-    balanceAfterCents: cents,
-  );
 }
 
 String formatFolio(String prefix, int number) =>

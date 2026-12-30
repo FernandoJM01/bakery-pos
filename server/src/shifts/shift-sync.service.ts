@@ -25,10 +25,12 @@ import {
   rejected,
   Rejection,
 } from '../sync/sync-plan';
+import { loadCashRules, outsideRules } from './cash-rules';
 import { closeResult, countTotal } from './cash-totals';
 import {
   CashCountRowDto,
   CashMovementPayloadDto,
+  NOTE_REQUIRED_REASONS,
   ShiftClosedPayloadDto,
   ShiftOpenedPayloadDto,
 } from './dto/shift-sync.dto';
@@ -75,7 +77,8 @@ export class ShiftSyncService {
       return rejected('Staff member lacks cash.open_shift');
     }
     if (repeatedRow(p.count)) return rejected('A denomination repeats');
-    if (countTotal(p.count) !== p.floatCents) {
+    // An empty count is a typed total (M31); a count must add up.
+    if (p.count.length > 0 && countTotal(p.count) !== p.floatCents) {
       return rejected('The count does not add up to floatCents');
     }
 
@@ -132,8 +135,14 @@ export class ShiftSyncService {
     if (this.future(occurredAt)) {
       return rejected('occurredAt is more than a day in the future');
     }
-    if (p.reason === 'OTHER' && !p.note?.trim()) {
-      return rejected('A note is required with reason OTHER');
+    if (
+      (NOTE_REQUIRED_REASONS as readonly string[]).includes(p.reason) &&
+      !p.note?.trim()
+    ) {
+      return rejected(`A note is required with reason ${p.reason}`);
+    }
+    if (p.reason === 'PERSON_PAYMENT' && !p.payee?.trim()) {
+      return rejected('PERSON_PAYMENT needs who was paid (payee)');
     }
     const shift = await checkShift(
       this.prisma,
@@ -148,6 +157,10 @@ export class ShiftSyncService {
     if (!inBranch(staff, device.branchId)) {
       return rejected('Staff member is not assigned to this branch');
     }
+    // Caja sin PIN (30 Dec 2026): a cashier who may open a shift may put
+    // cash in or take it out without a PIN under the owner's rules. Those
+    // rules are checked again below, and only flag: the money already moved.
+    let noPin = false;
     if (p.approverStaffId) {
       const approver = await checkApprover(
         this.prisma,
@@ -158,12 +171,43 @@ export class ShiftSyncService {
       );
       if (isRejection(approver)) return approver;
     } else if (!(await holds(this.prisma, staff, 'cash.movement'))) {
-      return rejected('Staff member lacks cash.movement and has no approval');
+      if (!p.noPin || !(await holds(this.prisma, staff, 'cash.open_shift'))) {
+        return rejected('Staff member lacks cash.movement and has no approval');
+      }
+      noPin = true;
     }
+    const urgent = noPin && p.kind === 'OUT' && p.urgent === true;
 
     return {
       ok: true,
       apply: async (tx) => {
+        let outside = false;
+        if (noPin) {
+          // One no-PIN movement of a shift at a time, so the limit adds up.
+          await tx.$queryRaw`SELECT 1 FROM "cash_shift" WHERE "id" = ${p.shiftId}::uuid FOR UPDATE`;
+          const [rules, earlier] = await Promise.all([
+            loadCashRules(tx),
+            tx.cashMovement.findMany({
+              where: { shiftId: p.shiftId, noPin: true },
+              select: {
+                kind: true,
+                reason: true,
+                amountCents: true,
+                urgent: true,
+              },
+            }),
+          ]);
+          outside = outsideRules(
+            {
+              kind: p.kind,
+              reason: p.reason,
+              amountCents: p.amountCents,
+              urgent,
+            },
+            earlier,
+            rules,
+          );
+        }
         await tx.cashMovement.create({
           data: {
             id: record.id,
@@ -172,9 +216,15 @@ export class ShiftSyncService {
             amountCents: p.amountCents,
             reason: p.reason,
             note: p.note ?? null,
+            payee: p.payee?.trim() || null,
             staffId: staff.id,
             approverStaffId: p.approverStaffId ?? null,
             occurredAt,
+            noPin,
+            urgent,
+            urgentReason: urgent ? p.urgentReason?.trim() || null : null,
+            slipFolio: noPin ? p.slipFolio?.trim() || null : null,
+            outsideRules: outside,
           },
         });
         await tx.auditLog.create({
@@ -193,6 +243,14 @@ export class ShiftSyncService {
               kind: p.kind,
               amountCents: p.amountCents,
               reason: p.reason,
+              ...(noPin
+                ? {
+                    noPin: true,
+                    urgent,
+                    outsideRules: outside,
+                    slipFolio: p.slipFolio ?? null,
+                  }
+                : {}),
             },
           },
         });
@@ -218,7 +276,7 @@ export class ShiftSyncService {
       return rejected('Staff member lacks cash.close_shift');
     }
     if (repeatedRow(p.count)) return rejected('A denomination repeats');
-    if (countTotal(p.count) !== p.countedCents) {
+    if (p.count.length > 0 && countTotal(p.count) !== p.countedCents) {
       return rejected('The count does not add up to countedCents');
     }
     return {

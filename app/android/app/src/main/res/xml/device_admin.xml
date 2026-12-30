@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kiosk mode (M28): the app as the tablet's device owner needs no
+     legacy device-admin policies; the receiver only has to exist. -->
+<device-admin>
+    <uses-policies />
+</device-admin>

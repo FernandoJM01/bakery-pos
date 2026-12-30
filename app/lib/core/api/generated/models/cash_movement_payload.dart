@@ -10,7 +10,7 @@ import 'cash_movement_reason.dart';
 
 part 'cash_movement_payload.g.dart';
 
-/// Payload of `cash.movement`. The record `id` is the movement ID. A note is required with `OTHER`.
+/// Payload of `cash.movement`. The record `id` is the movement ID. A note is required with `OTHER` and `PURCHASE`; `payee` with `PERSON_PAYMENT`.
 @JsonSerializable()
 class CashMovementPayload {
   const CashMovementPayload({
@@ -20,6 +20,7 @@ class CashMovementPayload {
     required this.reason,
     required this.staffId,
     this.note,
+    this.payee,
     this.approverStaffId,
   });
 
@@ -31,6 +32,9 @@ class CashMovementPayload {
   final AnyCents amountCents;
   final CashMovementReason reason;
   final String? note;
+
+  /// Who was paid (M27)
+  final String? payee;
   final String staffId;
 
   /// Required when `staffId` lacks `cash.movement`; the approver must hold it

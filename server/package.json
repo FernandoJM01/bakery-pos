@@ -21,7 +21,8 @@
     "seed": "prisma db seed",
     "create-owner": "node dist/cli/create-owner.js",
     "create-owner:dev": "ts-node src/cli/create-owner.ts",
-    "seed-demo": "node dist/cli/seed-demo.js"
+    "seed-demo": "node dist/cli/seed-demo.js",
+    "load-catalog": "node dist/cli/load-catalog.js"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

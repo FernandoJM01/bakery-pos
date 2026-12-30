@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
+import { AppReleasesModule } from './app-releases/app-releases.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthGuard } from './auth/guards/auth.guard';
@@ -22,7 +23,9 @@ import { SyncModule } from './sync/sync.module';
 import { SalesModule } from './sales/sales.module';
 import { ShiftsModule } from './shifts/shifts.module';
 import { OrdersModule } from './orders/orders.module';
+import { OnboardingModule } from './onboarding/onboarding.module';
 import { OvenModule } from './oven/oven.module';
+import { ReceiptModule } from './receipt/receipt.module';
 import { ReportsModule } from './reports/reports.module';
 import { StockModule } from './stock/stock.module';
 
@@ -87,6 +90,9 @@ import { StockModule } from './stock/stock.module';
     OrdersModule,
     ReportsModule,
     OvenModule,
+    ReceiptModule,
+    AppReleasesModule,
+    OnboardingModule,
     HealthModule,
   ],
   providers: [

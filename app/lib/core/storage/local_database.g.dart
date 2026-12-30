@@ -2407,6 +2407,17 @@ class $CatalogProductsTable extends CatalogProducts
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _packSizeMeta = const VerificationMeta(
+    'packSize',
+  );
+  @override
+  late final GeneratedColumn<int> packSize = GeneratedColumn<int>(
+    'pack_size',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sortOrderMeta = const VerificationMeta(
     'sortOrder',
   );
@@ -2446,6 +2457,7 @@ class $CatalogProductsTable extends CatalogProducts
     dayOldDiscountAfterDays,
     dayOldDiscountBp,
     dayOldWasteAfterDays,
+    packSize,
     sortOrder,
     isActive,
   ];
@@ -2555,6 +2567,12 @@ class $CatalogProductsTable extends CatalogProducts
         ),
       );
     }
+    if (data.containsKey('pack_size')) {
+      context.handle(
+        _packSizeMeta,
+        packSize.isAcceptableOrUnknown(data['pack_size']!, _packSizeMeta),
+      );
+    }
     if (data.containsKey('sort_order')) {
       context.handle(
         _sortOrderMeta,
@@ -2628,6 +2646,10 @@ class $CatalogProductsTable extends CatalogProducts
         DriftSqlType.int,
         data['${effectivePrefix}day_old_waste_after_days'],
       ),
+      packSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pack_size'],
+      ),
       sortOrder: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
@@ -2663,6 +2685,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
   final int? dayOldDiscountAfterDays;
   final int? dayOldDiscountBp;
   final int? dayOldWasteAfterDays;
+
+  /// Set on a pan frío bag: the day-old pieces in one bag (4).
+  final int? packSize;
   final int sortOrder;
   final bool isActive;
   const CatalogProduct({
@@ -2678,6 +2703,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     this.dayOldDiscountAfterDays,
     this.dayOldDiscountBp,
     this.dayOldWasteAfterDays,
+    this.packSize,
     required this.sortOrder,
     required this.isActive,
   });
@@ -2712,6 +2738,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     if (!nullToAbsent || dayOldWasteAfterDays != null) {
       map['day_old_waste_after_days'] = Variable<int>(dayOldWasteAfterDays);
     }
+    if (!nullToAbsent || packSize != null) {
+      map['pack_size'] = Variable<int>(packSize);
+    }
     map['sort_order'] = Variable<int>(sortOrder);
     map['is_active'] = Variable<bool>(isActive);
     return map;
@@ -2745,6 +2774,9 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       dayOldWasteAfterDays: dayOldWasteAfterDays == null && nullToAbsent
           ? const Value.absent()
           : Value(dayOldWasteAfterDays),
+      packSize: packSize == null && nullToAbsent
+          ? const Value.absent()
+          : Value(packSize),
       sortOrder: Value(sortOrder),
       isActive: Value(isActive),
     );
@@ -2774,6 +2806,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       dayOldWasteAfterDays: serializer.fromJson<int?>(
         json['dayOldWasteAfterDays'],
       ),
+      packSize: serializer.fromJson<int?>(json['packSize']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       isActive: serializer.fromJson<bool>(json['isActive']),
     );
@@ -2796,6 +2829,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       ),
       'dayOldDiscountBp': serializer.toJson<int?>(dayOldDiscountBp),
       'dayOldWasteAfterDays': serializer.toJson<int?>(dayOldWasteAfterDays),
+      'packSize': serializer.toJson<int?>(packSize),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'isActive': serializer.toJson<bool>(isActive),
     };
@@ -2814,6 +2848,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     Value<int?> dayOldDiscountAfterDays = const Value.absent(),
     Value<int?> dayOldDiscountBp = const Value.absent(),
     Value<int?> dayOldWasteAfterDays = const Value.absent(),
+    Value<int?> packSize = const Value.absent(),
     int? sortOrder,
     bool? isActive,
   }) => CatalogProduct(
@@ -2837,6 +2872,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     dayOldWasteAfterDays: dayOldWasteAfterDays.present
         ? dayOldWasteAfterDays.value
         : this.dayOldWasteAfterDays,
+    packSize: packSize.present ? packSize.value : this.packSize,
     sortOrder: sortOrder ?? this.sortOrder,
     isActive: isActive ?? this.isActive,
   );
@@ -2868,6 +2904,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
       dayOldWasteAfterDays: data.dayOldWasteAfterDays.present
           ? data.dayOldWasteAfterDays.value
           : this.dayOldWasteAfterDays,
+      packSize: data.packSize.present ? data.packSize.value : this.packSize,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
@@ -2888,6 +2925,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
           ..write('dayOldDiscountAfterDays: $dayOldDiscountAfterDays, ')
           ..write('dayOldDiscountBp: $dayOldDiscountBp, ')
           ..write('dayOldWasteAfterDays: $dayOldWasteAfterDays, ')
+          ..write('packSize: $packSize, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isActive: $isActive')
           ..write(')'))
@@ -2908,6 +2946,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
     dayOldDiscountAfterDays,
     dayOldDiscountBp,
     dayOldWasteAfterDays,
+    packSize,
     sortOrder,
     isActive,
   );
@@ -2927,6 +2966,7 @@ class CatalogProduct extends DataClass implements Insertable<CatalogProduct> {
           other.dayOldDiscountAfterDays == this.dayOldDiscountAfterDays &&
           other.dayOldDiscountBp == this.dayOldDiscountBp &&
           other.dayOldWasteAfterDays == this.dayOldWasteAfterDays &&
+          other.packSize == this.packSize &&
           other.sortOrder == this.sortOrder &&
           other.isActive == this.isActive);
 }
@@ -2944,6 +2984,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
   final Value<int?> dayOldDiscountAfterDays;
   final Value<int?> dayOldDiscountBp;
   final Value<int?> dayOldWasteAfterDays;
+  final Value<int?> packSize;
   final Value<int> sortOrder;
   final Value<bool> isActive;
   final Value<int> rowid;
@@ -2960,6 +3001,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     this.dayOldDiscountAfterDays = const Value.absent(),
     this.dayOldDiscountBp = const Value.absent(),
     this.dayOldWasteAfterDays = const Value.absent(),
+    this.packSize = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2977,6 +3019,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     this.dayOldDiscountAfterDays = const Value.absent(),
     this.dayOldDiscountBp = const Value.absent(),
     this.dayOldWasteAfterDays = const Value.absent(),
+    this.packSize = const Value.absent(),
     required int sortOrder,
     required bool isActive,
     this.rowid = const Value.absent(),
@@ -3000,6 +3043,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     Expression<int>? dayOldDiscountAfterDays,
     Expression<int>? dayOldDiscountBp,
     Expression<int>? dayOldWasteAfterDays,
+    Expression<int>? packSize,
     Expression<int>? sortOrder,
     Expression<bool>? isActive,
     Expression<int>? rowid,
@@ -3020,6 +3064,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
       if (dayOldDiscountBp != null) 'day_old_discount_bp': dayOldDiscountBp,
       if (dayOldWasteAfterDays != null)
         'day_old_waste_after_days': dayOldWasteAfterDays,
+      if (packSize != null) 'pack_size': packSize,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
@@ -3039,6 +3084,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
     Value<int?>? dayOldDiscountAfterDays,
     Value<int?>? dayOldDiscountBp,
     Value<int?>? dayOldWasteAfterDays,
+    Value<int?>? packSize,
     Value<int>? sortOrder,
     Value<bool>? isActive,
     Value<int>? rowid,
@@ -3057,6 +3103,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
           dayOldDiscountAfterDays ?? this.dayOldDiscountAfterDays,
       dayOldDiscountBp: dayOldDiscountBp ?? this.dayOldDiscountBp,
       dayOldWasteAfterDays: dayOldWasteAfterDays ?? this.dayOldWasteAfterDays,
+      packSize: packSize ?? this.packSize,
       sortOrder: sortOrder ?? this.sortOrder,
       isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
@@ -3108,6 +3155,9 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
         dayOldWasteAfterDays.value,
       );
     }
+    if (packSize.present) {
+      map['pack_size'] = Variable<int>(packSize.value);
+    }
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
@@ -3135,6 +3185,7 @@ class CatalogProductsCompanion extends UpdateCompanion<CatalogProduct> {
           ..write('dayOldDiscountAfterDays: $dayOldDiscountAfterDays, ')
           ..write('dayOldDiscountBp: $dayOldDiscountBp, ')
           ..write('dayOldWasteAfterDays: $dayOldWasteAfterDays, ')
+          ..write('packSize: $packSize, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
@@ -8854,6 +8905,65 @@ class $LocalShiftsTable extends LocalShifts
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+    'reviewed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewedByNameMeta = const VerificationMeta(
+    'reviewedByName',
+  );
+  @override
+  late final GeneratedColumn<String> reviewedByName = GeneratedColumn<String>(
+    'reviewed_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewReasonMeta = const VerificationMeta(
+    'reviewReason',
+  );
+  @override
+  late final GeneratedColumn<String> reviewReason = GeneratedColumn<String>(
+    'review_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewNoteMeta = const VerificationMeta(
+    'reviewNote',
+  );
+  @override
+  late final GeneratedColumn<String> reviewNote = GeneratedColumn<String>(
+    'review_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chargedToStaffMeta = const VerificationMeta(
+    'chargedToStaff',
+  );
+  @override
+  late final GeneratedColumn<bool> chargedToStaff = GeneratedColumn<bool>(
+    'charged_to_staff',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("charged_to_staff" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -8871,6 +8981,11 @@ class $LocalShiftsTable extends LocalShifts
     varianceCents,
     flagged,
     note,
+    reviewedAt,
+    reviewedByName,
+    reviewReason,
+    reviewNote,
+    chargedToStaff,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9004,6 +9119,45 @@ class $LocalShiftsTable extends LocalShifts
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    }
+    if (data.containsKey('reviewed_by_name')) {
+      context.handle(
+        _reviewedByNameMeta,
+        reviewedByName.isAcceptableOrUnknown(
+          data['reviewed_by_name']!,
+          _reviewedByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_reason')) {
+      context.handle(
+        _reviewReasonMeta,
+        reviewReason.isAcceptableOrUnknown(
+          data['review_reason']!,
+          _reviewReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_note')) {
+      context.handle(
+        _reviewNoteMeta,
+        reviewNote.isAcceptableOrUnknown(data['review_note']!, _reviewNoteMeta),
+      );
+    }
+    if (data.containsKey('charged_to_staff')) {
+      context.handle(
+        _chargedToStaffMeta,
+        chargedToStaff.isAcceptableOrUnknown(
+          data['charged_to_staff']!,
+          _chargedToStaffMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -9073,6 +9227,26 @@ class $LocalShiftsTable extends LocalShifts
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reviewed_at'],
+      ),
+      reviewedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reviewed_by_name'],
+      ),
+      reviewReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_reason'],
+      ),
+      reviewNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_note'],
+      ),
+      chargedToStaff: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}charged_to_staff'],
+      )!,
     );
   }
 
@@ -9098,6 +9272,15 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
   final int? varianceCents;
   final bool flagged;
   final String? note;
+
+  /// The owner's review of a flagged difference (Light).
+  final DateTime? reviewedAt;
+  final String? reviewedByName;
+
+  /// `COUNT_ERROR`, `WRONG_CHANGE`, `UNRECORDED_WITHDRAWAL` or `OTHER`.
+  final String? reviewReason;
+  final String? reviewNote;
+  final bool chargedToStaff;
   const LocalShift({
     required this.id,
     required this.status,
@@ -9114,6 +9297,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
     this.varianceCents,
     required this.flagged,
     this.note,
+    this.reviewedAt,
+    this.reviewedByName,
+    this.reviewReason,
+    this.reviewNote,
+    required this.chargedToStaff,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9149,6 +9337,19 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || reviewedAt != null) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    }
+    if (!nullToAbsent || reviewedByName != null) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName);
+    }
+    if (!nullToAbsent || reviewReason != null) {
+      map['review_reason'] = Variable<String>(reviewReason);
+    }
+    if (!nullToAbsent || reviewNote != null) {
+      map['review_note'] = Variable<String>(reviewNote);
+    }
+    map['charged_to_staff'] = Variable<bool>(chargedToStaff);
     return map;
   }
 
@@ -9183,6 +9384,19 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
           : Value(varianceCents),
       flagged: Value(flagged),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      reviewedAt: reviewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedAt),
+      reviewedByName: reviewedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedByName),
+      reviewReason: reviewReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewReason),
+      reviewNote: reviewNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewNote),
+      chargedToStaff: Value(chargedToStaff),
     );
   }
 
@@ -9207,6 +9421,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
       varianceCents: serializer.fromJson<int?>(json['varianceCents']),
       flagged: serializer.fromJson<bool>(json['flagged']),
       note: serializer.fromJson<String?>(json['note']),
+      reviewedAt: serializer.fromJson<DateTime?>(json['reviewedAt']),
+      reviewedByName: serializer.fromJson<String?>(json['reviewedByName']),
+      reviewReason: serializer.fromJson<String?>(json['reviewReason']),
+      reviewNote: serializer.fromJson<String?>(json['reviewNote']),
+      chargedToStaff: serializer.fromJson<bool>(json['chargedToStaff']),
     );
   }
   @override
@@ -9228,6 +9447,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
       'varianceCents': serializer.toJson<int?>(varianceCents),
       'flagged': serializer.toJson<bool>(flagged),
       'note': serializer.toJson<String?>(note),
+      'reviewedAt': serializer.toJson<DateTime?>(reviewedAt),
+      'reviewedByName': serializer.toJson<String?>(reviewedByName),
+      'reviewReason': serializer.toJson<String?>(reviewReason),
+      'reviewNote': serializer.toJson<String?>(reviewNote),
+      'chargedToStaff': serializer.toJson<bool>(chargedToStaff),
     };
   }
 
@@ -9247,6 +9471,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
     Value<int?> varianceCents = const Value.absent(),
     bool? flagged,
     Value<String?> note = const Value.absent(),
+    Value<DateTime?> reviewedAt = const Value.absent(),
+    Value<String?> reviewedByName = const Value.absent(),
+    Value<String?> reviewReason = const Value.absent(),
+    Value<String?> reviewNote = const Value.absent(),
+    bool? chargedToStaff,
   }) => LocalShift(
     id: id ?? this.id,
     status: status ?? this.status,
@@ -9269,6 +9498,13 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
         : this.varianceCents,
     flagged: flagged ?? this.flagged,
     note: note.present ? note.value : this.note,
+    reviewedAt: reviewedAt.present ? reviewedAt.value : this.reviewedAt,
+    reviewedByName: reviewedByName.present
+        ? reviewedByName.value
+        : this.reviewedByName,
+    reviewReason: reviewReason.present ? reviewReason.value : this.reviewReason,
+    reviewNote: reviewNote.present ? reviewNote.value : this.reviewNote,
+    chargedToStaff: chargedToStaff ?? this.chargedToStaff,
   );
   LocalShift copyWithCompanion(LocalShiftsCompanion data) {
     return LocalShift(
@@ -9303,6 +9539,21 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
           : this.varianceCents,
       flagged: data.flagged.present ? data.flagged.value : this.flagged,
       note: data.note.present ? data.note.value : this.note,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+      reviewedByName: data.reviewedByName.present
+          ? data.reviewedByName.value
+          : this.reviewedByName,
+      reviewReason: data.reviewReason.present
+          ? data.reviewReason.value
+          : this.reviewReason,
+      reviewNote: data.reviewNote.present
+          ? data.reviewNote.value
+          : this.reviewNote,
+      chargedToStaff: data.chargedToStaff.present
+          ? data.chargedToStaff.value
+          : this.chargedToStaff,
     );
   }
 
@@ -9323,7 +9574,12 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
           ..write('countedCents: $countedCents, ')
           ..write('varianceCents: $varianceCents, ')
           ..write('flagged: $flagged, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName, ')
+          ..write('reviewReason: $reviewReason, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('chargedToStaff: $chargedToStaff')
           ..write(')'))
         .toString();
   }
@@ -9345,6 +9601,11 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
     varianceCents,
     flagged,
     note,
+    reviewedAt,
+    reviewedByName,
+    reviewReason,
+    reviewNote,
+    chargedToStaff,
   );
   @override
   bool operator ==(Object other) =>
@@ -9364,7 +9625,12 @@ class LocalShift extends DataClass implements Insertable<LocalShift> {
           other.countedCents == this.countedCents &&
           other.varianceCents == this.varianceCents &&
           other.flagged == this.flagged &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.reviewedAt == this.reviewedAt &&
+          other.reviewedByName == this.reviewedByName &&
+          other.reviewReason == this.reviewReason &&
+          other.reviewNote == this.reviewNote &&
+          other.chargedToStaff == this.chargedToStaff);
 }
 
 class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
@@ -9383,6 +9649,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
   final Value<int?> varianceCents;
   final Value<bool> flagged;
   final Value<String?> note;
+  final Value<DateTime?> reviewedAt;
+  final Value<String?> reviewedByName;
+  final Value<String?> reviewReason;
+  final Value<String?> reviewNote;
+  final Value<bool> chargedToStaff;
   final Value<int> rowid;
   const LocalShiftsCompanion({
     this.id = const Value.absent(),
@@ -9400,6 +9671,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     this.varianceCents = const Value.absent(),
     this.flagged = const Value.absent(),
     this.note = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
+    this.reviewReason = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.chargedToStaff = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalShiftsCompanion.insert({
@@ -9418,6 +9694,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     this.varianceCents = const Value.absent(),
     this.flagged = const Value.absent(),
     this.note = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
+    this.reviewReason = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.chargedToStaff = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        status = Value(status),
@@ -9441,6 +9722,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     Expression<int>? varianceCents,
     Expression<bool>? flagged,
     Expression<String>? note,
+    Expression<DateTime>? reviewedAt,
+    Expression<String>? reviewedByName,
+    Expression<String>? reviewReason,
+    Expression<String>? reviewNote,
+    Expression<bool>? chargedToStaff,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -9459,6 +9745,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
       if (varianceCents != null) 'variance_cents': varianceCents,
       if (flagged != null) 'flagged': flagged,
       if (note != null) 'note': note,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (reviewedByName != null) 'reviewed_by_name': reviewedByName,
+      if (reviewReason != null) 'review_reason': reviewReason,
+      if (reviewNote != null) 'review_note': reviewNote,
+      if (chargedToStaff != null) 'charged_to_staff': chargedToStaff,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -9479,6 +9770,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     Value<int?>? varianceCents,
     Value<bool>? flagged,
     Value<String?>? note,
+    Value<DateTime?>? reviewedAt,
+    Value<String?>? reviewedByName,
+    Value<String?>? reviewReason,
+    Value<String?>? reviewNote,
+    Value<bool>? chargedToStaff,
     Value<int>? rowid,
   }) {
     return LocalShiftsCompanion(
@@ -9497,6 +9793,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
       varianceCents: varianceCents ?? this.varianceCents,
       flagged: flagged ?? this.flagged,
       note: note ?? this.note,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      reviewedByName: reviewedByName ?? this.reviewedByName,
+      reviewReason: reviewReason ?? this.reviewReason,
+      reviewNote: reviewNote ?? this.reviewNote,
+      chargedToStaff: chargedToStaff ?? this.chargedToStaff,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9549,6 +9850,21 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (reviewedByName.present) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName.value);
+    }
+    if (reviewReason.present) {
+      map['review_reason'] = Variable<String>(reviewReason.value);
+    }
+    if (reviewNote.present) {
+      map['review_note'] = Variable<String>(reviewNote.value);
+    }
+    if (chargedToStaff.present) {
+      map['charged_to_staff'] = Variable<bool>(chargedToStaff.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9573,6 +9889,11 @@ class LocalShiftsCompanion extends UpdateCompanion<LocalShift> {
           ..write('varianceCents: $varianceCents, ')
           ..write('flagged: $flagged, ')
           ..write('note: $note, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName, ')
+          ..write('reviewReason: $reviewReason, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('chargedToStaff: $chargedToStaff, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9643,6 +9964,15 @@ class $LocalCashMovementsTable extends LocalCashMovements
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _payeeMeta = const VerificationMeta('payee');
+  @override
+  late final GeneratedColumn<String> payee = GeneratedColumn<String>(
+    'payee',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _staffIdMeta = const VerificationMeta(
     'staffId',
   );
@@ -9676,6 +10006,98 @@ class $LocalCashMovementsTable extends LocalCashMovements
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _noPinMeta = const VerificationMeta('noPin');
+  @override
+  late final GeneratedColumn<bool> noPin = GeneratedColumn<bool>(
+    'no_pin',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("no_pin" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _urgentMeta = const VerificationMeta('urgent');
+  @override
+  late final GeneratedColumn<bool> urgent = GeneratedColumn<bool>(
+    'urgent',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("urgent" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _urgentReasonMeta = const VerificationMeta(
+    'urgentReason',
+  );
+  @override
+  late final GeneratedColumn<String> urgentReason = GeneratedColumn<String>(
+    'urgent_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _slipFolioMeta = const VerificationMeta(
+    'slipFolio',
+  );
+  @override
+  late final GeneratedColumn<String> slipFolio = GeneratedColumn<String>(
+    'slip_folio',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewOutcomeMeta = const VerificationMeta(
+    'reviewOutcome',
+  );
+  @override
+  late final GeneratedColumn<String> reviewOutcome = GeneratedColumn<String>(
+    'review_outcome',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewNoteMeta = const VerificationMeta(
+    'reviewNote',
+  );
+  @override
+  late final GeneratedColumn<String> reviewNote = GeneratedColumn<String>(
+    'review_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+    'reviewed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewedByNameMeta = const VerificationMeta(
+    'reviewedByName',
+  );
+  @override
+  late final GeneratedColumn<String> reviewedByName = GeneratedColumn<String>(
+    'reviewed_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -9684,9 +10106,18 @@ class $LocalCashMovementsTable extends LocalCashMovements
     amountCents,
     reason,
     note,
+    payee,
     staffId,
     approverStaffId,
     occurredAt,
+    noPin,
+    urgent,
+    urgentReason,
+    slipFolio,
+    reviewOutcome,
+    reviewNote,
+    reviewedAt,
+    reviewedByName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9746,6 +10177,12 @@ class $LocalCashMovementsTable extends LocalCashMovements
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('payee')) {
+      context.handle(
+        _payeeMeta,
+        payee.isAcceptableOrUnknown(data['payee']!, _payeeMeta),
+      );
+    }
     if (data.containsKey('staff_id')) {
       context.handle(
         _staffIdMeta,
@@ -9770,6 +10207,63 @@ class $LocalCashMovementsTable extends LocalCashMovements
       );
     } else if (isInserting) {
       context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('no_pin')) {
+      context.handle(
+        _noPinMeta,
+        noPin.isAcceptableOrUnknown(data['no_pin']!, _noPinMeta),
+      );
+    }
+    if (data.containsKey('urgent')) {
+      context.handle(
+        _urgentMeta,
+        urgent.isAcceptableOrUnknown(data['urgent']!, _urgentMeta),
+      );
+    }
+    if (data.containsKey('urgent_reason')) {
+      context.handle(
+        _urgentReasonMeta,
+        urgentReason.isAcceptableOrUnknown(
+          data['urgent_reason']!,
+          _urgentReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('slip_folio')) {
+      context.handle(
+        _slipFolioMeta,
+        slipFolio.isAcceptableOrUnknown(data['slip_folio']!, _slipFolioMeta),
+      );
+    }
+    if (data.containsKey('review_outcome')) {
+      context.handle(
+        _reviewOutcomeMeta,
+        reviewOutcome.isAcceptableOrUnknown(
+          data['review_outcome']!,
+          _reviewOutcomeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_note')) {
+      context.handle(
+        _reviewNoteMeta,
+        reviewNote.isAcceptableOrUnknown(data['review_note']!, _reviewNoteMeta),
+      );
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    }
+    if (data.containsKey('reviewed_by_name')) {
+      context.handle(
+        _reviewedByNameMeta,
+        reviewedByName.isAcceptableOrUnknown(
+          data['reviewed_by_name']!,
+          _reviewedByNameMeta,
+        ),
+      );
     }
     return context;
   }
@@ -9804,6 +10298,10 @@ class $LocalCashMovementsTable extends LocalCashMovements
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      payee: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payee'],
+      ),
       staffId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}staff_id'],
@@ -9816,6 +10314,38 @@ class $LocalCashMovementsTable extends LocalCashMovements
         DriftSqlType.dateTime,
         data['${effectivePrefix}occurred_at'],
       )!,
+      noPin: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}no_pin'],
+      )!,
+      urgent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}urgent'],
+      )!,
+      urgentReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}urgent_reason'],
+      ),
+      slipFolio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slip_folio'],
+      ),
+      reviewOutcome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_outcome'],
+      ),
+      reviewNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_note'],
+      ),
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reviewed_at'],
+      ),
+      reviewedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reviewed_by_name'],
+      ),
     );
   }
 
@@ -9835,9 +10365,30 @@ class LocalCashMovement extends DataClass
   final int amountCents;
   final String reason;
   final String? note;
+
+  /// Who was paid (M27).
+  final String? payee;
   final String staffId;
   final String? approverStaffId;
   final DateTime occurredAt;
+
+  /// Caja sin PIN (30 Dec 2026): a cashier did it without a PIN.
+  final bool noPin;
+
+  /// Over the no-PIN limit with no manager there, and why.
+  final bool urgent;
+  final String? urgentReason;
+
+  /// The «Comprobante de salida» it printed: `S-<prefix>-000001`.
+  final String? slipFolio;
+
+  /// Light: the owner's review in Administrar › Caja: `REVIEWED` or
+  /// `UNAUTHORIZED`, with a note, when and by whom. A connected till is
+  /// reviewed in the back office instead.
+  final String? reviewOutcome;
+  final String? reviewNote;
+  final DateTime? reviewedAt;
+  final String? reviewedByName;
   const LocalCashMovement({
     required this.id,
     required this.shiftId,
@@ -9845,9 +10396,18 @@ class LocalCashMovement extends DataClass
     required this.amountCents,
     required this.reason,
     this.note,
+    this.payee,
     required this.staffId,
     this.approverStaffId,
     required this.occurredAt,
+    required this.noPin,
+    required this.urgent,
+    this.urgentReason,
+    this.slipFolio,
+    this.reviewOutcome,
+    this.reviewNote,
+    this.reviewedAt,
+    this.reviewedByName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9860,11 +10420,34 @@ class LocalCashMovement extends DataClass
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || payee != null) {
+      map['payee'] = Variable<String>(payee);
+    }
     map['staff_id'] = Variable<String>(staffId);
     if (!nullToAbsent || approverStaffId != null) {
       map['approver_staff_id'] = Variable<String>(approverStaffId);
     }
     map['occurred_at'] = Variable<DateTime>(occurredAt);
+    map['no_pin'] = Variable<bool>(noPin);
+    map['urgent'] = Variable<bool>(urgent);
+    if (!nullToAbsent || urgentReason != null) {
+      map['urgent_reason'] = Variable<String>(urgentReason);
+    }
+    if (!nullToAbsent || slipFolio != null) {
+      map['slip_folio'] = Variable<String>(slipFolio);
+    }
+    if (!nullToAbsent || reviewOutcome != null) {
+      map['review_outcome'] = Variable<String>(reviewOutcome);
+    }
+    if (!nullToAbsent || reviewNote != null) {
+      map['review_note'] = Variable<String>(reviewNote);
+    }
+    if (!nullToAbsent || reviewedAt != null) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    }
+    if (!nullToAbsent || reviewedByName != null) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName);
+    }
     return map;
   }
 
@@ -9876,11 +10459,34 @@ class LocalCashMovement extends DataClass
       amountCents: Value(amountCents),
       reason: Value(reason),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      payee: payee == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payee),
       staffId: Value(staffId),
       approverStaffId: approverStaffId == null && nullToAbsent
           ? const Value.absent()
           : Value(approverStaffId),
       occurredAt: Value(occurredAt),
+      noPin: Value(noPin),
+      urgent: Value(urgent),
+      urgentReason: urgentReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(urgentReason),
+      slipFolio: slipFolio == null && nullToAbsent
+          ? const Value.absent()
+          : Value(slipFolio),
+      reviewOutcome: reviewOutcome == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewOutcome),
+      reviewNote: reviewNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewNote),
+      reviewedAt: reviewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedAt),
+      reviewedByName: reviewedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedByName),
     );
   }
 
@@ -9896,9 +10502,18 @@ class LocalCashMovement extends DataClass
       amountCents: serializer.fromJson<int>(json['amountCents']),
       reason: serializer.fromJson<String>(json['reason']),
       note: serializer.fromJson<String?>(json['note']),
+      payee: serializer.fromJson<String?>(json['payee']),
       staffId: serializer.fromJson<String>(json['staffId']),
       approverStaffId: serializer.fromJson<String?>(json['approverStaffId']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
+      noPin: serializer.fromJson<bool>(json['noPin']),
+      urgent: serializer.fromJson<bool>(json['urgent']),
+      urgentReason: serializer.fromJson<String?>(json['urgentReason']),
+      slipFolio: serializer.fromJson<String?>(json['slipFolio']),
+      reviewOutcome: serializer.fromJson<String?>(json['reviewOutcome']),
+      reviewNote: serializer.fromJson<String?>(json['reviewNote']),
+      reviewedAt: serializer.fromJson<DateTime?>(json['reviewedAt']),
+      reviewedByName: serializer.fromJson<String?>(json['reviewedByName']),
     );
   }
   @override
@@ -9911,9 +10526,18 @@ class LocalCashMovement extends DataClass
       'amountCents': serializer.toJson<int>(amountCents),
       'reason': serializer.toJson<String>(reason),
       'note': serializer.toJson<String?>(note),
+      'payee': serializer.toJson<String?>(payee),
       'staffId': serializer.toJson<String>(staffId),
       'approverStaffId': serializer.toJson<String?>(approverStaffId),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
+      'noPin': serializer.toJson<bool>(noPin),
+      'urgent': serializer.toJson<bool>(urgent),
+      'urgentReason': serializer.toJson<String?>(urgentReason),
+      'slipFolio': serializer.toJson<String?>(slipFolio),
+      'reviewOutcome': serializer.toJson<String?>(reviewOutcome),
+      'reviewNote': serializer.toJson<String?>(reviewNote),
+      'reviewedAt': serializer.toJson<DateTime?>(reviewedAt),
+      'reviewedByName': serializer.toJson<String?>(reviewedByName),
     };
   }
 
@@ -9924,9 +10548,18 @@ class LocalCashMovement extends DataClass
     int? amountCents,
     String? reason,
     Value<String?> note = const Value.absent(),
+    Value<String?> payee = const Value.absent(),
     String? staffId,
     Value<String?> approverStaffId = const Value.absent(),
     DateTime? occurredAt,
+    bool? noPin,
+    bool? urgent,
+    Value<String?> urgentReason = const Value.absent(),
+    Value<String?> slipFolio = const Value.absent(),
+    Value<String?> reviewOutcome = const Value.absent(),
+    Value<String?> reviewNote = const Value.absent(),
+    Value<DateTime?> reviewedAt = const Value.absent(),
+    Value<String?> reviewedByName = const Value.absent(),
   }) => LocalCashMovement(
     id: id ?? this.id,
     shiftId: shiftId ?? this.shiftId,
@@ -9934,11 +10567,24 @@ class LocalCashMovement extends DataClass
     amountCents: amountCents ?? this.amountCents,
     reason: reason ?? this.reason,
     note: note.present ? note.value : this.note,
+    payee: payee.present ? payee.value : this.payee,
     staffId: staffId ?? this.staffId,
     approverStaffId: approverStaffId.present
         ? approverStaffId.value
         : this.approverStaffId,
     occurredAt: occurredAt ?? this.occurredAt,
+    noPin: noPin ?? this.noPin,
+    urgent: urgent ?? this.urgent,
+    urgentReason: urgentReason.present ? urgentReason.value : this.urgentReason,
+    slipFolio: slipFolio.present ? slipFolio.value : this.slipFolio,
+    reviewOutcome: reviewOutcome.present
+        ? reviewOutcome.value
+        : this.reviewOutcome,
+    reviewNote: reviewNote.present ? reviewNote.value : this.reviewNote,
+    reviewedAt: reviewedAt.present ? reviewedAt.value : this.reviewedAt,
+    reviewedByName: reviewedByName.present
+        ? reviewedByName.value
+        : this.reviewedByName,
   );
   LocalCashMovement copyWithCompanion(LocalCashMovementsCompanion data) {
     return LocalCashMovement(
@@ -9950,6 +10596,7 @@ class LocalCashMovement extends DataClass
           : this.amountCents,
       reason: data.reason.present ? data.reason.value : this.reason,
       note: data.note.present ? data.note.value : this.note,
+      payee: data.payee.present ? data.payee.value : this.payee,
       staffId: data.staffId.present ? data.staffId.value : this.staffId,
       approverStaffId: data.approverStaffId.present
           ? data.approverStaffId.value
@@ -9957,6 +10604,24 @@ class LocalCashMovement extends DataClass
       occurredAt: data.occurredAt.present
           ? data.occurredAt.value
           : this.occurredAt,
+      noPin: data.noPin.present ? data.noPin.value : this.noPin,
+      urgent: data.urgent.present ? data.urgent.value : this.urgent,
+      urgentReason: data.urgentReason.present
+          ? data.urgentReason.value
+          : this.urgentReason,
+      slipFolio: data.slipFolio.present ? data.slipFolio.value : this.slipFolio,
+      reviewOutcome: data.reviewOutcome.present
+          ? data.reviewOutcome.value
+          : this.reviewOutcome,
+      reviewNote: data.reviewNote.present
+          ? data.reviewNote.value
+          : this.reviewNote,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+      reviewedByName: data.reviewedByName.present
+          ? data.reviewedByName.value
+          : this.reviewedByName,
     );
   }
 
@@ -9969,9 +10634,18 @@ class LocalCashMovement extends DataClass
           ..write('amountCents: $amountCents, ')
           ..write('reason: $reason, ')
           ..write('note: $note, ')
+          ..write('payee: $payee, ')
           ..write('staffId: $staffId, ')
           ..write('approverStaffId: $approverStaffId, ')
-          ..write('occurredAt: $occurredAt')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('noPin: $noPin, ')
+          ..write('urgent: $urgent, ')
+          ..write('urgentReason: $urgentReason, ')
+          ..write('slipFolio: $slipFolio, ')
+          ..write('reviewOutcome: $reviewOutcome, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName')
           ..write(')'))
         .toString();
   }
@@ -9984,9 +10658,18 @@ class LocalCashMovement extends DataClass
     amountCents,
     reason,
     note,
+    payee,
     staffId,
     approverStaffId,
     occurredAt,
+    noPin,
+    urgent,
+    urgentReason,
+    slipFolio,
+    reviewOutcome,
+    reviewNote,
+    reviewedAt,
+    reviewedByName,
   );
   @override
   bool operator ==(Object other) =>
@@ -9998,9 +10681,18 @@ class LocalCashMovement extends DataClass
           other.amountCents == this.amountCents &&
           other.reason == this.reason &&
           other.note == this.note &&
+          other.payee == this.payee &&
           other.staffId == this.staffId &&
           other.approverStaffId == this.approverStaffId &&
-          other.occurredAt == this.occurredAt);
+          other.occurredAt == this.occurredAt &&
+          other.noPin == this.noPin &&
+          other.urgent == this.urgent &&
+          other.urgentReason == this.urgentReason &&
+          other.slipFolio == this.slipFolio &&
+          other.reviewOutcome == this.reviewOutcome &&
+          other.reviewNote == this.reviewNote &&
+          other.reviewedAt == this.reviewedAt &&
+          other.reviewedByName == this.reviewedByName);
 }
 
 class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
@@ -10010,9 +10702,18 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
   final Value<int> amountCents;
   final Value<String> reason;
   final Value<String?> note;
+  final Value<String?> payee;
   final Value<String> staffId;
   final Value<String?> approverStaffId;
   final Value<DateTime> occurredAt;
+  final Value<bool> noPin;
+  final Value<bool> urgent;
+  final Value<String?> urgentReason;
+  final Value<String?> slipFolio;
+  final Value<String?> reviewOutcome;
+  final Value<String?> reviewNote;
+  final Value<DateTime?> reviewedAt;
+  final Value<String?> reviewedByName;
   final Value<int> rowid;
   const LocalCashMovementsCompanion({
     this.id = const Value.absent(),
@@ -10021,9 +10722,18 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     this.amountCents = const Value.absent(),
     this.reason = const Value.absent(),
     this.note = const Value.absent(),
+    this.payee = const Value.absent(),
     this.staffId = const Value.absent(),
     this.approverStaffId = const Value.absent(),
     this.occurredAt = const Value.absent(),
+    this.noPin = const Value.absent(),
+    this.urgent = const Value.absent(),
+    this.urgentReason = const Value.absent(),
+    this.slipFolio = const Value.absent(),
+    this.reviewOutcome = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalCashMovementsCompanion.insert({
@@ -10033,9 +10743,18 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     required int amountCents,
     required String reason,
     this.note = const Value.absent(),
+    this.payee = const Value.absent(),
     required String staffId,
     this.approverStaffId = const Value.absent(),
     required DateTime occurredAt,
+    this.noPin = const Value.absent(),
+    this.urgent = const Value.absent(),
+    this.urgentReason = const Value.absent(),
+    this.slipFolio = const Value.absent(),
+    this.reviewOutcome = const Value.absent(),
+    this.reviewNote = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewedByName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shiftId = Value(shiftId),
@@ -10051,9 +10770,18 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     Expression<int>? amountCents,
     Expression<String>? reason,
     Expression<String>? note,
+    Expression<String>? payee,
     Expression<String>? staffId,
     Expression<String>? approverStaffId,
     Expression<DateTime>? occurredAt,
+    Expression<bool>? noPin,
+    Expression<bool>? urgent,
+    Expression<String>? urgentReason,
+    Expression<String>? slipFolio,
+    Expression<String>? reviewOutcome,
+    Expression<String>? reviewNote,
+    Expression<DateTime>? reviewedAt,
+    Expression<String>? reviewedByName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -10063,9 +10791,18 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
       if (amountCents != null) 'amount_cents': amountCents,
       if (reason != null) 'reason': reason,
       if (note != null) 'note': note,
+      if (payee != null) 'payee': payee,
       if (staffId != null) 'staff_id': staffId,
       if (approverStaffId != null) 'approver_staff_id': approverStaffId,
       if (occurredAt != null) 'occurred_at': occurredAt,
+      if (noPin != null) 'no_pin': noPin,
+      if (urgent != null) 'urgent': urgent,
+      if (urgentReason != null) 'urgent_reason': urgentReason,
+      if (slipFolio != null) 'slip_folio': slipFolio,
+      if (reviewOutcome != null) 'review_outcome': reviewOutcome,
+      if (reviewNote != null) 'review_note': reviewNote,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (reviewedByName != null) 'reviewed_by_name': reviewedByName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -10077,9 +10814,18 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     Value<int>? amountCents,
     Value<String>? reason,
     Value<String?>? note,
+    Value<String?>? payee,
     Value<String>? staffId,
     Value<String?>? approverStaffId,
     Value<DateTime>? occurredAt,
+    Value<bool>? noPin,
+    Value<bool>? urgent,
+    Value<String?>? urgentReason,
+    Value<String?>? slipFolio,
+    Value<String?>? reviewOutcome,
+    Value<String?>? reviewNote,
+    Value<DateTime?>? reviewedAt,
+    Value<String?>? reviewedByName,
     Value<int>? rowid,
   }) {
     return LocalCashMovementsCompanion(
@@ -10089,9 +10835,18 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
       amountCents: amountCents ?? this.amountCents,
       reason: reason ?? this.reason,
       note: note ?? this.note,
+      payee: payee ?? this.payee,
       staffId: staffId ?? this.staffId,
       approverStaffId: approverStaffId ?? this.approverStaffId,
       occurredAt: occurredAt ?? this.occurredAt,
+      noPin: noPin ?? this.noPin,
+      urgent: urgent ?? this.urgent,
+      urgentReason: urgentReason ?? this.urgentReason,
+      slipFolio: slipFolio ?? this.slipFolio,
+      reviewOutcome: reviewOutcome ?? this.reviewOutcome,
+      reviewNote: reviewNote ?? this.reviewNote,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      reviewedByName: reviewedByName ?? this.reviewedByName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -10117,6 +10872,9 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (payee.present) {
+      map['payee'] = Variable<String>(payee.value);
+    }
     if (staffId.present) {
       map['staff_id'] = Variable<String>(staffId.value);
     }
@@ -10125,6 +10883,30 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
     }
     if (occurredAt.present) {
       map['occurred_at'] = Variable<DateTime>(occurredAt.value);
+    }
+    if (noPin.present) {
+      map['no_pin'] = Variable<bool>(noPin.value);
+    }
+    if (urgent.present) {
+      map['urgent'] = Variable<bool>(urgent.value);
+    }
+    if (urgentReason.present) {
+      map['urgent_reason'] = Variable<String>(urgentReason.value);
+    }
+    if (slipFolio.present) {
+      map['slip_folio'] = Variable<String>(slipFolio.value);
+    }
+    if (reviewOutcome.present) {
+      map['review_outcome'] = Variable<String>(reviewOutcome.value);
+    }
+    if (reviewNote.present) {
+      map['review_note'] = Variable<String>(reviewNote.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (reviewedByName.present) {
+      map['reviewed_by_name'] = Variable<String>(reviewedByName.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -10141,9 +10923,18 @@ class LocalCashMovementsCompanion extends UpdateCompanion<LocalCashMovement> {
           ..write('amountCents: $amountCents, ')
           ..write('reason: $reason, ')
           ..write('note: $note, ')
+          ..write('payee: $payee, ')
           ..write('staffId: $staffId, ')
           ..write('approverStaffId: $approverStaffId, ')
           ..write('occurredAt: $occurredAt, ')
+          ..write('noPin: $noPin, ')
+          ..write('urgent: $urgent, ')
+          ..write('urgentReason: $urgentReason, ')
+          ..write('slipFolio: $slipFolio, ')
+          ..write('reviewOutcome: $reviewOutcome, ')
+          ..write('reviewNote: $reviewNote, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewedByName: $reviewedByName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14847,6 +15638,7 @@ typedef $$CatalogProductsTableCreateCompanionBuilder =
       Value<int?> dayOldDiscountAfterDays,
       Value<int?> dayOldDiscountBp,
       Value<int?> dayOldWasteAfterDays,
+      Value<int?> packSize,
       required int sortOrder,
       required bool isActive,
       Value<int> rowid,
@@ -14865,6 +15657,7 @@ typedef $$CatalogProductsTableUpdateCompanionBuilder =
       Value<int?> dayOldDiscountAfterDays,
       Value<int?> dayOldDiscountBp,
       Value<int?> dayOldWasteAfterDays,
+      Value<int?> packSize,
       Value<int> sortOrder,
       Value<bool> isActive,
       Value<int> rowid,
@@ -14936,6 +15729,11 @@ class $$CatalogProductsTableFilterComposer
 
   ColumnFilters<int> get dayOldWasteAfterDays => $composableBuilder(
     column: $table.dayOldWasteAfterDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get packSize => $composableBuilder(
+    column: $table.packSize,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15019,6 +15817,11 @@ class $$CatalogProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get packSize => $composableBuilder(
+    column: $table.packSize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
@@ -15089,6 +15892,9 @@ class $$CatalogProductsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get packSize =>
+      $composableBuilder(column: $table.packSize, builder: (column) => column);
+
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
@@ -15145,6 +15951,7 @@ class $$CatalogProductsTableTableManager
                 Value<int?> dayOldDiscountAfterDays = const Value.absent(),
                 Value<int?> dayOldDiscountBp = const Value.absent(),
                 Value<int?> dayOldWasteAfterDays = const Value.absent(),
+                Value<int?> packSize = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -15161,6 +15968,7 @@ class $$CatalogProductsTableTableManager
                 dayOldDiscountAfterDays: dayOldDiscountAfterDays,
                 dayOldDiscountBp: dayOldDiscountBp,
                 dayOldWasteAfterDays: dayOldWasteAfterDays,
+                packSize: packSize,
                 sortOrder: sortOrder,
                 isActive: isActive,
                 rowid: rowid,
@@ -15179,6 +15987,7 @@ class $$CatalogProductsTableTableManager
                 Value<int?> dayOldDiscountAfterDays = const Value.absent(),
                 Value<int?> dayOldDiscountBp = const Value.absent(),
                 Value<int?> dayOldWasteAfterDays = const Value.absent(),
+                Value<int?> packSize = const Value.absent(),
                 required int sortOrder,
                 required bool isActive,
                 Value<int> rowid = const Value.absent(),
@@ -15195,6 +16004,7 @@ class $$CatalogProductsTableTableManager
                 dayOldDiscountAfterDays: dayOldDiscountAfterDays,
                 dayOldDiscountBp: dayOldDiscountBp,
                 dayOldWasteAfterDays: dayOldWasteAfterDays,
+                packSize: packSize,
                 sortOrder: sortOrder,
                 isActive: isActive,
                 rowid: rowid,
@@ -18085,6 +18895,11 @@ typedef $$LocalShiftsTableCreateCompanionBuilder =
       Value<int?> varianceCents,
       Value<bool> flagged,
       Value<String?> note,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
+      Value<String?> reviewReason,
+      Value<String?> reviewNote,
+      Value<bool> chargedToStaff,
       Value<int> rowid,
     });
 typedef $$LocalShiftsTableUpdateCompanionBuilder =
@@ -18104,6 +18919,11 @@ typedef $$LocalShiftsTableUpdateCompanionBuilder =
       Value<int?> varianceCents,
       Value<bool> flagged,
       Value<String?> note,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
+      Value<String?> reviewReason,
+      Value<String?> reviewNote,
+      Value<bool> chargedToStaff,
       Value<int> rowid,
     });
 
@@ -18188,6 +19008,31 @@ class $$LocalShiftsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get chargedToStaff => $composableBuilder(
+    column: $table.chargedToStaff,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -18275,6 +19120,31 @@ class $$LocalShiftsTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get chargedToStaff => $composableBuilder(
+    column: $table.chargedToStaff,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalShiftsTableAnnotationComposer
@@ -18346,6 +19216,31 @@ class $$LocalShiftsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get chargedToStaff => $composableBuilder(
+    column: $table.chargedToStaff,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalShiftsTableTableManager
@@ -18394,6 +19289,11 @@ class $$LocalShiftsTableTableManager
                 Value<int?> varianceCents = const Value.absent(),
                 Value<bool> flagged = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
+                Value<String?> reviewReason = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<bool> chargedToStaff = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalShiftsCompanion(
                 id: id,
@@ -18411,6 +19311,11 @@ class $$LocalShiftsTableTableManager
                 varianceCents: varianceCents,
                 flagged: flagged,
                 note: note,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
+                reviewReason: reviewReason,
+                reviewNote: reviewNote,
+                chargedToStaff: chargedToStaff,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -18430,6 +19335,11 @@ class $$LocalShiftsTableTableManager
                 Value<int?> varianceCents = const Value.absent(),
                 Value<bool> flagged = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
+                Value<String?> reviewReason = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<bool> chargedToStaff = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalShiftsCompanion.insert(
                 id: id,
@@ -18447,6 +19357,11 @@ class $$LocalShiftsTableTableManager
                 varianceCents: varianceCents,
                 flagged: flagged,
                 note: note,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
+                reviewReason: reviewReason,
+                reviewNote: reviewNote,
+                chargedToStaff: chargedToStaff,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -18491,9 +19406,18 @@ typedef $$LocalCashMovementsTableCreateCompanionBuilder =
       required int amountCents,
       required String reason,
       Value<String?> note,
+      Value<String?> payee,
       required String staffId,
       Value<String?> approverStaffId,
       required DateTime occurredAt,
+      Value<bool> noPin,
+      Value<bool> urgent,
+      Value<String?> urgentReason,
+      Value<String?> slipFolio,
+      Value<String?> reviewOutcome,
+      Value<String?> reviewNote,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
       Value<int> rowid,
     });
 typedef $$LocalCashMovementsTableUpdateCompanionBuilder =
@@ -18504,9 +19428,18 @@ typedef $$LocalCashMovementsTableUpdateCompanionBuilder =
       Value<int> amountCents,
       Value<String> reason,
       Value<String?> note,
+      Value<String?> payee,
       Value<String> staffId,
       Value<String?> approverStaffId,
       Value<DateTime> occurredAt,
+      Value<bool> noPin,
+      Value<bool> urgent,
+      Value<String?> urgentReason,
+      Value<String?> slipFolio,
+      Value<String?> reviewOutcome,
+      Value<String?> reviewNote,
+      Value<DateTime?> reviewedAt,
+      Value<String?> reviewedByName,
       Value<int> rowid,
     });
 
@@ -18549,6 +19482,11 @@ class $$LocalCashMovementsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get payee => $composableBuilder(
+    column: $table.payee,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get staffId => $composableBuilder(
     column: $table.staffId,
     builder: (column) => ColumnFilters(column),
@@ -18561,6 +19499,46 @@ class $$LocalCashMovementsTableFilterComposer
 
   ColumnFilters<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get noPin => $composableBuilder(
+    column: $table.noPin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get urgent => $composableBuilder(
+    column: $table.urgent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get urgentReason => $composableBuilder(
+    column: $table.urgentReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slipFolio => $composableBuilder(
+    column: $table.slipFolio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewOutcome => $composableBuilder(
+    column: $table.reviewOutcome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -18604,6 +19582,11 @@ class $$LocalCashMovementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get payee => $composableBuilder(
+    column: $table.payee,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get staffId => $composableBuilder(
     column: $table.staffId,
     builder: (column) => ColumnOrderings(column),
@@ -18616,6 +19599,46 @@ class $$LocalCashMovementsTableOrderingComposer
 
   ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get noPin => $composableBuilder(
+    column: $table.noPin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get urgent => $composableBuilder(
+    column: $table.urgent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get urgentReason => $composableBuilder(
+    column: $table.urgentReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get slipFolio => $composableBuilder(
+    column: $table.slipFolio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewOutcome => $composableBuilder(
+    column: $table.reviewOutcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -18649,6 +19672,9 @@ class $$LocalCashMovementsTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
+  GeneratedColumn<String> get payee =>
+      $composableBuilder(column: $table.payee, builder: (column) => column);
+
   GeneratedColumn<String> get staffId =>
       $composableBuilder(column: $table.staffId, builder: (column) => column);
 
@@ -18659,6 +19685,40 @@ class $$LocalCashMovementsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get noPin =>
+      $composableBuilder(column: $table.noPin, builder: (column) => column);
+
+  GeneratedColumn<bool> get urgent =>
+      $composableBuilder(column: $table.urgent, builder: (column) => column);
+
+  GeneratedColumn<String> get urgentReason => $composableBuilder(
+    column: $table.urgentReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get slipFolio =>
+      $composableBuilder(column: $table.slipFolio, builder: (column) => column);
+
+  GeneratedColumn<String> get reviewOutcome => $composableBuilder(
+    column: $table.reviewOutcome,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewedByName => $composableBuilder(
+    column: $table.reviewedByName,
     builder: (column) => column,
   );
 }
@@ -18709,9 +19769,18 @@ class $$LocalCashMovementsTableTableManager
                 Value<int> amountCents = const Value.absent(),
                 Value<String> reason = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> payee = const Value.absent(),
                 Value<String> staffId = const Value.absent(),
                 Value<String?> approverStaffId = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
+                Value<bool> noPin = const Value.absent(),
+                Value<bool> urgent = const Value.absent(),
+                Value<String?> urgentReason = const Value.absent(),
+                Value<String?> slipFolio = const Value.absent(),
+                Value<String?> reviewOutcome = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalCashMovementsCompanion(
                 id: id,
@@ -18720,9 +19789,18 @@ class $$LocalCashMovementsTableTableManager
                 amountCents: amountCents,
                 reason: reason,
                 note: note,
+                payee: payee,
                 staffId: staffId,
                 approverStaffId: approverStaffId,
                 occurredAt: occurredAt,
+                noPin: noPin,
+                urgent: urgent,
+                urgentReason: urgentReason,
+                slipFolio: slipFolio,
+                reviewOutcome: reviewOutcome,
+                reviewNote: reviewNote,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -18733,9 +19811,18 @@ class $$LocalCashMovementsTableTableManager
                 required int amountCents,
                 required String reason,
                 Value<String?> note = const Value.absent(),
+                Value<String?> payee = const Value.absent(),
                 required String staffId,
                 Value<String?> approverStaffId = const Value.absent(),
                 required DateTime occurredAt,
+                Value<bool> noPin = const Value.absent(),
+                Value<bool> urgent = const Value.absent(),
+                Value<String?> urgentReason = const Value.absent(),
+                Value<String?> slipFolio = const Value.absent(),
+                Value<String?> reviewOutcome = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> reviewedByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalCashMovementsCompanion.insert(
                 id: id,
@@ -18744,9 +19831,18 @@ class $$LocalCashMovementsTableTableManager
                 amountCents: amountCents,
                 reason: reason,
                 note: note,
+                payee: payee,
                 staffId: staffId,
                 approverStaffId: approverStaffId,
                 occurredAt: occurredAt,
+                noPin: noPin,
+                urgent: urgent,
+                urgentReason: urgentReason,
+                slipFolio: slipFolio,
+                reviewOutcome: reviewOutcome,
+                reviewNote: reviewNote,
+                reviewedAt: reviewedAt,
+                reviewedByName: reviewedByName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

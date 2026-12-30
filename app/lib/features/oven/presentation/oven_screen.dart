@@ -18,14 +18,6 @@ import '../../sale/presentation/payment_dialog.dart';
 import '../data/oven_repository.dart';
 import '../domain/oven_fee.dart';
 
-final ovenRulesProvider = FutureProvider<List<LocalOvenRule>>(
-  (ref) => ref.watch(ovenRepositoryProvider).rules(),
-);
-
-final ovenEnabledProvider = FutureProvider<bool>(
-  (ref) => ref.watch(ovenRepositoryProvider).enabled(),
-);
-
 String _hm(DateTime d) {
   final t = d.toLocal();
   return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';

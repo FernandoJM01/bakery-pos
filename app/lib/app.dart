@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/edition/edition.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/secure_storage.dart';
 import 'core/theme/app_theme.dart';
@@ -19,6 +20,8 @@ class BakeryPosApp extends ConsumerStatefulWidget {
     this.refreshListenable,
     this.hasSession,
     this.getPermissions,
+    this.getCapabilities,
+    this.tillSetupBuilder,
     this.tillLoginBuilder,
     this.tillHomeBuilder,
     this.tillShellBuilder,
@@ -33,6 +36,11 @@ class BakeryPosApp extends ConsumerStatefulWidget {
   final Listenable? refreshListenable;
   final bool Function()? hasSession;
   final List<String> Function()? getPermissions;
+  final EditionCapabilities Function()? getCapabilities;
+
+  /// The Light/Enterprise setup screen; only the till passes it, so the
+  /// back office (web) never loads the on-device database.
+  final WidgetBuilder? tillSetupBuilder;
   final WidgetBuilder? tillLoginBuilder;
   final WidgetBuilder? tillHomeBuilder;
   final TillShellBuilder? tillShellBuilder;
@@ -54,6 +62,8 @@ class _BakeryPosAppState extends ConsumerState<BakeryPosApp> {
     refreshListenable: widget.refreshListenable,
     hasSession: widget.hasSession,
     getPermissions: widget.getPermissions,
+    getCapabilities: widget.getCapabilities,
+    tillSetupBuilder: widget.tillSetupBuilder,
     tillLoginBuilder: widget.tillLoginBuilder,
     tillHomeBuilder: widget.tillHomeBuilder,
     tillShellBuilder: widget.tillShellBuilder,

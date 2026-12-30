@@ -77,9 +77,13 @@ void main() {
       await _pump(tester);
       final bad = _id(7);
 
-      // Devices with their last sync.
+      // M29: the answer up top and a card per till.
+      expect(
+        tester.widget<Text>(find.byKey(const Key('sync-health-title'))).data,
+        'Hay 1 registro por revisar',
+      );
       expect(find.text('Caja 1'), findsWidgets);
-      expect(find.textContaining('Última sincronización:'), findsWidgets);
+      expect(find.text('En línea'), findsOneWidget);
 
       // The quarantined record, with device, error and payload without PIN.
       expect(find.byKey(Key('quarantine-$bad')), findsOneWidget);
@@ -87,10 +91,15 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(Key('quarantine-$bad')),
-          matching: find.textContaining('Caja 1 · ocurrió'),
+          matching: find.textContaining('de Caja 1 ·'),
         ),
         findsOneWidget,
       );
+      expect(find.text('Datos dañados'), findsOneWidget);
+      // The code and the raw data only on request.
+      expect(find.byKey(Key('quarantine-payload-$bad')), findsNothing);
+      await tester.tap(find.byKey(Key('quarantine-technical-$bad')));
+      await tester.pumpAndSettle();
       expect(
         tester.widget<Text>(find.byKey(Key('quarantine-error-$bad'))).data,
         startsWith('SYNC_INVALID_PAYLOAD: '),
@@ -123,7 +132,7 @@ void main() {
       );
 
       // Resolved records keep their note and are not re-applied.
-      await tester.tap(find.text('Resueltos'));
+      await tester.tap(find.textContaining('Resueltos'));
       await tester.pumpAndSettle();
       expect(
         tester.widget<Text>(find.byKey(Key('quarantine-resolution-$bad'))).data,

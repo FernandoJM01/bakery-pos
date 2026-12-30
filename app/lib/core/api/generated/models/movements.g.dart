@@ -29,5 +29,9 @@ const _$CashMovementReasonEnumMap = {
   CashMovementReason.supplierPayment: 'SUPPLIER_PAYMENT',
   CashMovementReason.bankDrop: 'BANK_DROP',
   CashMovementReason.other: 'OTHER',
+  CashMovementReason.purchase: 'PURCHASE',
+  CashMovementReason.personPayment: 'PERSON_PAYMENT',
+  CashMovementReason.safeDrop: 'SAFE_DROP',
+  CashMovementReason.changeReturn: 'CHANGE_RETURN',
   CashMovementReason.$unknown: r'$unknown',
 };

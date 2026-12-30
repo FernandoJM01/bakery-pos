@@ -4,6 +4,7 @@ import 'package:bakery_pos/core/storage/secure_storage.dart';
 import 'package:bakery_pos/features/auth/presentation/till_brand_panel.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:bakery_pos/core/theme/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -87,7 +88,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byIcon(Icons.bakery_dining_rounded), findsNWidgets(2));
+    expect(find.byIcon(Icons.bakery_dining_rounded), findsOneWidget);
+    expect(find.byType(BrandLogo), findsOneWidget);
     expect(find.byKey(const Key('brand-caption')), findsNothing);
   });
 }

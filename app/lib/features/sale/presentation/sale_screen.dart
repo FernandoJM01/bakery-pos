@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/onboarding/tour.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/storage/local_database.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -24,6 +25,7 @@ import '../data/sale_repository.dart';
 import '../domain/ticket.dart';
 import 'discount_dialog.dart';
 import 'held_tickets.dart';
+import 'merma_dialog.dart';
 import 'option_picker.dart';
 import 'payment_dialog.dart';
 import 'receipt_dialog.dart';
@@ -172,6 +174,7 @@ class SaleScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
+          key: TourTargets.of('till.grid'),
           child: ProductGridScreen(
             onProductTap: (p, {required dayOld}) =>
                 _onProduct(context, ref, p, dayOld: dayOld),
@@ -191,10 +194,18 @@ class SaleScreen extends ConsumerWidget {
               for (final e in stockView.entries)
                 if (e.value.dayOld > 0) e.key: e.value.dayOld,
             },
+            bagStock: {
+              for (final e in stockView.entries)
+                if (e.value.onHand > 0) e.key: e.value.onHand,
+            },
           ),
         ),
         const VerticalDivider(width: 1, color: AppColors.surfaceHighlight),
-        const SizedBox(width: 380, child: TicketPanel()),
+        SizedBox(
+          key: TourTargets.of('till.ticket'),
+          width: 380,
+          child: const TicketPanel(),
+        ),
       ],
     );
   }
@@ -327,6 +338,8 @@ class TicketPanel extends ConsumerWidget {
     final noShift =
         shift.hasValue &&
         (shift.value == null || shift.value!.status != 'OPEN');
+    final mayWaste =
+        ref.watch(tillSessionProvider)?.hasPermission('stock.waste') == true;
 
     return Material(
       color: theme.colorScheme.surface,
@@ -459,6 +472,7 @@ class TicketPanel extends ConsumerWidget {
             Row(
               children: [
                 SizedBox(
+                  key: TourTargets.of('till.discount'),
                   height: AppDimensions.preferredTouchTarget,
                   child: OutlinedButton.icon(
                     key: const Key('ticket-discount'),
@@ -469,9 +483,23 @@ class TicketPanel extends ConsumerWidget {
                         : () => _ticketDiscount(context, ref),
                   ),
                 ),
+                if (mayWaste) ...[
+                  const SizedBox(width: AppDimensions.paddingSmall),
+                  SizedBox(
+                    height: AppDimensions.preferredTouchTarget,
+                    child: OutlinedButton(
+                      key: const Key('ticket-merma'),
+                      onPressed: ticket.isEmpty
+                          ? null
+                          : () => showMermaDialog(context),
+                      child: Text(l10n.mermaButton),
+                    ),
+                  ),
+                ],
                 const SizedBox(width: AppDimensions.paddingSmall),
                 Expanded(
                   child: SizedBox(
+                    key: TourTargets.of('till.pay'),
                     height: AppDimensions.largeTouchTarget,
                     child: FilledButton(
                       key: const Key('ticket-pay'),

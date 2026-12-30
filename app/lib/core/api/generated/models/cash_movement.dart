@@ -20,6 +20,7 @@ class CashMovement {
     required this.staffId,
     required this.occurredAt,
     this.note,
+    this.payee,
     this.approverStaffId,
   });
 
@@ -31,6 +32,9 @@ class CashMovement {
   final AnyCents amountCents;
   final CashMovementReason reason;
   final String? note;
+
+  /// Who was paid (M27)
+  final String? payee;
   final String staffId;
   final String? approverStaffId;
   final DateTime occurredAt;

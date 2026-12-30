@@ -43,6 +43,9 @@ class CatalogProducts extends Table {
   IntColumn get dayOldDiscountAfterDays => integer().nullable()();
   IntColumn get dayOldDiscountBp => integer().nullable()();
   IntColumn get dayOldWasteAfterDays => integer().nullable()();
+
+  /// Set on a pan frío bag: the day-old pieces in one bag (4).
+  IntColumn get packSize => integer().nullable()();
   IntColumn get sortOrder => integer()();
   BoolColumn get isActive => boolean()();
 

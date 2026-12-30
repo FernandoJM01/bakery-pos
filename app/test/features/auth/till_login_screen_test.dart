@@ -194,6 +194,10 @@ void main() {
         findsOneWidget,
       );
 
+      // M28: each card names the person's role under their name.
+      expect(find.text('Gerente de sucursal'), findsOneWidget);
+      expect(find.text('Cajero'), findsOneWidget);
+
       // Tap second staff tile
       await tester.tap(
         find.byKey(

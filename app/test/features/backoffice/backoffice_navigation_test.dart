@@ -21,6 +21,8 @@ void main() {
 
     setUp(() {
       fakeApi = FakeApiInterceptor();
+      // The panel tour (M31) is already seen here.
+      fakeApi.fakeTutorials['web.welcome'] = '2026-12-22T12:00:00Z';
       dio = Dio();
       dio.interceptors.add(fakeApi);
       restClient = RestClient(dio);

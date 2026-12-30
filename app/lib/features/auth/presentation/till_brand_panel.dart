@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:bakery_pos/core/theme/brand_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/secure_storage.dart';
@@ -176,18 +177,7 @@ class _TillBrandPanelState extends ConsumerState<TillBrandPanel>
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: accent,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.bakery_dining_rounded,
-                          color: Colors.white,
-                        ),
-                      ),
+                      const BrandLogo(size: 44, radius: 12),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(

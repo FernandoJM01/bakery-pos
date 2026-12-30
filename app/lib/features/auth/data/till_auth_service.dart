@@ -6,11 +6,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client_provider.dart';
+import '../../../core/api/generated/models/login_response.dart';
 import '../../../core/api/generated/models/pin_login_request.dart';
 import '../../../core/api/generated/models/refresh_request.dart';
 import '../../../core/api/generated/rest_client.dart';
 import '../../../core/api/till_auth_interceptor.dart';
+import '../../../core/edition/edition.dart';
 import '../../../core/storage/local_database.dart';
+import '../../../core/sync/server_reachability.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../domain/offline_pin_verifier.dart';
 import '../domain/till_auth_state.dart';
@@ -58,9 +61,20 @@ class TillSessionNotifier extends Notifier<TillSession?> {
     return session;
   }
 
+  /// Light (M27): the roles changed on the tablet; take them again.
+  Future<void> reloadLocalPermissions() async {
+    await ref.read(tillAuthServiceProvider).reloadLocalPermissions();
+    state = ref.read(tillAuthServiceProvider).currentSession;
+  }
+
+  /// Telling the server is a courtesy: without connection it must not keep
+  /// the till waiting (the HTTP timeouts are 10 s each).
   Future<void> logout() async {
     final service = ref.read(tillAuthServiceProvider);
-    await service.logout();
+    await service.logout().timeout(
+      pinOnlineBudget,
+      onTimeout: service.clearLocalSession,
+    );
     state = null;
   }
 
@@ -79,6 +93,20 @@ class TillSessionNotifier extends Notifier<TillSession?> {
   }
 }
 
+/// How long a PIN check waits for the server before it is done on the
+/// tablet (see [TillAuthService.onlineLoginBudget]).
+const pinOnlineBudget = Duration(seconds: 3);
+
+/// How long it waits when the sync already found the server out of reach
+/// (M31): just enough for a server that came back to answer.
+const pinKnownOfflineBudget = Duration(milliseconds: 600);
+
+/// Sign-in steps with their timing, to find where a sign-in waits on a
+/// tablet (release builds too). Never logs the PIN or whether it matched.
+void _trace(String step, Stopwatch sw) {
+  debugPrint('[login] $step +${sw.elapsedMilliseconds}ms');
+}
+
 class TillAuthService extends ChangeNotifier {
   TillAuthService({
     required this.restClient,
@@ -86,6 +114,7 @@ class TillAuthService extends ChangeNotifier {
     required this.database,
     required this.secureStorage,
     this.verifier = const OfflinePinVerifier(),
+    this.onlineLoginBudget = pinOnlineBudget,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
     if (dio != null) {
@@ -95,7 +124,11 @@ class TillAuthService extends ChangeNotifier {
         isSessionOffline: () => _currentSession?.isOffline ?? false,
         refreshAccessToken: silentRefresh,
       );
-      dio!.interceptors.insert(0, _authInterceptor!);
+      // Light (M27) turns requests away before anything else touches them.
+      final light = dio!.interceptors.indexWhere(
+        (i) => i is StandaloneInterceptor,
+      );
+      dio!.interceptors.insert(light + 1, _authInterceptor!);
     }
   }
 
@@ -104,6 +137,11 @@ class TillAuthService extends ChangeNotifier {
   final AppDatabase database;
   final SecureStorageService secureStorage;
   final OfflinePinVerifier verifier;
+
+  /// How long a PIN sign-in or approval waits for the server before it checks the PIN
+  /// on the tablet: a bad connection must not keep the cashier from
+  /// selling (the 10 s HTTP timeouts are too long at the counter).
+  final Duration onlineLoginBudget;
   final DateTime Function() _clock;
 
   TillAuthInterceptor? _authInterceptor;
@@ -117,49 +155,89 @@ class TillAuthService extends ChangeNotifier {
     required StaffEntry staff,
     required String pin,
   }) async {
-    // If a different user is logging in, log out the previous user first
+    final sw = Stopwatch()..start();
+    _trace('start', sw);
+    // If a different user is logging in, log out the previous user first.
+    // Bounded: telling the server is a courtesy and must not hold up the
+    // next cashier on a bad connection.
     if (_currentSession != null && _currentSession!.staff.id != staff.id) {
-      await logout();
+      await logout().timeout(pinOnlineBudget, onTimeout: clearLocalSession);
+      _trace('previous user out', sw);
     }
 
     final now = _clock();
 
     // Check active local lockout
     final activeLockout = await database.getActiveLockout(staff.id, now);
+    _trace('lockout checked', sw);
     if (activeLockout != null) {
       throw TillAuthLockoutException(activeLockout);
     }
 
+    // The PIN is checked on the tablet while the server is asked (M31): the
+    // check is slow on purpose, and waiting for the server first made a
+    // sign-in without connection take the two one after the other.
+    final localCheck = staff.offlinePinVerifier.isEmpty
+        ? Future.value(false)
+        : verifier.verify(pin, staff.offlinePinVerifier);
+    final online = restClient.auth.pinLogin(
+      body: PinLoginRequest(staffId: staff.id, pin: pin),
+    );
+    final budget = ServerReachability.recentlyUnreachable(now)
+        ? pinKnownOfflineBudget
+        : onlineLoginBudget;
+
+    final LoginResponse response;
     try {
-      final response = await restClient.auth.pinLogin(
-        body: PinLoginRequest(staffId: staff.id, pin: pin),
-      );
-
-      await database.resetLockout(staff.id);
-      await secureStorage.saveRefreshToken(response.refreshToken);
-
-      final permissions = response.me.permissions
-          .map((p) => p.json ?? p.name)
-          .toList();
-
-      final session = TillSession(
-        staff: staff,
-        permissions: permissions,
-        isOffline: false,
-        accessToken: response.accessToken,
-        accessTokenExpiresAt: response.accessTokenExpiresAt,
-      );
-
-      _currentSession = session;
-      _scheduleSilentRefresh(response.accessTokenExpiresAt);
-      notifyListeners();
+      response = await online.timeout(budget);
+      _trace('server answered', sw);
+    } on TimeoutException {
+      // A timeout is "no connection" for brief 5.2. The answer may still
+      // come: then it is taken (see [_takeLateAnswer]).
+      _trace('server timed out', sw);
+      final session = await _loginOffline(staff, pin, now, sw, localCheck);
+      _takeLateAnswer(online, session);
       return session;
-    } on DioException catch (e) {
+    } on DioException catch (e, st) {
+      _trace('server error ${e.type.name} ${e.response?.statusCode}', sw);
+      return _onLoginError(e, st, staff, pin, now, sw, localCheck);
+    }
+    await database.resetLockout(staff.id);
+    await secureStorage.saveRefreshToken(response.refreshToken);
+
+    final permissions = response.me.permissions
+        .map((p) => p.json ?? p.name)
+        .toList();
+
+    final session = TillSession(
+      staff: staff,
+      permissions: permissions,
+      isOffline: false,
+      accessToken: response.accessToken,
+      accessTokenExpiresAt: response.accessTokenExpiresAt,
+    );
+
+    _currentSession = session;
+    _scheduleSilentRefresh(response.accessTokenExpiresAt);
+    notifyListeners();
+    return session;
+  }
+
+  Future<TillSession> _onLoginError(
+    DioException e,
+    StackTrace st,
+    StaffEntry staff,
+    String pin,
+    DateTime now,
+    Stopwatch sw,
+    Future<bool> localCheck,
+  ) async {
+    {
       // Offline login only when the server cannot be reached (brief 5.2:
       // "no connection or a timeout"). A server that answers, even with an
       // error, never unlocks the offline path.
-      if (_isUnreachable(e)) {
-        return _loginOffline(staff, pin, now);
+      if (isUnreachable(e)) {
+        return _loginOffline(staff, pin, now, sw, localCheck);
       }
 
       final data = e.response?.data;
@@ -168,7 +246,7 @@ class TillAuthService extends ChangeNotifier {
         case 'DEVICE_REVOKED':
         case 'DEVICE_UNKNOWN':
           // The till interceptor handles revocation; rethrow without touching local database
-          rethrow;
+          Error.throwWithStackTrace(e, st);
         case 'AUTH_INVALID_PIN':
           final lockedUntil = await database.recordFailedPinAttempt(
             staff.id,
@@ -208,17 +286,42 @@ class TillAuthService extends ChangeNotifier {
 
   /// No HTTP response at all: timeout or connection failure. Certificate
   /// errors are deliberately excluded.
-  static bool _isUnreachable(DioException e) =>
-      e.response == null &&
-      (_unreachableTypes.contains(e.type) ||
-          (e.type == DioExceptionType.unknown && e.error is SocketException));
+  static bool isUnreachable(DioException e) {
+    final status = e.response?.statusCode;
+    // The proxy in front of the server answered for it: the server itself
+    // is down or out of reach (502, 503, 504), which is no answer.
+    if (status == 502 || status == 503 || status == 504) {
+      return e.response?.data is! Map ||
+          (e.response!.data as Map)['code'] == null;
+    }
+    return e.response == null &&
+        (_unreachableTypes.contains(e.type) ||
+            (e.type == DioExceptionType.unknown && e.error is SocketException));
+  }
+
+  /// Re-reads an offline session's permissions from the tablet, after a
+  /// Light feature changed the roles (M27).
+  Future<void> reloadLocalPermissions() async {
+    final current = _currentSession;
+    if (current == null || !current.isOffline) return;
+    final permissions = await database.getPermissionsForRole(
+      current.staff.role,
+    );
+    _currentSession = current.copyWith(permissions: permissions);
+    notifyListeners();
+  }
 
   Future<TillSession> _loginOffline(
     StaffEntry staff,
     String pin,
     DateTime now,
-  ) async {
-    final isValid = await verifier.verify(pin, staff.offlinePinVerifier);
+    Stopwatch sw, [
+    Future<bool>? localCheck,
+  ]) async {
+    _trace('offline check starts', sw);
+    final isValid =
+        await (localCheck ?? verifier.verify(pin, staff.offlinePinVerifier));
+    _trace('offline PIN checked', sw);
     if (!isValid) {
       final lockedUntil = await database.recordOfflinePinFailure(staff.id, now);
       if (lockedUntil != null) {
@@ -229,6 +332,7 @@ class TillAuthService extends ChangeNotifier {
 
     await database.recordOfflineLoginSuccess(staff.id, now);
     final permissions = await database.getPermissionsForRole(staff.role);
+    _trace('offline session ready (${permissions.length} permissions)', sw);
     final session = TillSession(
       staff: staff,
       permissions: permissions,
@@ -237,6 +341,51 @@ class TillAuthService extends ChangeNotifier {
     _currentSession = session;
     notifyListeners();
     return session;
+  }
+
+  /// The server's answer to a sign-in that went ahead on the tablet (M31).
+  /// A yes makes the same person's session an online one, with no new PIN;
+  /// a no (wrong PIN, not allowed, locked) ends it, as the server's word
+  /// always wins (brief 5.2). Nothing changes if someone else is signed in
+  /// by then, or the server never answers.
+  void _takeLateAnswer(Future<LoginResponse> online, TillSession offline) {
+    online.then(
+      (r) async {
+        if (!identical(_currentSession, offline)) return;
+        await database.resetLockout(offline.staff.id);
+        await secureStorage.saveRefreshToken(r.refreshToken);
+        if (!identical(_currentSession, offline)) return;
+        _currentSession = TillSession(
+          staff: offline.staff,
+          permissions: r.me.permissions.map((p) => p.json ?? p.name).toList(),
+          isOffline: false,
+          accessToken: r.accessToken,
+          accessTokenExpiresAt: r.accessTokenExpiresAt,
+        );
+        _scheduleSilentRefresh(r.accessTokenExpiresAt);
+        debugPrint('[login] late server answer: online now');
+        notifyListeners();
+      },
+      onError: (Object e) async {
+        if (e is! DioException || isUnreachable(e)) return;
+        if (!identical(_currentSession, offline)) return;
+        final data = e.response?.data;
+        final code = data is Map ? data['code']?.toString() : null;
+        if (code != 'AUTH_INVALID_PIN' &&
+            code != 'AUTH_NOT_ALLOWED' &&
+            code != 'AUTH_LOCKED') {
+          return;
+        }
+        debugPrint('[login] late server answer: refused ($code)');
+        if (code == 'AUTH_LOCKED') {
+          await database.setLockoutUntil(
+            offline.staff.id,
+            _clock().add(const Duration(minutes: 5)),
+          );
+        }
+        if (identical(_currentSession, offline)) clearLocalSession();
+      },
+    );
   }
 
   Future<List<String>> refreshPermissions() async {
@@ -256,7 +405,7 @@ class TillAuthService extends ChangeNotifier {
         notifyListeners();
         return permissions;
       } on DioException catch (e) {
-        if (!_isUnreachable(e)) {
+        if (!isUnreachable(e)) {
           rethrow;
         }
       }

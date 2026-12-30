@@ -10,7 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Role } from '@prisma/client';
 import { ClockService } from '../../common/clock.service';
 import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
-import { PERMISSION_KEYS } from '../../common/permissions';
+import { PERMISSION_KEYS, permissionsOnDevice } from '../../common/permissions';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthenticatedUser, JwtPayload } from '../interfaces/auth.interface';
 
@@ -84,6 +84,7 @@ export class AuthGuard implements CanActivate {
             staffBranches: true,
           },
         },
+        device: { select: { type: true } },
       },
     });
 
@@ -121,6 +122,8 @@ export class AuthGuard implements CanActivate {
       });
       permissions = rolePerms.map((rp) => rp.permissionKey);
     }
+    // Signed in on a baker's phone: production only, even for the owner.
+    permissions = permissionsOnDevice(permissions, session.device?.type);
 
     request.user = {
       staffId: session.staff.id,
