@@ -231,6 +231,13 @@ class ProductFieldsDto {
   @Max(60)
   dayOldWasteAfterDays?: number | null;
 
+  /** Pieces per bag when this product is a pan frío bag. */
+  @Nullable()
+  @IsInt()
+  @Min(2)
+  @Max(50)
+  packSize?: number | null;
+
   @Optional()
   @IsInt()
   @Min(0)

@@ -4,15 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
 import '../../../core/storage/local_database.dart';
+import '../../../core/storage/secure_storage.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/till_auth_service.dart';
 import '../../auth/domain/approval_models.dart';
+import '../../printing/data/printer_service.dart';
 import '../../printing/domain/documents.dart';
+import '../../sale/data/sale_repository.dart';
 import '../../sale/domain/ticket.dart';
 import '../../sale/presentation/discount_dialog.dart';
+import '../data/cash_rules_store.dart';
 import '../data/shift_repository.dart';
+import '../domain/cash_rules.dart';
 import '../domain/cash_totals.dart';
+import 'no_pin_widgets.dart';
 
 String? approverOf(ApprovalResult r) => switch (r) {
   OnlineApprovalResult x => x.approverStaffId,
@@ -20,8 +26,11 @@ String? approverOf(ApprovalResult r) => switch (r) {
 };
 
 /// Cash in or out (M4.2, redone in M27): what it was for, what was bought
-/// and who was paid, the amount on a big keypad, and a manager's PIN for a
-/// cashier.
+/// and who was paid, the amount on a big keypad. A cashier puts cash in
+/// and takes it out up to the owner's per-shift limit without a PIN (Caja
+/// sin PIN, 30 Dec 2026): a «Comprobante de salida» prints for whoever
+/// received it to sign, and the owner reviews it later. Over the limit it
+/// asks a manager's PIN, or saves it as Urgente when nobody is there.
 class MovementDialog extends ConsumerStatefulWidget {
   const MovementDialog({
     super.key,
@@ -57,10 +66,48 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
   String? _error;
   bool _busy = false;
 
+  /// What the no-PIN salidas of this shift already add up to.
+  int _usedCents = 0;
+
   @override
   void initState() {
     super.initState();
     if (_reason != null) _loadRecent();
+    ref.read(shiftRepositoryProvider).noPinUsedCents(widget.shift.id).then((v) {
+      if (mounted) setState(() => _usedCents = v);
+    });
+  }
+
+  /// A cashier who may work without a PIN under the owner's rules: holds
+  /// `cash.open_shift` but not `cash.movement`.
+  bool get _cashierMode {
+    final session = ref.read(tillSessionProvider);
+    return session != null &&
+        !session.hasPermission('cash.movement') &&
+        session.hasPermission('cash.open_shift');
+  }
+
+  CashRules get _rules =>
+      ref.read(cashRulesProvider).value ?? CashRules.defaults;
+
+  /// Without a PIN, a salida needs who received the money (but a drop to
+  /// the safe has nobody to name).
+  bool _needsPayee(CashReason r) =>
+      r.needsPayee ||
+      (_cashierMode && _kind == CashKind.cashOut && r != CashReason.safeDrop);
+
+  /// What the rules say about the movement as it is typed now; null when
+  /// a PIN is not the question (a manager, or nothing chosen yet).
+  NoPinCheck? _check(int? amount) {
+    final r = _reason;
+    if (!_cashierMode || r == null) return null;
+    return checkNoPin(
+      _rules,
+      kind: _kind,
+      reason: r,
+      amountCents: amount ?? 0,
+      usedCents: _usedCents,
+    );
   }
 
   @override
@@ -135,7 +182,7 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
       );
       return;
     }
-    if (reason.needsPayee && payee.isEmpty) {
+    if (_needsPayee(reason) && payee.isEmpty) {
       setState(() => _error = l10n.cashWhoRequired);
       return;
     }
@@ -143,22 +190,57 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
     if (session == null) return;
     setState(() => _busy = true);
     String? approver;
+    var noPin = false;
+    String? urgentReason;
     if (!session.hasPermission('cash.movement')) {
-      final result = await ref.read(approvalRequesterProvider)(
-        context,
-        action: 'cash.movement',
-      );
+      // The rules as the tablet has them: it counts the limit offline.
+      await ref.read(cashRulesProvider.future);
       if (!mounted) return;
-      if (result == null) {
-        setState(() {
-          _busy = false;
-          _error = l10n.cashApprovalNeeded;
-        });
-        return;
+      final check = _check(amount) ?? NoPinCheck.needsPin;
+      var askPin = check == NoPinCheck.needsPin;
+      if (check == NoPinCheck.free) noPin = true;
+      if (check == NoPinCheck.overLimit) {
+        final choice = await showOverLimitDialog(
+          context,
+          reason: cashReasonLabel(l10n, reason.json),
+          amountCents: amount,
+          payee: payee.isEmpty ? null : payee,
+          leftCents: isDrop(reason)
+              ? null
+              : (_rules.cashOutNoPinLimitCents - _usedCents).clamp(
+                  0,
+                  _rules.cashOutNoPinLimitCents,
+                ),
+        );
+        if (!mounted) return;
+        if (choice == null) {
+          setState(() => _busy = false);
+          return;
+        }
+        askPin = choice.pin;
+        if (!choice.pin) {
+          noPin = true;
+          urgentReason = choice.urgentReason;
+        }
       }
-      approver = approverOf(result);
+      if (askPin) {
+        final result = await ref.read(approvalRequesterProvider)(
+          context,
+          action: 'cash.movement',
+        );
+        if (!mounted) return;
+        if (result == null) {
+          setState(() {
+            _busy = false;
+            _error = l10n.cashApprovalNeeded;
+          });
+          return;
+        }
+        approver = approverOf(result);
+      }
     }
-    await ref
+    final now = ref.read(saleClockProvider)();
+    final saved = await ref
         .read(shiftRepositoryProvider)
         .addMovement(
           shiftId: widget.shift.id,
@@ -169,8 +251,40 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
           payee: payee.isEmpty ? null : payee,
           staffId: session.staff.id,
           approverStaffId: approver,
-          now: ref.read(saleClockProvider)(),
+          now: now,
+          noPin: noPin,
+          urgent: urgentReason != null,
+          urgentReason: urgentReason,
+          folioPrefix: noPin
+              ? await ref.read(saleRepositoryProvider).folioPrefix()
+              : null,
         );
+    final folio = saved.slipFolio;
+    if (folio != null && mounted) {
+      final doc = cashOutSlipDocument(
+        l10n,
+        branch: ref.read(enrolledBranchNameProvider).value,
+        business: ref.read(businessInfoProvider),
+        folio: folio,
+        at: now,
+        shiftOpenedAt: widget.shift.openedAt,
+        reason: cashReasonLabel(l10n, reason.json),
+        what: note.isEmpty ? null : note,
+        receivedBy: payee.isEmpty ? null : payee,
+        givenBy: session.staff.displayName,
+        amountCents: amount,
+        amountInWords: pesosInWords(amount),
+        urgent: urgentReason != null,
+        urgentReason: urgentReason,
+      );
+      await printCashSlip(
+        ref.read(printerServiceProvider),
+        ScaffoldMessenger.of(context),
+        l10n,
+        folio,
+        doc,
+      );
+    }
     if (mounted) Navigator.of(context).pop(true);
   }
 
@@ -183,6 +297,13 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
     final size = MediaQuery.sizeOf(context);
     final amount = parseCents(_amount.text);
     final tint = out ? AppColors.alertRed : AppColors.successGreen;
+    // Caja sin PIN: what the rules say, for the badge and the button.
+    ref.watch(cashRulesProvider);
+    final cashier = _cashierMode;
+    final rules = _rules;
+    final check = _check(amount);
+    final slip = cashier && out && check == NoPinCheck.free;
+    final session = ref.watch(tillSessionProvider);
     return Dialog(
       key: const Key('movement-dialog'),
       insetPadding: const EdgeInsets.all(24),
@@ -198,6 +319,14 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
               out: out,
               onKind: _setKind,
               onClose: _busy ? null : () => Navigator.of(context).pop(),
+              badge: cashier
+                  ? NoPinBadge(
+                      kind: _kind,
+                      reason: reason,
+                      rules: rules,
+                      usedCents: _usedCents,
+                    )
+                  : null,
             ),
             Expanded(
               child: Row(
@@ -220,7 +349,16 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
                               _ReasonTile(
                                 key: Key('movement-reason-${r.json}'),
                                 title: cashReasonLabel(l10n, r.json),
-                                hint: _reasonHint(l10n, r),
+                                hint: cashier && isDrop(r)
+                                    ? (rules.dropAllowed(r)
+                                          ? l10n.npHintDropFree
+                                          : l10n.npHintDropPin)
+                                    : _reasonHint(l10n, r),
+                                hintTone: cashier && isDrop(r)
+                                    ? (rules.dropAllowed(r)
+                                          ? AppColors.successGreen
+                                          : const Color(0xFFB54708))
+                                    : null,
                                 selected: r == reason,
                                 onTap: () => _pick(r),
                               ),
@@ -249,7 +387,9 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
                           if (out && reason != CashReason.safeDrop) ...[
                             const SizedBox(height: 14),
                             _Label(
-                              reason.needsPayee
+                              cashier && _needsPayee(reason)
+                                  ? l10n.npWhoReceived
+                                  : reason.needsPayee
                                   ? l10n.cashWhoPaid
                                   : l10n.cashWhoPaidOptional,
                             ),
@@ -271,6 +411,21 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
                               onPick: (v) => setState(() => _payee.text = v),
                             ),
                           ],
+                        ],
+                        if (cashier && out && reason != null) ...[
+                          const SizedBox(height: 16),
+                          NoPinNotice(
+                            text: check == NoPinCheck.free
+                                ? l10n.npSlipNotice
+                                : l10n.npOverNotice,
+                          ),
+                        ] else if (cashier && !out && reason != null) ...[
+                          const SizedBox(height: 16),
+                          NoPinNotice(
+                            text: rules.cashInNoPin
+                                ? l10n.npInNotice
+                                : l10n.npInPinNotice,
+                          ),
                         ],
                         if (_error != null) ...[
                           const SizedBox(height: 14),
@@ -334,7 +489,9 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
                             ),
                             onPressed: _busy ? null : _save,
                             child: Text(
-                              amount == null || amount < 1
+                              slip && amount != null && amount >= 1
+                                  ? l10n.npSaveAndPrint
+                                  : amount == null || amount < 1
                                   ? (out ? l10n.cashTakeOut : l10n.cashPutIn)
                                   : (out
                                         ? l10n.cashOutAmount(
@@ -346,6 +503,20 @@ class _MovementDialogState extends ConsumerState<MovementDialog> {
                             ),
                           ),
                         ),
+                        if (cashier &&
+                            session != null &&
+                            (check == NoPinCheck.free || !out)) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.npOnBehalf(session.staff.displayName),
+                            key: const Key('movement-no-pin-by'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -387,11 +558,15 @@ class _Header extends StatelessWidget {
     required this.out,
     required this.onKind,
     required this.onClose,
+    this.badge,
   });
 
   final bool out;
   final ValueChanged<CashKind> onKind;
   final VoidCallback? onClose;
+
+  /// Caja sin PIN: how much of the limit is left.
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -446,6 +621,10 @@ class _Header extends StatelessWidget {
             ),
           ),
           const Spacer(),
+          if (badge != null) ...[
+            Flexible(child: badge!),
+            const SizedBox(width: 12),
+          ],
           IconButton.outlined(
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             onPressed: onClose,
@@ -482,12 +661,14 @@ class _ReasonTile extends StatelessWidget {
     super.key,
     required this.title,
     required this.hint,
+    this.hintTone,
     required this.selected,
     required this.onTap,
   });
 
   final String title;
   final String hint;
+  final Color? hintTone;
   final bool selected;
   final VoidCallback onTap;
 
@@ -524,7 +705,11 @@ class _ReasonTile extends StatelessWidget {
               hint,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+              style: TextStyle(
+                fontSize: 12,
+                color: hintTone ?? AppColors.textMuted,
+                fontWeight: hintTone == null ? null : FontWeight.w600,
+              ),
             ),
           ],
         ),

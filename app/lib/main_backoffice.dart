@@ -8,6 +8,7 @@ import 'app.dart';
 import 'core/api/api_client_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/backoffice_colors.dart';
+import 'features/cash/presentation/cash_settings_screen.dart';
 import 'features/backoffice/auth/data/backoffice_auth_service.dart';
 import 'features/backoffice/auth/presentation/backoffice_login_screen.dart';
 import 'features/backoffice/common/admin_views.dart';
@@ -151,6 +152,9 @@ class _BackofficeRouterApp extends ConsumerWidget {
         }
         if (route == AppRoutes.backofficeReceipt) {
           return const ReceiptSettingsScreen();
+        }
+        if (route == AppRoutes.backofficeCash) {
+          return const CashSettingsScreen();
         }
         if (route == AppRoutes.backofficeSales) {
           return const SalesAdminScreen();

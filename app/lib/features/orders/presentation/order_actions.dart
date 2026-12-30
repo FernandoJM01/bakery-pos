@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +14,7 @@ import '../../sale/data/sale_repository.dart';
 import '../../sale/presentation/receipt_dialog.dart';
 import '../../sale/domain/ticket.dart';
 import '../../stock/data/stock_repository.dart';
+import '../../sync/data/sync_worker.dart';
 import '../data/orders_repository.dart';
 
 /// Order tickets changed: the list, today's and the baker's totals reload.
@@ -19,6 +22,13 @@ void refreshTickets(WidgetRef ref) => ref
   ..invalidate(todayTicketsProvider)
   ..invalidate(upcomingTicketsProvider)
   ..invalidate(orderTotalsProvider);
+
+/// Sends what was just saved without waiting for the next 15-second cycle,
+/// when the server answers; offline it simply waits in the outbox (M33).
+void syncSoon(WidgetRef ref) {
+  if (!ref.read(syncAutoStartProvider)) return;
+  unawaited(ref.read(syncWorkerProvider).syncNow().catchError((_) => false));
+}
 
 /// Money moves only in an open shift; says so when there is none.
 Future<bool> hasOpenShift(BuildContext context, WidgetRef ref) async {

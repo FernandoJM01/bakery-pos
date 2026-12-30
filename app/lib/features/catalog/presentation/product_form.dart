@@ -124,6 +124,12 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
   late final _wasteDays = TextEditingController(
     text: _p?.dayOldWasteAfterDays?.toString(),
   );
+
+  /// Pan frío bag: on, and how many day-old pieces go in one.
+  late bool _bag = _p?.packSize != null;
+  late final _packSize = TextEditingController(
+    text: (_p?.packSize ?? 4).toString(),
+  );
   late String? _categoryId = _p?.categoryId;
   late ProductUnit _unit = _p?.unit ?? ProductUnit.piece;
   late String? _ivaId = _p?.ivaRateId;
@@ -263,6 +269,10 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     if (dayOld.error != null) return setState(() => _error = dayOld.error);
     final units = _unitsInput();
     if (units == null) return setState(() => _error = l10n.catalogUnitsInvalid);
+    final packSize = _bag ? _int(_packSize) : null;
+    if (_bag && (packSize == null || packSize < 2 || packSize > 50)) {
+      return setState(() => _error = l10n.catalogBagInvalid);
+    }
 
     setState(() => _saving = true);
     final api = ref.read(restClientProvider).catalog;
@@ -310,6 +320,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
         'dayOldDiscountAfterDays': dayOld.days,
         'dayOldDiscountBp': dayOld.bp,
         'dayOldWasteAfterDays': dayOld.waste,
+        'packSize': packSize,
         'productionUnits': [for (final u in units) u.toJson()],
       };
 
@@ -329,6 +340,7 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
             dayOldDiscountAfterDays: dayOld.days,
             dayOldDiscountBp: dayOld.bp,
             dayOldWasteAfterDays: dayOld.waste,
+            packSize: packSize,
             productionUnits: units,
             variants: [
               for (final (i, r) in _rows.indexed)
@@ -1308,6 +1320,46 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
     );
   }
 
+  /// Pan frío bag (30 Dec 2026): the till sells day-old bread only in
+  /// these, packed in Producción › Inventario › Armar bolsas.
+  Widget _bagCard(AppLocalizations l10n) => _card(
+    title: l10n.catalogBag,
+    hint: l10n.catalogBagHint,
+    children: [
+      Row(
+        children: [
+          Expanded(child: Text(l10n.catalogBagOn)),
+          Switch(
+            key: const Key('bag-switch'),
+            value: _bag,
+            onChanged: (v) => setState(() {
+              _bag = v;
+              _dirty = true;
+            }),
+          ),
+        ],
+      ),
+      if (_bag)
+        Row(
+          children: [
+            Text(l10n.catalogBagPieces),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 64,
+              child: TextFormField(
+                key: const Key('bag-size'),
+                controller: _packSize,
+                textAlign: TextAlign.center,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: _dec(),
+                onChanged: (_) => setState(() => _dirty = true),
+              ),
+            ),
+          ],
+        ),
+    ],
+  );
+
   Widget _dayOldCard(AppLocalizations l10n) {
     final digits = [FilteringTextInputFormatter.digitsOnly];
     Widget box(TextEditingController c, String key, {double width = 64}) =>
@@ -1776,6 +1828,8 @@ class _ProductFormDialogState extends ConsumerState<ProductFormDialog> {
       _pricesCard(l10n, branches, bpOf(_ivaId), bpOf(_iepsId)),
       const SizedBox(height: 20),
       _dayOldCard(l10n),
+      const SizedBox(height: 20),
+      _bagCard(l10n),
       const SizedBox(height: 20),
       _unitsCard(l10n),
     ];

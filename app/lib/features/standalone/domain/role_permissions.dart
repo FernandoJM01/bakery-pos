@@ -66,6 +66,8 @@ const rolePermissions = <String, List<String>>{
     'orders.manage',
     'orders.pickup',
     'oven.intake_pickup',
+    // Merma at the till: employee bread, bread that came out wrong.
+    'stock.waste',
   ],
   'BAKER': ['stock.production_entry', 'stock.waste', 'oven.board'],
 };

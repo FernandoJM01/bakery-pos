@@ -6,6 +6,7 @@ import 'package:bakery_pos/features/backoffice/auth/data/backoffice_auth_service
 import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:bakery_pos/core/onboarding/tutorials_api.dart';
 import 'package:bakery_pos/features/onboarding/presentation/web_tours.dart';
+import 'package:bakery_pos/features/shifts_admin/data/no_pin_api.dart';
 import 'package:bakery_pos/features/staff/presentation/staff_labels.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -116,6 +117,12 @@ class BackofficeShell extends ConsumerWidget {
           ),
         if (has('settings.manage'))
           _NavItem(
+            AppRoutes.backofficeCash,
+            l10n.navCash,
+            Icons.point_of_sale_outlined,
+          ),
+        if (has('settings.manage'))
+          _NavItem(
             AppRoutes.backofficeSync,
             l10n.navSync,
             Icons.sync_problem_outlined,
@@ -147,8 +154,14 @@ class BackofficeShell extends ConsumerWidget {
       (g) => g.items.any((i) => i.route == AppRoutes.backofficeStock),
     );
 
+    // Caja sin PIN: what waits for the owner, on Turnos (30 Dec 2026).
+    final mayShifts = session?.permissions.contains('reports.branch') ?? false;
+    final noPin = mayShifts
+        ? ref.watch(noPinPendingCountProvider).value ?? 0
+        : 0;
     final sidebar = _Sidebar(
       groups: groups,
+      badges: {if (noPin > 0) AppRoutes.backofficeShifts: noPin},
       current: current,
       name: session?.staff.displayName,
       role: session == null ? null : roleLabel(session.staff.role, l10n),
@@ -244,6 +257,7 @@ class _WelcomeTourState extends ConsumerState<_WelcomeTour> {
 class _Sidebar extends StatelessWidget {
   const _Sidebar({
     required this.groups,
+    this.badges = const {},
     required this.current,
     required this.name,
     required this.role,
@@ -254,6 +268,9 @@ class _Sidebar extends StatelessWidget {
   });
 
   final List<_NavGroup> groups;
+
+  /// A count beside a section, by route.
+  final Map<String, int> badges;
   final String current;
   final String? name;
   final String? role;
@@ -341,6 +358,7 @@ class _Sidebar extends StatelessWidget {
                             : TourTargets.of('web.nav.${item.route}'),
                         child: _NavTile(
                           item: item,
+                          badge: badges[item.route],
                           selected: current == item.route,
                           onTap: () {
                             if (inDrawer) Navigator.of(context).maybePop();
@@ -469,9 +487,11 @@ class _NavTile extends StatelessWidget {
     required this.item,
     required this.selected,
     required this.onTap,
+    this.badge,
   });
 
   final _NavItem item;
+  final int? badge;
   final bool selected;
   final VoidCallback onTap;
 
@@ -513,6 +533,26 @@ class _NavTile extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (badge != null)
+                      Container(
+                        key: Key('nav-badge-${item.route}'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: BoColors.accent,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          badge.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -813,6 +853,8 @@ class BackofficeSectionPlaceholder extends StatelessWidget {
           title = l10n.navSync;
         } else if (route == AppRoutes.backofficeReceipt) {
           title = l10n.navTicket;
+        } else if (route == AppRoutes.backofficeCash) {
+          title = l10n.navCash;
         } else if (route == AppRoutes.backofficeSales) {
           title = l10n.navSales;
         } else if (route == AppRoutes.backofficeShifts) {

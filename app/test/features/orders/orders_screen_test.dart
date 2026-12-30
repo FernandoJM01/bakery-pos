@@ -12,12 +12,15 @@ import 'package:bakery_pos/features/orders/presentation/orders_screen.dart';
 import 'package:bakery_pos/features/orders/presentation/pickup_time.dart';
 import 'package:bakery_pos/features/sale/domain/ticket.dart';
 import 'package:bakery_pos/features/stock/domain/stock_math.dart';
+import 'package:bakery_pos/features/sync/data/sync_worker.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uuid/uuid.dart';
 
 import '../sale/sale_test_data.dart';
 
@@ -54,6 +57,7 @@ void main() {
     required int balance,
     String pickup = '07:30',
     List<String> permissions = const ['sale.create', 'orders.pickup'],
+    List<Map<String, dynamic>> orders = const [],
   }) async {
     t.view.physicalSize = const Size(1280, 900);
     t.view.devicePixelRatio = 1.0;
@@ -61,6 +65,32 @@ void main() {
     addTearDown(t.view.resetDevicePixelRatio);
     await t.runAsync(() async {
       await seedTill(db);
+      for (final c in [
+        ('c1', 'Fonda Doña Mary', null),
+        ('c-juan', 'Juan Peréz', '5598761122'),
+      ]) {
+        await db
+            .into(db.localCustomers)
+            .insert(
+              LocalCustomersCompanion.insert(
+                id: c.$1,
+                name: c.$2,
+                phone: Value(c.$3),
+                balanceCents: Value(c.$1 == 'c1' ? balance : 0),
+              ),
+            );
+      }
+      for (final o in orders) {
+        await db
+            .into(db.localOrders)
+            .insert(
+              LocalOrdersCompanion.insert(
+                id: o['id'] as String,
+                customerId: o['customerId'] as String,
+                orderJson: jsonEncode(o),
+              ),
+            );
+      }
       await db
           .into(db.localOrderTickets)
           .insert(
@@ -99,7 +129,7 @@ void main() {
           ),
           enrolledBranchIdProvider.overrideWith((_) async => 'branch-1'),
           ordersRepositoryProvider.overrideWith(
-            (ref) => OrdersRepository(db, null),
+            (ref) => OrdersRepository(db, null, const Uuid(), () => now),
           ),
           tillSessionProvider.overrideWith(
             () => _Session(
@@ -112,6 +142,7 @@ void main() {
           ),
           enrolledBranchNameProvider.overrideWith((_) async => 'Centro'),
           saleClockProvider.overrideWithValue(() => now),
+          syncAutoStartProvider.overrideWithValue(false),
         ],
         child: const MaterialApp(
           locale: Locale('es', 'MX'),
@@ -122,6 +153,18 @@ void main() {
       ),
     );
     await settle(t);
+  }
+
+  Future<List<(String, Map<String, dynamic>)>> outbox(WidgetTester t) async {
+    final rows = await t.runAsync(
+      () => (db.select(
+        db.outboxEntries,
+      )..orderBy([(o) => OrderingTerm(expression: o.occurredAt)])).get(),
+    );
+    return [
+      for (final r in rows!)
+        (r.type, jsonDecode(r.payload) as Map<String, dynamic>),
+    ];
   }
 
   Future<void> finish(WidgetTester t) async {
@@ -249,15 +292,8 @@ void main() {
 
   testWidgets('M25: a new pedido finds the customer without accents, picks '
       'products from the grid and a time from the buttons', (t) async {
-    fake.catalog.customers.add({
-      'id': 'c-juan',
-      'name': 'Juan Peréz',
-      'phone': '5598761122',
-      'rfc': null,
-      'notes': null,
-      'isActive': true,
-      'balanceCents': 0,
-    });
+    // No server at all: the customer, the pedido and the anticipo are
+    // saved on the tablet and wait for the next sync (M33).
     await pump(
       t,
       balance: 10000,
@@ -277,7 +313,12 @@ void main() {
     expect(find.textContaining('Antes: “Juan Peréz”'), findsOneWidget);
     await t.tap(find.byKey(const Key('customer-save')));
     await settle(t);
-    expect(fake.catalog.customers.single['name'], 'Juan Pérez');
+    final juan = await t.runAsync(
+      () => (db.select(
+        db.localCustomers,
+      )..where((c) => c.id.equals('c-juan'))).getSingle(),
+    );
+    expect(juan!.name, 'Juan Pérez');
     await t.tap(find.text('Juan Pérez'));
     await settle(t);
 
@@ -315,16 +356,31 @@ void main() {
     await t.runAsync(() => t.tap(find.byKey(const Key('order-save'))));
     await settle(t);
 
-    final order = fake.catalog.customerOrders.single;
+    final sent = await outbox(t);
+    expect(sent.map((r) => r.$1), [
+      'customer.updated',
+      'order.created',
+      'order.prepaid',
+    ]);
+    expect(sent[0].$2['name'], 'Juan Pérez');
+    final order = sent[1].$2;
     expect(order['customerId'], 'c-juan');
     expect(order['kind'], 'ONE_OFF');
     expect(order['startDate'], iso);
     expect(order['pickupTime'], '11:00');
     expect((order['lines'] as List).single['quantity'], 2);
-    final rows = await t.runAsync(() => db.select(db.outboxEntries).get());
-    final p = jsonDecode(rows!.single.payload) as Map<String, dynamic>;
-    expect(rows.single.type, 'order.prepaid');
-    expect(p['amountCents'], 1500);
+    // Its ticket for tomorrow is on the tablet already, with the same id
+    // the server will use.
+    final tickets = order['tickets'] as List;
+    expect(tickets.single['dueDate'], iso);
+    final made = await t.runAsync(
+      () => (db.select(
+        db.localOrderTickets,
+      )..where((x) => x.orderId.equals(order['orderId'] as String))).get(),
+    );
+    expect(made!.single.id, tickets.single['id']);
+    expect(made.single.totalCents, 3000);
+    expect(sent[2].$2['amountCents'], 1500);
     expect(find.byKey(const Key('orders-screen')), findsOneWidget);
     await finish(t);
   });
@@ -358,8 +414,7 @@ void main() {
 
   testWidgets('M26: Cambiar pedido skips tomorrow', (t) async {
     final o = standingOrder();
-    fake.catalog.customerOrders.add(o);
-    await pump(t, balance: 10000, permissions: manage);
+    await pump(t, balance: 10000, permissions: manage, orders: [o]);
     await t.tap(find.byKey(const Key('change-order-t1')));
     await settle(t);
     expect(find.byKey(const Key('order-change')), findsOneWidget);
@@ -369,15 +424,17 @@ void main() {
     await t.pump();
     await t.runAsync(() => t.tap(find.byKey(const Key('change-confirm'))));
     await settle(t);
-    expect(o['skips'], ['2026-12-12']);
+    final skip = (await outbox(t)).single;
+    expect(skip.$1, 'order.changed');
+    expect(skip.$2['change'], 'SKIP');
+    expect(skip.$2['date'], '2026-12-12');
     expect(find.byKey(const Key('order-change')), findsNothing);
     await finish(t);
   });
 
   testWidgets('M26: canceling a pedido asks for the reason', (t) async {
     final o = standingOrder();
-    fake.catalog.customerOrders.add(o);
-    await pump(t, balance: 10000, permissions: manage);
+    await pump(t, balance: 10000, permissions: manage, orders: [o]);
     await t.tap(find.byKey(const Key('change-order-t1')));
     await settle(t);
     await t.tap(find.byKey(const Key('change-cancel')));
@@ -385,21 +442,23 @@ void main() {
     await t.tap(find.byKey(const Key('change-confirm')));
     await t.pump();
     expect(find.text('Elige el motivo de la cancelación.'), findsOneWidget);
-    expect(o['status'], 'ACTIVE');
+    expect(await outbox(t), isEmpty);
     await t.tap(find.byKey(const Key('cancel-reason-1')));
     await t.pump();
     await t.runAsync(() => t.tap(find.byKey(const Key('change-confirm'))));
     await settle(t);
-    expect(o['status'], 'ENDED');
-    expect(o['endReason'], 'Cerró el negocio');
+    final end = (await outbox(t)).single.$2;
+    expect(end['change'], 'END');
+    expect(end['reason'], 'Cerró el negocio');
+    // Today's ticket goes with the order.
+    expect(find.byKey(const Key('change-order-t1')), findsNothing);
     await finish(t);
   });
 
   testWidgets('M26: changing the pieces of a weekly pedido applies from '
       'tomorrow, so today stays as it is', (t) async {
     final o = standingOrder();
-    fake.catalog.customerOrders.add(o);
-    await pump(t, balance: 10000, permissions: manage);
+    await pump(t, balance: 10000, permissions: manage, orders: [o]);
     await t.tap(find.byKey(const Key('change-order-t1')));
     await settle(t);
     await t.tap(find.byKey(const Key('change-confirm')));
@@ -411,9 +470,10 @@ void main() {
     expect(find.byKey(const Key('apply-hint')), findsOneWidget);
     await t.runAsync(() => t.tap(find.byKey(const Key('order-save'))));
     await settle(t);
-    expect(o['effectiveFrom'], '2026-12-12');
-    expect(o['startDate'], '2026-12-01');
-    expect((o['lines'] as List).single['quantity'], 4);
+    final u = (await outbox(t)).single.$2['update'] as Map;
+    expect(u['effectiveFrom'], '2026-12-12');
+    expect(u['startDate'], '2026-12-01');
+    expect((u['lines'] as List).single['quantity'], 4);
     await finish(t);
   });
 
@@ -421,8 +481,7 @@ void main() {
     t,
   ) async {
     final o = standingOrder();
-    fake.catalog.customerOrders.add(o);
-    await pump(t, balance: 10000, permissions: manage);
+    await pump(t, balance: 10000, permissions: manage, orders: [o]);
     await t.tap(find.byKey(const Key('change-order-t1')));
     await settle(t);
     await t.tap(find.byKey(const Key('change-confirm')));
@@ -443,7 +502,8 @@ void main() {
     await settle(t);
     await t.runAsync(() => t.tap(find.byKey(const Key('order-save'))));
     await settle(t);
-    expect((o['lines'] as List).single['quantity'], 100);
+    final u = (await outbox(t)).single.$2['update'] as Map;
+    expect((u['lines'] as List).single['quantity'], 100);
     await finish(t);
   });
 

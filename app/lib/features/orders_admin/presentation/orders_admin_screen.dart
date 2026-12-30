@@ -75,12 +75,36 @@ final orderVariantsProvider = FutureProvider.autoDispose<List<OrderVariant>>(
   ],
 );
 
+/// Saves the form's fields somewhere else than the server: the till keeps
+/// them and sends them with the next sync (M33). Throws a [CustomerSaveError]
+/// for a message on the form.
+typedef CustomerSaver = Future<Customer> Function({
+  required String name,
+  String? phone,
+  String? rfc,
+  String? notes,
+});
+
+/// Why a [CustomerSaver] didn't save, shown on the form.
+class CustomerSaveError implements Exception {
+  const CustomerSaveError({this.phoneInUse = false});
+  final bool phoneInUse;
+}
+
 /// New customer, or [customer] to fix a misspelled name or a phone (M25).
 /// Pops the saved [Customer].
 class CustomerFormDialog extends ConsumerStatefulWidget {
-  const CustomerFormDialog({super.key, this.customer, this.initialName});
+  const CustomerFormDialog({
+    super.key,
+    this.customer,
+    this.initialName,
+    this.save,
+  });
 
   final Customer? customer;
+
+  /// The till's own save (M33); the back office saves on the server.
+  final CustomerSaver? save;
 
   /// What the cashier typed in the search, for a new one.
   final String? initialName;
@@ -135,6 +159,17 @@ class _CustomerDialogState extends ConsumerState<CustomerFormDialog> {
       _error = null;
     });
     try {
+      final local = widget.save;
+      if (local != null) {
+        final saved = await local(
+          name: _name.text.trim(),
+          phone: phone,
+          rfc: rfc,
+          notes: _orNull(_notes),
+        );
+        if (mounted) Navigator.of(context).pop(saved);
+        return;
+      }
       final api = ref.read(restClientProvider).orders;
       final saved = _editing
           ? await api.updateCustomer(
@@ -159,7 +194,9 @@ class _CustomerDialogState extends ConsumerState<CustomerFormDialog> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = apiErrorCode(e) == 'CONFLICT'
+          _error =
+              apiErrorCode(e) == 'CONFLICT' ||
+                  (e is CustomerSaveError && e.phoneInUse)
               ? l10n.ordersPhoneInUse
               : commonAdminError(l10n, e);
         });

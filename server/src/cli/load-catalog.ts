@@ -128,6 +128,7 @@ async function main(): Promise<void> {
                   name: p.name.trim(),
                   unit: 'PIECE',
                   ivaRateId: iva0.id,
+                  packSize: p.packSize ?? null,
                   sortOrder: i,
                   variants: {
                     create: { id: uuidv7(), name: PIECE, priceCents: cents },

@@ -93,8 +93,13 @@ class FakeCatalog {
     'shift.closed',
     'stock.produced',
     'stock.wasted',
+    'stock.packed',
     'stock.counted',
     'order.prepaid',
+    'customer.created',
+    'customer.updated',
+    'order.created',
+    'order.changed',
     'oven.received',
     'oven.status',
     'oven.picked_up',
@@ -898,7 +903,8 @@ class FakeCatalog {
           if (o['customerId'] == id) o['customerName'] = c['name'];
         }
         return _ok(c);
-      case ('GET', ['orders', final id]) when id != 'tickets':
+      case ('GET', ['orders', final id])
+          when id != 'tickets' && id != 'till-data':
         final o = customerOrders.where((x) => x['id'] == id).firstOrNull;
         if (o == null) return _err(404, 'NOT_FOUND', 'Order not found');
         return _ok(o);
@@ -998,6 +1004,15 @@ class FakeCatalog {
             (o['skips'] as List).add((body as Map)['date']);
         }
         return _ok(o);
+      case ('GET', ['orders', 'till-data']):
+        return _ok({
+          'generatedAt': DateTime.now().toUtc().toIso8601String(),
+          'customers': customers,
+          'orders': [
+            for (final o in customerOrders)
+              if (o['status'] != 'ENDED') o,
+          ],
+        });
       case ('GET', ['orders', 'tickets']):
         return _ok({
           'generatedAt': DateTime.now().toUtc().toIso8601String(),
@@ -1411,6 +1426,176 @@ class FakeCatalog {
 
   /// Records with an unknown type, or a payload holding a PIN, are
   /// quarantined like the server would; everything else applies once.
+  /// Customers and pedidos a till took offline (M33), kept like the server
+  /// would, so the demo shows them after the next pull.
+  void _applyOrderRecord(String type, Map<String, dynamic> p) {
+    switch (type) {
+      case 'customer.created':
+        customers.add({
+          'id': p['customerId'],
+          'name': p['name'],
+          'phone': p['phone'],
+          'rfc': p['rfc'],
+          'notes': p['notes'],
+          'isActive': true,
+          'balanceCents': 0,
+        });
+      case 'customer.updated':
+        final c = customers.where((x) => x['id'] == p['customerId']);
+        for (final x in c) {
+          for (final k in ['name', 'phone', 'rfc', 'notes']) {
+            if (p.containsKey(k)) x[k] = p[k];
+          }
+        }
+      case 'order.created':
+        final c = customers
+            .where((x) => x['id'] == p['customerId'])
+            .firstOrNull;
+        final o = <String, dynamic>{
+          'id': p['orderId'],
+          'customerId': p['customerId'],
+          'customerName': c?['name'] ?? '',
+          'branchId': deviceBranchId,
+          'kind': p['kind'],
+          'weekdays': p['weekdays'],
+          'startDate': p['startDate'],
+          'endDate': p['kind'] == 'ONE_OFF' ? p['startDate'] : p['endDate'],
+          'pickupTime': p['pickupTime'],
+          'missedRule': p['missedRule'],
+          'status': 'ACTIVE',
+          'pausedFrom': null,
+          'pausedUntil': null,
+          'note': p['note'],
+          'lines': [
+            for (final l in (p['lines'] as List).cast<Map>())
+              {
+                'variantId': l['variantId'],
+                'productName': _variantNames(l['variantId'] as String).$1,
+                'variantName': _variantNames(l['variantId'] as String).$2,
+                'quantity': l['quantity'],
+              },
+          ],
+          'skips': <String>[],
+        };
+        customerOrders.add(o);
+        _ticketsFor(o, p, null);
+      case 'order.changed':
+        final o = customerOrders
+            .where((x) => x['id'] == p['orderId'])
+            .firstOrNull;
+        if (o == null) return;
+        String? from;
+        switch (p['change']) {
+          case 'SKIP':
+            (o['skips'] as List).add(p['date']);
+          case 'UNSKIP':
+            (o['skips'] as List).remove(p['date']);
+          case 'PAUSE':
+            o['status'] = 'PAUSED';
+            o['pausedFrom'] = (p['pause'] as Map)['from'];
+            o['pausedUntil'] = (p['pause'] as Map)['until'];
+          case 'RESUME':
+            o['status'] = 'ACTIVE';
+            o['pausedFrom'] = null;
+            o['pausedUntil'] = null;
+          case 'END':
+            o['status'] = 'ENDED';
+            o['endReason'] = p['reason'];
+          case 'UPDATE':
+            final u = Map<String, dynamic>.from(p['update'] as Map);
+            from = u['effectiveFrom'] as String?;
+            o['effectiveFrom'] = from;
+            for (final k in [
+              'weekdays',
+              'startDate',
+              'pickupTime',
+              'missedRule',
+              'note',
+            ]) {
+              o[k] = u[k];
+            }
+            o['lines'] = [
+              for (final l in (u['lines'] as List).cast<Map>())
+                {
+                  'variantId': l['variantId'],
+                  'productName': _variantNames(l['variantId'] as String).$1,
+                  'variantName': _variantNames(l['variantId'] as String).$2,
+                  'quantity': l['quantity'],
+                },
+            ];
+        }
+        _ticketsFor(o, p, from);
+    }
+  }
+
+  (String, String) _variantNames(String variantId) {
+    final v = variants.where((x) => x['id'] == variantId).firstOrNull;
+    final pr = v == null
+        ? null
+        : products.where((x) => x['id'] == v['productId']).firstOrNull;
+    return ((pr?['name'] as String?) ?? '', (v?['name'] as String?) ?? '');
+  }
+
+  /// The order's pending tickets as the till made them.
+  void _ticketsFor(
+    Map<String, dynamic> o,
+    Map<String, dynamic> p,
+    String? from,
+  ) {
+    orderTickets.removeWhere(
+      (t) =>
+          t['orderId'] == o['id'] &&
+          t['status'] == 'PENDING' &&
+          (from == null || (t['dueDate'] as String).compareTo(from) >= 0),
+    );
+    final lines = <Map<String, dynamic>>[];
+    final sorted = [...(o['lines'] as List).cast<Map>()]
+      ..sort((a, b) => (a['variantId'] as String).compareTo(b['variantId']));
+    for (final l in sorted) {
+      final v = variants.where((x) => x['id'] == l['variantId']).firstOrNull;
+      if (v == null) continue;
+      final pr = products.where((x) => x['id'] == v['productId']).firstOrNull;
+      final rate = taxRates
+          .where((t) => t['id'] == pr?['ivaRateId'])
+          .firstOrNull;
+      lines.add({
+        'lineNo': lines.length + 1,
+        'variantId': v['id'],
+        'productName': pr?['name'] ?? '',
+        'variantName': v['name'],
+        'quantity': l['quantity'],
+        'unitPriceCents': v['priceCents'],
+        'ivaRateId': pr?['ivaRateId'] ?? '',
+        'ivaBp': rate?['rateBp'] ?? 0,
+        'iepsRateId': null,
+        'iepsBp': 0,
+      });
+    }
+    final total = lines.fold<int>(
+      0,
+      (a, l) => a + (l['unitPriceCents'] as int) * (l['quantity'] as int),
+    );
+    final c = customers.where((x) => x['id'] == o['customerId']).firstOrNull;
+    for (final t in (p['tickets'] as List? ?? const []).cast<Map>()) {
+      orderTickets.removeWhere((x) => x['id'] == t['id']);
+      orderTickets.add({
+        'id': t['id'],
+        'orderId': o['id'],
+        'branchId': deviceBranchId,
+        'customerId': o['customerId'],
+        'customerName': c?['name'] ?? o['customerName'],
+        'customerPhone': c?['phone'],
+        'balanceCents': c?['balanceCents'] ?? 0,
+        'dueDate': t['dueDate'],
+        'pickupTime': o['pickupTime'],
+        'status': 'PENDING',
+        'totalCents': total,
+        'saleId': null,
+        'lines': lines,
+      });
+    }
+  }
+
   Map<String, dynamic> _push(Map<String, dynamic> body) {
     final results = <Map<String, dynamic>>[];
     for (final raw in body['records'] as List? ?? const []) {
@@ -1439,7 +1624,12 @@ class FakeCatalog {
         inbox[id] = 'APPLIED';
         if (r['type'] == 'sale.completed') {
           sales.add({'id': id, 'occurredAt': r['occurredAt'], ...payload});
+          final ticketId = payload['orderTicketId'];
+          for (final t in orderTickets) {
+            if (t['id'] == ticketId) t['status'] = 'PICKED_UP';
+          }
         }
+        _applyOrderRecord(r['type'] as String, payload);
         results.add({'id': id, 'status': 'APPLIED'});
         continue;
       }

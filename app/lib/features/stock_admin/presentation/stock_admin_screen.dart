@@ -66,6 +66,8 @@ String stockEventLabel(StockEventKind kind, AppLocalizations l10n) =>
       StockEventKind.transferOut => l10n.stockEventTransferOut,
       StockEventKind.transferIn => l10n.stockEventTransferIn,
       StockEventKind.countAdjust => l10n.stockEventCount,
+      StockEventKind.packOut => l10n.stockEventPackOut,
+      StockEventKind.packIn => l10n.stockEventPackIn,
       _ => kind.json ?? '—',
     };
 
@@ -73,6 +75,8 @@ String _wasteReason(String reason, AppLocalizations l10n) => switch (reason) {
   'BURNT' => l10n.wasteReasonBurnt,
   'EXPIRED' => l10n.wasteReasonExpired,
   'DAMAGED' => l10n.wasteReasonDamaged,
+  'EMPLOYEE' => l10n.wasteReasonEmployee,
+  'DEFECTIVE' => l10n.wasteReasonDefective,
   _ => l10n.wasteReasonUnsold,
 };
 
@@ -1103,6 +1107,8 @@ class _MovesTabState extends State<_MovesTab> {
               StockEventKind.transferOut,
               StockEventKind.transferIn,
               StockEventKind.refundReturn,
+              StockEventKind.packOut,
+              StockEventKind.packIn,
             ])
               ChoiceChip(
                 key: Key('moves-kind-${k?.json ?? 'all'}'),

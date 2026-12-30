@@ -14,6 +14,7 @@ import 'core/storage/local_database.dart';
 import 'core/storage/secure_storage.dart';
 import 'core/theme/appearance_settings.dart';
 import 'core/update/app_updater.dart';
+import 'features/standalone/data/standalone_setup.dart';
 import 'features/standalone/presentation/standalone_setup_screen.dart';
 import 'features/auth/data/till_auth_service.dart';
 import 'features/auth/data/till_revocation_handler.dart';
@@ -136,6 +137,13 @@ class _TillAppRootState extends ConsumerState<TillAppRoot> {
           .read(tillDatabaseProvider)
           .getSessionValue(lightProductionKey);
       ref.read(lightProductionProvider.notifier).set(production == 'true');
+      // A Light tablet set up before a role gained a permission (e.g.
+      // cashiers' Merma, 30 Dec 2026) gets the current roles at start.
+      final caps = ref.read(capabilitiesProvider);
+      if (!caps.usesServer && raw != null) {
+        await applyLightRoles(ref.read(tillDatabaseProvider), caps);
+        await ref.read(tillSessionProvider.notifier).reloadLocalPermissions();
+      }
     } catch (_) {}
   }
 

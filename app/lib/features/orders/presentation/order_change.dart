@@ -1,52 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_client_provider.dart';
 import '../../../core/api/generated/models/customer_order.dart';
-import '../../../core/api/generated/models/order_end.dart';
 import '../../../core/api/generated/models/order_kind.dart';
 import '../../../core/api/generated/models/order_status.dart';
-import '../../../core/api/generated/models/v1_orders_order_id_pause_request_body.dart';
-import '../../../core/api/generated/models/v1_orders_order_id_skips_request_body.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/data/till_auth_service.dart';
 import '../../sale/domain/ticket.dart';
 import '../data/orders_repository.dart';
+import '../domain/schedule.dart';
+
+export '../domain/schedule.dart';
 import 'order_actions.dart';
 import 'order_wizard.dart';
 
 String _two(int n) => n.toString().padLeft(2, '0');
-String isoDay(DateTime d) => '${d.year}-${_two(d.month)}-${_two(d.day)}';
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
-/// Whether a standing order is due on [day], skips and pauses included;
-/// the same rule as the server's `isDue` (M6 brief 4.1).
-bool orderDueOn(CustomerOrder o, DateTime day, {bool countSkips = true}) {
-  final d = isoDay(day);
-  if (o.status == OrderStatus.ended) return false;
-  if (d.compareTo(o.startDate) < 0) return false;
-  if (o.kind == OrderKind.oneOff) {
-    if (d != o.startDate) return false;
-  } else {
-    if (o.endDate != null && d.compareTo(o.endDate!) > 0) return false;
-    if (o.weekdays & (1 << (day.weekday - 1)) == 0) return false;
-  }
-  if (countSkips && o.skips.contains(d)) return false;
-  final from = o.pausedFrom;
-  if (from != null &&
-      d.compareTo(from) >= 0 &&
-      (o.pausedUntil == null || d.compareTo(o.pausedUntil!) <= 0)) {
-    return false;
-  }
-  return true;
-}
 
 enum _Choice { edit, skip, pause, cancel }
 
 /// **Cambiar pedido** (M26): one place to change the pieces or the time
 /// from a date, skip a day, pause, or cancel, so the cashier doesn't have
-/// to guess which button does what. Needs the server.
+/// to guess which button does what. Works offline (M33).
 Future<bool> showOrderChange(BuildContext context, CustomerOrder order) async {
   final r = await showDialog<Object>(
     context: context,
@@ -89,14 +66,9 @@ class _OrderChangeState extends ConsumerState<OrderChangeDialog> {
     final now = ref.read(saleClockProvider)();
     _pauseFrom = _day(now).add(const Duration(days: 1));
     _pauseUntil = _pauseFrom.add(const Duration(days: 6));
-    ref
-        .read(restClientProvider)
-        .orders
-        .getCustomer(customerId: o.customerId)
-        .then((c) {
-          if (mounted) setState(() => _balance = c.balanceCents);
-        })
-        .catchError((_) {});
+    ref.read(ordersRepositoryProvider).customer(o.customerId).then((c) {
+      if (mounted && c != null) setState(() => _balance = c.balanceCents);
+    });
   }
 
   @override
@@ -110,34 +82,36 @@ class _OrderChangeState extends ConsumerState<OrderChangeDialog> {
     return '${shortDay(l10n, d, now)} · ${d.day}/${_two(d.month)}';
   }
 
-  Future<void> _run(Future<void> Function() call) async {
+  /// Saved on the tablet and sent with the next sync (M33).
+  Future<void> _run(OrderChangeRequest change) async {
     final l10n = AppLocalizations.of(context)!;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await call();
+      final staffId = ref.read(tillSessionProvider)?.staff.id;
+      if (staffId == null) throw StateError('No session');
+      await ref
+          .read(ordersRepositoryProvider)
+          .changeOrder(orderId: o.id, change: change, staffId: staffId);
     } catch (_) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = l10n.pdNeedsServer;
+          _error = l10n.pdSaveFailed;
         });
       }
       return;
     }
-    try {
-      await ref.read(ordersRepositoryProvider).pull();
-    } catch (_) {}
     if (!mounted) return;
     refreshTickets(ref);
+    syncSoon(ref);
     Navigator.of(context).pop(true);
   }
 
   Future<void> _confirm() async {
     final l10n = AppLocalizations.of(context)!;
-    final api = ref.read(restClientProvider).orders;
     switch (_choice) {
       case _Choice.edit:
         Navigator.of(context).pop(_Choice.edit);
@@ -146,31 +120,18 @@ class _OrderChangeState extends ConsumerState<OrderChangeDialog> {
           setState(() => _error = l10n.ocPickDays);
           return;
         }
-        await _run(() async {
-          for (final d in _skipDays) {
-            await api.skipOrderDate(
-              orderId: o.id,
-              body: V1OrdersOrderIdSkipsRequestBody(date: d),
-            );
-          }
-          for (final d in _unskipDays) {
-            await api.unskipOrderDate(orderId: o.id, date: d);
-          }
-        });
+        await _run(SkipDays(skip: {..._skipDays}, unskip: {..._unskipDays}));
       case _Choice.pause:
         if (o.status == OrderStatus.paused) {
-          await _run(() => api.resumeOrder(orderId: o.id));
+          await _run(const ResumeOrder());
           return;
         }
         await _run(
-          () => api.pauseOrder(
-            orderId: o.id,
-            body: V1OrdersOrderIdPauseRequestBody(
-              from: isoDay(_pauseFrom),
-              until: _pauseOpenEnded || _pauseUntil == null
-                  ? null
-                  : isoDay(_pauseUntil!),
-            ),
+          PauseOrder(
+            from: isoDay(_pauseFrom),
+            until: _pauseOpenEnded || _pauseUntil == null
+                ? null
+                : isoDay(_pauseUntil!),
           ),
         );
       case _Choice.cancel:
@@ -184,12 +145,7 @@ class _OrderChangeState extends ConsumerState<OrderChangeDialog> {
           setState(() => _error = l10n.ocReasonNeeded);
           return;
         }
-        await _run(
-          () => api.endOrder(
-            orderId: o.id,
-            body: OrderEnd(reason: reason),
-          ),
-        );
+        await _run(EndOrder(reason));
     }
   }
 

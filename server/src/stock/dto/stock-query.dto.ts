@@ -53,6 +53,8 @@ export class StockEventsQueryDto extends PageDto {
     'TRANSFER_OUT',
     'TRANSFER_IN',
     'COUNT_ADJUST',
+    'PACK_OUT',
+    'PACK_IN',
   ])
   kind?: string;
 }
