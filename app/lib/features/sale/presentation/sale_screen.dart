@@ -194,6 +194,10 @@ class SaleScreen extends ConsumerWidget {
               for (final e in stockView.entries)
                 if (e.value.dayOld > 0) e.key: e.value.dayOld,
             },
+            bagStock: {
+              for (final e in stockView.entries)
+                if (e.value.onHand > 0) e.key: e.value.onHand,
+            },
           ),
         ),
         const VerticalDivider(width: 1, color: AppColors.surfaceHighlight),

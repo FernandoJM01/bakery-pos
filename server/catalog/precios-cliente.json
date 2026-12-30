@@ -322,6 +322,17 @@
           "price": "2.00"
         }
       ]
+    },
+    {
+      "name": "Pan frío",
+      "color": "#B45309",
+      "products": [
+        {
+          "name": "Bolsa pan frío (4 pzas)",
+          "price": "20.00",
+          "packSize": 4
+        }
+      ]
     }
   ]
 }

@@ -7392,6 +7392,186 @@ abstract class AppLocalizations {
   /// **'Solo productos con piezas del día anterior. El precio ya trae el descuento.'**
   String get gridDayOldBanner;
 
+  /// No description provided for @packTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Armar bolsas de pan frío'**
+  String get packTitle;
+
+  /// No description provided for @packTitleShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Armar bolsas'**
+  String get packTitleShort;
+
+  /// No description provided for @invPackSub.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan frío en bolsas de {size}'**
+  String invPackSub(int size);
+
+  /// No description provided for @packSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan de días anteriores que sobró. Se pueden mezclar panes en una bolsa.'**
+  String get packSubtitle;
+
+  /// No description provided for @packAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Poner todo en bolsas'**
+  String get packAll;
+
+  /// No description provided for @packLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Una menos'**
+  String get packLess;
+
+  /// No description provided for @packMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Una más'**
+  String get packMore;
+
+  /// No description provided for @packLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay {count} de días anteriores'**
+  String packLeft(int count);
+
+  /// No description provided for @packChosen.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas elegidas'**
+  String get packChosen;
+
+  /// No description provided for @packBags.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 bolsa} other{{count} bolsas}}'**
+  String packBags(int count);
+
+  /// No description provided for @packBagOf.
+  ///
+  /// In es, this message translates to:
+  /// **'de {size} piezas · {price} cada una'**
+  String packBagOf(int size, String price);
+
+  /// No description provided for @packRest.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobran {rest} piezas. Agrega {missing} más para otra bolsa, o quítalas.'**
+  String packRest(int rest, int missing);
+
+  /// No description provided for @packWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pieza que no va en bolsa se registra como merma (Sin vender).} other{{count} piezas que no van en bolsa se registran como merma (Sin vender).}}'**
+  String packWaste(int count);
+
+  /// No description provided for @packWasteManager.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} piezas irían a merma. Más de {limit} necesita al gerente o al dueño.'**
+  String packWasteManager(int count, int limit);
+
+  /// No description provided for @packNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Las piezas salen del pan más viejo primero y las bolsas quedan listas para vender en Caja, en la pestaña Pan frío. Funciona sin internet.'**
+  String get packNote;
+
+  /// No description provided for @packConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Armar 1 bolsa} other{Armar {count} bolsas}}'**
+  String packConfirm(int count);
+
+  /// No description provided for @packOnlyWaste.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Registrar 1 pieza como merma} other{Registrar {count} piezas como merma}}'**
+  String packOnlyWaste(int count);
+
+  /// No description provided for @packNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay pan de días anteriores para poner en bolsas.'**
+  String get packNothing;
+
+  /// No description provided for @packDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Merma registrada} =1{Se armó 1 bolsa} other{Se armaron {count} bolsas}}'**
+  String packDone(int count);
+
+  /// No description provided for @catalogBag.
+  ///
+  /// In es, this message translates to:
+  /// **'Bolsa de pan frío'**
+  String get catalogBag;
+
+  /// No description provided for @catalogBagHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Si lo activas, este producto es la bolsa de pan frío: en Caja el pan de días anteriores se vende solo en esta bolsa, y se arma en Producción › Inventario › Armar bolsas.'**
+  String get catalogBagHint;
+
+  /// No description provided for @catalogBagOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Este producto es una bolsa de pan frío'**
+  String get catalogBagOn;
+
+  /// No description provided for @catalogBagPieces.
+  ///
+  /// In es, this message translates to:
+  /// **'Piezas por bolsa'**
+  String get catalogBagPieces;
+
+  /// No description provided for @catalogBagInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Las piezas por bolsa van de 2 a 50.'**
+  String get catalogBagInvalid;
+
+  /// No description provided for @ltBagHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Bolsa de {size} piezas. En Caja el pan de días anteriores se vende solo en esta bolsa; se arma en Producción › Inventario › Armar bolsas.'**
+  String ltBagHint(int size);
+
+  /// No description provided for @stockEventPackOut.
+  ///
+  /// In es, this message translates to:
+  /// **'A bolsa de pan frío'**
+  String get stockEventPackOut;
+
+  /// No description provided for @stockEventPackIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Bolsas armadas'**
+  String get stockEventPackIn;
+
+  /// No description provided for @gridBags.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan frío'**
+  String get gridBags;
+
+  /// No description provided for @gridBagsBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'El pan frío se vende solo en bolsa. Para armar más bolsas: Producción › Inventario › Armar bolsas.'**
+  String get gridBagsBanner;
+
+  /// No description provided for @gridBagsLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Queda 1 bolsa} other{Quedan {count} bolsas}}'**
+  String gridBagsLeft(int count);
+
   /// No description provided for @gridDayOldLeft.
   ///
   /// In es, this message translates to:
@@ -11985,7 +12165,7 @@ abstract class AppLocalizations {
   /// No description provided for @auActionName.
   ///
   /// In es, this message translates to:
-  /// **'{action, select, branch_ticket_changed{Cambió el ticket de una sucursal} catalog_category_created{Categoría creada} catalog_cost_changed{Costo cambiado} catalog_product_updated{Producto modificado} customer_created{Cliente registrado} customer_updated{Cliente modificado} order_created{Pedido creado} order_updated{Pedido modificado} order_missed{Pedido no recogido} order_picked_up{Pedido entregado} order_prepaid{Anticipo de pedido} oven_branch_changed{Horno activado o desactivado} oven_fee_changed{Tarifa de horneado cambiada} oven_picked_up{Horneado entregado} oven_received{Horneado recibido} settings_receipt_changed{Cambió el ticket} stock_count_adjusted{Conteo de inventario ajustado} stock_production_entered{Producción capturada} stock_waste_recorded{Merma registrada} stock_ledger_mismatch{Diferencia en inventario} stock_transfer_mismatch{Traspaso con diferencia} stock_transfer_received{Traspaso recibido} stock_transfer_sent{Traspaso enviado} sync_quarantine_resolved{Registro de sincronización resuelto} customer_payment{Pago de cliente registrado} other{-}}'**
+  /// **'{action, select, branch_ticket_changed{Cambió el ticket de una sucursal} catalog_category_created{Categoría creada} catalog_cost_changed{Costo cambiado} catalog_product_updated{Producto modificado} customer_created{Cliente registrado} customer_updated{Cliente modificado} order_created{Pedido creado} order_updated{Pedido modificado} order_missed{Pedido no recogido} order_picked_up{Pedido entregado} order_prepaid{Anticipo de pedido} oven_branch_changed{Horno activado o desactivado} oven_fee_changed{Tarifa de horneado cambiada} oven_picked_up{Horneado entregado} oven_received{Horneado recibido} settings_receipt_changed{Cambió el ticket} stock_count_adjusted{Conteo de inventario ajustado} stock_production_entered{Producción capturada} stock_waste_recorded{Merma registrada} stock_packed{Bolsas de pan frío armadas} stock_ledger_mismatch{Diferencia en inventario} stock_transfer_mismatch{Traspaso con diferencia} stock_transfer_received{Traspaso recibido} stock_transfer_sent{Traspaso enviado} sync_quarantine_resolved{Registro de sincronización resuelto} customer_payment{Pago de cliente registrado} other{-}}'**
   String auActionName(String action);
 
   /// No description provided for @auField.
@@ -12417,7 +12597,7 @@ abstract class AppLocalizations {
   /// No description provided for @syTypeName.
   ///
   /// In es, this message translates to:
-  /// **'{type, select, sale_completed{Venta} sale_refunded{Devolución} oven_received{Horneado recibido} oven_status{Estado de horneado} oven_picked_up{Horneado entregado} order_prepaid{Anticipo de pedido} stock_produced{Producción} stock_wasted{Merma} stock_production_undone{Producción deshecha} stock_counted{Conteo} shift_opened{Apertura de turno} cash_movement{Movimiento de caja} shift_closed{Corte} audit_offline_event{Evento sin conexión} other{-}}'**
+  /// **'{type, select, sale_completed{Venta} sale_refunded{Devolución} oven_received{Horneado recibido} oven_status{Estado de horneado} oven_picked_up{Horneado entregado} order_prepaid{Anticipo de pedido} stock_produced{Producción} stock_wasted{Merma} stock_production_undone{Producción deshecha} stock_counted{Conteo} stock_packed{Bolsas de pan frío} shift_opened{Apertura de turno} cash_movement{Movimiento de caja} shift_closed{Corte} audit_offline_event{Evento sin conexión} other{-}}'**
   String syTypeName(String type);
 
   /// No description provided for @syErrorTitle.

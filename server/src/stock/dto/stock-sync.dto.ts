@@ -147,6 +147,45 @@ export class StockWastedPayloadDto {
   approvedBy?: string | null;
 }
 
+export class StockPackLineDto {
+  @IsUUID()
+  variantId!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(9999)
+  quantity!: number;
+}
+
+/**
+ * `StockPackedPayload`: day-old pieces put in pan frío bags. The record id
+ * is the bags' lot id. Pieces left over are sent as `stock.wasted`.
+ */
+export class StockPackedPayloadDto {
+  @IsUUID()
+  staffId!: string;
+
+  /** The bag product's variant. */
+  @IsUUID()
+  packVariantId!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(999)
+  bags!: number;
+
+  /** The day the bags are for, at the branch. */
+  @Matches(LOCAL_DATE)
+  producedOn!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => StockPackLineDto)
+  lines!: StockPackLineDto[];
+}
+
 export class StockCountLineDto {
   @IsUUID()
   variantId!: string;

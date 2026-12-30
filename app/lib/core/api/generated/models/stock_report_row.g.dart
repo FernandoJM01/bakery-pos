@@ -8,6 +8,7 @@ part of 'stock_report_row.dart';
 
 StockReportRow _$StockReportRowFromJson(Map<String, dynamic> json) =>
     StockReportRow(
+      packed: (json['packed'] as num?)?.toInt(),
       branchId: json['branchId'] as String,
       branchName: json['branchName'] as String,
       variantId: json['variantId'] as String,
@@ -42,4 +43,5 @@ Map<String, dynamic> _$StockReportRowToJson(StockReportRow instance) =>
       'adjusted': instance.adjusted,
       'onHand': instance.onHand,
       'wasteCostCents': ?instance.wasteCostCents,
+      'packed': ?instance.packed,
     };

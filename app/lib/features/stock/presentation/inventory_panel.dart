@@ -9,6 +9,7 @@ import '../../till_catalog/data/till_catalog_repository.dart';
 import '../../till_catalog/presentation/product_grid_screen.dart';
 import '../data/stock_repository.dart';
 import '../domain/stock_math.dart';
+import 'pack_bags_dialog.dart';
 
 final wasteListProvider = FutureProvider<List<WasteDue>>(
   (ref) => ref.watch(stockRepositoryProvider).wasteList(DateTime.now()),
@@ -282,6 +283,7 @@ class _InventoryPanelState extends ConsumerState<InventoryPanel> {
     final mayCount = session?.hasPermission('stock.count_adjust') == true;
 
     final items = _items(catalog);
+    final bag = bagProducts(catalog).firstOrNull;
     int onHand(_Item i) => stock[i.variant.id]?.onHand ?? 0;
     final fresh = stock.values.fold(0, (a, s) => a + s.fresh);
     final dayOld = stock.values.fold(0, (a, s) => a + s.dayOld);
@@ -661,6 +663,17 @@ class _InventoryPanelState extends ConsumerState<InventoryPanel> {
                     l10n.invWasteSub,
                     const WasteDialog(),
                   ),
+                if (mayWaste && bag != null) ...[
+                  const SizedBox(width: 12),
+                  action(
+                    'pack-open',
+                    Icons.shopping_bag_outlined,
+                    const Color(0xFFFFEDD5),
+                    l10n.packTitleShort,
+                    l10n.invPackSub(bag.packSize ?? 4),
+                    const PackBagsDialog(),
+                  ),
+                ],
                 if (mayWaste && mayCount) const SizedBox(width: 12),
                 if (mayCount)
                   action(

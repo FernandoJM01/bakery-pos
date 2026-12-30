@@ -69,6 +69,7 @@ export class CatalogFeedService {
           dayOldDiscountAfterDays: p.dayOldDiscountAfterDays,
           dayOldDiscountBp: p.dayOldDiscountBp,
           dayOldWasteAfterDays: p.dayOldWasteAfterDays,
+          packSize: p.packSize,
           sortOrder: p.sortOrder,
           isActive: p.isActive,
         }),
