@@ -3540,6 +3540,7 @@
   "pdSaveChangesOrder": "Guardar cambios del pedido",
   "pdSlipHint": "Imprime el comprobante y abre el cajón.",
   "pdNeedsServer": "Se necesita conexión con el servidor para guardar el pedido",
+  "pdSaveFailed": "No se pudo guardar el pedido. Intenta de nuevo.",
   "pdSaved": "Pedido guardado para {when}",
   "@pdSaved": {
     "placeholders": {

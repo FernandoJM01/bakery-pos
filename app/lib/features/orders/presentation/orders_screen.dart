@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_client_provider.dart';
 import '../../../core/api/generated/models/customer.dart';
 import '../../../core/api/generated/models/customer_order.dart';
 import '../../../core/api/generated/models/order_kind.dart';
@@ -48,8 +47,9 @@ String _lineText(AppLocalizations l10n, Map<String, dynamic> l) {
 
 /// Pedidos on the till (M6 brief 5, redesigned in M25): the day's orders by
 /// pickup time with their state, a panel to hand one over or take money,
-/// and new orders from the same product grid as Ventas. Works offline from
-/// the pulled tickets; taking or editing an order needs the server.
+/// and new orders from the same product grid as Ventas. Works offline:
+/// customers, orders and tickets are kept on the tablet, and what is taken
+/// or changed here goes with the next sync (M33).
 class OrdersScreen extends ConsumerStatefulWidget {
   const OrdersScreen({super.key});
 
@@ -151,7 +151,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       case 'order':
         if (await startOrder(context, customer: c)) refreshTickets(ref);
       case 'edit':
-        await editCustomer(context, c);
+        await editCustomer(context, ref, c);
     }
   }
 
@@ -215,13 +215,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   Future<void> _editOrder(TillTicket t) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    CustomerOrder order;
-    try {
-      order = await ref
-          .read(restClientProvider)
-          .orders
-          .getOrder(orderId: t.row.orderId);
-    } catch (_) {
+    final order = await ref.read(ordersRepositoryProvider).order(t.row.orderId);
+    if (order == null) {
+      // Not on the tablet yet: it arrives with the next sync.
       messenger.showSnackBar(SnackBar(content: Text(l10n.pdNeedsServer)));
       return;
     }
@@ -232,33 +228,16 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   Future<void> _editCustomerOf(TillTicket t) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    try {
-      final c = await ref
-          .read(restClientProvider)
-          .orders
-          .getCustomer(customerId: t.row.customerId);
-      if (!mounted) return;
-      final saved = await editCustomer(
-        context,
-        Customer(
-          id: c.id,
-          name: c.name,
-          phone: c.phone,
-          rfc: c.rfc,
-          notes: c.notes,
-          isActive: c.isActive,
-          balanceCents: c.balanceCents,
-        ),
-      );
-      if (saved != null) {
-        try {
-          await ref.read(ordersRepositoryProvider).pull();
-        } catch (_) {}
-        refreshTickets(ref);
-      }
-    } catch (_) {
+    final c = await ref
+        .read(ordersRepositoryProvider)
+        .customer(t.row.customerId);
+    if (!mounted) return;
+    if (c == null) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.ordersNeedsServer)));
+      return;
     }
+    final saved = await editCustomer(context, ref, c);
+    if (saved != null) refreshTickets(ref);
   }
 
   Widget _pill(String label, bool on, VoidCallback tap, {Key? key}) => Padding(
@@ -694,21 +673,17 @@ class _TicketPanel extends ConsumerStatefulWidget {
 }
 
 class _TicketPanelState extends ConsumerState<_TicketPanel> {
-  /// The order's note and schedule, when the server answers; the ticket
-  /// itself works offline without them.
+  /// The order's note and schedule, from the tablet's copy (M33).
   CustomerOrder? _order;
 
   @override
   void initState() {
     super.initState();
-    ref
-        .read(restClientProvider)
-        .orders
-        .getOrder(orderId: widget.ticket.row.orderId)
-        .then((o) {
-          if (mounted) setState(() => _order = o);
-        })
-        .catchError((_) {});
+    ref.read(ordersRepositoryProvider).order(widget.ticket.row.orderId).then((
+      o,
+    ) {
+      if (mounted) setState(() => _order = o);
+    });
   }
 
   @override

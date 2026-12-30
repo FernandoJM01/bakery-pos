@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../models/branch_tickets.dart';
+import '../models/till_order_data.dart';
 import '../models/customer.dart';
 import '../models/customer_create.dart';
 import '../models/customer_detail.dart';
@@ -62,6 +63,10 @@ abstract class OrdersApiClient {
   /// Order tickets of the device's branch, from yesterday to the last day kept, for offline pickup
   @GET('/v1/orders/tickets')
   Future<BranchTickets> listBranchTickets();
+
+  /// Every customer with balance and the branch's open orders, so Pedidos works offline (M33)
+  @GET('/v1/orders/till-data')
+  Future<TillOrderData> getTillOrderData();
 
   /// Totals per product for the baker and the tickets for the counter, for one day (M7.4)
   @GET('/v1/orders/pick-list')

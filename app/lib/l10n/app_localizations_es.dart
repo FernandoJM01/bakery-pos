@@ -4861,6 +4861,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se necesita conexión con el servidor para guardar el pedido';
 
   @override
+  String get pdSaveFailed => 'No se pudo guardar el pedido. Intenta de nuevo.';
+
+  @override
   String pdSaved(String when) {
     return 'Pedido guardado para $when';
   }

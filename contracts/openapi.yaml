@@ -1528,6 +1528,23 @@ paths:
               schema: { $ref: '#/components/schemas/BranchTickets' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /v1/orders/till-data:
+    get:
+      tags: [orders]
+      operationId: getTillOrderData
+      summary: Every customer with balance and the branch's open orders, so Pedidos works offline (M33)
+      security:
+        - deviceToken: []
+      x-public: true
+      x-device: required
+      responses:
+        '200':
+          description: Customers by name, orders that haven't ended
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TillOrderData' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /v1/orders/pick-list:
     get:
       tags: [orders]
@@ -4322,11 +4339,13 @@ components:
         `cash.movement` (payload `CashMovementPayload`), `shift.closed` (payload `ShiftClosedPayload`), `stock.produced`
         (payload `StockProducedPayload`, record `id` = lot ID), `stock.wasted` (payload `StockWastedPayload`), `stock.production_undone` (payload `StockProductionUndonePayload`), `stock.packed` (payload `StockPackedPayload`, record `id` = the bags' lot ID) and `stock.counted`
         (payload `StockCountedPayload`) and `order.prepaid`
-        (payload `OrderPrepaidPayload`, record `id` = prepaid entry ID), `oven.received`
+        (payload `OrderPrepaidPayload`, record `id` = prepaid entry ID), `customer.created` (payload
+        `CustomerCreatedPayload`), `customer.updated` (payload `CustomerUpdatedPayload`), `order.created`
+        (payload `OrderCreatedPayload`), `order.changed` (payload `OrderChangedPayload`), `oven.received`
         (payload `OvenReceivedPayload`, record `id` = oven ticket ID), `oven.status` (payload `OvenStatusPayload`) and
         `oven.picked_up` (payload `OvenPickedUpPayload`). The server accepts any string and quarantines
         unknown types with `SYNC_UNKNOWN_TYPE`, so an older server never rejects a whole batch.
-      examples: [audit.offline_event, sale.completed, sale.refunded, shift.opened, cash.movement, shift.closed, stock.produced, stock.production_undone, stock.wasted, stock.packed, stock.counted, order.prepaid, oven.received, oven.status, oven.picked_up]
+      examples: [audit.offline_event, sale.completed, sale.refunded, shift.opened, cash.movement, shift.closed, stock.produced, stock.production_undone, stock.wasted, stock.packed, stock.counted, order.prepaid, customer.created, customer.updated, order.created, order.changed, oven.received, oven.status, oven.picked_up]
     SyncRecord:
       type: object
       required: [id, type, occurredAt, payload]
@@ -5542,6 +5561,27 @@ components:
         items:
           type: array
           items: { $ref: '#/components/schemas/OrderTicket' }
+    TillOrderData:
+      type: object
+      required: [generatedAt, customers, orders, skippedTickets]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        skippedTickets:
+          type: array
+          description: Skipped days from yesterday to the last day kept; a till that brings one back offline reuses the id
+          items:
+            type: object
+            required: [id, orderId, dueDate]
+            properties:
+              id: { type: string, format: uuid }
+              orderId: { type: string, format: uuid }
+              dueDate: { $ref: '#/components/schemas/LocalDate' }
+        customers:
+          type: array
+          items: { $ref: '#/components/schemas/Customer' }
+        orders:
+          type: array
+          items: { $ref: '#/components/schemas/CustomerOrder' }
     PickList:
       type: object
       required: [date, totals, tickets]
@@ -5572,6 +5612,80 @@ components:
           allOf: [{ $ref: '#/components/schemas/AnyCents' }]
           minimum: 1
         staffId: { type: string, format: uuid }
+    TillTicketId:
+      type: object
+      description: A ticket the till made for one day, so a pickup rung up offline finds it (M33).
+      required: [dueDate, id]
+      additionalProperties: false
+      properties:
+        dueDate: { $ref: '#/components/schemas/LocalDate' }
+        id: { type: string, format: uuid }
+    CustomerCreatedPayload:
+      type: object
+      description: Payload of `customer.created` (M33). A customer added on a till, maybe offline. A phone another customer already has is moved to the notes.
+      required: [customerId, name, staffId]
+      additionalProperties: false
+      properties:
+        customerId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        phone: { type: [string, 'null'] }
+        rfc: { type: [string, 'null'] }
+        notes: { type: [string, 'null'], maxLength: 500 }
+        staffId: { type: string, format: uuid, description: Holds orders.manage }
+    CustomerUpdatedPayload:
+      type: object
+      description: Payload of `customer.updated` (M33). Only the fields sent change.
+      required: [customerId, staffId]
+      additionalProperties: false
+      properties:
+        customerId: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        phone: { type: [string, 'null'] }
+        rfc: { type: [string, 'null'] }
+        notes: { type: [string, 'null'], maxLength: 500 }
+        isActive: { type: boolean }
+        staffId: { type: string, format: uuid }
+    OrderCreatedPayload:
+      type: object
+      description: Payload of `order.created` (M33). The fields of `OrderCreate` without `branchId` (the device's branch), plus the order id and the tickets the till made.
+      required: [orderId, customerId, kind, weekdays, startDate, pickupTime, missedRule, lines, staffId]
+      properties:
+        orderId: { type: string, format: uuid }
+        customerId: { type: string, format: uuid }
+        kind: { $ref: '#/components/schemas/OrderKind' }
+        weekdays: { type: integer, minimum: 0, maximum: 127 }
+        startDate: { $ref: '#/components/schemas/LocalDate' }
+        endDate: { type: [string, 'null'] }
+        pickupTime: { type: string }
+        missedRule: { $ref: '#/components/schemas/MissedRule' }
+        note: { type: [string, 'null'] }
+        lines:
+          type: array
+          items: { $ref: '#/components/schemas/OrderLineInput' }
+        staffId: { type: string, format: uuid }
+        tickets:
+          type: array
+          items: { $ref: '#/components/schemas/TillTicketId' }
+    OrderChangedPayload:
+      type: object
+      description: Payload of `order.changed` (M33), Cambiar pedido on a till. `update` for UPDATE, `date` for SKIP and UNSKIP, `pause` for PAUSE, `reason` for END.
+      required: [orderId, staffId, change]
+      properties:
+        orderId: { type: string, format: uuid }
+        staffId: { type: string, format: uuid }
+        change: { type: string, enum: [UPDATE, SKIP, UNSKIP, PAUSE, RESUME, END] }
+        update: { $ref: '#/components/schemas/OrderChange' }
+        date: { $ref: '#/components/schemas/LocalDate' }
+        pause:
+          type: object
+          required: [from]
+          properties:
+            from: { $ref: '#/components/schemas/LocalDate' }
+            until: { type: [string, 'null'] }
+        reason: { type: string, maxLength: 200 }
+        tickets:
+          type: array
+          items: { $ref: '#/components/schemas/TillTicketId' }
     SalesGroup:
       type: string
       enum: [day, hour, branch, device, cashier, product, taxRate]

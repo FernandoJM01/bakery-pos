@@ -27,6 +27,14 @@ export function scheduleOf(o: CustomerOrder & { skips: OrderSkip[] }) {
   };
 }
 
+/** The till's ticket id when no other ticket has it, else a new one. */
+async function freeId(tx: Tx, tillId: string | undefined): Promise<string> {
+  if (tillId && !(await tx.orderTicket.findUnique({ where: { id: tillId } }))) {
+    return tillId;
+  }
+  return uuidv7();
+}
+
 /**
  * Makes the order's tickets for today and the next days, priced as the
  * catalog is now. Pending tickets follow the order; picked-up and missed
@@ -39,6 +47,7 @@ export class TicketsService {
     orderId: string,
     now: Date,
     from?: string,
+    tillIds: Readonly<Record<string, string>> = {},
   ): Promise<void> {
     await tx.$queryRaw`SELECT 1 FROM "customer_order" WHERE "id" = ${orderId}::uuid FOR UPDATE`;
     const order = await tx.customerOrder.findUniqueOrThrow({
@@ -81,8 +90,18 @@ export class TicketsService {
     });
     const total = computeSaleTotals(lines).totalCents;
 
+    // A till that took the order offline made its own tickets, maybe one
+    // for yesterday if it stayed offline past midnight: those days come
+    // first, so a pickup it already rang up finds its ticket.
+    const days = [
+      ...Object.keys(tillIds)
+        .filter((d) => d < today && d >= daysBefore(today, 1))
+        .sort(),
+    ];
     for (let ahead = 0; ahead <= TICKET_DAYS_AHEAD; ahead++) {
-      const day = daysBefore(today, -ahead);
+      days.push(daysBefore(today, -ahead));
+    }
+    for (const day of days) {
       // A change from a later day leaves the earlier tickets as they were.
       if (from && day < from) continue;
       const existing = await tx.orderTicket.findUnique({
@@ -102,7 +121,7 @@ export class TicketsService {
         }
         continue;
       }
-      const id = existing?.id ?? uuidv7();
+      const id = existing?.id ?? (await freeId(tx, tillIds[day]));
       if (existing) {
         await tx.orderTicketLine.deleteMany({ where: { ticketId: id } });
         await tx.orderTicket.update({

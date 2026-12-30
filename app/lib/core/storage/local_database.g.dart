@@ -14093,6 +14093,728 @@ class LocalOvenTicketsCompanion extends UpdateCompanion<LocalOvenTicket> {
   }
 }
 
+class $LocalCustomersTable extends LocalCustomers
+    with TableInfo<$LocalCustomersTable, LocalCustomer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalCustomersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rfcMeta = const VerificationMeta('rfc');
+  @override
+  late final GeneratedColumn<String> rfc = GeneratedColumn<String>(
+    'rfc',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _balanceCentsMeta = const VerificationMeta(
+    'balanceCents',
+  );
+  @override
+  late final GeneratedColumn<int> balanceCents = GeneratedColumn<int>(
+    'balance_cents',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    phone,
+    rfc,
+    notes,
+    isActive,
+    balanceCents,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_customers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalCustomer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('rfc')) {
+      context.handle(
+        _rfcMeta,
+        rfc.isAcceptableOrUnknown(data['rfc']!, _rfcMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('balance_cents')) {
+      context.handle(
+        _balanceCentsMeta,
+        balanceCents.isAcceptableOrUnknown(
+          data['balance_cents']!,
+          _balanceCentsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalCustomer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalCustomer(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      rfc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rfc'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      balanceCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}balance_cents'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalCustomersTable createAlias(String alias) {
+    return $LocalCustomersTable(attachedDatabase, alias);
+  }
+}
+
+class LocalCustomer extends DataClass implements Insertable<LocalCustomer> {
+  final String id;
+  final String name;
+  final String? phone;
+  final String? rfc;
+  final String? notes;
+  final bool isActive;
+
+  /// The balance when the server sent this; what this till took and handed
+  /// over since is added on top.
+  final int balanceCents;
+  const LocalCustomer({
+    required this.id,
+    required this.name,
+    this.phone,
+    this.rfc,
+    this.notes,
+    required this.isActive,
+    required this.balanceCents,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    if (!nullToAbsent || rfc != null) {
+      map['rfc'] = Variable<String>(rfc);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['is_active'] = Variable<bool>(isActive);
+    map['balance_cents'] = Variable<int>(balanceCents);
+    return map;
+  }
+
+  LocalCustomersCompanion toCompanion(bool nullToAbsent) {
+    return LocalCustomersCompanion(
+      id: Value(id),
+      name: Value(name),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      rfc: rfc == null && nullToAbsent ? const Value.absent() : Value(rfc),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      isActive: Value(isActive),
+      balanceCents: Value(balanceCents),
+    );
+  }
+
+  factory LocalCustomer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalCustomer(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      rfc: serializer.fromJson<String?>(json['rfc']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      balanceCents: serializer.fromJson<int>(json['balanceCents']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'phone': serializer.toJson<String?>(phone),
+      'rfc': serializer.toJson<String?>(rfc),
+      'notes': serializer.toJson<String?>(notes),
+      'isActive': serializer.toJson<bool>(isActive),
+      'balanceCents': serializer.toJson<int>(balanceCents),
+    };
+  }
+
+  LocalCustomer copyWith({
+    String? id,
+    String? name,
+    Value<String?> phone = const Value.absent(),
+    Value<String?> rfc = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    bool? isActive,
+    int? balanceCents,
+  }) => LocalCustomer(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    phone: phone.present ? phone.value : this.phone,
+    rfc: rfc.present ? rfc.value : this.rfc,
+    notes: notes.present ? notes.value : this.notes,
+    isActive: isActive ?? this.isActive,
+    balanceCents: balanceCents ?? this.balanceCents,
+  );
+  LocalCustomer copyWithCompanion(LocalCustomersCompanion data) {
+    return LocalCustomer(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      rfc: data.rfc.present ? data.rfc.value : this.rfc,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      balanceCents: data.balanceCents.present
+          ? data.balanceCents.value
+          : this.balanceCents,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCustomer(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('rfc: $rfc, ')
+          ..write('notes: $notes, ')
+          ..write('isActive: $isActive, ')
+          ..write('balanceCents: $balanceCents')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, phone, rfc, notes, isActive, balanceCents);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalCustomer &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.phone == this.phone &&
+          other.rfc == this.rfc &&
+          other.notes == this.notes &&
+          other.isActive == this.isActive &&
+          other.balanceCents == this.balanceCents);
+}
+
+class LocalCustomersCompanion extends UpdateCompanion<LocalCustomer> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> phone;
+  final Value<String?> rfc;
+  final Value<String?> notes;
+  final Value<bool> isActive;
+  final Value<int> balanceCents;
+  final Value<int> rowid;
+  const LocalCustomersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.rfc = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.balanceCents = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalCustomersCompanion.insert({
+    required String id,
+    required String name,
+    this.phone = const Value.absent(),
+    this.rfc = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.balanceCents = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name);
+  static Insertable<LocalCustomer> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? phone,
+    Expression<String>? rfc,
+    Expression<String>? notes,
+    Expression<bool>? isActive,
+    Expression<int>? balanceCents,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (phone != null) 'phone': phone,
+      if (rfc != null) 'rfc': rfc,
+      if (notes != null) 'notes': notes,
+      if (isActive != null) 'is_active': isActive,
+      if (balanceCents != null) 'balance_cents': balanceCents,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalCustomersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? phone,
+    Value<String?>? rfc,
+    Value<String?>? notes,
+    Value<bool>? isActive,
+    Value<int>? balanceCents,
+    Value<int>? rowid,
+  }) {
+    return LocalCustomersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      rfc: rfc ?? this.rfc,
+      notes: notes ?? this.notes,
+      isActive: isActive ?? this.isActive,
+      balanceCents: balanceCents ?? this.balanceCents,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (rfc.present) {
+      map['rfc'] = Variable<String>(rfc.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (balanceCents.present) {
+      map['balance_cents'] = Variable<int>(balanceCents.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCustomersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('rfc: $rfc, ')
+          ..write('notes: $notes, ')
+          ..write('isActive: $isActive, ')
+          ..write('balanceCents: $balanceCents, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalOrdersTable extends LocalOrders
+    with TableInfo<$LocalOrdersTable, LocalOrder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalOrdersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<String> customerId = GeneratedColumn<String>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderJsonMeta = const VerificationMeta(
+    'orderJson',
+  );
+  @override
+  late final GeneratedColumn<String> orderJson = GeneratedColumn<String>(
+    'order_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, customerId, orderJson];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_orders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalOrder> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('order_json')) {
+      context.handle(
+        _orderJsonMeta,
+        orderJson.isAcceptableOrUnknown(data['order_json']!, _orderJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalOrder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalOrder(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      orderJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_json'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalOrdersTable createAlias(String alias) {
+    return $LocalOrdersTable(attachedDatabase, alias);
+  }
+}
+
+class LocalOrder extends DataClass implements Insertable<LocalOrder> {
+  final String id;
+  final String customerId;
+
+  /// The `CustomerOrder` as JSON.
+  final String orderJson;
+  const LocalOrder({
+    required this.id,
+    required this.customerId,
+    required this.orderJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['customer_id'] = Variable<String>(customerId);
+    map['order_json'] = Variable<String>(orderJson);
+    return map;
+  }
+
+  LocalOrdersCompanion toCompanion(bool nullToAbsent) {
+    return LocalOrdersCompanion(
+      id: Value(id),
+      customerId: Value(customerId),
+      orderJson: Value(orderJson),
+    );
+  }
+
+  factory LocalOrder.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalOrder(
+      id: serializer.fromJson<String>(json['id']),
+      customerId: serializer.fromJson<String>(json['customerId']),
+      orderJson: serializer.fromJson<String>(json['orderJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'customerId': serializer.toJson<String>(customerId),
+      'orderJson': serializer.toJson<String>(orderJson),
+    };
+  }
+
+  LocalOrder copyWith({String? id, String? customerId, String? orderJson}) =>
+      LocalOrder(
+        id: id ?? this.id,
+        customerId: customerId ?? this.customerId,
+        orderJson: orderJson ?? this.orderJson,
+      );
+  LocalOrder copyWithCompanion(LocalOrdersCompanion data) {
+    return LocalOrder(
+      id: data.id.present ? data.id.value : this.id,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      orderJson: data.orderJson.present ? data.orderJson.value : this.orderJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalOrder(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('orderJson: $orderJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, customerId, orderJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalOrder &&
+          other.id == this.id &&
+          other.customerId == this.customerId &&
+          other.orderJson == this.orderJson);
+}
+
+class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
+  final Value<String> id;
+  final Value<String> customerId;
+  final Value<String> orderJson;
+  final Value<int> rowid;
+  const LocalOrdersCompanion({
+    this.id = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.orderJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalOrdersCompanion.insert({
+    required String id,
+    required String customerId,
+    required String orderJson,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       customerId = Value(customerId),
+       orderJson = Value(orderJson);
+  static Insertable<LocalOrder> custom({
+    Expression<String>? id,
+    Expression<String>? customerId,
+    Expression<String>? orderJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (customerId != null) 'customer_id': customerId,
+      if (orderJson != null) 'order_json': orderJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalOrdersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? customerId,
+    Value<String>? orderJson,
+    Value<int>? rowid,
+  }) {
+    return LocalOrdersCompanion(
+      id: id ?? this.id,
+      customerId: customerId ?? this.customerId,
+      orderJson: orderJson ?? this.orderJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<String>(customerId.value);
+    }
+    if (orderJson.present) {
+      map['order_json'] = Variable<String>(orderJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalOrdersCompanion(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('orderJson: $orderJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -14147,6 +14869,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalOvenTicketsTable localOvenTickets = $LocalOvenTicketsTable(
     this,
   );
+  late final $LocalCustomersTable localCustomers = $LocalCustomersTable(this);
+  late final $LocalOrdersTable localOrders = $LocalOrdersTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14177,6 +14901,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localPrepayments,
     localOvenRules,
     localOvenTickets,
+    localCustomers,
+    localOrders,
   ];
 }
 
@@ -21546,6 +22272,430 @@ typedef $$LocalOvenTicketsTableProcessedTableManager =
       LocalOvenTicket,
       PrefetchHooks Function()
     >;
+typedef $$LocalCustomersTableCreateCompanionBuilder =
+    LocalCustomersCompanion Function({
+      required String id,
+      required String name,
+      Value<String?> phone,
+      Value<String?> rfc,
+      Value<String?> notes,
+      Value<bool> isActive,
+      Value<int> balanceCents,
+      Value<int> rowid,
+    });
+typedef $$LocalCustomersTableUpdateCompanionBuilder =
+    LocalCustomersCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String?> phone,
+      Value<String?> rfc,
+      Value<String?> notes,
+      Value<bool> isActive,
+      Value<int> balanceCents,
+      Value<int> rowid,
+    });
+
+class $$LocalCustomersTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalCustomersTable> {
+  $$LocalCustomersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rfc => $composableBuilder(
+    column: $table.rfc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get balanceCents => $composableBuilder(
+    column: $table.balanceCents,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalCustomersTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalCustomersTable> {
+  $$LocalCustomersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rfc => $composableBuilder(
+    column: $table.rfc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get balanceCents => $composableBuilder(
+    column: $table.balanceCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalCustomersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalCustomersTable> {
+  $$LocalCustomersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get rfc =>
+      $composableBuilder(column: $table.rfc, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get balanceCents => $composableBuilder(
+    column: $table.balanceCents,
+    builder: (column) => column,
+  );
+}
+
+class $$LocalCustomersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalCustomersTable,
+          LocalCustomer,
+          $$LocalCustomersTableFilterComposer,
+          $$LocalCustomersTableOrderingComposer,
+          $$LocalCustomersTableAnnotationComposer,
+          $$LocalCustomersTableCreateCompanionBuilder,
+          $$LocalCustomersTableUpdateCompanionBuilder,
+          (
+            LocalCustomer,
+            BaseReferences<_$AppDatabase, $LocalCustomersTable, LocalCustomer>,
+          ),
+          LocalCustomer,
+          PrefetchHooks Function()
+        > {
+  $$LocalCustomersTableTableManager(
+    _$AppDatabase db,
+    $LocalCustomersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalCustomersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalCustomersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalCustomersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> rfc = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> balanceCents = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalCustomersCompanion(
+                id: id,
+                name: name,
+                phone: phone,
+                rfc: rfc,
+                notes: notes,
+                isActive: isActive,
+                balanceCents: balanceCents,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> phone = const Value.absent(),
+                Value<String?> rfc = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> balanceCents = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalCustomersCompanion.insert(
+                id: id,
+                name: name,
+                phone: phone,
+                rfc: rfc,
+                notes: notes,
+                isActive: isActive,
+                balanceCents: balanceCents,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalCustomersTable, LocalCustomer>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalCustomersTable,
+                    LocalCustomer
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalCustomersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalCustomersTable,
+      LocalCustomer,
+      $$LocalCustomersTableFilterComposer,
+      $$LocalCustomersTableOrderingComposer,
+      $$LocalCustomersTableAnnotationComposer,
+      $$LocalCustomersTableCreateCompanionBuilder,
+      $$LocalCustomersTableUpdateCompanionBuilder,
+      (
+        LocalCustomer,
+        BaseReferences<_$AppDatabase, $LocalCustomersTable, LocalCustomer>,
+      ),
+      LocalCustomer,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalOrdersTableCreateCompanionBuilder =
+    LocalOrdersCompanion Function({
+      required String id,
+      required String customerId,
+      required String orderJson,
+      Value<int> rowid,
+    });
+typedef $$LocalOrdersTableUpdateCompanionBuilder =
+    LocalOrdersCompanion Function({
+      Value<String> id,
+      Value<String> customerId,
+      Value<String> orderJson,
+      Value<int> rowid,
+    });
+
+class $$LocalOrdersTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalOrdersTable> {
+  $$LocalOrdersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderJson => $composableBuilder(
+    column: $table.orderJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalOrdersTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalOrdersTable> {
+  $$LocalOrdersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderJson => $composableBuilder(
+    column: $table.orderJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalOrdersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalOrdersTable> {
+  $$LocalOrdersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get orderJson =>
+      $composableBuilder(column: $table.orderJson, builder: (column) => column);
+}
+
+class $$LocalOrdersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalOrdersTable,
+          LocalOrder,
+          $$LocalOrdersTableFilterComposer,
+          $$LocalOrdersTableOrderingComposer,
+          $$LocalOrdersTableAnnotationComposer,
+          $$LocalOrdersTableCreateCompanionBuilder,
+          $$LocalOrdersTableUpdateCompanionBuilder,
+          (
+            LocalOrder,
+            BaseReferences<_$AppDatabase, $LocalOrdersTable, LocalOrder>,
+          ),
+          LocalOrder,
+          PrefetchHooks Function()
+        > {
+  $$LocalOrdersTableTableManager(_$AppDatabase db, $LocalOrdersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalOrdersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalOrdersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalOrdersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> customerId = const Value.absent(),
+                Value<String> orderJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalOrdersCompanion(
+                id: id,
+                customerId: customerId,
+                orderJson: orderJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String customerId,
+                required String orderJson,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalOrdersCompanion.insert(
+                id: id,
+                customerId: customerId,
+                orderJson: orderJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalOrdersTable, LocalOrder>(table),
+                  BaseReferences<_$AppDatabase, $LocalOrdersTable, LocalOrder>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalOrdersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalOrdersTable,
+      LocalOrder,
+      $$LocalOrdersTableFilterComposer,
+      $$LocalOrdersTableOrderingComposer,
+      $$LocalOrdersTableAnnotationComposer,
+      $$LocalOrdersTableCreateCompanionBuilder,
+      $$LocalOrdersTableUpdateCompanionBuilder,
+      (
+        LocalOrder,
+        BaseReferences<_$AppDatabase, $LocalOrdersTable, LocalOrder>,
+      ),
+      LocalOrder,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -21603,4 +22753,8 @@ class $AppDatabaseManager {
       $$LocalOvenRulesTableTableManager(_db, _db.localOvenRules);
   $$LocalOvenTicketsTableTableManager get localOvenTickets =>
       $$LocalOvenTicketsTableTableManager(_db, _db.localOvenTickets);
+  $$LocalCustomersTableTableManager get localCustomers =>
+      $$LocalCustomersTableTableManager(_db, _db.localCustomers);
+  $$LocalOrdersTableTableManager get localOrders =>
+      $$LocalOrdersTableTableManager(_db, _db.localOrders);
 }

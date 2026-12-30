@@ -143,6 +143,12 @@ export function orderFacts(
 
 type Tx = Prisma.TransactionClient;
 
+/** A till's record (M33): its sync transaction and the tickets it made. */
+export interface Within {
+  tx: Tx;
+  tillTickets: Readonly<Record<string, string>>;
+}
+
 const HOUR_MS = 3_600_000;
 const NIGHTLY_HOUR = 3;
 const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
@@ -293,6 +299,7 @@ export class OrdersService
         action,
         branchId,
         actorStaffId: user.staffId,
+        deviceId: user.deviceId,
         entityType,
         entityId,
         data,
@@ -517,23 +524,67 @@ export class OrdersService
   async createCustomer(user: AuthenticatedUser, dto: CustomerDto) {
     const id = uuidv7();
     const c = await this.withUniquePhone(() =>
-      this.prisma.$transaction(async (tx) => {
-        const row = await tx.customer.create({
-          data: {
-            id,
-            name: dto.name.trim(),
-            phone: dto.phone?.replace(/\s/g, '') ?? null,
-            rfc: dto.rfc ?? null,
-            notes: dto.notes ?? null,
-          },
-        });
-        await this.audit(tx, user, 'customer.created', 'customer', id, {
-          name: row.name,
-        });
-        return row;
-      }),
+      this.prisma.$transaction((tx) =>
+        this.createCustomerIn(tx, user, id, dto),
+      ),
     );
     return this.formatCustomer(c, 0);
+  }
+
+  /**
+   * A phone another customer already has, from a till that saved offline
+   * (M33): the customer is kept without it and the number goes to the
+   * notes, so the order that follows still finds its customer.
+   */
+  private async freePhone(
+    tx: Tx,
+    id: string,
+    phone: string | null | undefined,
+    notes: string | null | undefined,
+  ): Promise<{
+    phone: string | null | undefined;
+    notes: string | null | undefined;
+  }> {
+    if (!phone) return { phone, notes };
+    const other = await tx.customer.findFirst({
+      where: { phone, id: { not: id } },
+    });
+    if (!other) return { phone, notes };
+    const line = `Tel. ${phone} (ya lo tiene ${other.name})`;
+    return {
+      phone: null,
+      notes: (notes ? `${notes}\n${line}` : line).slice(0, 500),
+    };
+  }
+
+  /** Writes a new customer in [tx]; a till passes its own id (M33). */
+  async createCustomerIn(
+    tx: Tx,
+    user: AuthenticatedUser,
+    id: string,
+    dto: CustomerDto,
+    keepTakenPhone = true,
+  ) {
+    let phone = dto.phone?.replace(/\s/g, '') ?? null;
+    let notes = dto.notes ?? null;
+    if (!keepTakenPhone) {
+      const free = await this.freePhone(tx, id, phone, notes);
+      phone = free.phone ?? null;
+      notes = free.notes ?? null;
+    }
+    const row = await tx.customer.create({
+      data: {
+        id,
+        name: dto.name.trim(),
+        phone,
+        rfc: dto.rfc ?? null,
+        notes,
+      },
+    });
+    await this.audit(tx, user, 'customer.created', 'customer', id, {
+      name: row.name,
+    });
+    return row;
   }
 
   async updateCustomer(
@@ -542,29 +593,54 @@ export class OrdersService
     dto: CustomerUpdateDto,
   ) {
     const c = await this.withUniquePhone(() =>
-      this.prisma.$transaction(async (tx) => {
-        const before = await tx.customer.findUnique({ where: { id } });
-        if (!before) throw notFound('Customer');
-        const row = await tx.customer.update({
-          where: { id },
-          data: {
-            name: dto.name?.trim(),
-            phone:
-              dto.phone === undefined
-                ? undefined
-                : (dto.phone?.replace(/\s/g, '') ?? null),
-            rfc: dto.rfc,
-            notes: dto.notes,
-            isActive: dto.isActive,
-          },
-        });
-        await this.audit(tx, user, 'customer.updated', 'customer', id, {
-          fields: Object.keys(dto),
-        });
-        return row;
-      }),
+      this.prisma.$transaction((tx) =>
+        this.updateCustomerIn(tx, user, id, dto),
+      ),
     );
     return this.formatCustomer(c, (await this.balances([id])).get(id) ?? 0);
+  }
+
+  /** Changes a customer in [tx] (the back office, or a till's record). */
+  async updateCustomerIn(
+    tx: Tx,
+    user: AuthenticatedUser,
+    id: string,
+    dto: CustomerUpdateDto,
+    keepTakenPhone = true,
+  ) {
+    const before = await tx.customer.findUnique({ where: { id } });
+    if (!before) throw notFound('Customer');
+    let phone =
+      dto.phone === undefined
+        ? undefined
+        : (dto.phone?.replace(/\s/g, '') ?? null);
+    let notes = dto.notes;
+    if (!keepTakenPhone) {
+      const free = await this.freePhone(
+        tx,
+        id,
+        phone,
+        notes === undefined ? before.notes : notes,
+      );
+      if (free.phone !== phone) {
+        phone = free.phone;
+        notes = free.notes;
+      }
+    }
+    const row = await tx.customer.update({
+      where: { id },
+      data: {
+        name: dto.name?.trim(),
+        phone,
+        rfc: dto.rfc,
+        notes,
+        isActive: dto.isActive,
+      },
+    });
+    await this.audit(tx, user, 'customer.updated', 'customer', id, {
+      fields: Object.keys(dto),
+    });
+    return row;
   }
 
   /** A customer with balance, orders and the last entries of the ledger. */
@@ -680,9 +756,27 @@ export class OrdersService
   }
 
   async createOrder(user: AuthenticatedUser, dto: OrderCreateDto) {
-    this.assertBranch(user, dto.branchId);
     const id = uuidv7();
-    await this.prisma.$transaction(async (tx) => {
+    await this.prisma.$transaction((tx) =>
+      this.createOrderIn(tx, user, id, dto),
+    );
+    return this.load(id);
+  }
+
+  /**
+   * Writes a new order and its tickets in [tx]. A till that took it offline
+   * passes its own order id and the ticket ids it made, by day (M33).
+   * Every check comes before the first write.
+   */
+  async createOrderIn(
+    tx: Tx,
+    user: AuthenticatedUser,
+    id: string,
+    dto: OrderCreateDto,
+    tillTickets: Readonly<Record<string, string>> = {},
+  ) {
+    this.assertBranch(user, dto.branchId);
+    {
       const customer = await tx.customer.findUnique({
         where: { id: dto.customerId },
       });
@@ -710,7 +804,13 @@ export class OrdersService
           },
         },
       });
-      await this.tickets.rebuild(tx, id, this.clock.now());
+      await this.tickets.rebuild(
+        tx,
+        id,
+        this.clock.now(),
+        undefined,
+        tillTickets,
+      );
       await this.audit(
         tx,
         user,
@@ -720,8 +820,7 @@ export class OrdersService
         { kind: dto.kind, customerId: dto.customerId },
         dto.branchId,
       );
-    });
-    return this.load(id);
+    }
   }
 
   private async mutate(
@@ -734,8 +833,9 @@ export class OrdersService
       order: Prisma.CustomerOrderGetPayload<object>,
     ) => Promise<void>,
     from?: string,
+    within?: Within,
   ) {
-    await this.prisma.$transaction(async (tx) => {
+    const run = async (tx: Tx) => {
       const order = await tx.customerOrder.findUnique({ where: { id } });
       if (!order) throw notFound('Order');
       this.assertBranch(user, order.branchId);
@@ -746,7 +846,13 @@ export class OrdersService
         });
       }
       await change(tx, order);
-      await this.tickets.rebuild(tx, id, this.clock.now(), from);
+      await this.tickets.rebuild(
+        tx,
+        id,
+        this.clock.now(),
+        from,
+        within?.tillTickets,
+      );
       await this.audit(
         tx,
         user,
@@ -756,11 +862,22 @@ export class OrdersService
         data,
         order.branchId,
       );
-    });
+    };
+    // A till's record runs in the sync transaction and needs no answer.
+    if (within) {
+      await run(within.tx);
+      return null;
+    }
+    await this.prisma.$transaction(run);
     return this.load(id);
   }
 
-  updateOrder(user: AuthenticatedUser, id: string, dto: OrderUpdateDto) {
+  updateOrder(
+    user: AuthenticatedUser,
+    id: string,
+    dto: OrderUpdateDto,
+    within?: Within,
+  ) {
     return this.mutate(
       user,
       id,
@@ -785,66 +902,114 @@ export class OrdersService
         });
       },
       dto.effectiveFrom,
+      within,
     );
   }
 
-  skip(user: AuthenticatedUser, id: string, date: string) {
-    return this.mutate(user, id, 'order.skipped', { date }, async (tx) => {
-      await tx.orderSkip.upsert({
-        where: { orderId_date: { orderId: id, date: asDate(date) } },
-        create: { orderId: id, date: asDate(date) },
-        update: {},
-      });
-    });
-  }
-
-  unskip(user: AuthenticatedUser, id: string, date: string) {
-    return this.mutate(user, id, 'order.updated', { unskip: date }, (tx) =>
-      tx.orderSkip
-        .deleteMany({ where: { orderId: id, date: asDate(date) } })
-        .then(() => undefined),
+  skip(user: AuthenticatedUser, id: string, date: string, within?: Within) {
+    return this.mutate(
+      user,
+      id,
+      'order.skipped',
+      { date },
+      async (tx) => {
+        await tx.orderSkip.upsert({
+          where: { orderId_date: { orderId: id, date: asDate(date) } },
+          create: { orderId: id, date: asDate(date) },
+          update: {},
+        });
+      },
+      undefined,
+      within,
     );
   }
 
-  pause(user: AuthenticatedUser, id: string, dto: OrderPauseDto) {
+  unskip(user: AuthenticatedUser, id: string, date: string, within?: Within) {
+    return this.mutate(
+      user,
+      id,
+      'order.updated',
+      { unskip: date },
+      (tx) =>
+        tx.orderSkip
+          .deleteMany({ where: { orderId: id, date: asDate(date) } })
+          .then(() => undefined),
+      undefined,
+      within,
+    );
+  }
+
+  pause(
+    user: AuthenticatedUser,
+    id: string,
+    dto: OrderPauseDto,
+    within?: Within,
+  ) {
     if (dto.until && dto.until < dto.from) {
       throw invalid('The pause ends before it starts');
     }
-    return this.mutate(user, id, 'order.paused', { ...dto }, async (tx) => {
-      await tx.customerOrder.update({
-        where: { id },
-        data: {
-          status: OrderStatus.PAUSED,
-          pausedFrom: asDate(dto.from),
-          pausedUntil: dto.until ? asDate(dto.until) : null,
-        },
-      });
-    });
-  }
-
-  resume(user: AuthenticatedUser, id: string) {
-    return this.mutate(user, id, 'order.updated', { resumed: true }, (tx) =>
-      tx.customerOrder
-        .update({
+    return this.mutate(
+      user,
+      id,
+      'order.paused',
+      { from: dto.from, until: dto.until ?? null },
+      async (tx) => {
+        await tx.customerOrder.update({
           where: { id },
           data: {
-            status: OrderStatus.ACTIVE,
-            pausedFrom: null,
-            pausedUntil: null,
+            status: OrderStatus.PAUSED,
+            pausedFrom: asDate(dto.from),
+            pausedUntil: dto.until ? asDate(dto.until) : null,
           },
-        })
-        .then(() => undefined),
+        });
+      },
+      undefined,
+      within,
     );
   }
 
-  end(user: AuthenticatedUser, id: string, dto: OrderEndDto = {}) {
+  resume(user: AuthenticatedUser, id: string, within?: Within) {
+    return this.mutate(
+      user,
+      id,
+      'order.updated',
+      { resumed: true },
+      (tx) =>
+        tx.customerOrder
+          .update({
+            where: { id },
+            data: {
+              status: OrderStatus.ACTIVE,
+              pausedFrom: null,
+              pausedUntil: null,
+            },
+          })
+          .then(() => undefined),
+      undefined,
+      within,
+    );
+  }
+
+  end(
+    user: AuthenticatedUser,
+    id: string,
+    dto: OrderEndDto = {},
+    within?: Within,
+  ) {
     const data = dto.reason
       ? { ended: true, reason: dto.reason }
       : { ended: true };
-    return this.mutate(user, id, 'order.updated', data, (tx) =>
-      tx.customerOrder
-        .update({ where: { id }, data: { status: OrderStatus.ENDED } })
-        .then(() => undefined),
+    return this.mutate(
+      user,
+      id,
+      'order.updated',
+      data,
+      (tx) =>
+        tx.customerOrder
+          .update({ where: { id }, data: { status: OrderStatus.ENDED } })
+          .then(() => undefined),
+      undefined,
+      within,
     );
   }
 
@@ -880,6 +1045,55 @@ export class OrdersService
         },
         status: { not: TicketStatus.SKIPPED },
       }),
+    };
+  }
+
+  /**
+   * What a till keeps so Pedidos works offline (M33): every customer with
+   * their balance, and the branch's orders that haven't ended.
+   */
+  async tillData(device: Device) {
+    const [customers, orders] = await Promise.all([
+      this.prisma.customer.findMany({ orderBy: { name: 'asc' } }),
+      this.prisma.customerOrder.findMany({
+        where: {
+          branchId: device.branchId,
+          status: { not: OrderStatus.ENDED },
+        },
+        include: ORDER_INCLUDE,
+        orderBy: { id: 'asc' },
+      }),
+    ]);
+    const balances = await this.balances(customers.map((c) => c.id));
+    // Skipped days keep their ticket on the server; a till that brings one
+    // back offline reuses its id, as the server will.
+    const branch = await this.prisma.branch.findUniqueOrThrow({
+      where: { id: device.branchId },
+    });
+    const today = localDay(this.clock.now(), branch.timezone);
+    const skipped = await this.prisma.orderTicket.findMany({
+      where: {
+        branchId: device.branchId,
+        status: TicketStatus.SKIPPED,
+        dueDate: {
+          gte: asDate(daysBefore(today, 1)),
+          lte: asDate(daysBefore(today, -TICKET_DAYS_AHEAD)),
+        },
+      },
+      select: { id: true, orderId: true, dueDate: true },
+      orderBy: { dueDate: 'asc' },
+    });
+    return {
+      generatedAt: this.clock.now().toISOString(),
+      customers: customers.map((c) =>
+        this.formatCustomer(c, balances.get(c.id) ?? 0),
+      ),
+      orders: orders.map(formatOrder),
+      skippedTickets: skipped.map((t) => ({
+        id: t.id,
+        orderId: t.orderId,
+        dueDate: dayOf(t.dueDate),
+      })),
     };
   }
 

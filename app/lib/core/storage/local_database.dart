@@ -97,6 +97,8 @@ class OfflineApprovalEntries extends Table {
     LocalPrepayments,
     LocalOvenRules,
     LocalOvenTickets,
+    LocalCustomers,
+    LocalOrders,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -105,7 +107,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -236,7 +238,7 @@ class AppDatabase extends _$AppDatabase {
       // Caja sin PIN (30 Dec 2026). Made by step 8 with the columns when
       // coming from before it. Checked by name, so it does not depend on
       // what another version 17 added.
-      if (from < 18 && from >= 8) {
+      if (from < 19 && from >= 8) {
         final have = {
           for (final c in await customSelect(
             "SELECT name FROM pragma_table_info('local_cash_movements')",
@@ -262,7 +264,7 @@ class AppDatabase extends _$AppDatabase {
       }
       // Pan frío bags. Made by step 4 with the column when coming from
       // before it; pull the catalog again so the bag arrives marked.
-      if (from < 18 && from >= 4) {
+      if (from < 19 && from >= 4) {
         final cols = await customSelect(
           "SELECT name FROM pragma_table_info('catalog_products')",
         ).get();
@@ -273,6 +275,21 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             "DELETE FROM sync_state_entries WHERE key = 'lastCatalogSeq'",
           );
+        }
+      }
+      // Pedidos offline (M33): customers and orders kept on the till.
+      if (from < 19) {
+        final have = {
+          for (final r in await customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table'",
+          ).get())
+            r.read<String>('name'),
+        };
+        if (!have.contains('local_customers')) {
+          await m.createTable(localCustomers);
+        }
+        if (!have.contains('local_orders')) {
+          await m.createTable(localOrders);
         }
       }
     },

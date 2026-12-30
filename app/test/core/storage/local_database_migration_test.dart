@@ -69,7 +69,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVerAfter, 18);
+      expect(userVerAfter, 19);
 
       await appDb.close();
     });
@@ -123,7 +123,7 @@ void main() {
           .first
           .values
           .first;
-      expect(userVer, 18);
+      expect(userVer, 19);
 
       await appDb.close();
     });
@@ -201,7 +201,7 @@ void main() {
           reason: table,
         );
       }
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 18);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 19);
       await appDb.close();
     });
 
@@ -383,7 +383,7 @@ void main() {
       final m = (await appDb.select(appDb.localCashMovements).get()).single;
       expect(m.amountCents, 5000);
       expect(m.payee, isNull);
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 18);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 19);
       await appDb.close();
     });
 
@@ -417,7 +417,39 @@ void main() {
       expect(s.varianceCents, -4000);
       expect(s.reviewedAt, isNull);
       expect(s.chargedToStaff, isFalse);
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 18);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 19);
+      await appDb.close();
+    });
+
+    test('upgrades v16: order tickets stay, customers and orders '
+        'are kept on the tablet for Pedidos offline (M33)', () async {
+      final sqliteDb = sqlite3.openInMemory();
+      sqliteDb.execute('''
+        CREATE TABLE local_order_tickets (
+          id TEXT NOT NULL PRIMARY KEY,
+          order_id TEXT NOT NULL,
+          customer_id TEXT NOT NULL,
+          customer_name TEXT NOT NULL,
+          customer_phone TEXT,
+          balance_cents INTEGER NOT NULL,
+          due_date TEXT NOT NULL,
+          pickup_time TEXT NOT NULL,
+          status TEXT NOT NULL,
+          total_cents INTEGER NOT NULL,
+          lines_json TEXT NOT NULL
+        );
+        INSERT INTO local_order_tickets VALUES ('t1', 'o1', 'c1', 'Rosa',
+          NULL, 0, '2026-12-30', '08:00', 'PENDING', 4500, '[]');
+        PRAGMA user_version = 16;
+      ''');
+      final appDb = AppDatabase(NativeDatabase.opened(sqliteDb));
+      expect(
+        (await appDb.select(appDb.localOrderTickets).get()).single.id,
+        't1',
+      );
+      expect(await appDb.select(appDb.localCustomers).get(), isEmpty);
+      expect(await appDb.select(appDb.localOrders).get(), isEmpty);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 19);
       await appDb.close();
     });
 
@@ -460,12 +492,12 @@ void main() {
         ),
         isEmpty,
       );
-      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 18);
+      expect(sqliteDb.select('PRAGMA user_version;').first.values.first, 19);
       await appDb.close();
     });
 
     test(
-      'upgrades v16 to v18: cash movements keep their rows and gain the '
+      'upgrades v16 and v17: cash movements keep their rows and gain the '
       'no-PIN columns (Caja sin PIN); a v17 that already has some is fine',
       () async {
         for (final (version, extra) in [
@@ -501,7 +533,7 @@ void main() {
           expect(m.reviewOutcome, isNull);
           expect(
             sqliteDb.select('PRAGMA user_version;').first.values.first,
-            18,
+            19,
           );
           await appDb.close();
         }
