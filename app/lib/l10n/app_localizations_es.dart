@@ -8398,7 +8398,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourTillPayBody =>
-      'Elige efectivo o tarjeta. Con efectivo la Caja te dice el cambio y se imprime el ticket.';
+      'Cobra en efectivo: escribe lo que te dio el cliente, la Caja te dice el cambio y se imprime el ticket.';
 
   @override
   String get tourTillHelp => '¿Dudas?';
@@ -8411,7 +8411,168 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tourTillStart => 'Empezar a vender';
 
   @override
-  String get tillHelpTooltip => 'Ayuda: ver el recorrido';
+  String get tillHelpTooltip => 'Ayuda y novedades';
+
+  @override
+  String get newsHeader => 'NOVEDADES';
+
+  @override
+  String newsWelcomeLabel(String version) {
+    return 'NOVEDADES · CAJA $version';
+  }
+
+  @override
+  String newsWelcomeTitle(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hola, $name. La Caja tiene $count cosas nuevas',
+      one: 'Hola, $name. La Caja tiene 1 cosa nueva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newsShowMe => 'Ver dónde están (1 minuto)';
+
+  @override
+  String get newsLater => 'Después';
+
+  @override
+  String get newsFootnote =>
+      'Funciona sin internet. Si eliges «Después», sale otra vez la próxima vez que entres. También está en el botón ? › Novedades.';
+
+  @override
+  String get newsMermaTitle => 'Merma desde la venta';
+
+  @override
+  String get newsMermaLine =>
+      'Pan para un empleado o que salió mal, con su comprobante.';
+
+  @override
+  String get newsMermaStep => 'Merma, junto a Cobrar';
+
+  @override
+  String get newsMermaBody =>
+      'Pon el pan en el ticket como siempre y toca «Merma» en lugar de Cobrar. No se cobra: descuenta el inventario y queda guardado con quién y por qué (para un empleado, salió mal, quemado, dañado).';
+
+  @override
+  String newsMermaNote(int pieces, String amount) {
+    return 'Se imprime un comprobante de merma. Más de $pieces piezas o más de $amount pide el PIN del encargado o del dueño.';
+  }
+
+  @override
+  String get newsBagsTitle => 'Pan frío en bolsa y Bolillo';
+
+  @override
+  String get newsBagsLine =>
+      'Bolsa de 4 piezas a \$20 en «Pan frío». Bolillo nuevo en Salado.';
+
+  @override
+  String get newsBagsStep => 'Pan frío en bolsa';
+
+  @override
+  String get newsBagsBody =>
+      'En la pestaña «Pan frío» está la Bolsa pan frío (4 pzas). El pan del día anterior ya solo se vende en bolsa; el número dice cuántas bolsas quedan.';
+
+  @override
+  String get newsBagsNote =>
+      'Nuevo producto: Bolillo, en Salado. Al tocarlo eliges el precio: Cliente o Público.';
+
+  @override
+  String get newsCashTitle => 'Meter y sacar efectivo sin PIN';
+
+  @override
+  String newsCashLine(String limit) {
+    return 'Hasta $limit por turno, con comprobante para firmar.';
+  }
+
+  @override
+  String get newsCashStep => 'Meter y sacar efectivo, sin PIN';
+
+  @override
+  String newsCashBody(String limit) {
+    return 'En Caja usa «Meter efectivo» o «Sacar efectivo». Ya no tienes que esperar al encargado: puedes sacar hasta $limit por turno. Se imprime un comprobante para que firme quien recibe.';
+  }
+
+  @override
+  String get newsCashNote =>
+      'Retiro a caja fuerte y depósito al banco no cuentan en el límite. Si pasas del límite y no hay encargado, puedes guardarlo como «Urgente» y decir por qué.';
+
+  @override
+  String get newsOrdersTitle => 'Pedidos sin internet';
+
+  @override
+  String get newsOrdersLine =>
+      'Tomar y entregar pedidos aunque se caiga la conexión.';
+
+  @override
+  String get newsOrdersStep => 'Pedidos sin internet';
+
+  @override
+  String get newsOrdersBody =>
+      'Si se va el internet, en Pedidos sigues dando de alta clientes, tomando pedidos y entregándolos. Todo se sube solo cuando regresa la conexión.';
+
+  @override
+  String get newsOrdersNote =>
+      'La tableta guarda los pedidos de la sucursal cada vez que tiene internet, así los encuentras aunque se caiga la conexión.';
+
+  @override
+  String helpMenuNews(String version) {
+    return 'Novedades · Caja $version';
+  }
+
+  @override
+  String get helpMenuNewsDetail =>
+      'Merma, pan frío en bolsa, efectivo sin PIN y más';
+
+  @override
+  String helpMenuNewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuevas',
+      one: '1 nueva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpMenuNewsSeen => 'Ya las viste';
+
+  @override
+  String get helpMenuSale => 'Recorrido de la venta';
+
+  @override
+  String get helpMenuSaleDetail => 'Cómo vender, paso a paso';
+
+  @override
+  String staffNewsColumn(String version) {
+    return 'Novedades $version';
+  }
+
+  @override
+  String staffNewsSeen(String date) {
+    return 'Visto $date';
+  }
+
+  @override
+  String get staffNewsSeenPlain => 'Visto';
+
+  @override
+  String get staffNewsPending => 'Pendiente';
+
+  @override
+  String get staffNewsNotApplicable => 'No aplica';
+
+  @override
+  String staffNewsSummary(int seen, int total) {
+    return '$seen de $total personas ya vieron lo nuevo';
+  }
+
+  @override
+  String get staffNewsHint =>
+      'Cada quien ve solo lo que su puesto puede usar. Quien dijo «Después» lo ve otra vez al entrar.';
 
   @override
   String get profileMenu => 'Tu perfil y ayuda';

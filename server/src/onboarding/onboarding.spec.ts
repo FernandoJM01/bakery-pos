@@ -44,4 +44,29 @@ describe('tutorials (M31)', () => {
       BadRequestException,
     );
   });
+
+  it('lists who has seen the news, for the owner', async () => {
+    const prisma = {
+      staff: {
+        findMany: jest.fn(() =>
+          Promise.resolve([
+            {
+              id: 'ana',
+              tutorials: { 'news.caja-1-1-15': '2026-12-31T08:12:00Z' },
+            },
+            { id: 'luis', tutorials: { 'till.sale': '2026-12-22T12:00:00Z' } },
+            { id: 'rosa', tutorials: null },
+          ]),
+        ),
+      },
+    } as unknown as PrismaService;
+    const svc = new OnboardingService(prisma, {} as ClockService);
+    expect(TUTORIAL_KEY.test('news.caja-1-1-15')).toBe(true);
+    expect(await svc.staffSeen('news.caja-1-1-15')).toEqual({
+      ana: '2026-12-31T08:12:00Z',
+    });
+    await expect(svc.staffSeen('nope')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
 });

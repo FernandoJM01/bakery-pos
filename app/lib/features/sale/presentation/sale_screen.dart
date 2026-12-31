@@ -486,6 +486,7 @@ class TicketPanel extends ConsumerWidget {
                 if (mayWaste) ...[
                   const SizedBox(width: AppDimensions.paddingSmall),
                   SizedBox(
+                    key: TourTargets.of('till.merma'),
                     height: AppDimensions.preferredTouchTarget,
                     child: OutlinedButton(
                       key: const Key('ticket-merma'),

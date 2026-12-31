@@ -1,4 +1,5 @@
 import 'package:bakery_pos/core/api/generated/models/role.dart';
+import 'package:bakery_pos/core/onboarding/tutorials_api.dart';
 import 'package:bakery_pos/core/api/generated/models/staff.dart';
 import 'package:bakery_pos/core/api/generated/models/staff_update.dart';
 import 'package:bakery_pos/core/theme/backoffice_colors.dart';
@@ -9,6 +10,7 @@ import 'package:bakery_pos/features/branches/data/branches_service.dart';
 import 'package:bakery_pos/features/staff/data/staff_admin_service.dart';
 import 'package:bakery_pos/features/staff/presentation/staff_form_dialog.dart';
 import 'package:bakery_pos/features/staff/presentation/staff_labels.dart';
+import 'package:bakery_pos/features/staff/presentation/staff_news.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:bakery_pos/features/backoffice/common/admin_responsive.dart';
 import 'package:flutter/material.dart';
@@ -57,6 +59,8 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
     final staffState = ref.watch(staffAdminProvider);
     final branches = ref.watch(branchesServiceProvider).value ?? const [];
     final branchNames = {for (final b in branches) b.id: b.name};
+    // «Novedades»: who has seen this release's news (empty if unknown).
+    final newsSeen = ref.watch(staffNewsSeenProvider).value;
 
     return Scaffold(
       appBar: adminSectionBar(
@@ -160,6 +164,28 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
               ),
             ),
           ),
+          if (newsSeen != null && staffState.value != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                isAdminPhone(context) ? 16 : AppDimensions.paddingMedium,
+                0,
+                isAdminPhone(context) ? 16 : AppDimensions.paddingMedium,
+                12,
+              ),
+              child: Builder(
+                builder: (_) {
+                  final people = staffState.value!
+                      .where((s) => s.isActive && newsAppliesTo(s.role.json))
+                      .toList();
+                  return StaffNewsSummary(
+                    seen: people
+                        .where((s) => newsSeen.containsKey(s.id))
+                        .length,
+                    total: people.length,
+                  );
+                },
+              ),
+            ),
           Expanded(
             child: staffState.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -225,6 +251,14 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     _status(st, l10n),
+                                    if (newsSeen != null) ...[
+                                      const SizedBox(height: 4),
+                                      StaffNewsChip(
+                                        role: st.role.json,
+                                        seen: newsSeen.containsKey(st.id),
+                                        seenAt: newsSeen[st.id],
+                                      ),
+                                    ],
                                     Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: _actions(st, l10n),
@@ -269,10 +303,17 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                           DataColumn(label: Text(l10n.staffRole)),
                           DataColumn(label: Text(l10n.staffBranches)),
                           DataColumn(label: Text(l10n.branchesStatus)),
+                          if (newsSeen != null)
+                            DataColumn(
+                              label: Text(
+                                l10n.staffNewsColumn(Tutorials.tillNewsVersion),
+                              ),
+                            ),
                           const DataColumn(label: SizedBox.shrink()),
                         ],
                         rows: [
-                          for (final s in rows) _row(s, branchNames, l10n),
+                          for (final s in rows)
+                            _row(s, branchNames, l10n, newsSeen),
                         ],
                       ),
                     ),
@@ -290,6 +331,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
     Staff s,
     Map<String, String> branchNames,
     AppLocalizations l10n,
+    Map<String, String>? newsSeen,
   ) {
     return DataRow(
       cells: [
@@ -312,6 +354,15 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
           Text(s.branchIds.map((id) => branchNames[id] ?? '—').join(', ')),
         ),
         DataCell(_status(s, l10n)),
+        if (newsSeen != null)
+          DataCell(
+            StaffNewsChip(
+              key: Key('staff-news-${s.id}'),
+              role: s.role.json,
+              seen: newsSeen.containsKey(s.id),
+              seenAt: newsSeen[s.id],
+            ),
+          ),
         DataCell(
           Row(mainAxisSize: MainAxisSize.min, children: _actions(s, l10n)),
         ),

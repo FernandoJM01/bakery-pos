@@ -34,6 +34,28 @@ export class OnboardingService {
     return OnboardingService.seenOf(s?.tutorials);
   }
 
+  /**
+   * Who has seen tutorial [key] and when, by staff id (for the owner's
+   * Empleados page: who has seen the «Novedades»).
+   */
+  async staffSeen(key: string): Promise<Record<string, string>> {
+    if (!TUTORIAL_KEY.test(key)) {
+      throw new BadRequestException({
+        code: 'VALIDATION_ERROR',
+        message: 'Unknown tutorial',
+      });
+    }
+    const staff = await this.prisma.staff.findMany({
+      select: { id: true, tutorials: true },
+    });
+    const out: Record<string, string> = {};
+    for (const s of staff) {
+      const at = OnboardingService.seenOf(s.tutorials)[key];
+      if (at) out[s.id] = at;
+    }
+    return out;
+  }
+
   /** Marks [key] seen (or, with `seen: false`, shows it again). */
   async mark(
     staffId: string,

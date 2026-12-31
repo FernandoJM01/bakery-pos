@@ -9,7 +9,7 @@ import '../../../core/onboarding/tour.dart';
 import '../../../core/update/app_version.dart';
 import '../../../core/update/update_check_dialog.dart';
 import '../../kiosk/presentation/kiosk_dialog.dart';
-import '../../onboarding/presentation/till_tours.dart';
+import '../../onboarding/presentation/till_news.dart';
 import '../../../core/edition/edition.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -274,7 +274,8 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
       currentSection = TillSection.sales;
     }
 
-    // The cashier's tour (M31), once per person, on the sale screen.
+    // The cashier's tour (M31), or this release's «Novedades», once per
+    // person, on the sale screen.
     final onSale =
         currentRoute != AppRoutes.tillSettings &&
         currentSection == TillSection.sales &&
@@ -284,7 +285,7 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
     if (onSale && _tourCheckedFor != session.staff.id) {
       _tourCheckedFor = session.staff.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) startTillSaleTourIfDue(context, ref);
+        if (mounted) startTillToursIfDue(context, ref);
       });
     }
 
@@ -342,6 +343,10 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                         children: [
                           for (final (i, config) in permittedSections.indexed)
                             Padding(
+                              // «Novedades» rings Caja and Pedidos here.
+                              key: TourTargets.of(
+                                'till.nav.${config.section.name}',
+                              ),
                               padding: const EdgeInsets.only(bottom: 6),
                               child: _RailButton(
                                 icon: Icon(
@@ -474,14 +479,8 @@ class _TillHomeScreenState extends ConsumerState<TillHomeScreen> {
                               builder: (_) => const KioskDialog(),
                             ),
                           ),
-                        // Help (M31): the sale screen's tour again.
-                        if (onSale)
-                          IconButton(
-                            key: TourTargets.of('till.help'),
-                            icon: const Icon(Icons.help_outline_rounded),
-                            tooltip: l10n.tillHelpTooltip,
-                            onPressed: () => runTillSaleTour(context, ref),
-                          ),
+                        // Help (M31): «Novedades» and the sale tour again.
+                        if (onSale) const TillHelpButton(),
                         // App updates (M30): check and install right now.
                         if ((session?.staff.role == 'OWNER' ||
                                 session?.staff.role == 'BRANCH_MANAGER') &&

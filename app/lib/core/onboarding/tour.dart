@@ -31,6 +31,7 @@ class TourStep {
     required this.target,
     required this.title,
     required this.body,
+    this.note,
   });
 
   /// A [TourTargets] id; a part that isn't on screen gets the card alone,
@@ -38,6 +39,9 @@ class TourStep {
   final String target;
   final String title;
   final String body;
+
+  /// A detail under [body], in a soft box (a limit, a rule).
+  final String? note;
 }
 
 enum TourEnd { finished, skipped }
@@ -134,7 +138,7 @@ class _TourState extends State<_Tour> {
     // else beside it anyway.
     double left;
     double top;
-    final cardH = widget.large ? 380.0 : 320.0;
+    final cardH = (widget.large ? 380.0 : 320.0) + (step.note == null ? 0 : 90);
     if (hole == null) {
       left = (size.width - cardW) / 2;
       top = math.max(16, (size.height - cardH) / 2);
@@ -197,6 +201,26 @@ class _TourState extends State<_Tour> {
                 color: const Color(0xFF44403C),
               ),
             ),
+            if (step.note != null) ...[
+              SizedBox(height: 10 * scale),
+              Container(
+                key: const Key('tour-note'),
+                width: double.infinity,
+                padding: EdgeInsets.all(10 * scale),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFAFAF9),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  step.note!,
+                  style: TextStyle(
+                    fontSize: 13 * scale,
+                    height: 1.4,
+                    color: const Color(0xFF57534E),
+                  ),
+                ),
+              ),
+            ],
             SizedBox(height: 14 * scale),
             Row(
               children: [

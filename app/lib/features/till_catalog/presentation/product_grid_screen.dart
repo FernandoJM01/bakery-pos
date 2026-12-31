@@ -7,6 +7,7 @@ import '../../stock/domain/stock_math.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
+import '../../../core/onboarding/tour.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/appearance_settings.dart';
 import '../../../l10n/app_localizations.dart';
@@ -488,6 +489,8 @@ class _FreshDayOldSwitch extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
+        // «Novedades» rings the Pan frío tab here.
+        key: TourTargets.of('till.bags'),
         constraints: const BoxConstraints(maxWidth: 380),
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(

@@ -1101,6 +1101,14 @@ class FakeApiInterceptor extends Interceptor {
         Response(requestOptions: options, data: {'seen': fakeTutorials}),
       );
     }
+    if (path.contains('/v1/tutorials/') &&
+        path.endsWith('/staff') &&
+        method == 'GET') {
+      // The demo has only the signed-in person's own record.
+      return handler.resolve(
+        Response(requestOptions: options, data: {'seen': <String, String>{}}),
+      );
+    }
     if (path.contains('/v1/me/tutorials/') && method == 'PUT') {
       final key = path.split('/').last;
       final body = options.data as Map<String, dynamic>? ?? {};

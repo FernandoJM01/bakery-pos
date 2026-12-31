@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/storage/local_database.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/onboarding/tutorials_api.dart';
 import '../../auth/data/till_auth_service.dart';
+import '../../onboarding/presentation/till_tours.dart';
+import '../../staff/presentation/staff_news.dart';
 import '../data/local_staff_repository.dart';
 import '../domain/pin_hasher.dart';
 import 'admin_widgets.dart';
@@ -36,6 +39,9 @@ class LocalStaffTab extends ConsumerStatefulWidget {
 class _LocalStaffTabState extends ConsumerState<LocalStaffTab> {
   List<StaffEntry>? _staff;
 
+  /// Who has seen this release's «Novedades» on this tablet.
+  Set<String> _newsSeen = const {};
+
   @override
   void initState() {
     super.initState();
@@ -44,7 +50,17 @@ class _LocalStaffTabState extends ConsumerState<LocalStaffTab> {
 
   Future<void> _reload() async {
     final list = await ref.read(localStaffRepositoryProvider).all();
-    if (mounted) setState(() => _staff = list);
+    final tutorials = ref.read(tillTutorialsProvider);
+    final seen = <String>{
+      for (final s in list)
+        if (await tutorials.seenHere(s.id, Tutorials.tillNews)) s.id,
+    };
+    if (mounted) {
+      setState(() {
+        _staff = list;
+        _newsSeen = seen;
+      });
+    }
   }
 
   Future<void> _edit([StaffEntry? s]) async {
@@ -82,6 +98,18 @@ class _LocalStaffTabState extends ConsumerState<LocalStaffTab> {
           ],
         ),
         const SizedBox(height: 14),
+        if (staff != null) ...[
+          Builder(
+            builder: (_) {
+              final people = staff.where((s) => newsAppliesTo(s.role)).toList();
+              return StaffNewsSummary(
+                seen: people.where((s) => _newsSeen.contains(s.id)).length,
+                total: people.length,
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+        ],
         if (staff == null)
           const Center(child: CircularProgressIndicator())
         else
@@ -140,6 +168,12 @@ class _LocalStaffTabState extends ConsumerState<LocalStaffTab> {
                               ],
                             ),
                           ),
+                          StaffNewsChip(
+                            key: Key('staff-news-${s.id}'),
+                            role: s.role,
+                            seen: _newsSeen.contains(s.id),
+                          ),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
