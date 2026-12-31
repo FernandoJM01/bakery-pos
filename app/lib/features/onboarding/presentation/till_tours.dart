@@ -31,6 +31,11 @@ class TillTutorials {
   Future<void> _save(String staffId, Set<String> keys) =>
       db.setSessionValue(_key(staffId), keys.join(','));
 
+  /// Whether this tablet has [staffId] seeing tutorial [key] (Light's
+  /// Empleados: who has seen the «Novedades»).
+  Future<bool> seenHere(String staffId, String key) async =>
+      (await _local(staffId)).contains(key);
+
   /// Whether [staffId] still has tutorial [key] to see.
   Future<bool> due(String staffId, String key) async {
     final local = await _local(staffId);
@@ -117,18 +122,4 @@ Future<void> runTillSaleTour(BuildContext context, WidgetRef ref) async {
   await ref
       .read(tillTutorialsProvider)
       .markSeen(session.staff.id, Tutorials.tillSale);
-}
-
-/// After signing in, on the sale screen: the tour if this person hasn't
-/// seen it.
-Future<void> startTillSaleTourIfDue(BuildContext context, WidgetRef ref) async {
-  final session = ref.read(tillSessionProvider);
-  if (session == null || !session.hasPermission('sale.create')) return;
-  final due = await ref
-      .read(tillTutorialsProvider)
-      .due(session.staff.id, Tutorials.tillSale);
-  if (!due || !context.mounted) return;
-  // Still the same person, still on the sale screen.
-  if (ref.read(tillSessionProvider)?.staff.id != session.staff.id) return;
-  await runTillSaleTour(context, ref);
 }

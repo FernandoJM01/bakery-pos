@@ -1,6 +1,11 @@
 import 'package:bakery_pos/core/onboarding/tour.dart';
 import 'package:bakery_pos/core/onboarding/tutorials_api.dart';
+import 'package:bakery_pos/core/edition/edition.dart';
 import 'package:bakery_pos/core/router/app_router.dart';
+import 'package:bakery_pos/features/auth/domain/till_auth_state.dart';
+import 'package:bakery_pos/features/cash/domain/cash_rules.dart';
+import 'package:bakery_pos/features/onboarding/presentation/till_news.dart';
+import 'package:bakery_pos/features/staff/presentation/staff_news.dart';
 import 'package:bakery_pos/core/storage/local_database.dart';
 import 'package:bakery_pos/features/auth/presentation/till_home_screen.dart';
 import 'package:bakery_pos/features/onboarding/presentation/web_tours.dart';
@@ -172,5 +177,146 @@ void main() {
     // The server down: the tablet still decides.
     server.failing = true;
     expect(await t.due('pedro', Tutorials.tillSale), isTrue);
+  });
+
+  group('Novedades (Caja 1.1.15)', () {
+    TillSession who(String role, List<String> perms) => TillSession(
+      staff: StaffEntry(
+        id: role,
+        displayName: 'María',
+        role: role,
+        offlinePinVerifier: '',
+        pinUpdatedAt: DateTime(2026),
+      ),
+      permissions: perms,
+      isOffline: true,
+    );
+    const cashier = [
+      'sale.create',
+      'cash.open_shift',
+      'cash.close_shift',
+      'orders.manage',
+      'orders.pickup',
+      'stock.waste',
+    ];
+
+    test('a cashier on a connected tablet gets all four, each on its '
+        'real button', () async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('es'));
+      final items = tillNewsItems(
+        l10n,
+        session: who('CASHIER', cashier),
+        caps: EditionCapabilities.connected,
+        rules: CashRules.defaults,
+      );
+      expect(items.map((i) => i.step.target), [
+        'till.merma',
+        'till.bags',
+        'till.nav.cash',
+        'till.nav.orders',
+      ]);
+      // The owner's limits, not fixed text.
+      expect(items[2].line, contains(r'$1,000'));
+      expect(items[0].step.note, contains('20 piezas'));
+    });
+
+    test('Light has no Pedidos; a manager never needed a PIN for cash; '
+        'a baker gets none', () async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('es'));
+      List<String> targets(TillSession s, EditionCapabilities c) => [
+        for (final i in tillNewsItems(
+          l10n,
+          session: s,
+          caps: c,
+          rules: CashRules.defaults,
+        ))
+          i.step.target,
+      ];
+      expect(targets(who('CASHIER', cashier), EditionCapabilities.standalone), [
+        'till.merma',
+        'till.bags',
+        'till.nav.cash',
+      ]);
+      expect(
+        targets(
+          who('BRANCH_MANAGER', [...cashier, 'cash.movement']),
+          EditionCapabilities.connected,
+        ),
+        ['till.merma', 'till.bags', 'till.nav.orders'],
+      );
+      expect(
+        targets(
+          who('BAKER', ['stock.production_entry', 'stock.waste']),
+          EditionCapabilities.connected,
+        ),
+        isEmpty,
+      );
+      expect(newsAppliesTo('BAKER'), isFalse);
+      expect(newsAppliesTo('CASHIER'), isTrue);
+    });
+
+    testWidgets('the welcome card: «Ver dónde están» or «Después»', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('es'));
+      final items = tillNewsItems(
+        l10n,
+        session: who('CASHIER', cashier),
+        caps: EditionCapabilities.standalone,
+        rules: CashRules.defaults,
+      );
+      bool? result;
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) => TextButton(
+              key: const Key('open'),
+              onPressed: () async => result = await showDialog<bool>(
+                context: context,
+                builder: (_) => NewsWelcomeDialog(name: 'María', items: items),
+              ),
+              child: const Text('abrir'),
+            ),
+          ),
+          const [],
+        ),
+      );
+      await tester.tap(find.byKey(const Key('open')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Hola, María. La Caja tiene 3 cosas nuevas'),
+        findsOneWidget,
+      );
+      expect(find.text('NOVEDADES · CAJA 1.1.15'), findsOneWidget);
+      expect(find.text('Pedidos sin internet'), findsNothing);
+      await tester.tap(find.byKey(const Key('news-later')));
+      await tester.pumpAndSettle();
+      expect(result, isFalse);
+      await tester.tap(find.byKey(const Key('open')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('news-show-me')));
+      await tester.pumpAndSettle();
+      expect(result, isTrue);
+    });
+
+    test("the tablet tells Light's Empleados who has seen it", () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final t = TillTutorials(
+        db: db,
+        api: TutorialsApi(dio),
+        online: () => false,
+      );
+      expect(await t.seenHere('ana', Tutorials.tillNews), isFalse);
+      await t.markSeen('ana', Tutorials.tillNews);
+      expect(await t.seenHere('ana', Tutorials.tillNews), isTrue);
+      expect(await t.seenHere('luis', Tutorials.tillNews), isFalse);
+    });
+
+    test('Empleados shows when, in short Spanish', () {
+      expect(shortWhen(DateTime(2026, 12, 31, 8, 5)), '31 dic, 8:05');
+    });
   });
 }

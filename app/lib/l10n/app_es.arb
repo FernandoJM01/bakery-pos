@@ -5779,11 +5779,129 @@
   "tourTillDiscount": "Descuentos",
   "tourTillDiscountBody": "Si el descuento pasa de tu límite, la Caja pide que un gerente lo autorice con su PIN.",
   "tourTillPay": "Cobrar",
-  "tourTillPayBody": "Elige efectivo o tarjeta. Con efectivo la Caja te dice el cambio y se imprime el ticket.",
+  "tourTillPayBody": "Cobra en efectivo: escribe lo que te dio el cliente, la Caja te dice el cambio y se imprime el ticket.",
   "tourTillHelp": "¿Dudas?",
   "tourTillHelpBody": "Con este botón repites el recorrido cuando quieras.",
   "tourTillStart": "Empezar a vender",
-  "tillHelpTooltip": "Ayuda: ver el recorrido",
+  "tillHelpTooltip": "Ayuda y novedades",
+  "newsHeader": "NOVEDADES",
+  "newsWelcomeLabel": "NOVEDADES · CAJA {version}",
+  "@newsWelcomeLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "newsWelcomeTitle": "{count, plural, =1{Hola, {name}. La Caja tiene 1 cosa nueva} other{Hola, {name}. La Caja tiene {count} cosas nuevas}}",
+  "@newsWelcomeTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newsShowMe": "Ver dónde están (1 minuto)",
+  "newsLater": "Después",
+  "newsFootnote": "Funciona sin internet. Si eliges «Después», sale otra vez la próxima vez que entres. También está en el botón ? › Novedades.",
+  "newsMermaTitle": "Merma desde la venta",
+  "newsMermaLine": "Pan para un empleado o que salió mal, con su comprobante.",
+  "newsMermaStep": "Merma, junto a Cobrar",
+  "newsMermaBody": "Pon el pan en el ticket como siempre y toca «Merma» en lugar de Cobrar. No se cobra: descuenta el inventario y queda guardado con quién y por qué (para un empleado, salió mal, quemado, dañado).",
+  "newsMermaNote": "Se imprime un comprobante de merma. Más de {pieces} piezas o más de {amount} pide el PIN del encargado o del dueño.",
+  "@newsMermaNote": {
+    "placeholders": {
+      "pieces": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "newsBagsTitle": "Pan frío en bolsa y Bolillo",
+  "newsBagsLine": "Bolsa de 4 piezas a $20 en «Pan frío». Bolillo nuevo en Salado.",
+  "newsBagsStep": "Pan frío en bolsa",
+  "newsBagsBody": "En la pestaña «Pan frío» está la Bolsa pan frío (4 pzas). El pan del día anterior ya solo se vende en bolsa; el número dice cuántas bolsas quedan.",
+  "newsBagsNote": "Nuevo producto: Bolillo, en Salado. Al tocarlo eliges el precio: Cliente o Público.",
+  "newsCashTitle": "Meter y sacar efectivo sin PIN",
+  "newsCashLine": "Hasta {limit} por turno, con comprobante para firmar.",
+  "@newsCashLine": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "newsCashStep": "Meter y sacar efectivo, sin PIN",
+  "newsCashBody": "En Caja usa «Meter efectivo» o «Sacar efectivo». Ya no tienes que esperar al encargado: puedes sacar hasta {limit} por turno. Se imprime un comprobante para que firme quien recibe.",
+  "@newsCashBody": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "newsCashNote": "Retiro a caja fuerte y depósito al banco no cuentan en el límite. Si pasas del límite y no hay encargado, puedes guardarlo como «Urgente» y decir por qué.",
+  "newsOrdersTitle": "Pedidos sin internet",
+  "newsOrdersLine": "Tomar y entregar pedidos aunque se caiga la conexión.",
+  "newsOrdersStep": "Pedidos sin internet",
+  "newsOrdersBody": "Si se va el internet, en Pedidos sigues dando de alta clientes, tomando pedidos y entregándolos. Todo se sube solo cuando regresa la conexión.",
+  "newsOrdersNote": "La tableta guarda los pedidos de la sucursal cada vez que tiene internet, así los encuentras aunque se caiga la conexión.",
+  "helpMenuNews": "Novedades · Caja {version}",
+  "@helpMenuNews": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "helpMenuNewsDetail": "Merma, pan frío en bolsa, efectivo sin PIN y más",
+  "helpMenuNewsCount": "{count, plural, =1{1 nueva} other{{count} nuevas}}",
+  "@helpMenuNewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "helpMenuNewsSeen": "Ya las viste",
+  "helpMenuSale": "Recorrido de la venta",
+  "helpMenuSaleDetail": "Cómo vender, paso a paso",
+  "staffNewsColumn": "Novedades {version}",
+  "@staffNewsColumn": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "staffNewsSeen": "Visto {date}",
+  "@staffNewsSeen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffNewsSeenPlain": "Visto",
+  "staffNewsPending": "Pendiente",
+  "staffNewsNotApplicable": "No aplica",
+  "staffNewsSummary": "{seen} de {total} personas ya vieron lo nuevo",
+  "@staffNewsSummary": {
+    "placeholders": {
+      "seen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "staffNewsHint": "Cada quien ve solo lo que su puesto puede usar. Quien dijo «Después» lo ve otra vez al entrar.",
   "profileMenu": "Tu perfil y ayuda",
   "helpTourPanel": "Recorrido del panel",
   "helpTourStockMenu": "Recorrido de Inventario",

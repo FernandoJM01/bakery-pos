@@ -17,6 +17,13 @@ export class OnboardingController {
     return { seen: await this.onboarding.seen(user.staffId) };
   }
 
+  /** Who has seen tutorial [key] (Empleados: who saw the «Novedades»). */
+  @Get('tutorials/:key/staff')
+  @RequirePermission('staff.manage')
+  async staffSeen(@Param('key') key: string) {
+    return { seen: await this.onboarding.staffSeen(key) };
+  }
+
   @Put('me/tutorials/:key')
   @RequirePermission(AUTHENTICATED)
   async mark(

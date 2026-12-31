@@ -13779,7 +13779,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourTillPayBody.
   ///
   /// In es, this message translates to:
-  /// **'Elige efectivo o tarjeta. Con efectivo la Caja te dice el cambio y se imprime el ticket.'**
+  /// **'Cobra en efectivo: escribe lo que te dio el cliente, la Caja te dice el cambio y se imprime el ticket.'**
   String get tourTillPayBody;
 
   /// No description provided for @tourTillHelp.
@@ -13803,8 +13803,242 @@ abstract class AppLocalizations {
   /// No description provided for @tillHelpTooltip.
   ///
   /// In es, this message translates to:
-  /// **'Ayuda: ver el recorrido'**
+  /// **'Ayuda y novedades'**
   String get tillHelpTooltip;
+
+  /// No description provided for @newsHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'NOVEDADES'**
+  String get newsHeader;
+
+  /// No description provided for @newsWelcomeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'NOVEDADES · CAJA {version}'**
+  String newsWelcomeLabel(String version);
+
+  /// No description provided for @newsWelcomeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Hola, {name}. La Caja tiene 1 cosa nueva} other{Hola, {name}. La Caja tiene {count} cosas nuevas}}'**
+  String newsWelcomeTitle(int count, String name);
+
+  /// No description provided for @newsShowMe.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver dónde están (1 minuto)'**
+  String get newsShowMe;
+
+  /// No description provided for @newsLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Después'**
+  String get newsLater;
+
+  /// No description provided for @newsFootnote.
+  ///
+  /// In es, this message translates to:
+  /// **'Funciona sin internet. Si eliges «Después», sale otra vez la próxima vez que entres. También está en el botón ? › Novedades.'**
+  String get newsFootnote;
+
+  /// No description provided for @newsMermaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma desde la venta'**
+  String get newsMermaTitle;
+
+  /// No description provided for @newsMermaLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan para un empleado o que salió mal, con su comprobante.'**
+  String get newsMermaLine;
+
+  /// No description provided for @newsMermaStep.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma, junto a Cobrar'**
+  String get newsMermaStep;
+
+  /// No description provided for @newsMermaBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Pon el pan en el ticket como siempre y toca «Merma» en lugar de Cobrar. No se cobra: descuenta el inventario y queda guardado con quién y por qué (para un empleado, salió mal, quemado, dañado).'**
+  String get newsMermaBody;
+
+  /// No description provided for @newsMermaNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Se imprime un comprobante de merma. Más de {pieces} piezas o más de {amount} pide el PIN del encargado o del dueño.'**
+  String newsMermaNote(int pieces, String amount);
+
+  /// No description provided for @newsBagsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan frío en bolsa y Bolillo'**
+  String get newsBagsTitle;
+
+  /// No description provided for @newsBagsLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Bolsa de 4 piezas a \$20 en «Pan frío». Bolillo nuevo en Salado.'**
+  String get newsBagsLine;
+
+  /// No description provided for @newsBagsStep.
+  ///
+  /// In es, this message translates to:
+  /// **'Pan frío en bolsa'**
+  String get newsBagsStep;
+
+  /// No description provided for @newsBagsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'En la pestaña «Pan frío» está la Bolsa pan frío (4 pzas). El pan del día anterior ya solo se vende en bolsa; el número dice cuántas bolsas quedan.'**
+  String get newsBagsBody;
+
+  /// No description provided for @newsBagsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo producto: Bolillo, en Salado. Al tocarlo eliges el precio: Cliente o Público.'**
+  String get newsBagsNote;
+
+  /// No description provided for @newsCashTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Meter y sacar efectivo sin PIN'**
+  String get newsCashTitle;
+
+  /// No description provided for @newsCashLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {limit} por turno, con comprobante para firmar.'**
+  String newsCashLine(String limit);
+
+  /// No description provided for @newsCashStep.
+  ///
+  /// In es, this message translates to:
+  /// **'Meter y sacar efectivo, sin PIN'**
+  String get newsCashStep;
+
+  /// No description provided for @newsCashBody.
+  ///
+  /// In es, this message translates to:
+  /// **'En Caja usa «Meter efectivo» o «Sacar efectivo». Ya no tienes que esperar al encargado: puedes sacar hasta {limit} por turno. Se imprime un comprobante para que firme quien recibe.'**
+  String newsCashBody(String limit);
+
+  /// No description provided for @newsCashNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiro a caja fuerte y depósito al banco no cuentan en el límite. Si pasas del límite y no hay encargado, puedes guardarlo como «Urgente» y decir por qué.'**
+  String get newsCashNote;
+
+  /// No description provided for @newsOrdersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos sin internet'**
+  String get newsOrdersTitle;
+
+  /// No description provided for @newsOrdersLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar y entregar pedidos aunque se caiga la conexión.'**
+  String get newsOrdersLine;
+
+  /// No description provided for @newsOrdersStep.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos sin internet'**
+  String get newsOrdersStep;
+
+  /// No description provided for @newsOrdersBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si se va el internet, en Pedidos sigues dando de alta clientes, tomando pedidos y entregándolos. Todo se sube solo cuando regresa la conexión.'**
+  String get newsOrdersBody;
+
+  /// No description provided for @newsOrdersNote.
+  ///
+  /// In es, this message translates to:
+  /// **'La tableta guarda los pedidos de la sucursal cada vez que tiene internet, así los encuentras aunque se caiga la conexión.'**
+  String get newsOrdersNote;
+
+  /// No description provided for @helpMenuNews.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades · Caja {version}'**
+  String helpMenuNews(String version);
+
+  /// No description provided for @helpMenuNewsDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Merma, pan frío en bolsa, efectivo sin PIN y más'**
+  String get helpMenuNewsDetail;
+
+  /// No description provided for @helpMenuNewsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 nueva} other{{count} nuevas}}'**
+  String helpMenuNewsCount(int count);
+
+  /// No description provided for @helpMenuNewsSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya las viste'**
+  String get helpMenuNewsSeen;
+
+  /// No description provided for @helpMenuSale.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorrido de la venta'**
+  String get helpMenuSale;
+
+  /// No description provided for @helpMenuSaleDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo vender, paso a paso'**
+  String get helpMenuSaleDetail;
+
+  /// No description provided for @staffNewsColumn.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades {version}'**
+  String staffNewsColumn(String version);
+
+  /// No description provided for @staffNewsSeen.
+  ///
+  /// In es, this message translates to:
+  /// **'Visto {date}'**
+  String staffNewsSeen(String date);
+
+  /// No description provided for @staffNewsSeenPlain.
+  ///
+  /// In es, this message translates to:
+  /// **'Visto'**
+  String get staffNewsSeenPlain;
+
+  /// No description provided for @staffNewsPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get staffNewsPending;
+
+  /// No description provided for @staffNewsNotApplicable.
+  ///
+  /// In es, this message translates to:
+  /// **'No aplica'**
+  String get staffNewsNotApplicable;
+
+  /// No description provided for @staffNewsSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{seen} de {total} personas ya vieron lo nuevo'**
+  String staffNewsSummary(int seen, int total);
+
+  /// No description provided for @staffNewsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada quien ve solo lo que su puesto puede usar. Quien dijo «Después» lo ve otra vez al entrar.'**
+  String get staffNewsHint;
 
   /// No description provided for @profileMenu.
   ///
