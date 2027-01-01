@@ -9624,6 +9624,30 @@ abstract class AppLocalizations {
   /// **'Si lees bien los acentos, todo está listo.'**
   String get printerTestCut;
 
+  /// No description provided for @printerPaper.
+  ///
+  /// In es, this message translates to:
+  /// **'Ancho del papel'**
+  String get printerPaper;
+
+  /// No description provided for @printerPaper80.
+  ///
+  /// In es, this message translates to:
+  /// **'80 mm'**
+  String get printerPaper80;
+
+  /// No description provided for @printerPaper58.
+  ///
+  /// In es, this message translates to:
+  /// **'58 mm'**
+  String get printerPaper58;
+
+  /// No description provided for @printerPaperHint.
+  ///
+  /// In es, this message translates to:
+  /// **'La mayoría usa 80 mm. Elige 58 mm si el rollo es angosto (32 letras por renglón).'**
+  String get printerPaperHint;
+
   /// No description provided for @printerCodePage.
   ///
   /// In es, this message translates to:

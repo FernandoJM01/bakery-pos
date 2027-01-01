@@ -26,6 +26,7 @@ class _PrinterDialogState extends ConsumerState<PrinterDialog> {
   final _port = TextEditingController(text: '$defaultPrinterPort');
   PrinterKind _kind = PrinterKind.network;
   int _codePage = EscPos.defaultCodePage;
+  PaperWidth _paper = PaperWidth.mm80;
   String? _btAddress;
   String? _btName;
   List<PairedPrinter>? _paired;
@@ -42,6 +43,7 @@ class _PrinterDialogState extends ConsumerState<PrinterDialog> {
       setState(() {
         _kind = c.kind;
         _codePage = c.codePage;
+        _paper = c.paper;
         _btAddress = c.btAddress;
         _btName = c.btName;
         if (c.kind == PrinterKind.network) {
@@ -93,6 +95,7 @@ class _PrinterDialogState extends ConsumerState<PrinterDialog> {
   Future<bool> _persist() async {
     final printer = ref.read(printerServiceProvider);
     await printer.saveCodePage(_codePage);
+    await printer.savePaper(_paper);
     if (_kind == PrinterKind.bluetooth) {
       if (_btAddress == null) return false;
       await printer.saveBluetooth(_btAddress!, _btName ?? '');
@@ -320,6 +323,37 @@ class _PrinterDialogState extends ConsumerState<PrinterDialog> {
               ),
             ),
           ],
+          const SizedBox(height: AppDimensions.paddingSmall),
+          Text(
+            l10n.printerPaper,
+            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 6),
+          SegmentedButton<PaperWidth>(
+            key: const Key('printer-paper'),
+            segments: [
+              ButtonSegment(
+                value: PaperWidth.mm80,
+                label: Text(l10n.printerPaper80),
+              ),
+              ButtonSegment(
+                value: PaperWidth.mm58,
+                label: Text(l10n.printerPaper58),
+              ),
+            ],
+            selected: {_paper},
+            onSelectionChanged: (s) => setState(() {
+              _paper = s.first;
+              _status = null;
+            }),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, left: 4),
+            child: Text(
+              l10n.printerPaperHint,
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+            ),
+          ),
           const SizedBox(height: AppDimensions.paddingSmall),
           DropdownButtonFormField<int>(
             key: const Key('printer-codepage'),

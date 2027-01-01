@@ -16,6 +16,9 @@ const printerKindKey = 'printer.kind';
 const printerBtAddressKey = 'printer.bt.address';
 const printerBtNameKey = 'printer.bt.name';
 const printerCodePageKey = 'printer.codepage';
+
+/// `80` (default) or `58`: the roll in this till's printer (1 Jan 2027).
+const printerPaperKey = 'printer.paper';
 const defaultPrinterPort = 9100;
 
 /// Sends bytes to a printer; tests replace it.
@@ -63,6 +66,7 @@ class PrinterConfig {
     this.btAddress,
     this.btName,
     this.codePage = EscPos.defaultCodePage,
+    this.paper = PaperWidth.mm80,
   });
   final String host;
   final int port;
@@ -70,6 +74,7 @@ class PrinterConfig {
   final String? btAddress;
   final String? btName;
   final int codePage;
+  final PaperWidth paper;
 }
 
 /// Prints on this till's printer. A failed print never undoes anything: the
@@ -132,8 +137,16 @@ class PrinterService {
       int.tryParse(await _db.getSessionValue(printerCodePageKey) ?? '') ??
       EscPos.defaultCodePage;
 
+  /// The roll this till prints on; 80 mm until someone picks 58.
+  Future<PaperWidth> paper() async =>
+      PaperWidth.parse(await _db.getSessionValue(printerPaperKey));
+
+  Future<void> savePaper(PaperWidth paper) =>
+      _db.setSessionValue(printerPaperKey, paper.wire);
+
   Future<PrinterConfig?> config() async {
     final codePage = await _codePage();
+    final paper = await this.paper();
     if (await _db.getSessionValue(printerKindKey) == 'bluetooth') {
       final address = await _db.getSessionValue(printerBtAddressKey);
       if (address == null || address.isEmpty) return null;
@@ -144,12 +157,18 @@ class PrinterService {
         btAddress: address,
         btName: await _db.getSessionValue(printerBtNameKey),
         codePage: codePage,
+        paper: paper,
       );
     }
     final host = await _db.getSessionValue(printerHostKey);
     if (host == null || host.isEmpty) return null;
     final port = int.tryParse(await _db.getSessionValue(printerPortKey) ?? '');
-    return PrinterConfig(host, port ?? defaultPrinterPort, codePage: codePage);
+    return PrinterConfig(
+      host,
+      port ?? defaultPrinterPort,
+      codePage: codePage,
+      paper: paper,
+    );
   }
 
   /// A paired Bluetooth printer becomes this till's printer (M27).
@@ -177,6 +196,7 @@ class PrinterService {
           doc,
           openDrawer: openDrawer,
           codePageNumber: await _codePage(),
+          paper: await paper(),
         ),
       );
 

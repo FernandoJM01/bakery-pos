@@ -91,6 +91,21 @@ void main() {
       expect(contains(bytes!, EscPos.drawerKick), isTrue);
     });
 
+    test(
+      '58 mm: the till remembers the roll and prints 32-character rules',
+      () async {
+        Uint8List? bytes;
+        final service = PrinterService(db, (_, _, b) async => bytes = b);
+        await service.saveConfig('192.168.1.50', 9100);
+        expect(await service.paper(), PaperWidth.mm80);
+        await service.savePaper(PaperWidth.mm58);
+        expect((await service.config())!.paper, PaperWidth.mm58);
+        await service.print([const PrintLine.rule()]);
+        expect(contains(bytes!, ('-' * 32).codeUnits), isTrue);
+        expect(contains(bytes!, ('-' * 33).codeUnits), isFalse);
+      },
+    );
+
     test('E11: a dead printer answers false and never throws', () async {
       final service = PrinterService(
         db,

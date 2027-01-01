@@ -38,6 +38,31 @@ class ReceiptLogo {
   bool dot(int x, int y) =>
       data[y * bytesPerRow + (x >> 3)] & (0x80 >> (x & 7)) != 0;
 
+  /// The logo [factor] times its size (below 1). A dot is black when any
+  /// dot it covers was, so thin lines and small letters don't vanish.
+  ReceiptLogo scaled(double factor) {
+    final w = (width * factor).round().clamp(1, width);
+    final h = (height * factor).round().clamp(1, height);
+    final bpr = (w + 7) ~/ 8;
+    final out = Uint8List(bpr * h);
+    for (var y = 0; y < h; y++) {
+      final y0 = y * height ~/ h;
+      final y1 = ((y + 1) * height ~/ h).clamp(y0 + 1, height);
+      for (var x = 0; x < w; x++) {
+        final x0 = x * width ~/ w;
+        final x1 = ((x + 1) * width ~/ w).clamp(x0 + 1, width);
+        var on = false;
+        for (var sy = y0; sy < y1 && !on; sy++) {
+          for (var sx = x0; sx < x1 && !on; sx++) {
+            on = dot(sx, sy);
+          }
+        }
+        if (on) out[y * bpr + (x >> 3)] |= 0x80 >> (x & 7);
+      }
+    }
+    return ReceiptLogo(width: w, height: h, data: out);
+  }
+
   Map<String, Object> toJson() => {
     'width': width,
     'height': height,
