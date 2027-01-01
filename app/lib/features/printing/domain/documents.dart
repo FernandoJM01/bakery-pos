@@ -63,34 +63,15 @@ int receiptSavingsCents(SaleReceipt r) {
   return cents;
 }
 
-/// Text cut into pieces of at most [width], at spaces where it can.
-List<String> _wrapTo(String text, int width) =>
-    EscPos.row(text, null, width).map((t) => t.trimRight()).toList();
-
-/// Rows of fixed columns: [cells] with their [widths] (a negative width is
-/// right-aligned). The column at [wrap] wraps; the others sit on the first
-/// row.
+/// Rows of fixed columns: [cells] with their [widths] on 80 mm and
+/// [narrow] on 58 mm (a negative width is right-aligned). The column at
+/// [wrap] wraps; the others sit on the first row.
 List<PrintLine> _table(
   List<String> cells,
-  List<int> widths, {
+  (List<int>, List<int>) widths, {
   int wrap = 1,
   bool bold = false,
-}) {
-  final parts = _wrapTo(cells[wrap], widths[wrap].abs());
-  return [
-    for (final (row, part) in parts.indexed)
-      PrintLine(
-        [
-          for (final (i, w) in widths.indexed)
-            () {
-              final text = i == wrap ? part : (row == 0 ? cells[i] : '');
-              return w < 0 ? text.padLeft(-w) : text.padRight(w);
-            }(),
-        ].join(' ').trimRight(),
-        bold: bold,
-      ),
-  ];
-}
+}) => [PrintLine.table(cells, widths.$1, widths.$2, wrapAt: wrap, bold: bold)];
 
 List<PrintLine> _header(
   AppLocalizations l10n,
@@ -148,10 +129,7 @@ List<PrintLine> _payment(
   bool leaders = false,
 }) {
   PrintLine row(String left, String right, {bool bold = false}) => leaders
-      ? PrintLine(
-          '$left ${'.' * (receiptColumns - left.length - right.length - 2)} $right',
-          bold: bold,
-        )
+      ? PrintLine.leaders(left, right, bold: bold)
       : PrintLine(left, right: right, bold: bold);
   if (r.prepaid) {
     return [
@@ -182,7 +160,9 @@ List<PrintLine> _classic(
   BusinessInfo b, {
   required bool saver,
 }) {
-  const widths = [4, 22, -9, -10];
+  // 58 mm: the product column narrows and wraps; the prices keep room for
+  // $999.99 each and $9,999.99 in all.
+  const widths = ([4, 22, -9, -10], [4, 9, -7, -9]);
   final total = formatCents(r.totals.totalCents);
   return [
     ..._header(l10n, branch, b),
@@ -255,7 +235,7 @@ List<PrintLine> _modern(
   String? branch,
   BusinessInfo b,
 ) {
-  const widths = [4, 32, -10];
+  const widths = ([4, 32, -10], [4, 17, -9]);
   String label(String s) => s.padRight(9);
   return [
     ..._header(l10n, branch, b, left: true),

@@ -6,6 +6,24 @@ import 'business_info.dart';
 /// Characters on an 80 mm roll at the normal font.
 const receiptColumns = 48;
 
+/// The roll in this till's printer (1 Jan 2027): 80 mm, 48 characters and
+/// 576 dots a line, or 58 mm, 32 characters and 384 dots. Saved per tablet,
+/// with the printer, because each till can have a different one.
+enum PaperWidth {
+  mm80('80', 48, 576),
+  mm58('58', 32, 384);
+
+  const PaperWidth(this.wire, this.columns, this.dots);
+
+  /// How it is saved on the tablet.
+  final String wire;
+  final int columns;
+  final int dots;
+
+  static PaperWidth parse(String? s) =>
+      values.firstWhere((p) => p.wire == s, orElse: () => PaperWidth.mm80);
+}
+
 /// One line of a printed document.
 class PrintLine {
   const PrintLine(
@@ -19,7 +37,52 @@ class PrintLine {
   }) : barcode = null,
        qr = null,
        image = null,
-       ruleChar = null;
+       ruleChar = null,
+       cells = null,
+       widths = null,
+       narrowWidths = null,
+       wrapAt = 1,
+       leaders = false;
+
+  /// [left] and [right] with dots between them, across the whole line.
+  const PrintLine.leaders(this.left, String this.right, {this.bold = false})
+    : center = false,
+      large = false,
+      tall = false,
+      inverse = false,
+      barcode = null,
+      qr = null,
+      image = null,
+      ruleChar = null,
+      cells = null,
+      widths = null,
+      narrowWidths = null,
+      wrapAt = 1,
+      leaders = true;
+
+  /// Rows of fixed columns: [cells] with their [widths] on 80 mm paper and
+  /// [narrowWidths] on 58 mm (a negative width is right-aligned). The cell
+  /// at [wrapAt] wraps; the others sit on the first row.
+  ///
+  /// [left] holds the 80 mm rows, one per line, for the screens that show
+  /// a document as text.
+  PrintLine.table(
+    List<String> this.cells,
+    List<int> this.widths,
+    List<int> this.narrowWidths, {
+    this.wrapAt = 1,
+    this.bold = false,
+  }) : left = _tableRows(cells, widths, wrapAt).join('\n'),
+       right = null,
+       center = false,
+       large = false,
+       tall = false,
+       inverse = false,
+       barcode = null,
+       qr = null,
+       image = null,
+       ruleChar = null,
+       leaders = false;
 
   /// A full-width rule of [char]: dashes, or `=` for a double line.
   const PrintLine.rule([String char = '-'])
@@ -33,7 +96,12 @@ class PrintLine {
       barcode = null,
       qr = null,
       image = null,
-      ruleChar = char;
+      ruleChar = char,
+      cells = null,
+      widths = null,
+      narrowWidths = null,
+      wrapAt = 1,
+      leaders = false;
 
   /// A centred CODE128 barcode of [data] with the text under it.
   const PrintLine.barcode(String data)
@@ -47,7 +115,12 @@ class PrintLine {
       barcode = data,
       qr = null,
       image = null,
-      ruleChar = null;
+      ruleChar = null,
+      cells = null,
+      widths = null,
+      narrowWidths = null,
+      wrapAt = 1,
+      leaders = false;
 
   /// A centred QR code that leads to [data].
   const PrintLine.qr(String data)
@@ -61,7 +134,12 @@ class PrintLine {
       barcode = null,
       qr = data,
       image = null,
-      ruleChar = null;
+      ruleChar = null,
+      cells = null,
+      widths = null,
+      narrowWidths = null,
+      wrapAt = 1,
+      leaders = false;
 
   /// The logo, centred or at the left.
   const PrintLine.image(ReceiptLogo logo, {this.center = true})
@@ -74,7 +152,12 @@ class PrintLine {
       barcode = null,
       qr = null,
       image = logo,
-      ruleChar = null;
+      ruleChar = null,
+      cells = null,
+      widths = null,
+      narrowWidths = null,
+      wrapAt = 1,
+      leaders = false;
 
   final String left;
   final String? right;
@@ -92,16 +175,38 @@ class PrintLine {
   final String? qr;
   final ReceiptLogo? image;
   final String? ruleChar;
+  final List<String>? cells;
+  final List<int>? widths;
+  final List<int>? narrowWidths;
+  final int wrapAt;
+
+  /// Dots fill the gap between [left] and [right].
+  final bool leaders;
 
   bool get isRule => ruleChar != null;
 
-  /// The characters this line holds at its size.
-  int get columns => large ? receiptColumns ~/ 2 : receiptColumns;
+  /// The characters this line holds at its size on 80 mm paper.
+  int get columns => columnsOn(receiptColumns);
 
-  /// The text rows it prints: wrapped, a rule drawn out, and a white-on-black
-  /// line filled to the edge so the band is solid.
-  List<String> get rows {
-    if (isRule) return [ruleChar! * receiptColumns];
+  /// The characters this line holds at its size on a roll of [paper].
+  int columnsOn(int paper) => large ? paper ~/ 2 : paper;
+
+  /// The text rows it prints on 80 mm paper.
+  List<String> get rows => rowsOn(receiptColumns);
+
+  /// The text rows it prints on a roll of [paper] characters: wrapped, a
+  /// rule drawn out, and a white-on-black line filled to the edge so the
+  /// band is solid.
+  List<String> rowsOn(int paper) {
+    final columns = columnsOn(paper);
+    if (isRule) return [ruleChar! * paper];
+    if (cells != null) {
+      return _table(paper >= receiptColumns ? widths! : narrowWidths!);
+    }
+    if (leaders && right != null) {
+      final gap = columns - left.length - right!.length - 2;
+      if (gap >= 1) return ['$left ${'.' * gap} $right'];
+    }
     if (!inverse) return EscPos.row(left, right, columns);
     // A space either side, so the text doesn't touch the band's edge.
     return [
@@ -112,13 +217,37 @@ class PrintLine {
     ];
   }
 
+  List<String> _table(List<int> widths) => _tableRows(cells!, widths, wrapAt);
+
+  static List<String> _tableRows(
+    List<String> cells,
+    List<int> widths,
+    int wrapAt,
+  ) {
+    final parts = EscPos.row(
+      cells[wrapAt],
+      null,
+      widths[wrapAt].abs(),
+    ).map((t) => t.trimRight()).toList();
+    return [
+      for (final (row, part) in parts.indexed)
+        [
+          for (final (i, w) in widths.indexed)
+            () {
+              final text = i == wrapAt ? part : (row == 0 ? cells[i] : '');
+              return w < 0 ? text.padLeft(-w) : text.padRight(w);
+            }(),
+        ].join(' ').trimRight(),
+    ];
+  }
+
   static String _centre(String t, int columns) {
     final pad = (columns - t.length).clamp(0, columns);
     return (' ' * (pad ~/ 2) + t).padRight(columns);
   }
 }
 
-/// ESC/POS commands for the 80 mm network printer (M4 brief 2).
+/// ESC/POS commands for the ticket printer, 80 or 58 mm (M4 brief 2).
 class EscPos {
   EscPos._();
 
@@ -152,6 +281,13 @@ class EscPos {
         : 0,
   ];
   static List<int> _inverse(bool on) => [0x1D, 0x42, on ? 1 : 0];
+
+  /// The logo at the same share of the line on [paper]: two thirds of its
+  /// size on 58 mm, where the line has 384 dots instead of 576.
+  static ReceiptLogo logoFor(ReceiptLogo logo, PaperWidth paper) =>
+      paper == PaperWidth.mm80
+      ? logo
+      : logo.scaled(paper.dots / PaperWidth.mm80.dots);
 
   /// GS v 0, in bands of up to 128 rows: some printers' buffers take no
   /// more at once.
@@ -191,12 +327,16 @@ class EscPos {
     ];
   }
 
-  /// GS k, CODE128 set B: height 64 dots, module 2, text below.
-  static List<int> barcode128(String data) {
+  /// GS k, CODE128 set B: height 64 dots, module 2, text below; module 1
+  /// when at 2 it would not fit in [dots] (a long folio on 58 mm paper).
+  static List<int> barcode128(String data, {int dots = 576}) {
     final body = [0x7B, 0x42, ...encode(data)];
+    // Start, data, check digit (11 modules each) and the 13-module stop.
+    final modules = 11 * (data.length + 2) + 13;
+    final module = modules * 2 <= dots ? 2 : 1;
     return [
       0x1D, 0x68, 64, // height
-      0x1D, 0x77, 2, // module width
+      0x1D, 0x77, module, // module width
       0x1D, 0x48, 2, // text below
       0x1D, 0x6B, 73, body.length, ...body,
     ];
@@ -236,6 +376,7 @@ class EscPos {
     List<PrintLine> lines, {
     bool openDrawer = false,
     int codePageNumber = defaultCodePage,
+    PaperWidth paper = PaperWidth.mm80,
   }) {
     final b = BytesBuilder()
       ..add(init)
@@ -249,7 +390,7 @@ class EscPos {
         ..add(_inverse(l.inverse));
       if (l.barcode != null) {
         b
-          ..add(barcode128(l.barcode!))
+          ..add(barcode128(l.barcode!, dots: paper.dots))
           ..addByte(0x0A);
         continue;
       }
@@ -260,10 +401,10 @@ class EscPos {
         continue;
       }
       if (l.image != null) {
-        b.add(raster(l.image!));
+        b.add(raster(logoFor(l.image!, paper)));
         continue;
       }
-      for (final t in l.rows) {
+      for (final t in l.rowsOn(paper.columns)) {
         b
           ..add(encode(t))
           ..addByte(0x0A);

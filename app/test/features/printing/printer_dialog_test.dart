@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:bakery_pos/core/storage/local_database.dart';
 import 'package:bakery_pos/features/cash/presentation/printer_dialog.dart';
 import 'package:bakery_pos/features/printing/data/bluetooth_printer.dart';
+import 'package:bakery_pos/features/printing/data/printer_service.dart';
 import 'package:bakery_pos/l10n/app_localizations.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -76,5 +77,38 @@ void main() {
       box.top,
       lessThan(t.getTopLeft(find.byKey(const Key('printer-test'))).dy),
     );
+  });
+
+  testWidgets('58 mm: the roll is picked in the printer dialog and kept on '
+      'this tablet', (t) async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    t.view.physicalSize = const Size(1624, 1200);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [tillDatabaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          locale: const Locale('es', 'MX'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: PrinterDialog()),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Ancho del papel'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('printer-host')), '192.168.1.50');
+    await t.tap(find.text('58 mm'));
+    await t.pump();
+    await t.runAsync(() async {
+      await t.tap(find.byKey(const Key('printer-save')));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await t.pumpAndSettle();
+    expect(await t.runAsync(() => db.getSessionValue(printerPaperKey)), '58');
   });
 }

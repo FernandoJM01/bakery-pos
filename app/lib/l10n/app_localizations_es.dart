@@ -5687,6 +5687,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get printerTestCut => 'Si lees bien los acentos, todo está listo.';
 
   @override
+  String get printerPaper => 'Ancho del papel';
+
+  @override
+  String get printerPaper80 => '80 mm';
+
+  @override
+  String get printerPaper58 => '58 mm';
+
+  @override
+  String get printerPaperHint =>
+      'La mayoría usa 80 mm. Elige 58 mm si el rollo es angosto (32 letras por renglón).';
+
+  @override
   String get printerCodePage => 'Acentos y ñ';
 
   @override

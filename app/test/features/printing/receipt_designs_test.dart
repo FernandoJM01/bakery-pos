@@ -33,6 +33,63 @@ String _text(List<PrintLine> doc) =>
     [for (final l in doc) ...l.rows].join('\n');
 
 void main() {
+  group('58 mm paper (1 Jan 2027)', () {
+    test('every design fits 32 characters a line', () {
+      for (final d in ReceiptDesign.values) {
+        _fitsOn58(_doc(d, qr: 'https://example.com', logo: _logo));
+      }
+    });
+
+    test('the classic keeps Cant · Producto · P/U · Importe in 32', () {
+      final text = [
+        for (final l in _doc(ReceiptDesign.classic)) ...l.rowsOn(32),
+      ].join('\n');
+      expect(text, contains('CANT PRODUCTO      P/U   IMPORTE'));
+      expect(text, contains(r'2    Concha      $9.50    $19.00'));
+      // On 80 mm nothing changes.
+      expect(
+        _text(_doc(ReceiptDesign.classic)),
+        contains('CANT PRODUCTO                     P/U    IMPORTE'),
+      );
+    });
+
+    test('rules, leaders and the black band fill 32', () {
+      final doc = _doc(ReceiptDesign.modern);
+      expect(doc.firstWhere((l) => l.isRule).rowsOn(32).single, hasLength(32));
+      final cash = doc.firstWhere((l) => l.leaders);
+      expect(cash.rowsOn(32).single, hasLength(32));
+      expect(cash.rowsOn(48).single, hasLength(48));
+      final band = _doc(ReceiptDesign.classic)
+          .singleWhere((l) => l.left == 'TOTAL');
+      expect(band.rowsOn(32).single, hasLength(32));
+    });
+
+    test('the logo prints at two thirds and a dot stays black', () {
+      final wide = ReceiptLogo(
+        width: 576,
+        height: 3,
+        data: Uint8List(72 * 3)..[72] = 0x80,
+      );
+      final small = EscPos.logoFor(wide, PaperWidth.mm58);
+      expect(small.width, 384);
+      expect(small.height, 2);
+      expect(small.dot(0, 0) || small.dot(0, 1), isTrue);
+      expect(identical(EscPos.logoFor(wide, PaperWidth.mm80), wide), isTrue);
+    });
+
+    test('a long folio barcode drops to module 1 when 2 would not fit', () {
+      const folio = 'C-0001-0000012345';
+      expect(
+        escpos.contains(EscPos.barcode128(folio), [0x1D, 0x77, 2]),
+        isTrue,
+      );
+      expect(
+        escpos.contains(EscPos.barcode128(folio, dots: 384), [0x1D, 0x77, 1]),
+        isTrue,
+      );
+    });
+  });
+
   test('M28: the classic has Cant · Producto · P/U · Importe, no "x", and '
       'the total on a black band', () {
     final doc = _doc(ReceiptDesign.classic);
@@ -197,4 +254,12 @@ void main() {
     expect(server.branchPhone, '55 1234');
     expect(server.footer, BusinessInfo.demo.footer);
   });
+}
+
+void _fitsOn58(List<PrintLine> doc) {
+  for (final l in doc) {
+    for (final row in l.rowsOn(PaperWidth.mm58.columns)) {
+      expect(row.length, lessThanOrEqualTo(l.columnsOn(32)), reason: row);
+    }
+  }
 }
